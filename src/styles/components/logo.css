@@ -1,0 +1,6 @@
+/* Logo pairs that follow the theme (login, Início): both <img> ship and CSS hides the one for the other theme,
+   so the visible one keeps whatever display its own component gives it. */
+html:not([data-theme="dark"]) .logo-tema-escuro,
+html[data-theme="dark"] .logo-tema-claro {
+    display: none;
+}

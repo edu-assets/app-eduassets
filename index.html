@@ -16,11 +16,11 @@
     <title>eduAssets</title>
 
     <!-- Favicon -->
-    <!-- SVG adaptativo (cores seguem o tema do navegador) com ICO de reserva; ?v= força a troca no cache do navegador. -->
-    <link rel="icon" type="image/x-icon" href="/assets/icons/eduAssets_icon48x.ico?v=2" sizes="48x48">
-    <link rel="icon" type="image/svg+xml" href="/assets/icons/eduAssets_icon.svg?v=2">
-    <link rel="icon" type="image/png" href="/assets/icons/eduAssets_icon-192.png?v=2" sizes="192x192">
-    <link rel="apple-touch-icon" href="/assets/icons/eduAssets_icon-apple-touch-180.png?v=2">
+    <!-- Favicon no quadrado azul sólido (mesmo contraste em abas claras e escuras) com ICO de reserva; ?v= força a troca no cache do navegador. -->
+    <link rel="icon" type="image/x-icon" href="/assets/icons/eduAssets_icon48x.ico?v=3" sizes="48x48">
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/eduAssets_icon.svg?v=3">
+    <link rel="icon" type="image/png" href="/assets/icons/eduAssets_icon-192.png?v=3" sizes="192x192">
+    <link rel="apple-touch-icon" href="/assets/icons/eduAssets_icon-apple-touch-180.png?v=3">
 
     <!-- PWA (installable app; required for Web Push on iPhone/iPad) -->
     <link rel="manifest" href="/manifest.webmanifest">
@@ -42,7 +42,7 @@
                 aria-expanded="false" aria-controls="sidebar">
                 <span class="material-symbols-outlined">menu</span>
             </button>
-            <img src="/assets/logos/eduAssets_logo-header.webp" alt="EduAssets logo" class="mobile-topbar-logo">
+            <img src="/assets/logos/eduAssets_logo-dark.svg" alt="eduAssets" class="mobile-topbar-logo" width="1806" height="256">
         </header>
 
         <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
@@ -53,7 +53,7 @@
                 <div class="brand-section">
                     <div class="brand-logo">
                         <a href="index.html">
-                            <img src="/assets/logos/eduAssets_logo-header.webp" alt="EduAssets logo">
+                            <img src="/assets/logos/eduAssets_logo-dark.svg" alt="eduAssets" width="1806" height="256">
                         </a>
                     </div>
                     <button type="button" class="sidebar-close-btn" id="btn-sidebar-fechar" aria-label="Fechar menu">
@@ -162,8 +162,10 @@
                         <div class="inicio-hero-grid">
                             <div class="inicio-hero-textos">
                                 <span class="inicio-tag">Bem-vindo ao</span>
-                                <img class="inicio-logo-img" src="/assets/logos/eduAssets_logo-hero-transparent.webp"
-                                    alt="EduAssets Logo">
+                                <img class="inicio-logo-img logo-tema-claro" src="/assets/logos/eduAssets_logo-light.svg"
+                                    alt="eduAssets" width="1806" height="256">
+                                <img class="inicio-logo-img logo-tema-escuro" src="/assets/logos/eduAssets_logo-dark.svg"
+                                    alt="" aria-hidden="true" width="1806" height="256">
 
                                 <span class="inicio-divider"></span>
 
@@ -2279,7 +2281,8 @@
             aria-describedby="login-instruction" tabindex="-1">
             <section class="login-gate-aside" aria-label="eduAssets" data-i18n-aria-label="auth.marca_eduassets">
                 <a class="login-gate-brand" href="index.html" aria-label="eduAssets" data-i18n-aria-label="auth.marca_eduassets">
-                    <img src="/assets/logos/eduAssets_logo-header.webp" alt="eduAssets" data-i18n-alt="auth.marca_eduassets">
+                    <img class="logo-tema-claro" src="/assets/logos/eduAssets_logo-light.svg" alt="eduAssets" data-i18n-alt="auth.marca_eduassets" width="1806" height="256">
+                    <img class="logo-tema-escuro" src="/assets/logos/eduAssets_logo-dark.svg" alt="" aria-hidden="true" width="1806" height="256">
                 </a>
                 <div class="login-gate-intro">
                     <h2 data-i18n-key="auth.gestao_materiais">Gestão de ativos escolares</h2>
