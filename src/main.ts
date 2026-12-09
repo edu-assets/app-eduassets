@@ -1,4 +1,4 @@
-import { initNavigation, initMobileNavigation } from './core/layout/index.js';
+import { initNavigation, initMobileNavigation, initLinksDoSite } from './core/layout/index.js';
 import { initModals, initConfirm } from './core/ui/index.js';
 import { initTheme } from './core/state/themeStore.js';
 import { initI18n } from './core/state/i18nStore.js';
@@ -28,6 +28,7 @@ import { capturarPainelDaUrlInicial } from './core/notifications/notificationRou
 document.addEventListener('DOMContentLoaded', async () => {
     initTheme();
     initI18n();
+    initLinksDoSite();
     // Icones Material Symbols sao ligaturas: escondidos dos leitores de tela (inclusive os adicionados depois).
     initIconesDecorativos();
     // Avisos de formulário do tema no lugar do balão nativo do navegador (todos os formulários).

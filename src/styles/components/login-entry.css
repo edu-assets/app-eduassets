@@ -53,12 +53,52 @@
     pointer-events: none;
 }
 
-.login-gate-brand,
+.login-gate-top,
 .login-gate-intro,
 .login-gate-scope,
 .login-gate-architecture {
     position: relative;
     z-index: 1;
+}
+
+/* Logo + "back to the site" pill share the top row of the brand panel. */
+.login-gate-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    align-self: stretch;
+}
+
+.login-gate-site {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 14px 0 10px;
+    border: 1px solid var(--primary-color);
+    border-radius: 999px;
+    color: var(--primary-color);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.login-gate-site .material-symbols-outlined {
+    font-size: 18px;
+    transition: transform 0.2s;
+}
+
+.login-gate-site:hover,
+.login-gate-site:focus-visible {
+    background: var(--primary-color);
+    color: var(--text-on-primary);
+}
+
+.login-gate-site:hover .material-symbols-outlined {
+    transform: translateX(-2px);
 }
 
 .login-gate-brand {

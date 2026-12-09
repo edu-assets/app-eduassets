@@ -893,5 +893,8 @@
   "devolucao.agendamentos_vazio_sub": "Os agendamentos de equipamentos aparecerão aqui.",
   "devolucao.retirada_a_partir_de": "Retirada liberada a partir de {hora}",
   "devolucao.detalhes_agendamento": "Detalhes do Agendamento",
-  "devolucao.agendado_para": "Agendado para"
+  "devolucao.agendado_para": "Agendado para",
+  "auth.voltar_site_rotulo": "Voltar ao site",
+  "sobre.visitar_site": "Visitar o site",
+  "auth.voltar_site": "Voltar ao site do eduAssets"
 }

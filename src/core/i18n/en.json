@@ -893,5 +893,8 @@
   "devolucao.agendamentos_vazio_sub": "Equipment schedules will show up here.",
   "devolucao.retirada_a_partir_de": "Pickup available from {hora}",
   "devolucao.detalhes_agendamento": "Schedule details",
-  "devolucao.agendado_para": "Scheduled for"
+  "devolucao.agendado_para": "Scheduled for",
+  "auth.voltar_site_rotulo": "Back to site",
+  "sobre.visitar_site": "Visit the website",
+  "auth.voltar_site": "Back to the eduAssets website"
 }

@@ -357,6 +357,19 @@ html[data-theme="dark"] .sobre-tech-icon[data-tech]:not([data-tech="express"]):n
     gap: 12px;
 }
 
+/* Footer: contacts, then the one action that leaves the app (the public website). */
+.sobre-footer {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.sobre-site-btn {
+    padding: 9px 16px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
 .sobre-footer-link {
     display: inline-flex;
     align-items: center;
@@ -559,7 +572,8 @@ html[data-theme="dark"] .sobre-tech-icon[data-tech]:not([data-tech="express"]):n
         width: 100%;
     }
 
-    .sobre-footer-link {
+    .sobre-footer-link,
+    .sobre-site-btn {
         width: 100%;
         justify-content: center;
     }
