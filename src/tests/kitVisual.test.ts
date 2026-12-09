@@ -39,3 +39,22 @@ describe('avatares do kit', () => {
         expect(caminhoAvatarUsuario(null)).toBe('/assets/kit/avatares/pessoa-01-azul.svg');
     });
 });
+
+describe('arquivos do kit', () => {
+    it('todo caminho usado pelo app existe em public/', async () => {
+        // Keys only (lazy glob): the SVGs are never loaded, just listed from public/.
+        const existentes = new Set(Object.keys(import.meta.glob('/public/assets/kit/**/*.svg')).map((caminho) => caminho.replace(/^\/public/, '')));
+        const { ILUSTRACOES, AVATAR_CONVIDADO, caminhoAvatarUsuario } = await import('../shared/components/kitVisual.js');
+        const categorias = ['notebook', 'tablet', 'celular', 'projetor', 'monitor', 'fone', 'microfone', 'caixa de som',
+            'webcam', 'camera', 'mouse', 'teclado', 'carregador', 'cabo', 'extensao', 'roteador'];
+        const caminhos = [
+            ...Object.keys(ILUSTRACOES).map((nome) => caminhoIlustracao(nome as keyof typeof ILUSTRACOES)),
+            ...categorias.map((categoria) => caminhoIconeEquipamento(categoria) as string),
+            ...Array.from({ length: 8 }, (_, id) => caminhoAvatarUsuario(id)),
+            AVATAR_CONVIDADO,
+            '/assets/kit/ilustracoes/pagina-nao-encontrada.svg'
+        ];
+        const faltando = caminhos.filter((caminho) => !existentes.has(caminho));
+        expect(faltando).toEqual([]);
+    });
+});
