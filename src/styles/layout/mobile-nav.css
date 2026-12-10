@@ -3,10 +3,10 @@
     align-items: center;
     gap: 16px;
     padding: 12px 20px;
-    background-color: var(--bg-dark);
-    box-shadow: var(--shadow-md);
+    background-color: var(--band);
+    border-bottom: 1px solid var(--band-line);
     flex-shrink: 0;
-    z-index: 150;
+    z-index: var(--z-nav);
 }
 
 .mobile-menu-btn {
@@ -16,16 +16,21 @@
     width: 40px;
     height: 40px;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     background: transparent;
-    color: var(--text-on-primary);
+    color: var(--band-text);
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    transition: background-color var(--dur-ui) var(--ease-soft);
 }
 
 .mobile-menu-btn:hover,
 .mobile-menu-btn:focus-visible {
-    background-color: var(--bg-dark-hover);
+    background-color: color-mix(in srgb, var(--band-text) 8%, transparent);
+}
+
+.mobile-menu-btn:focus-visible {
+    outline: 2px solid var(--band-accent);
+    outline-offset: 2px;
 }
 
 .mobile-menu-btn .material-symbols-outlined {
@@ -48,10 +53,10 @@
     display: none;
     position: fixed;
     inset: 0;
-    background-color: rgba(5, 11, 28, 0.55);
-    z-index: 190;
+    background-color: color-mix(in srgb, var(--slate-950) 55%, transparent);
+    z-index: var(--z-menu);
     opacity: 0;
-    transition: opacity 0.25s ease;
+    transition: opacity var(--dur-ui) var(--ease-soft);
 }
 
 .sidebar-backdrop.active {
@@ -77,8 +82,8 @@
         max-width: 85vw;
         overflow: hidden;
         transform: translateX(-100%);
-        transition: transform 0.3s ease;
-        z-index: 200;
+        transition: transform 250ms var(--ease-soft);
+        z-index: calc(var(--z-menu) + 1);
     }
 
     .sidebar.open {
@@ -93,15 +98,15 @@
         width: 32px;
         height: 32px;
         border: none;
-        border-radius: 6px;
+        border-radius: var(--radius-md);
         background: transparent;
-        color: var(--text-on-primary);
+        color: var(--band-text);
         cursor: pointer;
-        transition: background-color 0.2s ease;
+        transition: background-color var(--dur-ui) var(--ease-soft);
     }
 
     .sidebar-close-btn:hover {
-        background-color: var(--bg-dark-hover);
+        background-color: color-mix(in srgb, var(--band-text) 8%, transparent);
     }
 
     .sidebar-close-btn .material-symbols-outlined {

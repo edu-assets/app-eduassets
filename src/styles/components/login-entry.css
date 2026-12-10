@@ -1,9 +1,9 @@
-/* Institutional entry screen: restrained surfaces, technical grid, no decorative gradients. */
+/* Institutional entry screen: flat surfaces, the brand's soft tint on the brand panel, one blue primary action. */
 .login-gate.modal-overlay {
-    z-index: 500;
+    z-index: var(--z-toast);
     padding: 24px;
     overflow-y: auto;
-    background: color-mix(in srgb, var(--bg-light) 92%, #000 8%);
+    background: color-mix(in srgb, var(--page) 92%, var(--slate-950) 8%);
     backdrop-filter: none;
 }
 
@@ -18,10 +18,10 @@
     margin: auto;
     padding: 0;
     overflow: hidden;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background: var(--surface-white);
-    box-shadow: 0 12px 36px rgba(5, 11, 28, 0.16);
+    border: 0;
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
 }
 
 .login-gate-aside {
@@ -33,24 +33,15 @@
     min-width: 0;
     padding: 36px 34px 28px;
     overflow: hidden;
-    color: var(--text-primary);
-    background-color: var(--surface-2);
-    background-image:
-        linear-gradient(color-mix(in srgb, var(--text-secondary) 7%, transparent) 1px, transparent 1px),
-        linear-gradient(90deg, color-mix(in srgb, var(--text-secondary) 7%, transparent) 1px, transparent 1px);
-    background-size: 28px 28px;
+    color: var(--ink);
+    background-color: var(--soft);
+    /* auth.css still carries the old dark panel (gradient and rings); cleared here until that file is cleaned up. */
+    background-image: none;
+    border-right: 1px solid var(--soft-line);
 }
 
 .login-gate-aside::after {
-    position: absolute;
-    right: -28px;
-    bottom: 106px;
-    width: 150px;
-    height: 92px;
-    border-top: 1px solid color-mix(in srgb, var(--text-secondary) 20%, transparent);
-    border-right: 1px solid color-mix(in srgb, var(--text-secondary) 20%, transparent);
-    content: "";
-    pointer-events: none;
+    content: none;
 }
 
 .login-gate-top,
@@ -78,12 +69,12 @@
     height: 32px;
     padding: 0 14px 0 10px;
     border: 1px solid var(--primary-color);
-    border-radius: 999px;
+    border-radius: 999px; /* owner-approved exception (2026-12-09): outlined link back to the site, not a tinted pill */
     color: var(--primary-color);
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
     font-weight: 600;
     text-decoration: none;
-    transition: background-color 0.2s, color 0.2s;
+    transition: background-color var(--dur-ui) var(--ease-soft), color var(--dur-ui) var(--ease-soft);
 }
 
 .login-gate-site .material-symbols-outlined {
@@ -120,15 +111,14 @@
     margin: 54px 0 34px;
 }
 
-.login-gate-eyebrow,
-.login-gate-overline,
 .login-gate-scope-label {
     display: inline-block;
     margin: 0 0 10px;
-    color: var(--text-secondary);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
 }
 
@@ -138,27 +128,26 @@
     font-family: var(--font-heading);
     font-size: clamp(1.6rem, 2.7vw, 2.05rem);
     font-weight: 600;
-    letter-spacing: -0.025em;
+    letter-spacing: var(--tracking-tight);
     line-height: 1.2;
 }
 
 .login-gate-intro p {
     max-width: 375px;
     margin: 0;
-    color: var(--text-secondary);
-    font-size: 0.88rem;
+    color: var(--muted);
+    font-size: var(--text-sm);
     line-height: 1.65;
 }
 
 .login-gate-scope {
     width: 100%;
     padding-top: 15px;
-    border-top: 1px solid color-mix(in srgb, var(--text-secondary) 24%, transparent);
+    border-top: 1px solid var(--soft-line);
 }
 
 .login-gate-scope-label {
     margin-bottom: 11px;
-    font-size: 0.62rem;
 }
 
 .login-gate-features {
@@ -175,8 +164,8 @@
     border: 0;
     border-radius: 0;
     background: transparent;
-    color: var(--text-primary);
-    font-size: 0.77rem;
+    color: var(--ink);
+    font-size: var(--text-xs);
     font-weight: 500;
     white-space: nowrap;
 }
@@ -184,15 +173,15 @@
 .login-gate-features > span::before {
     width: 5px;
     height: 5px;
-    border-radius: 50%;
-    background: var(--success-color);
+    border-radius: var(--radius-full);
+    background: var(--brand);
     content: "";
 }
 
 .login-gate-architecture {
     margin: 18px 0 0;
-    color: var(--text-muted);
-    font-size: 0.68rem;
+    color: var(--muted);
+    font-size: var(--text-xs);
     line-height: 1.5;
 }
 
@@ -202,7 +191,7 @@
     justify-content: center;
     min-width: 0;
     padding: 34px clamp(30px, 5vw, 58px) 32px;
-    background: var(--surface-white);
+    background: var(--surface);
 }
 
 .login-gate-preferences {
@@ -302,10 +291,6 @@ html[data-theme="dark"] .login-gate-preferences .theme-toggle__sun {
     margin-bottom: 25px;
 }
 
-.login-gate-overline {
-    margin-bottom: 8px;
-    color: var(--text-secondary);
-}
 
 .login-gate-heading h1 {
     margin: 0 0 8px;
@@ -313,7 +298,7 @@ html[data-theme="dark"] .login-gate-preferences .theme-toggle__sun {
     font-family: var(--font-heading);
     font-size: clamp(1.55rem, 2.5vw, 1.9rem);
     font-weight: 600;
-    letter-spacing: -0.025em;
+    letter-spacing: var(--tracking-tight);
     line-height: 1.2;
 }
 
@@ -372,26 +357,16 @@ html[data-theme="dark"] .login-gate-preferences .theme-toggle__sun {
     justify-content: space-between;
     margin-top: 2px;
     padding-inline: 13px;
-    border: 1px solid var(--slate-700);
-    background: var(--slate-700);
+    border: 1px solid var(--brand);
+    background: var(--brand);
+    color: var(--on-brand);
     box-shadow: none;
 }
 
 .login-gate-submit:hover:not(:disabled) {
-    border-color: var(--slate-800);
-    background: var(--slate-800);
+    border-color: var(--brand-hover);
+    background: var(--brand-hover);
     transform: none;
-}
-
-html[data-theme="dark"] .login-gate-submit {
-    border-color: var(--slate-300);
-    background: var(--slate-300);
-    color: var(--slate-950);
-}
-
-html[data-theme="dark"] .login-gate-submit:hover:not(:disabled) {
-    border-color: var(--slate-200);
-    background: var(--slate-200);
 }
 
 .login-gate-submit .material-symbols-outlined {
@@ -433,8 +408,8 @@ html[data-theme="dark"] .login-gate-submit:hover:not(:disabled) {
 
 .login-gate-guest-note {
     margin: -8px 0 0;
-    color: var(--text-muted);
-    font-size: 0.7rem;
+    color: var(--muted);
+    font-size: var(--text-xs);
     line-height: 1.45;
     text-align: center;
 }
@@ -445,9 +420,9 @@ html[data-theme="dark"] .login-gate-submit:hover:not(:disabled) {
     gap: 8px;
     margin-top: 20px;
     padding-top: 13px;
-    border-top: 1px solid var(--border-color);
-    color: var(--text-muted);
-    font-size: 0.7rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: var(--text-xs);
     line-height: 1.5;
 }
 

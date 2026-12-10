@@ -278,16 +278,6 @@
     margin: 48px 0 44px;
 }
 
-.login-gate-eyebrow,
-.login-gate-overline {
-    display: inline-block;
-    margin-bottom: 14px;
-    color: #a9c2ff;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-}
 
 .login-gate-intro h2 {
     margin: 0 0 14px;
@@ -345,11 +335,6 @@
     margin-bottom: 28px;
 }
 
-.login-gate-overline {
-    margin-bottom: 8px;
-    color: var(--primary-color);
-    letter-spacing: 0.1em;
-}
 
 .login-gate-heading h1 {
     margin: 0 0 8px;
@@ -518,10 +503,6 @@
         margin: 24px 0 18px;
     }
 
-    .login-gate-eyebrow {
-        margin-bottom: 7px;
-        font-size: 0.63rem;
-    }
 
     .login-gate-intro h2 {
         max-width: 420px;

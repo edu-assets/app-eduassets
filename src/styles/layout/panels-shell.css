@@ -15,18 +15,28 @@
 }
 
 .panel-title {
-    font-size: 1.6rem;
-    font-weight: 500;
-    margin-bottom: 10px;
-    color: var(--text-primary);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-tight);
+    line-height: 1.2;
+    margin-bottom: 6px;
+    color: var(--ink);
     font-family: var(--font-heading);
 }
 
+/* The heading icon marks the screen; no tinted tile behind it (see DESIGN.md, no icon tiles). */
+.panel-title .icon-badge {
+    width: auto;
+    height: auto;
+    background: none;
+    color: var(--brand-ink);
+}
+
 .panel-subtitle {
-    font-size: 1.05rem;
-    color: var(--text-secondary);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    color: var(--muted);
     font-family: var(--font-body);
-    margin-left: 44px;
 }
 
 section h2 {
@@ -37,13 +47,11 @@ section h2 {
 
 @media (min-width: 641px) and (max-width: 1024px) {
     .panel-title {
-        font-size: 1.45rem;
-        margin-bottom: 8px;
+        font-size: 1.5rem;
     }
 
     .panel-subtitle {
-        margin-left: 42px;
-        font-size: 0.95rem;
+        font-size: 0.9375rem;
         line-height: 1.45;
     }
 }
@@ -55,8 +63,7 @@ section h2 {
     }
 
     .panel-subtitle {
-        margin-left: 0;
-        font-size: 0.88rem;
+        font-size: var(--text-sm);
     }
 }
 
@@ -68,7 +75,6 @@ section h2 {
 
     .panel-subtitle {
         font-size: 0.9rem;
-        margin-left: 40px;
     }
 
     .main-content {
