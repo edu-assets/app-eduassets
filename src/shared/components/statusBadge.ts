@@ -14,7 +14,16 @@ const STATUS_MAP: Record<string, StatusInfo> = {
     'estoque-baixo': { texto: 'dashboard.estoque_baixo', modificador: 'estoque-baixo' }
 };
 
+/**
+ * The one status indicator: icon (from status-badge.css, hidden from assistive tech), state color and a label
+ * that names the state. `modificador` picks the state; `texto` is the visible label, escaped here.
+ */
+export function renderStatusIndicator(modificador: string, texto: string, classeExtra = ''): string {
+    const classes = ['status-badge', `status-badge--${modificador}`, classeExtra].filter(Boolean).join(' ');
+    return `<span class="${classes}">${escapeHtml(texto)}</span>`;
+}
+
 export function renderStatusBadge(status: string): string {
-    const info = STATUS_MAP[status] ?? { texto: escapeHtml(status), modificador: 'default' };
-    return `<span class="status-badge status-badge--${info.modificador}">${info.modificador === 'default' ? info.texto : t(info.texto)}</span>`;
+    const info = STATUS_MAP[status];
+    return info ? renderStatusIndicator(info.modificador, t(info.texto)) : renderStatusIndicator('default', status);
 }

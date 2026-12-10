@@ -4,18 +4,29 @@
     justify-content: center;
     gap: 8px;
     padding: 10px 20px;
-    border: none;
-    border-radius: 4px;
-    font-size: 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
     font-weight: 500;
     line-height: 1.2;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 0.2s ease, opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+    transition: background-color var(--dur-ui) var(--ease-soft), border-color var(--dur-ui) var(--ease-soft),
+        color var(--dur-ui) var(--ease-soft), transform var(--dur-press) var(--ease-soft);
+}
+
+/* Press: the button sinks 1px. No lift on hover. */
+.btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.btn:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
 }
 
 .btn:disabled {
-    opacity: 0.4;
+    opacity: 0.45;
     cursor: not-allowed;
     pointer-events: none;
 }
@@ -49,59 +60,60 @@
 
 .btn-sm {
     padding: 6px 12px;
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
 }
 
-/* Primary — ações de formulário (Registrar, Exportar, Devolver) */
+/* Primary: the one main action of a region (Registrar, Exportar, Devolver). */
 .btn-primary {
-    background-color: var(--primary-color);
-    color: var(--text-on-primary);
+    background-color: var(--brand);
+    color: var(--on-brand);
 }
 
-.btn-primary:hover:not(:disabled) {
-    background-color: var(--hover-primary);
-    transform: translateY(-2px);
-}
-
-/* Success (verde) — Salvar */
+/* Save is a primary action too: green stays a state color, never a button color. */
 .btn-success {
-    background-color: var(--success-color);
-    color: var(--text-on-primary);
+    background-color: var(--brand);
+    color: var(--on-brand);
 }
 
+.btn-primary:hover:not(:disabled),
 .btn-success:hover:not(:disabled) {
-    filter: brightness(1.1);
+    background-color: var(--brand-fill-hover);
 }
 
-/* Neutral (branco) — Editar */
+/* Neutral: every secondary action (Editar, Cancelar, Detalhes). */
 .btn-neutral {
-    background-color: var(--surface-white);
-    color: var(--text-primary);
-    border: 1.5px solid var(--border-color);
+    background-color: var(--surface);
+    color: var(--ink);
+    border-color: var(--line-strong);
 }
 
 .btn-neutral:hover:not(:disabled) {
-    background-color: var(--hover-light);
+    background-color: color-mix(in srgb, var(--ink) 5%, var(--surface));
+    border-color: color-mix(in srgb, var(--ink) 30%, var(--surface));
 }
 
-/* Warning (amarelo) — Limpar */
+/* Caution (Limpar) and danger (Excluir) only confirm a choice inside their own dialog. */
 .btn-warning {
-    background-color: var(--warning-color);
+    background-color: var(--caution-fill);
     color: var(--white);
 }
 
 .btn-warning:hover:not(:disabled) {
-    filter: brightness(1.1);
+    background-color: var(--caution-fill-hover);
 }
 
-/* Danger (vermelho) — Deletar */
 .btn-danger {
-    background-color: var(--error-color);
+    background-color: var(--danger-fill);
     color: var(--white);
 }
 
 .btn-danger:hover:not(:disabled) {
-    filter: brightness(1.1);
+    background-color: var(--danger-fill-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .btn:active:not(:disabled) { transform: none; }
 }
 
 /* loading: o spinner fica sobreposto ao rótulo (invisível, mas ocupando espaço),

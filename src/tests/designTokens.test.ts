@@ -13,11 +13,8 @@ const PALETTE_FILES = new Set(['base/variables.css', 'base/semantic.css']);
 
 const PENDING = new Set<string>([
     'components/auth.css',
-    'components/consent.css',
     'components/login-entry.css',
-    'components/modal.css',
     'components/terms.css',
-    'components/toast.css',
     'panels/cadastros.css',
     'panels/config.css',
     'panels/controle.css',

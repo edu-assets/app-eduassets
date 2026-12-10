@@ -5,14 +5,14 @@
     align-items: center;
     gap: 16px;
     padding: 18px 16px;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--line);
 }
 
 .skeleton-bloco {
     display: block;
     height: 14px;
-    border-radius: 6px;
-    background: linear-gradient(90deg, var(--border-color) 25%, var(--bg-light-alt) 50%, var(--border-color) 75%);
+    border-radius: var(--radius-sm);
+    background: linear-gradient(90deg, var(--line) 25%, color-mix(in srgb, var(--line) 40%, var(--surface)) 50%, var(--line) 75%);
     background-size: 200% 100%;
     animation: skeleton-shimmer 1.4s ease-in-out infinite;
 }
@@ -28,7 +28,7 @@
 @media (prefers-reduced-motion: reduce) {
     .skeleton-bloco {
         animation: none;
-        background: var(--border-color);
+        background: var(--line);
     }
 }
 
@@ -39,7 +39,7 @@
     gap: 12px;
     padding: 48px 20px;
     text-align: center;
-    color: var(--text-secondary);
+    color: var(--muted);
 }
 
 .load-error .estado-ilustracao {

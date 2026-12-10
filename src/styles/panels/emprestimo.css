@@ -78,8 +78,7 @@
 }
 
 .registrar-emprestimo:hover:not(:disabled) {
-    background-color: var(--hover-primary);
-    transform: translateY(-2px);
+    background-color: var(--brand-fill-hover);
 }
 
 .form-group-align-btn label {

@@ -6,6 +6,7 @@ import type { EstadoAgendamento } from './agendamento.js';
 import { renderEmptyState, renderEmptyStateSemResultados } from '../../shared/components/emptyState.js';
 import { caminhoIlustracao } from '../../shared/components/kitVisual.js';
 import { renderPessoaProtegida, renderIniciaisProtegidas } from '../../shared/components/restrictedPerson.js';
+import { renderStatusIndicator } from '../../shared/components/statusBadge.js';
 import { t } from '../../core/state/i18nStore.js';
 import { isAcessoConvidadoAutorizado } from '../../core/state/authStore.js';
 import { renderAutoriaCriador, envolverAutoria } from '../../shared/components/autoria.js';
@@ -83,7 +84,7 @@ const SITUACAO_BADGE: Record<EstadoAgendamento['situacao'], string> = {
 /** Badge do agendamento: "Hoje {hora}" / "Atrasado" / "Expirado" / "Agendado" (data na linha da janela). */
 export function renderBadgeAgendamento(estado: EstadoAgendamento): string {
     const texto = t(SITUACAO_BADGE[estado.situacao]).replace('{hora}', formatarHoraCurta(estado.inicio));
-    return html`<span class="status-badge status-badge--${estado.situacao}">${texto}</span>`;
+    return renderStatusIndicator(estado.situacao, texto);
 }
 
 /** Texto de apoio quando a retirada ainda não está liberada (vazio nos demais casos). */
@@ -213,7 +214,7 @@ export function renderDetalheItensView(itens: LoanItemUI[], comStatus = true): s
                 <span class="material-symbols-outlined">${getEquipamentoIcon(item.id)}</span>
             </span>
             <span class="detalhe-item-nome" title="${item.quantidade}x ${item.nome}"><span class="detalhe-item-qtd-num">${item.quantidade}x</span> ${item.nome}</span>
-            ${raw(comStatus ? html`<span class="detalhe-item-status status-badge status-badge--aberto">${t('devolucao.pendente')}</span>` : '')}
+            ${raw(comStatus ? renderStatusIndicator('aberto', t('devolucao.pendente'), 'detalhe-item-status') : '')}
         </li>
     `).join('');
 }

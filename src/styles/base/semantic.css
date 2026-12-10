@@ -27,11 +27,16 @@
   --band-accent: var(--primary-300);
 
   /* Status inks: text and icons that name a state. Color is never the only signal (icon shape + label). */
-  --state-ok: var(--success-color);
+  --state-ok: var(--success-hover);
   --state-info: var(--brand-ink);
-  --state-warn: var(--warning-color);
+  --state-warn: var(--warning-hover);
   --state-bad: var(--error-color);
   --state-neutral: var(--muted);
+  /* Fills behind white text (destructive and caution actions): 4.5:1 or better in both themes. */
+  --danger-fill: var(--error-color);
+  --danger-fill-hover: var(--error-hover);
+  --caution-fill: var(--warning-hover);
+  --caution-fill-hover: color-mix(in srgb, var(--warning-hover) 85%, var(--slate-950));
 
   /* Type scale (fixed rem: product UI, not fluid). 13px is the floor for anything a person reads. */
   --text-xs: 0.8125rem;
@@ -63,8 +68,10 @@
   --z-nav: 100;
   --z-menu: 200;
   --z-drawer: 250;
-  --z-consent: 300;
   --z-modal: 400;
+  /* Sign-in gate covers the app and its dialogs; terms and privacy open on top of it (--z-gate + 10). */
+  --z-gate: 450;
+  --z-consent: 480;
   --z-toast: 500;
 
   /* Legacy names, now pointing at the roles (panels move to the role names as they are reworked). */
@@ -96,7 +103,10 @@ html[data-theme="dark"] {
   /* The band keeps its value; in dark it needs a visible edge against the ground (see sidebar border). */
   --band-line: color-mix(in srgb, var(--slate-50) 12%, transparent);
 
+  --state-ok: var(--success-color);
   --state-info: var(--primary-300);
+  --state-warn: var(--warning-color);
+  --state-bad: color-mix(in srgb, var(--error-color) 75%, var(--slate-50));
   --state-neutral: var(--slate-300);
 
   --bg-light: var(--page);

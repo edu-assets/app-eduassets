@@ -102,7 +102,7 @@
     flex-wrap: wrap;
     gap: 0 8px;
     margin-bottom: 20px;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--line);
     align-items: flex-end;
 }
 
@@ -125,7 +125,7 @@
     align-items: center;
     gap: 6px;
     padding: 10px 16px;
-    font-size: 0.9375rem;
+    font-size: var(--text-sm);
     font-weight: 600;
     color: var(--muted);
     cursor: pointer;
@@ -152,8 +152,8 @@
 }
 
 .dashboard-tab-link.active {
-    color: var(--primary-color);
-    border-bottom-color: var(--primary-color);
+    color: var(--brand-ink);
+    border-bottom-color: var(--brand);
 }
 
 .dashboard-tab-content {
