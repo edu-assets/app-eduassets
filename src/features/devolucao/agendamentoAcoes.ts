@@ -1,7 +1,7 @@
 import { confirmarAcao, showToast } from '../../core/ui/index.js';
 import { confirmarRetirada, excluirAgendamento, excluirEmprestimo } from '../../core/state/loanStore.js';
 import { atualizarAgora } from '../../core/state/liveSync.js';
-import { t, traduzirErro, formatarDataHora } from '../../core/state/i18nStore.js';
+import { t, traduzirErro, formatarDataHoraCurta } from '../../core/state/i18nStore.js';
 import { ApiError } from '../../core/api/apiClient.js';
 import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
 import { html, raw } from '../../core/utils/html.js';
@@ -48,7 +48,7 @@ function pendentesHtml(pendentes: EmprestimoPendenteDevolucao[]): string {
         'assignment_late',
         t('devolucao.pendente_item')
             .replace('{solicitante}', p.solicitanteNome)
-            .replace('{data}', formatarDataHora(p.dataPrevistaDevolucao) || '—')
+            .replace('{data}', formatarDataHoraCurta(p.dataPrevistaDevolucao) || '—')
     )).join('');
     return html`<div class="modal-summary-panel">${raw(linhas)}</div>`;
 }

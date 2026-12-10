@@ -1,5 +1,5 @@
 import { html, raw } from '../../core/utils/html.js';
-import { t, formatarDataHora } from '../../core/state/i18nStore.js';
+import { t, formatarDataHoraCurta } from '../../core/state/i18nStore.js';
 import type { Autor } from '../../types/index.js';
 import type { CampoAutor, ComAutoria } from '../../core/utils/autoria.js';
 export { extrairAutoria } from '../../core/utils/autoria.js';
@@ -10,7 +10,7 @@ export function temAutoria(obj: object, campo: CampoAutor): boolean {
 
 export function formatarDataAutoria(iso: string | null | undefined): string {
     if (!iso || Number.isNaN(new Date(iso).getTime())) return '';
-    return formatarDataHora(iso);
+    return formatarDataHoraCurta(iso);
 }
 
 /** Linha "Rótulo: Nome" (ou "—" para autor nulo). Nome escapado pelo helper `html`. */

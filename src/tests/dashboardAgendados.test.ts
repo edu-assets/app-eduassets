@@ -36,7 +36,7 @@ describe('histórico com agendamentos', () => {
         const texto = textoRetiradaDetalhe(loan({ dataAgendada: agendada.toISOString(), data: retirada.toISOString() }));
         expect(texto).toContain('Agendado para');
         expect(texto).toContain(`Retirado às ${hora(retirada)}`);
-        expect(texto).toContain(agendada.toLocaleString('pt-BR'));
+        expect(texto).toContain(agendada.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }));
     });
 
     it('empréstimo comum e agendamento pendente mantêm "Retirada em"', () => {
@@ -47,7 +47,7 @@ describe('histórico com agendamentos', () => {
     it('detalhe mostra a devolução prevista quando existe', () => {
         const prevista = new Date(2026, 10, 25, 12, 0);
         const comPrevista = renderDashboardHistoricoDetalheBody(loan({ dataPrevistaDevolucao: prevista.toISOString() }));
-        expect(comPrevista).toContain(`Devolução prevista: ${prevista.toLocaleString('pt-BR')}`);
+        expect(comPrevista).toContain(`Devolução prevista: ${prevista.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`);
         expect(renderDashboardHistoricoDetalheBody(loan({}))).not.toContain('Devolução prevista');
     });
 });

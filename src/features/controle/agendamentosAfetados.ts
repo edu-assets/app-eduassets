@@ -1,5 +1,5 @@
 import { confirmarAcao } from '../../core/ui/index.js';
-import { t, formatarDataHora } from '../../core/state/i18nStore.js';
+import { t, formatarDataHoraCurta } from '../../core/state/i18nStore.js';
 import { html, raw } from '../../core/utils/html.js';
 import type { AgendamentoAfetado } from '../../types/index.js';
 
@@ -11,7 +11,7 @@ function formatarHoraFim(inicio: string, fim: string | null): string {
     if (!Number.isNaN(a.getTime()) && !Number.isNaN(b.getTime()) && a.toDateString() === b.toDateString()) {
         return b.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
     }
-    return formatarDataHora(fim);
+    return formatarDataHoraCurta(fim);
 }
 
 export function renderAgendamentosAfetados(afetados: AgendamentoAfetado[]): string {
@@ -22,7 +22,7 @@ export function renderAgendamentosAfetados(afetados: AgendamentoAfetado[]): stri
             </span>
             <span>${t('controle.agendamento_afetado_item')
                 .replace('{solicitante}', a.solicitanteNome)
-                .replace('{inicio}', formatarDataHora(a.dataAgendada))
+                .replace('{inicio}', formatarDataHoraCurta(a.dataAgendada))
                 .replace('{fim}', formatarHoraFim(a.dataAgendada, a.dataPrevistaDevolucao))}</span>
         </span>`).join('');
     return html`<div class="modal-summary-panel">${raw(linhas)}</div>`;

@@ -3,7 +3,7 @@ import { escapeHtml } from '../../core/utils/sanitize.js';
 import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
 import { renderStatusBadge } from '../../shared/components/statusBadge.js';
 import { renderPessoaProtegida } from '../../shared/components/restrictedPerson.js';
-import { t, formatarDataHora, getLocale } from '../../core/state/i18nStore.js';
+import { t, formatarDataHoraCurta, getLocale } from '../../core/state/i18nStore.js';
 import { renderAutoriaEmprestimo, envolverAutoria } from '../../shared/components/autoria.js';
 import { renderEmptyState, renderEmptyStateSemResultados } from '../../shared/components/emptyState.js';
 import { caminhoIlustracao, renderIconeEquipamento } from '../../shared/components/kitVisual.js';
@@ -150,8 +150,8 @@ export function renderDashboardHistoricoContent(loans: LoanUI[], limiteChips: nu
             <span class="historico-numero" data-col="numero">#${loan.numero}</span>
             <span data-col="solicitante" data-label="${t('shell.solicitante')}">${raw(renderPessoaProtegida(loan.aluno))}</span>
             <span data-col="responsavel" data-label="${t('devolucao.responsavel')}">${raw(renderPessoaProtegida(loan.responsavel))}</span>
-            <span class="historico-data" data-col="retirada" data-label="${t('shell.retirada')}">${formatarDataHora(loan.data)}</span>
-            <span class="historico-data" data-col="devolucao" data-label="${t('shell.devolucao')}">${formatarDataHora(loan.dataDevolucao) || '—'}</span>
+            <span class="historico-data" data-col="retirada" data-label="${t('shell.retirada')}">${formatarDataHoraCurta(loan.data)}</span>
+            <span class="historico-data" data-col="devolucao" data-label="${t('shell.devolucao')}">${formatarDataHoraCurta(loan.dataDevolucao) || '—'}</span>
             <div class="historico-itens" data-col="itens" data-label="Itens">${raw(renderDashboardChipsItens(loan.itens, limiteChips))}</div>
             <span data-col="status" data-label="${t('shell.status')}">${raw(renderStatusBadge(loan.status))}</span>
             <button type="button" class="btn btn-neutral btn-sm historico-detalhes-btn" data-id="${loan.id}">${t('dashboard.detalhes')}</button>
@@ -170,15 +170,15 @@ export function textoRetiradaDetalhe(loan: LoanUI): string {
             ? ''
             : retirada.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
         return t('devolucao.detalhe_agendado_retirado')
-            .replace('{data}', formatarDataHora(loan.dataAgendada))
+            .replace('{data}', formatarDataHoraCurta(loan.dataAgendada))
             .replace('{hora}', hora);
     }
-    return `${t('dashboard.retirada_em')} ${formatarDataHora(loan.data)}`;
+    return `${t('dashboard.retirada_em')} ${formatarDataHoraCurta(loan.data)}`;
 }
 
 export function renderDashboardHistoricoDetalheBody(loan: LoanUI): string {
     const linhaPrevista = loan.dataPrevistaDevolucao
-        ? html`<span class="devolucao-detalhe-pessoa-data">${t('emprestimo.devolucao_prevista')}: ${formatarDataHora(loan.dataPrevistaDevolucao)}</span>`
+        ? html`<span class="devolucao-detalhe-pessoa-data">${t('emprestimo.devolucao_prevista')}: ${formatarDataHoraCurta(loan.dataPrevistaDevolucao)}</span>`
         : '';
 
     const itensHtml = loan.itens.map((item) => html`
@@ -214,7 +214,7 @@ export function renderDashboardHistoricoDetalheBody(loan: LoanUI): string {
             </div>
             <span class="devolucao-detalhe-pessoa-data">${textoRetiradaDetalhe(loan)}</span>
             ${raw(linhaPrevista)}
-            <span class="devolucao-detalhe-pessoa-data">${t('shell.devolucao')}: ${formatarDataHora(loan.dataDevolucao) || '—'}</span>
+            <span class="devolucao-detalhe-pessoa-data">${t('shell.devolucao')}: ${formatarDataHoraCurta(loan.dataDevolucao) || '—'}</span>
         </div>
 
         <div class="devolucao-detalhe-secao">

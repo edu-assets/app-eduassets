@@ -14,8 +14,8 @@ interface FlatpickrModulo {
 const modulePromises: Partial<Record<Idioma, Promise<FlatpickrModulo>>> = {};
 
 const DATE_FORMATS: Record<Idioma, string> = {
-    pt: 'd/m/Y à\\s H:i',
-    en: 'm/d/Y \\a\\t h:i K'
+    pt: 'd/m/Y, H:i',
+    en: 'm/d/Y, h:i K'
 };
 
 function carregarFlatpickr(idioma: Idioma): Promise<FlatpickrModulo> {

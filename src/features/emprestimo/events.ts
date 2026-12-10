@@ -7,7 +7,7 @@ import { registrarComFluxo } from './agendamento.js';
 import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
 import type { LoanItemUI, LoanDraft } from '../../types/index.js';
 import { definirAgora, fimDoDia, type FlatpickrInstance } from '../../core/ui/datepicker.js';
-import { formatarDataHora, t } from '../../core/state/i18nStore.js';
+import { formatarDataHoraCurta, t } from '../../core/state/i18nStore.js';
 import { agora } from '../../core/time/serverClock.js';
 import { ehAgendamento } from '../../core/utils/estoque.js';
 import { setButtonLoading } from '../../shared/dom/buttonLoading.js';
@@ -245,7 +245,7 @@ export function attachEmprestimoEvents(els: EmprestimoEventosEls, estado: Empres
 
         showToast(
             desfecho.agendado
-                ? t('feedback.agendamento_registrado').replace('{data}', formatarDataHora(desfecho.inicio))
+                ? t('feedback.agendamento_registrado').replace('{data}', formatarDataHoraCurta(desfecho.inicio))
                 : t('feedback.emprestimo_registrado'),
             'success'
         );

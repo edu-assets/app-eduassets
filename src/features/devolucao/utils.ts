@@ -1,17 +1,16 @@
 export { gerarIniciais } from '../../core/utils/iniciais.js';
-import { getLocale } from '../../core/state/i18nStore.js';
+import { formatarDataHoraCurta, getLocale } from '../../core/state/i18nStore.js';
 
 
 export function formatarHora(date: Date): string {
     const hoje = new Date();
     const mesmoDia = date.toDateString() === hoje.toDateString();
-    const locale = getLocale();
-    const hora = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
-    return mesmoDia ? hora : `${date.toLocaleDateString(locale)} ${hora}`;
+    if (!mesmoDia) return formatarDataHoraCurta(date);
+    return date.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
 }
 
 export function formatarDataCard(date: Date): string {
-    return new Intl.DateTimeFormat(getLocale(), { dateStyle: 'short', timeStyle: 'short' }).format(date);
+    return formatarDataHoraCurta(date);
 }
 
 
