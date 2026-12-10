@@ -251,7 +251,5 @@ export function renderDashboardHistoricoDetalheBody(loan: LoanUI): string {
         ${raw(obsHtml)}
 
         ${raw(envolverAutoria(renderAutoriaEmprestimo(loan)))}
-
-        <div class="dashboard-detalhe-status">${raw(renderStatusBadge(loan.status))}</div>
     `;
 }

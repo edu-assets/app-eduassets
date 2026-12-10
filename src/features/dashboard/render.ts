@@ -3,9 +3,12 @@ import {
     renderDashboardCategoriaForm,
     renderDashboardEstoqueContent,
     renderDashboardHistoricoContent,
-    renderDashboardHistoricoDetalheBody
+    renderDashboardHistoricoDetalheBody,
+    statusEstoqueEquipamento
 } from './templates.js';
 import { abrirPainelOverlay, fecharPainelOverlay } from '../../shared/dom/overlayPanel.js';
+import { renderStatusBadge } from '../../shared/components/statusBadge.js';
+import { definirAlvoInspecao, limparAlvoInspecao, idVizinho, marcarLinhaInspecionada, rolarAteLinha } from './inspector.js';
 import type { Equipamento, LoanUI, CategoriaResumoDados } from '../../types/index.js';
 import { renderAutoriaEquipamento, envolverAutoria } from '../../shared/components/autoria.js';
 import { t } from '../../core/state/i18nStore.js';
@@ -29,6 +32,9 @@ export interface DashboardEls {
     detalheTitulo: HTMLElement;
     detalheBody: HTMLElement;
     btnDetalheFechar: HTMLElement | null;
+    btnDetalheAnterior?: HTMLButtonElement | null;
+    btnDetalheProximo?: HTMLButtonElement | null;
+    detalheEstado?: HTMLElement | null;
     historicoLista: HTMLElement;
     historicoVazio: HTMLElement;
     historicoFiltros?: HTMLElement | null;
@@ -50,6 +56,7 @@ export interface DashboardEstado {
 export function renderEstoque(els: DashboardEls, equipamentos: Equipamento[], termoBusca = ''): void {
     if (aplicarEstadoCarga(els.estoqueContainer, getLoadStatus('equipamentos').status, renderSkeletonLinhas(6))) return;
     els.estoqueContainer.innerHTML = renderDashboardEstoqueContent(equipamentos, termoBusca);
+    marcarLinhaInspecionada(els);
 }
 
 export function renderResumo(els: DashboardEls, equipamentos: Equipamento[]): void {
@@ -112,6 +119,8 @@ export function renderHistorico(els: DashboardEls, loans: LoanUI[], historico?: 
 
     els.historicoVazio.style.display = 'none';
     els.historicoLista.innerHTML = renderDashboardHistoricoContent(loans, LIMITE_CHIPS_HISTORICO);
+    marcarLinhaInspecionada(els);
+    if (els.detalheDrawer?.classList.contains('open')) atualizarNavegacaoDetalhe(els);
 }
 
 function renderPaginacaoHistorico(els: DashboardEls, visiveis: number, historico: HistoricoEstado | null): void {
@@ -158,25 +167,44 @@ function montarDadosFormularioCategoria(equipamento: Equipamento): CategoriaResu
 export function exibirDetalheEstoque(els: DashboardEls, equipamento: Equipamento): void {
     const dadosFormulario = montarDadosFormularioCategoria(equipamento);
 
-    els.detalheTitulo.textContent = t('dashboard.detalhes_do_equipamento');
+    els.detalheTitulo.textContent = equipamento.modelo || t('dashboard.detalhes_do_equipamento');
+    const status = statusEstoqueEquipamento(equipamento);
+    if (els.detalheEstado) els.detalheEstado.innerHTML = status ? renderStatusBadge(status) : '';
     els.detalheBody.innerHTML = renderDashboardCategoriaForm(dadosFormulario)
         + envolverAutoria(renderAutoriaEquipamento(equipamento));
 
+    definirAlvoInspecao(els, { tipo: 'estoque', id: String(equipamento.id) });
     abrirDetalhe(els);
 }
 
 export function abrirDetalheHistorico(els: DashboardEls, loan: LoanUI): void {
     els.detalheTitulo.textContent = `${t('devolucao.emprestimo')} #${loan.numero}`;
+    if (els.detalheEstado) els.detalheEstado.innerHTML = renderStatusBadge(loan.status);
     els.detalheBody.innerHTML = renderDashboardHistoricoDetalheBody(loan);
+    definirAlvoInspecao(els, { tipo: 'historico', id: String(loan.id) });
     abrirDetalhe(els);
+}
+
+/** Prev/next stay disabled at the ends of the visible list. */
+export function atualizarNavegacaoDetalhe(els: DashboardEls): void {
+    if (els.btnDetalheAnterior) els.btnDetalheAnterior.disabled = idVizinho(els, -1) === null;
+    if (els.btnDetalheProximo) els.btnDetalheProximo.disabled = idVizinho(els, 1) === null;
 }
 
 function abrirDetalhe(els: DashboardEls): void {
     if (!els.detalheDrawer) return;
+    const jaAberto = els.detalheDrawer.classList.contains('open');
     abrirPainelOverlay({ painel: els.detalheDrawer, backdrop: els.detalheBackdrop }, 'open', 'active');
+    atualizarNavegacaoDetalhe(els);
+    rolarAteLinha(els);
+    // Focus moves into the panel when it opens, so keyboard and screen-reader users land on the record.
+    if (!jaAberto) els.detalheDrawer.focus({ preventScroll: true });
 }
 
 export function fecharDetalhe(els: DashboardEls): void {
     if (!els.detalheDrawer) return;
+    const estavaAberto = els.detalheDrawer.classList.contains('open');
     fecharPainelOverlay({ painel: els.detalheDrawer, backdrop: els.detalheBackdrop }, 'open', 'active');
+    const retorno = limparAlvoInspecao(els);
+    if (estavaAberto && els.detalheDrawer.contains(document.activeElement)) retorno?.focus({ preventScroll: true });
 }

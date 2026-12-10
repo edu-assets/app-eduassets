@@ -799,14 +799,31 @@
 
                         <div class="dashboard-detalhe-backdrop" id="dashboard-detalhe-backdrop"></div>
 
-                        <aside class="dashboard-detalhe-drawer" id="dashboard-detalhe-drawer">
+                        <aside class="dashboard-detalhe-drawer" id="dashboard-detalhe-drawer"
+                            aria-labelledby="dashboard-detalhe-titulo" tabindex="-1">
                             <div class="devolucao-detalhe-conteudo" id="dashboard-detalhe-conteudo">
-                                <div class="devolucao-detalhe-header">
-                                    <h3 id="dashboard-detalhe-titulo">Detalhes</h3>
-                                    <button type="button" class="devolucao-detalhe-fechar"
-                                        id="btn-dashboard-detalhe-fechar" aria-label="Fechar">
-                                        <span class="material-symbols-outlined">close</span>
-                                    </button>
+                                <div class="devolucao-detalhe-header dashboard-detalhe-header">
+                                    <div class="dashboard-detalhe-titulos">
+                                        <h3 id="dashboard-detalhe-titulo" data-i18n-exclude>Detalhes</h3>
+                                        <div class="dashboard-detalhe-estado" id="dashboard-detalhe-estado"></div>
+                                    </div>
+                                    <div class="dashboard-detalhe-nav">
+                                        <button type="button" class="devolucao-detalhe-fechar"
+                                            id="btn-dashboard-detalhe-anterior" aria-label="Registro anterior"
+                                            aria-keyshortcuts="ArrowUp" title="Registro anterior">
+                                            <span class="material-symbols-outlined">keyboard_arrow_up</span>
+                                        </button>
+                                        <button type="button" class="devolucao-detalhe-fechar"
+                                            id="btn-dashboard-detalhe-proximo" aria-label="Próximo registro"
+                                            aria-keyshortcuts="ArrowDown" title="Próximo registro">
+                                            <span class="material-symbols-outlined">keyboard_arrow_down</span>
+                                        </button>
+                                        <button type="button" class="devolucao-detalhe-fechar"
+                                            id="btn-dashboard-detalhe-fechar" aria-label="Fechar"
+                                            aria-keyshortcuts="Escape">
+                                            <span class="material-symbols-outlined">close</span>
+                                        </button>
+                                    </div>
                                 </div>
                                 <div id="dashboard-detalhe-body"></div>
                             </div>

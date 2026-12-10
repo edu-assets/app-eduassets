@@ -20,6 +20,7 @@ import {
     abrirDetalheHistorico,
     fecharDetalhe
 } from './render.js';
+import { alvoInspecionado, idVizinho } from './inspector.js';
 import type { DashboardEls, DashboardEstado } from './render.js';
 import type { LoanUI } from '../../types/index.js';
 import { exportarEstoqueCsv, filtrarEquipamentos, filtrarHistorico, buscarEquipamentoPorId } from './service.js';
@@ -100,11 +101,43 @@ export function attachDashboardEvents(els: DashboardEls, estado: DashboardEstado
         abrirDetalheEstoquePorLinha(row);
     });
 
+    const abrirHistoricoPorId = (id: string): void => {
+        const loan = getHistorico().items.find((l) => String(l.id) === id);
+        if (loan) abrirDetalheHistorico(els, loan);
+    };
+
+    /** ↑/↓ and the panel arrows walk the visible list of the open tab. */
+    const navegarDetalhe = (passo: 1 | -1): void => {
+        const alvo = alvoInspecionado();
+        const id = idVizinho(els, passo);
+        if (!alvo || id === null) return;
+        if (alvo.tipo === 'historico') {
+            abrirHistoricoPorId(id);
+            return;
+        }
+        const equipamento = buscarEquipamentoPorId(id, getEquipamentos());
+        if (equipamento) exibirDetalheEstoque(els, equipamento);
+    };
+
     if (els.btnDetalheFechar) els.btnDetalheFechar.addEventListener('click', () => fecharDetalhe(els));
     if (els.detalheBackdrop) els.detalheBackdrop.addEventListener('click', () => fecharDetalhe(els));
+    els.btnDetalheAnterior?.addEventListener('click', () => navegarDetalhe(-1));
+    els.btnDetalheProximo?.addEventListener('click', () => navegarDetalhe(1));
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && els.detalheDrawer?.classList.contains('open')) fecharDetalhe(els);
+        if (!els.detalheDrawer?.classList.contains('open')) return;
+        if (e.key === 'Escape') {
+            fecharDetalhe(els);
+            return;
+        }
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        const alvo = e.target as HTMLElement;
+        // Arrows keep their own meaning inside fields, selects and tab lists.
+        if (alvo.closest('input, select, textarea, [contenteditable="true"], [role="tablist"], [role="listbox"]')) return;
+        if (document.querySelector('.modal-overlay.active')) return;
+        e.preventDefault();
+        navegarDetalhe(e.key === 'ArrowUp' ? -1 : 1);
     });
 
     if (els.inputBusca) {
@@ -181,12 +214,14 @@ export function attachDashboardEvents(els: DashboardEls, estado: DashboardEstado
         renderHistoricoAtual(els, estado);
     });
 
+    // The whole row opens the record (the Detalhes button stays for keyboard and touch).
     els.historicoLista.addEventListener('click', (e) => {
         const target = e.target as HTMLElement;
         const btn = target.closest<HTMLElement>('.historico-detalhes-btn');
-        if (!btn) return;
-        const loan = getHistorico().items.find((l) => String(l.id) === String(btn.dataset.id));
-        if (loan) abrirDetalheHistorico(els, loan);
+        const row = target.closest<HTMLElement>('.historico-row');
+        if (!btn && (!row || target.closest('a, button, input, select, textarea'))) return;
+        const id = btn?.dataset.id ?? row?.dataset.id;
+        if (id) abrirHistoricoPorId(String(id));
     });
 
     subscribeEquipamentos(() => {

@@ -618,23 +618,100 @@
     width: 100%;
     max-width: 400px;
     background-color: var(--surface);
+    border-left: 1px solid var(--line);
+    /* The inspector floats over the list, so it earns the shadow. */
     box-shadow: var(--shadow-lg);
     z-index: calc(var(--z-drawer) + 1);
     overflow-y: auto;
     padding: 24px;
     box-sizing: border-box;
     transform: translateX(100%);
-    transition: transform 250ms var(--ease-soft);
+    /* Hidden when closed, so Tab never lands inside the off-screen panel. */
+    visibility: hidden;
+    transition: transform var(--dur-ui) var(--ease-soft), visibility var(--dur-ui);
 }
 
 .dashboard-detalhe-drawer.open {
     transform: translateX(0);
+    visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-detalhe-drawer {
+        transition: none;
+    }
 }
 
 .dashboard-detalhe-drawer .devolucao-detalhe-conteudo {
     display: flex;
     flex-direction: column;
     height: 100%;
+}
+
+/* The panel takes focus only to move the reader into it; it is a container, not a control, so no ring. */
+.dashboard-detalhe-drawer:focus,
+.dashboard-detalhe-drawer:focus-visible {
+    outline: none;
+}
+
+/* Inspector header: record name and its state on the left, prev / next / close on the right. */
+.dashboard-detalhe-drawer .dashboard-detalhe-header {
+    align-items: flex-start;
+}
+
+.dashboard-detalhe-titulos {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.dashboard-detalhe-titulos h3 {
+    overflow-wrap: anywhere;
+}
+
+.dashboard-detalhe-estado:empty {
+    display: none;
+}
+
+.dashboard-detalhe-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.dashboard-detalhe-nav .devolucao-detalhe-fechar {
+    margin-left: 0;
+}
+
+.dashboard-detalhe-nav .devolucao-detalhe-fechar:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* The open record stays marked in the list. */
+.historico-row {
+    cursor: pointer;
+}
+
+.historico-row.is-inspecionado,
+.estoque-row.is-inspecionado,
+.historico-row.is-inspecionado:hover,
+.estoque-row.is-inspecionado:hover {
+    background-color: var(--soft);
+}
+
+.historico-row.is-inspecionado .historico-numero {
+    color: var(--brand-ink);
+    font-weight: 600;
+}
+
+/* Desktop: no dim, so the list stays readable and another row can be picked. */
+@media (min-width: 641px) {
+    .dashboard-detalhe-backdrop.active {
+        display: none;
+    }
 }
 
 /* RESPONSIVENESS */
@@ -820,33 +897,32 @@
         width: 100%;
     }
 
-    /* Mobile: o detalhe deixa de ser um drawer lateral ("inspector") e
-       passa a se comportar como os demais modais do app — caixa
-       centralizada com backdrop, igual ao padrão de
-       .devolucao-detalhe-painel.mobile-aberto. */
+    /* Mobile: the inspector becomes a sheet that rises from the bottom, over a dimmed list. */
     .dashboard-detalhe-drawer {
-        top: 50%;
-        left: 50%;
-        right: auto;
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
         height: auto;
-        max-height: calc(100vh - 32px);
-        max-height: calc(100dvh - 32px);
-        width: calc(100% - 32px);
-        max-width: 440px;
-        border-radius: 8px;
-        padding: 20px 18px 18px;
-        transform: translate(-50%, -50%) scale(0.96);
-        opacity: 0;
+        max-height: 88vh;
+        max-height: 88dvh;
+        max-width: none;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        padding: 20px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+        transform: translateY(100%);
         visibility: hidden;
-        pointer-events: none;
-        transition: transform 0.2s ease, opacity 0.2s ease, visibility 0.2s;
+        transition: transform var(--dur-ui) var(--ease-soft), visibility var(--dur-ui);
     }
 
     .dashboard-detalhe-drawer.open {
-        transform: translate(-50%, -50%) scale(1);
-        opacity: 1;
+        transform: translateY(0);
         visibility: visible;
-        pointer-events: auto;
+    }
+
+    .dashboard-detalhe-drawer .devolucao-detalhe-conteudo {
+        height: auto;
     }
 
     /* ----- inventory cards ----- */
@@ -1314,6 +1390,3 @@
 }
 
 /* Selo de status no rodapé do detalhe do empréstimo (drawer). */
-.dashboard-detalhe-status {
-    margin-top: 14px;
-}
