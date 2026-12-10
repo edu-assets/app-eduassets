@@ -303,16 +303,12 @@
 }
 
 /* The submit stays in reach: the action bar sticks to the bottom of the screen while the form scrolls. */
+/* End of the form, in flow (not sticky): the section divider above already closes the last step. */
 #panel-emprestimo .form-actions {
-    position: sticky;
-    bottom: 0;
-    z-index: var(--z-sticky);
     display: flex;
     justify-content: flex-end;
-    margin-top: 4px;
-    padding: 16px 0;
-    border-top: 1px solid var(--line);
-    background-color: var(--surface);
+    margin-top: 0;
+    padding-top: 0;
 }
 
 #panel-emprestimo .registrar-emprestimo {

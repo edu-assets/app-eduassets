@@ -12,54 +12,25 @@ import type { Equipamento, LoanUI, LoanItemUI, CategoriaResumoDados } from '../.
 const LIMITE_CHIPS_HISTORICO_PADRAO = 2;
 
 export function renderDashboardCategoriaForm(dados: CategoriaResumoDados): string {
+    // Read-only data reads as a ledger (label left, figure right), not as disabled form fields.
+    // The panel title already names the model, so only the category is repeated here.
+    const metrica = (classe: string, icone: string, rotulo: string, valor: number) => html`
+        <div class="inspetor-metrica ${classe}">
+            <dt><span class="metric-icon-wrap"><span class="material-symbols-outlined" aria-hidden="true">${icone}</span></span>${rotulo}</dt>
+            <dd class="metric-readonly-value">${valor}</dd>
+        </div>
+    `;
+
     return html`
-        <p class="category-edit-subtitle">${t('dashboard.resumo_somente_leitura_da_categoria')}</p>
-
-        <div class="form-group margin-bottom-lg">
-            <label class="category-field-label">${t('dashboard.equipamento')}</label>
-            <div class="category-field-input">${dados.modelo}</div>
-        </div>
-
-        <div class="form-group margin-bottom-lg">
-            <label class="category-field-label">${t('dashboard.nome_da_categoria')}</label>
-            <div class="category-field-input">${dados.categoria}</div>
-        </div>
-
-        <div class="category-summary-box">
-            <h4 class="category-summary-box-title">${t('dashboard.resumo_da_categoria')}</h4>
-
-            <div class="category-summary-grid">
-                <div class="category-metric-col col-total">
-                    <div class="metric-icon-wrap"><span class="material-symbols-outlined">devices</span></div>
-                    <div class="metric-readonly-value">${dados.total}</div>
-                    <label>${t('dashboard.total')}</label>
-                </div>
-
-                <div class="category-metric-col col-disponivel">
-                    <div class="metric-icon-wrap"><span class="material-symbols-outlined">check_circle</span></div>
-                    <div class="metric-readonly-value">${dados.disponivel}</div>
-                    <label>${t('dashboard.disponiveis')}</label>
-                </div>
-
-                <div class="category-metric-col col-emprestado">
-                    <div class="metric-icon-wrap"><span class="material-symbols-outlined">schedule</span></div>
-                    <div class="metric-readonly-value">${dados.emprestado}</div>
-                    <label>${t('dashboard.emprestados')}</label>
-                </div>
-
-                <div class="category-metric-col col-manutencao">
-                    <div class="metric-icon-wrap"><span class="material-symbols-outlined">build</span></div>
-                    <div class="metric-readonly-value">${dados.manutencao}</div>
-                    <label>${t('dashboard.manutencao')}</label>
-                </div>
-
-                <div class="category-metric-col col-quebrado">
-                    <div class="metric-icon-wrap"><span class="material-symbols-outlined">warning</span></div>
-                    <div class="metric-readonly-value">${dados.quebrado}</div>
-                    <label>${t('dashboard.quebrados')}</label>
-                </div>
-            </div>
-        </div>
+        <p class="inspetor-sub">${dados.categoria}</p>
+        <h4 class="inspetor-secao">${t('dashboard.resumo_da_categoria')}</h4>
+        <dl class="inspetor-metricas">
+            ${raw(metrica('col-total', 'devices', t('dashboard.total'), dados.total))}
+            ${raw(metrica('col-disponivel', 'check_circle', t('dashboard.disponiveis'), dados.disponivel))}
+            ${raw(metrica('col-emprestado', 'schedule', t('dashboard.emprestados'), dados.emprestado))}
+            ${raw(metrica('col-manutencao', 'build', t('dashboard.manutencao'), dados.manutencao))}
+            ${raw(metrica('col-quebrado', 'warning', t('dashboard.quebrados'), dados.quebrado))}
+        </dl>
     `;
 }
 
@@ -75,7 +46,13 @@ export function statusEstoqueEquipamento(equipamento: Equipamento): 'esgotado' |
 
 function renderDashboardEstoqueLinha(equipamento: Equipamento): string {
     const status = statusEstoqueEquipamento(equipamento);
-    const badge = status ? renderStatusBadge(status) : '';
+    // One mark per cell: "Esgotado" replaces the 0 it would repeat; low stock tints the number and names it on hover
+    // and for screen readers, instead of a number plus a seal side by side.
+    const celulaDisponivel = status === 'esgotado'
+        ? renderStatusBadge(status)
+        : status === 'estoque-baixo'
+            ? html`<span class="estoque-qtd--baixo" title="${t('dashboard.estoque_baixo')}"><span class="material-symbols-outlined" aria-hidden="true">warning</span>${equipamento.quantidadeDisponivel}<span class="visually-hidden">${t('dashboard.estoque_baixo')}</span></span>`
+            : String(equipamento.quantidadeDisponivel);
     return html`
         <div class="estoque-row" data-id="${equipamento.id}" data-equipamento-id="${equipamento.id}"
             role="button" tabindex="0">
@@ -87,7 +64,7 @@ function renderDashboardEstoqueLinha(equipamento: Equipamento): string {
                 </span>
             </span>
             <span data-col="total" data-label="${t('dashboard.total')}">${equipamento.quantidadeTotal}</span>
-            <span data-col="disponivel" data-label="${t('dashboard.disponivel')}">${equipamento.quantidadeDisponivel}${raw(badge)}</span>
+            <span data-col="disponivel" data-label="${t('dashboard.disponivel')}">${raw(celulaDisponivel)}</span>
             <span data-col="quebrado" data-label="${t('dashboard.quebrado')}">${equipamento.quantidadeQuebrada}</span>
         </div>
     `;

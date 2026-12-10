@@ -15,7 +15,9 @@ const PENDING = new Set<string>([]);
 
 const EXCEPTIONS: Record<string, Partial<Record<RuleName, number>>> = {
     // 2026-12-09: outlined "back to the site" link next to the logo on the login brand panel.
-    'components/login-entry.css': { pill: 1 },
+    // 2026-12-10: language switch identical to the site's LanguageSwitch (rounded-full), login and Configurações.
+    'components/login-entry.css': { pill: 3 },
+    'panels/config.css': { pill: 2 },
 };
 
 type RuleName = 'raw color' | 'numeric z-index' | 'pill' | 'inline style';

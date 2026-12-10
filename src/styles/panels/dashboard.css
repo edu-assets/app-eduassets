@@ -399,121 +399,6 @@
     box-sizing: border-box;
 }
 
-.category-edit-subtitle {
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-    margin-top: -14px;
-    margin-bottom: 24px;
-}
-
-.category-field-label {
-    display: block;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    margin-bottom: 8px;
-}
-
-.category-field-label .required-asterisk {
-    color: var(--error-color);
-}
-
-.category-field-input {
-    width: 100%;
-    padding: 10px 14px;
-    font-size: 0.92rem;
-    border: 1.5px solid var(--border-color);
-    border-radius: 6px;
-    background-color: var(--surface-2);
-    color: var(--text-secondary);
-    cursor: not-allowed;
-}
-
-.margin-bottom-lg {
-    margin-bottom: 26px;
-}
-
-.category-summary-box {
-    background-color: color-mix(in srgb, var(--primary-color) 4%, var(--surface-2));
-    border: 1px solid color-mix(in srgb, var(--primary-color) 12%, var(--border-color));
-    border-radius: 8px;
-    padding: 18px;
-    margin-bottom: 24px;
-    overflow: hidden;
-}
-
-.category-summary-box-title {
-    font-size: 0.88rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: 16px;
-}
-
-.category-summary-grid {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 22px 18px;
-}
-
-.category-metric-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    flex: 0 1 96px;
-    min-width: 0;
-    gap: 2px;
-}
-
-.category-metric-col input[type="number"],
-.metric-readonly-value {
-    width: 100%;
-    border: none;
-    background: transparent;
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    text-align: center;
-    padding: 4px 0;
-    margin-top: 6px;
-    font-family: var(--font-heading);
-    line-height: 1.1;
-}
-
-.category-metric-col input[type="number"]::-webkit-inner-spin-button,
-.category-metric-col input[type="number"]::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
-.category-metric-col input[type="number"] {
-    border-bottom: 1px dashed transparent;
-    transition: border-color 0.2s;
-}
-
-.category-metric-col input[type="number"]:focus,
-.category-metric-col input[type="number"]:hover {
-    outline: none;
-    border-bottom-color: var(--primary-color);
-}
-
-.category-metric-col label {
-    font-size: 0.72rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-    margin-top: 2px;
-    line-height: 1.25;
-    text-align: center;
-    white-space: normal;
-}
-
-.category-metric-col label .sub-label {
-    display: block;
-    font-size: 0.65rem;
-    color: var(--text-muted);
-}
-
 .metric-icon-wrap {
     --state: var(--state-neutral);
     width: 36px;
@@ -686,9 +571,6 @@
         justify-content: flex-end;
     }
 
-    .estoque-row [data-col="disponivel"] .status-badge {
-        order: -1;
-    }
 }
 
 /* RESPONSIVENESS */
@@ -728,10 +610,6 @@
     .devolucao-detalhe-fechar:hover {
         background-color: var(--hover-light);
         color: var(--text-primary);
-    }
-
-    .category-summary-box {
-        padding: 16px 14px;
     }
 
     .historico-header,
@@ -1168,54 +1046,9 @@
     }
 
     /* ----- edit modal ----- */
-    .category-summary-grid {
-        grid-template-columns: repeat(5, 1fr);
-        gap: 4px;
-    }
-
-    .category-summary-box {
-        padding: 14px 6px;
-        margin-bottom: 16px;
-    }
-
-    .category-summary-box-title {
-        margin-bottom: 10px;
-        font-size: 0.82rem;
-        padding-left: 6px;
-    }
-
-    .metric-readonly-value {
-        font-size: 1rem;
-        margin-top: 2px;
-    }
-
-    .category-metric-col label {
-        font-size: 0.58rem;
-        line-height: 1.1;
-        word-wrap: break-word;
-    }
-
-    .metric-icon-wrap {
-        width: 24px;
-        height: 24px;
-    }
 
     .metric-icon-wrap .material-symbols-outlined {
         font-size: 13px;
-    }
-
-    .margin-bottom-lg {
-        margin-bottom: 16px;
-    }
-
-    .category-field-label {
-        font-size: 0.82rem;
-        margin-bottom: 4px;
-    }
-
-    .category-field-input {
-        padding: 8px 12px;
-        font-size: 0.88rem;
     }
 }
 
@@ -1365,3 +1198,89 @@
 }
 
 /* Selo de status no rodapé do detalhe do empréstimo (drawer). */
+
+/* Low stock: the number itself turns warn, with the warning glyph as its prefix (one mark, not number + seal). */
+.estoque-qtd--baixo {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--state-warn);
+    font-weight: 600;
+}
+
+.estoque-qtd--baixo .material-symbols-outlined {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+/* ===== Inspector body: a ledger of read-only figures ===== */
+.inspetor-sub {
+    margin: -8px 0 20px;
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.inspetor-secao {
+    margin: 0 0 4px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.inspetor-metricas {
+    margin: 0;
+    border-top: 1px solid var(--line);
+}
+
+.inspetor-metrica {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.inspetor-metrica dt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--text-sm);
+    color: var(--ink);
+}
+
+.inspetor-metrica dd {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.inspetor-metrica .metric-icon-wrap {
+    width: 20px;
+    height: 20px;
+}
+
+/* On a wide screen the open inspector docks: the page makes room for it instead of covering the
+   Disponível/Quebrado columns and the last KPIs (it covered them at 1366 px). Narrower, it overlays. */
+@media (min-width: 1025px) {
+    #panel-dashboard:has(.dashboard-detalhe-drawer.open) {
+        padding-right: 400px;
+    }
+
+    #panel-dashboard:has(.dashboard-detalhe-drawer.open) .dashboard-detalhe-drawer {
+        box-shadow: none;
+    }
+
+    /* Docked, the five KPI cards get narrow: stack icon over label so words wrap whole, never mid-word. */
+    #panel-dashboard:has(.dashboard-detalhe-drawer.open) .dashboard-resumo-card {
+        flex-direction: column;
+        gap: 8px;
+        padding: 14px;
+    }
+
+    #panel-dashboard:has(.dashboard-detalhe-drawer.open) .dashboard-resumo-titulo {
+        overflow-wrap: normal;
+    }
+}

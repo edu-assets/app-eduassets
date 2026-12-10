@@ -1,67 +1,111 @@
+/* Exportar: numbered steps on the left (the site's 01 / 02 / 03 language, as in Novo empréstimo), and the summary with
+   the one action on a band panel at the right. The band panel is the focal point, as "Proteções" is on the site. */
 .exportar-container {
     width: 100%;
-    max-width: var(--page-w-form);
+    max-width: var(--page-w);
     margin: var(--space-section) 0 0;
     min-width: 0;
     box-sizing: border-box;
 }
 
-.exportar-container form,
-.exportar-grid,
-.exportar-grid > *,
-.exportar-tipo-row,
-.exportar-equip-wrap {
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
+.exportar-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 24px;
+    align-items: start;
 }
 
+.exportar-passos {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+}
+
+/* ===== Step ===== */
+.exportar-passo {
+    min-width: 0;
+    padding: 24px;
+}
+
+.exportar-passo + .exportar-passo {
+    border-top: 1px solid var(--line);
+}
+
+.exportar-passo-header {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 2px;
+    align-items: baseline;
+    margin-bottom: 16px;
+}
+
+.exportar-passo-num {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--brand-ink);
+}
+
+.exportar-passo-titulo {
+    margin: 0;
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.exportar-passo-desc {
+    grid-column: 2;
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+/* Step content starts on the title's edge, so the numbers form their own column. */
+.exportar-passo > :not(.exportar-passo-header) {
+    width: auto;
+    margin-left: 40px;
+}
+
+.exportar-passo .form-row,
+.exportar-passo .form-group {
+    margin-bottom: 0;
+}
+
+/* ===== 01 Data type ===== */
 .exportar-tipo-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    margin-bottom: 20px;
 }
 
 .exportar-tipo-card {
-    flex: 1;
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 16px 18px;
-    border: 1.5px solid var(--border-color);
-    border-radius: 8px;
-    background-color: var(--surface-white);
-    cursor: pointer;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    color: var(--ink);
+    font: inherit;
     text-align: left;
-    transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.exportar-tipo-card:hover {
-    border-color: color-mix(in srgb, var(--primary-color) 40%, transparent);
-}
-
-.exportar-tipo-card.active {
-    border-color: var(--primary-color);
-    background-color: var(--primary-bg);
-    box-shadow: 0 0 0 1px var(--primary-color);
+    cursor: pointer;
+    transition: border-color var(--dur-ui) var(--ease-soft), background-color var(--dur-ui) var(--ease-soft);
 }
 
 .exportar-tipo-icon {
     flex-shrink: 0;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    color: var(--brand-ink);
 }
 
 .exportar-tipo-icon .material-symbols-outlined {
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
 }
-
-.exportar-tipo-icon-primary { color: var(--brand-ink); }
-
-.exportar-tipo-icon-secondary { color: var(--brand-ink); }
 
 .exportar-tipo-texto {
     display: flex;
@@ -72,41 +116,61 @@
 }
 
 .exportar-tipo-titulo {
-    font-size: 0.92rem;
-    font-weight: 700;
-    color: var(--text-primary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink);
 }
 
 .exportar-tipo-desc {
-    font-size: 0.8rem;
-    color: var(--text-secondary);
+    font-size: var(--text-xs);
     line-height: 1.35;
+    color: var(--muted);
 }
 
 .exportar-tipo-check {
-    margin-left: auto;
     flex-shrink: 0;
+    margin-left: auto;
     font-size: 20px;
     width: 20px;
     height: 20px;
-    color: var(--primary-color);
+    color: var(--brand-ink);
     opacity: 0;
-    transition: opacity 0.15s ease;
+    transition: opacity var(--dur-ui) var(--ease-soft);
 }
 
 .exportar-tipo-card.active .exportar-tipo-check {
     opacity: 1;
 }
 
+/* One selection language on the screen: neutral options, the chosen one in brand. */
+.exportar-tipo-card:hover:not(.active),
+.exportar-formato-btn:hover:not(.active) {
+    border-color: var(--ink);
+}
+
+.exportar-tipo-card.active,
+.exportar-formato-btn.active {
+    border-color: var(--brand);
+    background-color: var(--soft);
+    box-shadow: inset 0 0 0 1px var(--brand);
+}
+
+.exportar-tipo-card:focus-visible,
+.exportar-formato-btn:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+/* Equipment checklist (only for the "Equipamentos" type) */
 .exportar-equip-wrap {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    margin-top: 12px;
     padding: 14px 16px;
-    margin-bottom: 16px;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background-color: var(--surface-white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
 }
 
 .exportar-equip-header {
@@ -115,36 +179,36 @@
     justify-content: space-between;
     gap: 12px;
     padding-bottom: 10px;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--line);
 }
 
 .exportar-equip-selecionar-todos {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
     font-weight: 600;
-    color: var(--text-primary);
+    color: var(--ink);
     cursor: pointer;
 }
 
 .exportar-equip-selecionar-todos input,
 .exportar-equip-item input {
-    accent-color: var(--primary-color);
     width: 15px;
     height: 15px;
+    accent-color: var(--brand);
     cursor: pointer;
 }
 
 .exportar-equip-contagem {
-    font-size: 0.78rem;
-    color: var(--text-muted);
     flex-shrink: 0;
+    font-size: var(--text-xs);
+    color: var(--muted);
 }
 
 .exportar-equip-list {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px 12px;
     max-height: 150px;
     overflow-y: auto;
@@ -155,16 +219,17 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    min-width: 0;
     padding: 6px 4px;
-    border-radius: 5px;
-    font-size: 0.82rem;
-    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    color: var(--ink);
     cursor: pointer;
-    transition: background-color 0.15s ease;
+    transition: background-color var(--dur-ui) var(--ease-soft);
 }
 
 .exportar-equip-item:hover {
-    background-color: var(--hover-light);
+    background-color: var(--soft);
 }
 
 .exportar-equip-item span {
@@ -173,60 +238,15 @@
     white-space: nowrap;
 }
 
-.exportar-grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 14px;
-}
-
-.exportar-card-periodo {
-    grid-column: span 7;
-    grid-row: 1;
-}
-
-.exportar-card-formato {
-    grid-column: span 5;
-    grid-row: 1;
-}
-
-.exportar-card-observacao {
-    grid-column: span 7;
-    grid-row: 2;
-}
-
-.exportar-card-resumo {
-    grid-column: span 5;
-    grid-row: 2;
-}
-
-.exportar-footer-row {
-    grid-column: 1 / -1;
-}
-
-.exportar-grid .config-card {
-    padding: 20px 22px;
-}
-
-.exportar-grid .config-card-header {
-    padding-bottom: 14px;
-    margin-bottom: 14px;
-}
-
-.exportar-grid .config-card-header > div {
+/* ===== 02 Period ===== */
+/* Date inputs have a wide intrinsic size: let both fields share the row instead of pushing past the card. */
+.exportar-periodo-wrap .form-group {
+    flex: 1 1 0;
     min-width: 0;
-    overflow-wrap: anywhere;
 }
 
-.exportar-grid .config-card-desc {
-    max-width: 42ch;
-}
-
-.exportar-grid .config-card-title {
-    letter-spacing: -0.01em;
-}
-
-.exportar-grid .form-row {
-    margin-bottom: 0;
+.exportar-periodo-wrap input {
+    min-width: 0;
 }
 
 .exportar-periodo-wrap.exportar-periodo-disabled {
@@ -234,316 +254,193 @@
 }
 
 .exportar-periodo-wrap.exportar-periodo-disabled input {
-    background-color: var(--neutral-bg);
-    color: var(--text-secondary);
+    background-color: var(--page);
+    color: var(--muted);
     cursor: pointer;
     pointer-events: none;
 }
 
+/* ===== 03 Format ===== */
 .exportar-formato-opcoes {
-    display: flex;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
 }
 
 .exportar-formato-btn {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
+    --fmt: var(--muted);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+        "icon nome"
+        "icon ext";
+    column-gap: 10px;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 14px 8px;
+    min-width: 0;
+    padding: 12px 14px;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-md);
     background-color: var(--surface);
     color: var(--ink);
-    font-size: var(--text-sm);
-    font-weight: 700;
-    white-space: nowrap;
+    font: inherit;
+    text-align: left;
     cursor: pointer;
-    transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    transition: border-color var(--dur-ui) var(--ease-soft), background-color var(--dur-ui) var(--ease-soft);
 }
 
 .exportar-formato-btn .material-symbols-outlined {
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
+    grid-area: icon;
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+    color: var(--fmt);
 }
 
-.exportar-formato-btn:hover:not(.active) {
-    border-color: var(--ink);
+.exportar-formato-nome {
+    grid-area: nome;
+    font-size: var(--text-sm);
+    font-weight: 600;
 }
 
-/* One selection language for the whole screen: neutral options, the chosen one in brand (as the data-type cards).
-   File-format brand colours (orange/green/red) read as status and fought the single blue. */
-.exportar-formato-btn.active {
-    border-color: var(--brand);
-    background-color: var(--soft);
-    color: var(--brand-ink);
+.exportar-formato-ext {
+    grid-area: ext;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--muted);
 }
 
-.exportar-card-observacao .form-group {
-    margin-bottom: 0;
-}
+/* Each format keeps its identity colour, toned toward the ink so it reads as a label, not as a status. */
+.exportar-formato-btn[data-formato="csv"] { --fmt: color-mix(in srgb, var(--warning-color) 72%, var(--ink)); }
+.exportar-formato-btn[data-formato="excel"] { --fmt: color-mix(in srgb, var(--success-color) 78%, var(--ink)); }
+.exportar-formato-btn[data-formato="pdf"] { --fmt: color-mix(in srgb, var(--error-color) 78%, var(--ink)); }
 
+/* ===== 04 Note ===== */
 .exportar-card-observacao textarea {
-    resize: none;
-    height: 100%;
-    min-height: 96px;
+    min-height: 88px;
+    resize: vertical;
+}
+
+/* ===== Summary + action (band panel) ===== */
+.exportar-resumo {
+    position: sticky;
+    top: var(--space-section);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid var(--band-line);
+    border-radius: var(--radius-lg);
+    background-color: var(--band);
+    color: var(--band-text);
+}
+
+.exportar-resumo-titulo {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--band-text);
+}
+
+.exportar-resumo-desc {
+    margin: -12px 0 0;
+    font-size: var(--text-sm);
+    color: var(--band-muted);
 }
 
 .exportar-resumo-lista {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    margin: 0;
 }
 
 .exportar-resumo-item {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-    padding-bottom: 9px;
-    border-bottom: 1px solid var(--border-color);
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 0;
+    border-top: 1px solid var(--band-line);
 }
 
 .exportar-resumo-item:last-child {
-    padding-bottom: 0;
-    border-bottom: none;
+    border-bottom: 1px solid var(--band-line);
 }
 
-.exportar-resumo-item strong {
-    color: var(--text-primary);
-    font-weight: 700;
-    text-align: right;
-    min-width: 0;
+.exportar-resumo-item dt {
+    font-size: var(--text-xs);
+    color: var(--band-muted);
+}
+
+.exportar-resumo-item dd {
+    margin: 0;
+    font-size: var(--text-base);
+    font-weight: 600;
+    color: var(--band-text);
     overflow-wrap: anywhere;
 }
 
-.exportar-footer-row .config-footer-bar {
-    margin-top: 0;
+#resumo-periodo {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
 }
 
-/* RESPONSIVINESS */
-
-@media (min-width: 1024px) and (max-height: 650px) {
-    .exportar-container {
-        margin-top: 4px;
-        max-width: 860px;
-    }
-    
-    .exportar-tipo-row {
-        margin-bottom: 8px;
-        gap: 8px;
-    }
-    
-    .exportar-tipo-card {
-        padding: 8px 12px;
-    }
-    
-    .exportar-tipo-icon {
-        width: 28px;
-        height: 28px;
-    }
-    
-    .exportar-tipo-icon .material-symbols-outlined {
-        font-size: 16px;
-    }
-    
-    .exportar-tipo-titulo {
-        font-size: 0.85rem;
-    }
-    
-    .exportar-tipo-desc {
-        font-size: 0.72rem;
-        line-height: 1.2;
-    }
-    
-    .exportar-grid {
-        gap: 8px;
-    }
-    
-    .exportar-grid .config-card {
-        padding: 10px 14px;
-    }
-    
-    .exportar-grid .config-card-header {
-        padding-bottom: 6px;
-        margin-bottom: 6px;
-    }
-    
-    .config-card-title {
-        font-size: 0.85rem;
-    }
-    
-    .config-card-desc {
-        font-size: 0.72rem;
-    }
-    
-    .form-group label {
-        margin-bottom: 2px;
-        font-size: 0.75rem;
-    }
-    
-    .form-group input {
-        padding: 4px 8px;
-        font-size: 0.8rem;
-        height: 28px;
-    }
-    
-    .exportar-formato-opcoes {
-        gap: 6px;
-    }
-    
-    .exportar-formato-btn {
-        padding: 6px 4px;
-        gap: 4px;
-        font-size: 0.75rem;
-    }
-    
-    .exportar-formato-btn .material-symbols-outlined {
-        font-size: 18px;
-    }
-    
-    .exportar-card-observacao textarea {
-        min-height: 38px;
-        padding: 6px 8px;
-        font-size: 0.8rem;
-    }
-    
-    .exportar-resumo-lista {
-        gap: 6px;
-    }
-    
-    .exportar-resumo-item {
-        padding-bottom: 4px;
-        font-size: 0.75rem;
-    }
-    
-    .exportar-footer-row .config-footer-bar {
-        padding: 8px 14px;
-        margin-top: 4px;
-    }
-    
-    .config-footer-info {
-        font-size: 0.75rem;
-    }
-    
-    .config-footer-info .material-symbols-outlined {
-        font-size: 18px;
-    }
-    
-    .exportar-footer-row .btn {
-        padding: 6px 14px;
-        font-size: 0.8rem;
-        height: 30px;
-    }
+.exportar-resumo-btn {
+    width: 100%;
+    justify-content: center;
 }
 
-@media (max-width: 1024px) {
-    .exportar-container {
-        max-width: 100%;
-        padding: 0 16px;
+/* ===== Responsive ===== */
+/* Below ~1100 px of viewport the side panel would squeeze the steps: stack it under them. */
+@media (max-width: 1100px) {
+    .exportar-layout {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .exportar-equip-list {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (max-width: 768px) {
-    .exportar-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .exportar-card-periodo {
-        grid-column: 1;
-        grid-row: 1;
-    }
-
-    .exportar-card-formato {
-        grid-column: 1;
-        grid-row: 2;
-    }
-
-    .exportar-card-observacao {
-        grid-column: 1;
-        grid-row: 3;
-    }
-
-    .exportar-card-resumo {
-        grid-column: 1;
-        grid-row: 4;
+    .exportar-resumo {
+        position: static;
     }
 }
 
 @media (max-width: 640px) {
-    .exportar-container {
-        margin-top: 16px;
-        padding: 0 12px;
+    .exportar-passo {
+        padding: 20px 16px;
+    }
+
+    .exportar-passo > :not(.exportar-passo-header) {
+        margin-left: 0;
     }
 
     .exportar-tipo-row {
-        flex-direction: column;
-        gap: 10px;
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .exportar-equip-list {
-        grid-template-columns: 1fr;
-    }
-
-    .exportar-grid {
-        gap: 12px;
-    }
-
-    .exportar-grid .config-card {
-        padding: 16px;
-    }
-
-    .exportar-card-periodo .exportar-periodo-wrap {
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .exportar-card-periodo .exportar-periodo-wrap .form-group {
-        min-width: 0;
+    .exportar-formato-opcoes {
+        gap: 8px;
     }
 
     .exportar-formato-btn {
-        padding: 12px 6px;
-        font-size: 0.75rem;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "icon"
+            "nome"
+            "ext";
+        justify-items: center;
+        row-gap: 2px;
+        padding: 12px 8px;
+        text-align: center;
     }
 
-    .exportar-footer-row .config-footer-bar {
+    .exportar-equip-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .exportar-periodo-wrap {
         flex-direction: column;
-        align-items: stretch;
-        gap: 14px;
-        padding: 16px;
-        min-width: 0;
-    }
-
-    .exportar-footer-row .config-footer-info {
-        min-width: 0;
-        align-items: flex-start;
-        overflow-wrap: anywhere;
-    }
-
-    .exportar-footer-row .config-footer-info > span:last-child {
-        min-width: 0;
-    }
-
-    .exportar-footer-row .config-footer-bar .btn {
-        width: 100%;
-        justify-content: center;
-        padding: 12px 16px;
     }
 }
 
 @media (max-width: 440px) {
-    .exportar-container {
-        padding: 0 8px;
+    .exportar-equip-list {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

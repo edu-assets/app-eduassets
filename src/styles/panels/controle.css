@@ -313,6 +313,68 @@
     grid-template-columns: 32px 1fr 1fr 0.8fr 1fr 1.6fr 0.9fr 1.6fr 32px;
 }
 
+/* Desktop rows read like the stock list: the model leads (semibold ink) with its category under it,
+   the description is the body text, the date and authorship recede. Phones keep their own card layout below. */
+@media (min-width: 641px) {
+    .registros-header {
+        grid-template-columns: 32px minmax(0, 1.5fr) minmax(0, 0.7fr) minmax(0, 0.9fr) minmax(0, 2.2fr) minmax(0, 1.1fr) 32px;
+    }
+
+    .registros-header-resolvidos {
+        grid-template-columns: 32px minmax(0, 1.4fr) minmax(0, 0.7fr) minmax(0, 0.9fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.6fr) 32px;
+    }
+
+    .registros-row {
+        grid-template-columns: 32px minmax(0, 1.5fr) minmax(0, 0.7fr) minmax(0, 0.9fr) minmax(0, 2.2fr) minmax(0, 1.1fr) 32px;
+        grid-template-areas:
+            "icon titulo num badge desc meta menu"
+            "icon cat    num badge desc meta menu";
+        row-gap: 2px;
+    }
+
+    .registros-row-resolvidos {
+        grid-template-columns: 32px minmax(0, 1.4fr) minmax(0, 0.7fr) minmax(0, 0.9fr) minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.6fr) 32px;
+        grid-template-areas:
+            "icon titulo num badge desc meta medidas menu"
+            "icon cat    num badge desc meta medidas menu";
+    }
+
+    .registros-row .registros-row-icon { grid-area: icon; }
+    .registros-row [data-col="numero"] { grid-area: num; }
+    .registros-row .controle-problema-badge { grid-area: badge; }
+    .registros-row [data-col="descricao"] { grid-area: desc; }
+    .registros-row .registros-data { grid-area: meta; }
+    .registros-row [data-col="medidas"] { grid-area: medidas; }
+    .registros-row .registros-row-menu-wrap { grid-area: menu; }
+
+    .registros-row [data-col="modelo"] {
+        grid-area: titulo;
+        align-self: end;
+        font-weight: 600;
+        color: var(--ink);
+    }
+
+    .registros-row [data-col="categoria"] {
+        grid-area: cat;
+        align-self: start;
+        font-size: var(--text-xs);
+        color: var(--muted);
+    }
+
+    .registros-row [data-col="descricao"],
+    .registros-row [data-col="medidas"] {
+        color: var(--ink);
+        line-height: 1.45;
+    }
+}
+
+/* The row icon carries the record type in the alert colours (as the KPI cards above): note blue,
+   maintenance warn, broken red, resolved green. */
+.registros-row .registros-row-icon .icon-badge { color: var(--brand-ink); }
+.registros-row[data-tipo="manutencao"] .registros-row-icon .icon-badge { color: var(--state-warn); }
+.registros-row[data-tipo="quebrado"] .registros-row-icon .icon-badge { color: var(--state-bad); }
+.registros-row[data-tipo="resolvidos"] .registros-row-icon .icon-badge { color: var(--state-ok); }
+
 /* No column headings over an empty list: the empty state speaks alone. */
 .controle-tab-content:has(.controle-empty-state) .registros-header {
     display: none;

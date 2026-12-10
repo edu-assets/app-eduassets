@@ -1078,8 +1078,7 @@
                             <div class="controle-tab-content active" id="tab-observacao" data-tipo="observacao" role="tabpanel" aria-labelledby="controle-tab-btn-observacao">
                                 <div class="registros-header">
                                     <span></span>
-                                    <span>Categoria</span>
-                                    <span>Modelo</span>
+                                    <span>Equipamento</span>
                                     <span>Número</span>
                                     <span>Problema</span>
                                     <span>Descrição</span>
@@ -1091,8 +1090,7 @@
                             <div class="controle-tab-content" id="tab-manutencao" data-tipo="manutencao" role="tabpanel" aria-labelledby="controle-tab-btn-manutencao">
                                 <div class="registros-header">
                                     <span></span>
-                                    <span>Categoria</span>
-                                    <span>Modelo</span>
+                                    <span>Equipamento</span>
                                     <span>Número</span>
                                     <span>Problema</span>
                                     <span>Descrição</span>
@@ -1104,8 +1102,7 @@
                             <div class="controle-tab-content" id="tab-quebrado" data-tipo="quebrado" role="tabpanel" aria-labelledby="controle-tab-btn-quebrado">
                                 <div class="registros-header">
                                     <span></span>
-                                    <span>Categoria</span>
-                                    <span>Modelo</span>
+                                    <span>Equipamento</span>
                                     <span>Número</span>
                                     <span>Problema</span>
                                     <span>Descrição</span>
@@ -1117,8 +1114,7 @@
                             <div class="controle-tab-content" id="tab-resolvidos" data-tipo="resolvidos" role="tabpanel" aria-labelledby="controle-tab-btn-resolvidos">
                                 <div class="registros-header registros-header-resolvidos">
                                     <span></span>
-                                    <span>Categoria</span>
-                                    <span>Modelo</span>
+                                    <span>Equipamento</span>
                                     <span>Número</span>
                                     <span>Problema</span>
                                     <span>Descrição</span>
@@ -1392,59 +1388,62 @@
                     </p>
 
                     <div class="exportar-container">
-                        <form id="form-exportar">
+                        <form id="form-exportar" class="exportar-layout">
 
-                            <div class="exportar-tipo-row">
-                                <button type="button" class="exportar-tipo-card active" data-tipo="devolucoes" aria-pressed="true">
-                                    <span class="exportar-tipo-icon exportar-tipo-icon-primary">
-                                        <span class="material-symbols-outlined">swap_horiz</span>
-                                    </span>
-                                    <div class="exportar-tipo-texto">
-                                        <span class="exportar-tipo-titulo">Empréstimos e devoluções</span>
-                                        <span class="exportar-tipo-desc">Histórico de empréstimos e devoluções.</span>
+                            <div class="exportar-passos">
+
+                                <section class="exportar-passo" aria-labelledby="exportar-passo-dados">
+                                    <header class="exportar-passo-header">
+                                        <span class="exportar-passo-num" aria-hidden="true">01</span>
+                                        <h3 class="exportar-passo-titulo" id="exportar-passo-dados" data-i18n-key="shell.tipo_de_dados">Tipo de dados</h3>
+                                    </header>
+
+                                    <div class="exportar-tipo-row">
+                                        <button type="button" class="exportar-tipo-card active" data-tipo="devolucoes" aria-pressed="true">
+                                            <span class="exportar-tipo-icon">
+                                                <span class="material-symbols-outlined">swap_horiz</span>
+                                            </span>
+                                            <div class="exportar-tipo-texto">
+                                                <span class="exportar-tipo-titulo">Empréstimos e devoluções</span>
+                                                <span class="exportar-tipo-desc">Histórico de empréstimos e devoluções.</span>
+                                            </div>
+                                            <span class="material-symbols-outlined exportar-tipo-check">check_circle</span>
+                                        </button>
+
+                                        <button type="button" class="exportar-tipo-card" data-tipo="equipamentos" aria-pressed="false">
+                                            <span class="exportar-tipo-icon">
+                                                <span class="material-symbols-outlined">devices</span>
+                                            </span>
+                                            <div class="exportar-tipo-texto">
+                                                <span class="exportar-tipo-titulo">Equipamentos</span>
+                                                <span class="exportar-tipo-desc">Inventário atual de equipamentos.</span>
+                                            </div>
+                                            <span class="material-symbols-outlined exportar-tipo-check">check_circle</span>
+                                        </button>
                                     </div>
-                                    <span class="material-symbols-outlined exportar-tipo-check">check_circle</span>
-                                </button>
 
-                                <button type="button" class="exportar-tipo-card" data-tipo="equipamentos" aria-pressed="false">
-                                    <span class="exportar-tipo-icon exportar-tipo-icon-secondary">
-                                        <span class="material-symbols-outlined">devices</span>
-                                    </span>
-                                    <div class="exportar-tipo-texto">
-                                        <span class="exportar-tipo-titulo">Equipamentos</span>
-                                        <span class="exportar-tipo-desc">Inventário atual de equipamentos.</span>
-                                    </div>
-                                    <span class="material-symbols-outlined exportar-tipo-check">check_circle</span>
-                                </button>
-                            </div>
+                                    <input type="hidden" id="tipo-dados" name="tipo-dados" value="devolucoes">
 
-                            <input type="hidden" id="tipo-dados" name="tipo-dados" value="devolucoes">
-
-                            <div class="exportar-equip-wrap is-hidden" id="exportar-equip-wrap">
-                                <div class="exportar-equip-header">
-                                    <label class="exportar-equip-selecionar-todos">
-                                        <input type="checkbox" id="exportar-equip-todos" checked>
-                                        <span>Selecionar todos</span>
-                                    </label>
-                                    <span class="exportar-equip-contagem" id="exportar-equip-contagem">0
-                                        selecionados</span>
-                                </div>
-                                <div class="exportar-equip-list" id="exportar-equip-list"></div>
-                            </div>
-
-                            <div class="exportar-grid">
-
-                                <div class="config-card exportar-card-periodo">
-                                    <div class="config-card-header">
-                                        <span class="config-icon config-icon-secondary">
-                                            <span class="material-symbols-outlined">calendar_month</span>
-                                        </span>
-                                        <div>
-                                            <h4 class="config-card-title">Período</h4>
-                                            <p class="config-card-desc" id="exportar-periodo-desc">Mês atual selecionado
-                                                por padrão. Ajuste se necessário.</p>
+                                    <div class="exportar-equip-wrap is-hidden" id="exportar-equip-wrap">
+                                        <div class="exportar-equip-header">
+                                            <label class="exportar-equip-selecionar-todos">
+                                                <input type="checkbox" id="exportar-equip-todos" checked>
+                                                <span>Selecionar todos</span>
+                                            </label>
+                                            <span class="exportar-equip-contagem" id="exportar-equip-contagem">0
+                                                selecionados</span>
                                         </div>
+                                        <div class="exportar-equip-list" id="exportar-equip-list"></div>
                                     </div>
+                                </section>
+
+                                <section class="exportar-passo exportar-card-periodo" aria-labelledby="exportar-passo-periodo">
+                                    <header class="exportar-passo-header">
+                                        <span class="exportar-passo-num" aria-hidden="true">02</span>
+                                        <h3 class="exportar-passo-titulo" id="exportar-passo-periodo">Período</h3>
+                                        <p class="exportar-passo-desc" id="exportar-periodo-desc">Mês atual selecionado
+                                            por padrão. Ajuste se necessário.</p>
+                                    </header>
 
                                     <div class="form-row exportar-periodo-wrap" id="exportar-periodo-wrap">
                                         <div class="form-group">
@@ -1456,91 +1455,71 @@
                                             <input type="date" id="data-final" name="data-final">
                                         </div>
                                     </div>
-                                </div>
+                                </section>
 
-                                <div class="config-card exportar-card-formato">
-                                    <div class="config-card-header">
-                                        <span class="config-icon config-icon-info">
-                                            <span class="material-symbols-outlined">file_open</span>
-                                        </span>
-                                        <div>
-                                            <h4 class="config-card-title">Formato de exportação</h4>
-                                            <p class="config-card-desc">Arquivo final</p>
-                                        </div>
-                                    </div>
+                                <section class="exportar-passo exportar-card-formato" aria-labelledby="exportar-passo-formato">
+                                    <header class="exportar-passo-header">
+                                        <span class="exportar-passo-num" aria-hidden="true">03</span>
+                                        <h3 class="exportar-passo-titulo" id="exportar-passo-formato">Formato de exportação</h3>
+                                    </header>
 
                                     <div class="exportar-formato-opcoes">
                                         <button type="button" class="exportar-formato-btn active" data-formato="csv" aria-pressed="true">
-                                            <span class="material-symbols-outlined">csv</span> CSV
+                                            <span class="material-symbols-outlined">csv</span>
+                                            <span class="exportar-formato-nome">CSV</span>
+                                            <span class="exportar-formato-ext" data-i18n-exclude>.csv</span>
                                         </button>
                                         <button type="button" class="exportar-formato-btn" data-formato="excel" aria-pressed="false">
-                                            <span class="material-symbols-outlined">table_chart</span> Excel
+                                            <span class="material-symbols-outlined">table_chart</span>
+                                            <span class="exportar-formato-nome">Excel</span>
+                                            <span class="exportar-formato-ext" data-i18n-exclude>.xlsx</span>
                                         </button>
                                         <button type="button" class="exportar-formato-btn" data-formato="pdf" aria-pressed="false">
-                                            <span class="material-symbols-outlined">picture_as_pdf</span> PDF
+                                            <span class="material-symbols-outlined">picture_as_pdf</span>
+                                            <span class="exportar-formato-nome">PDF</span>
+                                            <span class="exportar-formato-ext" data-i18n-exclude>.pdf</span>
                                         </button>
                                     </div>
                                     <input type="hidden" id="exportar-formato" name="exportar-formato" value="csv">
-                                </div>
+                                </section>
 
-                                <div class="config-card exportar-card-observacao">
-                                    <div class="config-card-header">
-                                        <span class="config-icon config-icon-info">
-                                            <span class="material-symbols-outlined">notes</span>
-                                        </span>
-                                        <div>
-                                            <h4 class="config-card-title">Observação <span
-                                                    class="form-label-optional">(opcional)</span></h4>
-                                            <p class="config-card-desc">Incluída no arquivo, se preenchida.</p>
-                                        </div>
-                                    </div>
-                                    <div class="form-group">
+                                <section class="exportar-passo exportar-card-observacao" aria-labelledby="exportar-passo-obs">
+                                    <header class="exportar-passo-header">
+                                        <span class="exportar-passo-num" aria-hidden="true">04</span>
+                                        <h3 class="exportar-passo-titulo" id="exportar-passo-obs">Observação <span
+                                                class="form-label-optional">(opcional)</span></h3>
+                                        <p class="exportar-passo-desc">Incluída no arquivo, se preenchida.</p>
+                                    </header>
+                                    <div class="form-group form-group--flush">
+                                        <label for="exportar-observacao" class="visually-hidden">Observação</label>
                                         <textarea id="exportar-observacao" rows="3"
                                             placeholder="Ex: Relatório gerado para auditoria trimestral..."></textarea>
                                     </div>
-                                </div>
-
-                                <div class="config-card exportar-card-resumo">
-                                    <div class="config-card-header">
-                                        <span class="config-icon config-icon-secondary">
-                                            <span class="material-symbols-outlined">receipt</span>
-                                        </span>
-                                        <div>
-                                            <h4 class="config-card-title">Resumo da exportação</h4>
-                                            <p class="config-card-desc">Confira antes de baixar.</p>
-                                        </div>
-                                    </div>
-                                    <div class="exportar-resumo-lista">
-                                        <div class="exportar-resumo-item">
-                                            <span>Tipo de dados</span>
-                                            <strong id="resumo-tipo">Empréstimos e devoluções</strong>
-                                        </div>
-                                        <div class="exportar-resumo-item">
-                                            <span>Período</span>
-                                            <strong id="resumo-periodo">—</strong>
-                                        </div>
-                                        <div class="exportar-resumo-item">
-                                            <span>Formato</span>
-                                            <strong id="resumo-formato">CSV (.csv)</strong>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="exportar-footer-row">
-                                    <div class="config-footer-bar">
-                                        <div class="config-footer-info">
-                                            <span class="icon-badge icon-badge--sm icon-badge--info">
-                                                <span class="material-symbols-outlined">info</span>
-                                            </span>
-                                            <span><strong>Pronto para baixar?</strong><br>Revise os filtros uma última vez.</span>
-                                        </div>
-                                        <button class="btn btn-primary" type="submit">
-                                            <span class="material-symbols-outlined">download</span> Exportar Dados
-                                        </button>
-                                    </div>
-                                </div>
-
+                                </section>
                             </div>
+
+                            <aside class="exportar-resumo exportar-card-resumo" aria-labelledby="exportar-resumo-titulo">
+                                <h3 class="exportar-resumo-titulo" id="exportar-resumo-titulo">Resumo da exportação</h3>
+                                <p class="exportar-resumo-desc">Confira antes de baixar.</p>
+                                <dl class="exportar-resumo-lista">
+                                    <div class="exportar-resumo-item">
+                                        <dt>Tipo de dados</dt>
+                                        <dd id="resumo-tipo">Empréstimos e devoluções</dd>
+                                    </div>
+                                    <div class="exportar-resumo-item">
+                                        <dt>Período</dt>
+                                        <dd id="resumo-periodo">—</dd>
+                                    </div>
+                                    <div class="exportar-resumo-item">
+                                        <dt>Formato</dt>
+                                        <dd id="resumo-formato">CSV (.csv)</dd>
+                                    </div>
+                                </dl>
+                                <button class="btn btn-primary exportar-resumo-btn" type="submit">
+                                    <span class="material-symbols-outlined">download</span> Exportar Dados
+                                </button>
+                            </aside>
+
                         </form>
                     </div>
                 </section>
@@ -1726,7 +1705,7 @@
 
                             <div class="config-item">
                                 <div class="config-item-info">
-                                    <span class="config-item-icon config-item-icon-warning">
+                                    <span class="config-item-icon config-item-icon-info">
                                         <span class="material-symbols-outlined" aria-hidden="true">assignment_return</span>
                                     </span>
                                     <div class="config-item-text">
@@ -1743,7 +1722,7 @@
 
                             <div class="config-item">
                                 <div class="config-item-info">
-                                    <span class="config-item-icon config-item-icon-warning">
+                                    <span class="config-item-icon config-item-icon-error">
                                         <span class="material-symbols-outlined" aria-hidden="true">report_problem</span>
                                     </span>
                                     <div class="config-item-text">
