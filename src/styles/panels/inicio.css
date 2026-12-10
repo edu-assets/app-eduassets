@@ -327,13 +327,11 @@
 .inicio-resumo-rotulo {
     min-width: 0;
     overflow: hidden;
-    font-size: var(--text-xs);
+    font-size: var(--text-base);
     font-weight: 600;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--muted);
+    color: var(--ink);
 }
 
 .inicio-resumo-icone {
@@ -368,52 +366,50 @@
     color: var(--muted);
 }
 
-/* Status line: the detail is the useful part of the card, so it wraps to two lines instead of
-   being cut; the full text stays in the title. */
-.inicio-resumo-status {
-    --ponto: var(--state-neutral);
+/* Detail as short "label … value" rows, numbers right-aligned so they scan as a column.
+   Colour only on a value that names a real problem (out of stock, broken), never on the label. */
+.inicio-resumo-linhas {
     display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    min-width: 0;
-    margin-top: auto;
-    padding-top: 12px;
+    flex-direction: column;
+    margin: 0;
+    padding-top: 8px;
     border-top: 1px solid var(--line);
 }
 
-.inicio-resumo-status[data-estado="info"] { --ponto: var(--brand); }
-.inicio-resumo-status[data-estado="ok"] { --ponto: var(--state-ok); }
-.inicio-resumo-status[data-estado="alerta"] { --ponto: var(--state-warn); }
-.inicio-resumo-status[data-estado="erro"] { --ponto: var(--state-bad); }
-
-.inicio-resumo-ponto {
-    flex-shrink: 0;
-    width: 8px;
-    height: 8px;
-    margin-top: 6px;
-    border-radius: var(--radius-full);
-    background-color: var(--ponto);
+.inicio-resumo-linha {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    padding: 4px 0;
 }
 
-.inicio-resumo-detalhe {
-    flex: 1 1 auto;
-    display: -webkit-box;
+.inicio-resumo-linha dt {
     min-width: 0;
-    min-height: 2.8em;
     overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    font-size: var(--text-xs);
-    line-height: 1.4;
+    font-size: var(--text-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--muted);
+}
+
+.inicio-resumo-linha dd {
+    flex-shrink: 0;
+    margin: 0;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
     color: var(--ink);
 }
 
-.inicio-resumo-chevron {
-    flex-shrink: 0;
-    font-size: 18px !important;
-    width: 18px;
-    height: 18px;
+.inicio-resumo-linha dd[data-estado="erro"] { color: var(--state-bad); }
+.inicio-resumo-linha dd[data-estado="alerta"] { color: var(--state-warn); }
+
+.inicio-resumo-vazio {
+    margin: 0;
+    padding: 4px 0;
+    font-size: var(--text-sm);
     color: var(--muted);
 }
 
@@ -582,13 +578,10 @@
         white-space: normal;
     }
 
-    .inicio-resumo-status {
-        gap: 6px;
-        padding-top: 8px;
-    }
-
-    .inicio-resumo-chevron {
-        display: none;
+    .inicio-resumo-linha dt,
+    .inicio-resumo-linha dd,
+    .inicio-resumo-vazio {
+        font-size: var(--text-xs);
     }
 
     /* Tip: title and button on one line, text below. */

@@ -33,18 +33,30 @@ function montarDom(): void {
     const card = (chave: string) => `<a class="inicio-resumo-card" data-resumo="${chave}">
         <span class="icon-badge inicio-resumo-icone"></span>
         <span data-resumo-numero>—</span><span data-resumo-unidade></span>
-        <span class="inicio-resumo-status" data-estado="neutro"><span data-resumo-detalhe></span></span></a>`;
+        <dl data-resumo-linhas></dl></a>`;
     document.body.innerHTML = `<section class="inicio-resumo" aria-busy="true"><span id="inicio-resumo-atualizado" hidden></span>
         ${['abertos', 'disponiveis', 'ocorrencias', 'estoque'].map(card).join('')}</section>`;
 }
 const card = (chave: string) => document.querySelector<HTMLElement>(`[data-resumo="${chave}"]`)!;
 const texto = (chave: string, sel: string) => card(chave).querySelector(sel)!.textContent;
+/** Rows as "label=value" (value marked with ! for errors and ? for warnings); a lone sentence comes back as is. */
+const linhas = (chave: string): string[] => {
+    const lista = card(chave).querySelector('[data-resumo-linhas]')!;
+    const vazio = lista.querySelector('.inicio-resumo-vazio');
+    if (vazio) return [vazio.textContent ?? ''];
+    return [...lista.querySelectorAll<HTMLElement>('.inicio-resumo-linha')].map((l) => {
+        const dd = l.querySelector<HTMLElement>('dd')!;
+        const marca = dd.dataset.estado === 'erro' ? '!' : dd.dataset.estado === 'alerta' ? '?' : '';
+        return `${l.querySelector('dt')!.textContent}=${dd.textContent}${marca}`;
+    });
+};
 
 describe('resumo de operações do Início', () => {
     beforeEach(() => {
         definirIdioma('pt');
         dados.equipamentos = [eq(1, 'USB-C 20W', 10, 0), eq(2, 'Notebook', 20, 2), eq(3, 'Tablet', 10, 9)];
         dados.abertos = [loan(1, '10:30', [[2, 3]]), loan(2, '08:10', [[1, 2], [3, 1]])];
+        dados.agendados = [];
         dados.ocorrencias = [oc(1, 'manutencao'), oc(2, 'manutencao'), oc(3, 'quebrado'), oc(4, 'quebrado', 'resolvidos')];
         dados.status = { equipamentos: 'pronto', emprestimos: 'pronto', ocorrencias: 'pronto' };
         montarDom();
@@ -60,30 +72,37 @@ describe('resumo de operações do Início', () => {
         expect(r.alertas.baixos.map((e) => e.modelo)).toEqual(['Notebook']);
     });
 
-    it('preenche os cards com textos, estados e o horário do empréstimo mais antigo', () => {
+    it('preenche cada card com o número e linhas "rótulo … valor", cor só no valor com problema', () => {
         renderResumoOperacoes();
         expect(texto('abertos', '[data-resumo-numero]')).toBe('2');
         expect(texto('abertos', '[data-resumo-unidade]')).toBe('empréstimos');
-        expect(texto('abertos', '[data-resumo-detalhe]')).toMatch(/^Mais antigo às 08:10$/);
+        expect(linhas('abertos')).toEqual(['Mais antigo=08:10', 'Agendados hoje=0']);
         expect(texto('disponiveis', '[data-resumo-unidade]')).toBe('de 40 unidades');
-        expect(texto('disponiveis', '[data-resumo-detalhe]')).toBe('6 emprestados · 28% livre');
-        expect(texto('ocorrencias', '[data-resumo-detalhe]')).toBe('2 em manutenção · 1 quebrado');
-        expect(card('ocorrencias').querySelector<HTMLElement>('.inicio-resumo-status')!.dataset.estado).toBe('alerta');
-        expect(texto('estoque', '[data-resumo-detalhe]')).toBe('USB-C 20W esgotado · +1');
-        expect(card('estoque').querySelector<HTMLElement>('.inicio-resumo-status')!.dataset.estado).toBe('erro');
+        expect(linhas('disponiveis')).toEqual(['Emprestadas agora=6']);
+        expect(linhas('ocorrencias')).toEqual(['Quebrados=1!', 'Em manutenção=2?']);
+        expect(texto('estoque', '[data-resumo-numero]')).toBe('2');
+        expect(texto('estoque', '[data-resumo-unidade]')).toBe('modelos em alerta');
+        expect(linhas('estoque')).toEqual(['USB-C 20W=Esgotado!', 'Notebook=2 disponíveis?']);
         expect(card('estoque').querySelector('.inicio-resumo-icone')!.classList.contains('icon-badge--error')).toBe(true);
         expect(document.querySelector('.inicio-resumo')!.hasAttribute('aria-busy')).toBe(false);
         expect(document.getElementById('inicio-resumo-atualizado')!.hidden).toBe(false);
     });
 
-    it('sem pendências: estados verdes e "Tudo certo"', () => {
+    it('mais de três modelos em alerta: dois nomes e uma linha "Outros em alerta"', () => {
+        dados.equipamentos = [eq(1, 'A', 10, 0), eq(2, 'B', 10, 0), eq(3, 'C', 10, 1), eq(4, 'D', 10, 1)];
+        renderResumoOperacoes();
+        expect(linhas('estoque')).toEqual(['A=Esgotado!', 'B=Esgotado!', 'Outros em alerta=2']);
+    });
+
+    it('sem pendências: frase única e ícone verde', () => {
         dados.equipamentos = [eq(1, 'Notebook', 10, 10)];
         dados.abertos = [];
         dados.ocorrencias = [];
         renderResumoOperacoes();
-        expect(texto('abertos', '[data-resumo-detalhe]')).toBe('Nenhum empréstimo em aberto');
+        expect(linhas('abertos')).toEqual(['Nenhum empréstimo em aberto']);
         expect(texto('ocorrencias', '[data-resumo-unidade]')).toBe('abertas');
-        expect(texto('estoque', '[data-resumo-detalhe]')).toBe('Tudo certo');
+        expect(linhas('ocorrencias')).toEqual(['Nenhuma ocorrência aberta']);
+        expect(linhas('estoque')).toEqual(['Tudo certo']);
         expect(card('estoque').querySelector('.inicio-resumo-icone')!.classList.contains('icon-badge--success')).toBe(true);
     });
 
@@ -93,7 +112,7 @@ describe('resumo de operações do Início', () => {
         renderResumoOperacoes();
         expect(card('abertos').classList.contains('is-carregando')).toBe(true);
         expect(texto('abertos', '[data-resumo-numero]')).toBe('—');
-        expect(texto('ocorrencias', '[data-resumo-detalhe]')).toBe('Indisponível no momento');
+        expect(linhas('ocorrencias')).toEqual(['Indisponível no momento']);
         expect(card('ocorrencias').classList.contains('is-carregando')).toBe(false);
         expect(texto('estoque', '[data-resumo-numero]')).toBe('2');
         expect(document.querySelector('.inicio-resumo')!.getAttribute('aria-busy')).toBe('true');
@@ -115,34 +134,26 @@ describe('resumo de operações do Início', () => {
             expect(r.abertos.agendadosHoje).toBe(2);
         });
 
-        it('acrescenta "{n} agendamentos hoje" ao detalhe, mantendo o texto do mais antigo', () => {
-            const r = calcularResumoOperacoes(dados.equipamentos, dados.abertos, dados.ocorrencias,
-                [agendado(10, new Date(2026, 10, 23, 8, 0)), agendado(11, new Date(2026, 10, 23, 9, 0))], hoje);
-            const { abertos } = textosIndicadores(r);
-            expect(abertos.numero).toBe('2');
-            expect(abertos.detalhe).toBe('Mais antigo às 08:10 · 2 agendamentos hoje');
-        });
-
-        it('singular, sem abertos e sem agendamentos hoje', () => {
+        it('sem abertos mas com agendamento hoje: só a linha "Agendados hoje"', () => {
             const um = textosIndicadores(calcularResumoOperacoes([], [], [], [agendado(10, new Date(2026, 10, 23, 8, 0))], hoje));
-            expect(um.abertos.detalhe).toBe('Nenhum empréstimo em aberto · 1 agendamento hoje');
+            expect(um.abertos.linhas).toEqual([{ rotulo: 'Agendados hoje', valor: '1' }]);
             const nenhum = textosIndicadores(calcularResumoOperacoes([], [], [], [agendado(10, new Date(2026, 10, 25, 8, 0))], hoje));
-            expect(nenhum.abertos.detalhe).toBe('Nenhum empréstimo em aberto');
+            expect(nenhum.abertos.linhas).toEqual([]);
         });
 
         it('o card lê os agendamentos do store', () => {
             dados.agendados = [agendado(10, new Date())];
             renderResumoOperacoes();
             expect(texto('abertos', '[data-resumo-numero]')).toBe('2');
-            expect(texto('abertos', '[data-resumo-detalhe]')).toBe('Mais antigo às 08:10 · 1 agendamento hoje');
-            dados.agendados = [];
+            expect(linhas('abertos')).toEqual(['Mais antigo=08:10', 'Agendados hoje=1']);
         });
     });
 
     it('textos seguem o idioma escolhido', () => {
         definirIdioma('en');
         const textos = textosIndicadores(calcularResumoOperacoes(dados.equipamentos, dados.abertos, dados.ocorrencias));
-        expect(textos.disponiveis.detalhe).toBe('6 on loan · 28% free');
-        expect(textos.estoque.detalhe).toBe('USB-C 20W out of stock · +1');
+        expect(textos.disponiveis.linhas).toEqual([{ rotulo: 'On loan now', valor: '6' }]);
+        expect(textos.estoque.unidade).toBe('models on alert');
+        expect(textos.estoque.linhas[0]).toEqual({ rotulo: 'USB-C 20W', valor: 'Out of stock', estado: 'erro' });
     });
 });

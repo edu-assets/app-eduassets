@@ -70,15 +70,27 @@ export function calcularResumoOperacoes(
     };
 }
 
+/** Uma linha "rótulo … valor" do card; `estado` colore só o valor (problema real), nunca o rótulo. */
+export interface LinhaIndicador {
+    rotulo: string;
+    valor: string;
+    estado?: 'erro' | 'alerta';
+}
+
 export interface IndicadorTexto {
     numero: string;
     unidade: string;
-    detalhe: string;
+    /** Detalhe em linhas curtas; vazio usa `vazio` (frase única, sem número). */
+    linhas: LinhaIndicador[];
+    vazio: string;
     estado: EstadoIndicador;
 }
 
 const plural = (n: number, singular: string, pluralKey: string): string => t(n === 1 ? singular : pluralKey);
 const comN = (chave: string, n: number): string => t(chave).replace('{n}', String(n));
+
+/** Estoque em alerta: até duas linhas por modelo; o resto vira uma linha "Outros em alerta". */
+const LIMITE_MODELOS = 2;
 
 function formatarHoraCurta(data: Date): string {
     return data.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
@@ -88,50 +100,56 @@ function formatarHoraCurta(data: Date): string {
 export function textosIndicadores(r: ResumoOperacoes): Record<'abertos' | 'disponiveis' | 'ocorrencias' | 'estoque', IndicadorTexto> {
     const { abertos, estoque, ocorrencias, alertas } = r;
 
-    const partesOcorrencias = [
-        ocorrencias.manutencao ? comN('inicio.resumo_n_manutencao', ocorrencias.manutencao) : '',
-        ocorrencias.quebrado ? comN(ocorrencias.quebrado === 1 ? 'inicio.resumo_n_quebrado' : 'inicio.resumo_n_quebrados', ocorrencias.quebrado) : '',
-        ocorrencias.observacao ? comN(ocorrencias.observacao === 1 ? 'inicio.resumo_n_observacao' : 'inicio.resumo_n_observacoes', ocorrencias.observacao) : ''
-    ].filter(Boolean);
+    const linhasOcorrencias: LinhaIndicador[] = [];
+    if (ocorrencias.quebrado) linhasOcorrencias.push({ rotulo: t('inicio.linha_quebrados'), valor: String(ocorrencias.quebrado), estado: 'erro' });
+    if (ocorrencias.manutencao) linhasOcorrencias.push({ rotulo: t('inicio.linha_manutencao'), valor: String(ocorrencias.manutencao), estado: 'alerta' });
+    if (ocorrencias.observacao) linhasOcorrencias.push({ rotulo: t('inicio.linha_observacoes'), valor: String(ocorrencias.observacao) });
 
-    const emAlerta = alertas.esgotados.length + alertas.baixos.length;
-    const primeiroAlerta = alertas.esgotados[0]
-        ? t('inicio.resumo_modelo_esgotado').replace('{modelo}', alertas.esgotados[0].modelo)
-        : alertas.baixos[0] ? t('inicio.resumo_modelo_baixo').replace('{modelo}', alertas.baixos[0].modelo) : '';
-    const pctLivre = estoque.total > 0 ? Math.round((estoque.disponivel / estoque.total) * 100) : 0;
+    const modelos: LinhaIndicador[] = [
+        ...alertas.esgotados.map((eq) => ({ rotulo: eq.modelo, valor: t('inicio.linha_esgotado'), estado: 'erro' as const })),
+        ...alertas.baixos.map((eq) => {
+            const n = Number(eq.quantidadeDisponivel) || 0;
+            return { rotulo: eq.modelo, valor: comN(n === 1 ? 'inicio.linha_n_disponivel' : 'inicio.linha_n_disponiveis', n), estado: 'alerta' as const };
+        })
+    ];
+    const emAlerta = modelos.length;
+    const linhasEstoque = emAlerta > LIMITE_MODELOS + 1
+        ? [...modelos.slice(0, LIMITE_MODELOS), { rotulo: t('inicio.linha_outros_alerta'), valor: String(emAlerta - LIMITE_MODELOS) }]
+        : modelos;
 
     return {
         abertos: {
             numero: String(abertos.total),
             unidade: plural(abertos.total, 'inicio.resumo_emprestimo', 'inicio.resumo_emprestimos'),
-            detalhe: [
-                abertos.total > 0 && abertos.maisAntigo
-                    ? t('inicio.resumo_mais_antigo').replace('{hora}', formatarHoraCurta(abertos.maisAntigo))
-                    : t('inicio.resumo_nenhum_aberto'),
-                abertos.agendadosHoje > 0
-                    ? comN(abertos.agendadosHoje === 1 ? 'inicio.resumo_agendamento_hoje' : 'inicio.resumo_agendamentos_hoje', abertos.agendadosHoje)
-                    : ''
-            ].filter(Boolean).join(' · '),
+            linhas: abertos.total > 0 || abertos.agendadosHoje > 0
+                ? [
+                    ...(abertos.total > 0 && abertos.maisAntigo
+                        ? [{ rotulo: t('inicio.linha_mais_antigo'), valor: formatarHoraCurta(abertos.maisAntigo) }] : []),
+                    { rotulo: t('inicio.linha_agendados_hoje'), valor: String(abertos.agendadosHoje) }
+                ]
+                : [],
+            vazio: t('inicio.resumo_nenhum_aberto'),
             estado: abertos.total > 0 ? 'neutro' : 'ok'
         },
         disponiveis: {
             numero: String(estoque.disponivel),
             unidade: t('inicio.resumo_de_total').replace('{total}', String(estoque.total)),
-            detalhe: estoque.total > 0
-                ? t('inicio.resumo_emprestados_livre').replace('{n}', String(estoque.emprestado)).replace('{pct}', String(pctLivre))
-                : t('inicio.resumo_sem_equipamentos'),
+            linhas: estoque.total > 0 ? [{ rotulo: t('inicio.linha_emprestadas'), valor: String(estoque.emprestado) }] : [],
+            vazio: t('inicio.resumo_sem_equipamentos'),
             estado: 'info'
         },
         ocorrencias: {
             numero: String(ocorrencias.abertas),
             unidade: plural(ocorrencias.abertas, 'inicio.resumo_aberta', 'inicio.resumo_abertas'),
-            detalhe: partesOcorrencias.length ? partesOcorrencias.join(' · ') : t('inicio.resumo_nenhuma_ocorrencia'),
+            linhas: linhasOcorrencias,
+            vazio: t('inicio.resumo_nenhuma_ocorrencia'),
             estado: ocorrencias.abertas > 0 ? 'alerta' : 'ok'
         },
         estoque: {
             numero: String(emAlerta),
-            unidade: t('inicio.resumo_em_alerta'),
-            detalhe: emAlerta > 1 ? `${primeiroAlerta} · +${emAlerta - 1}` : primeiroAlerta || t('inicio.resumo_tudo_certo'),
+            unidade: plural(emAlerta, 'inicio.resumo_modelo_alerta', 'inicio.resumo_modelos_alerta'),
+            linhas: linhasEstoque,
+            vazio: t('inicio.resumo_tudo_certo'),
             estado: alertas.esgotados.length ? 'erro' : alertas.baixos.length ? 'alerta' : 'ok'
         }
     };
@@ -150,32 +168,48 @@ const BADGE_ESTOQUE: Record<EstadoIndicador, string> = {
     alerta: 'icon-badge--warning', erro: 'icon-badge--error'
 };
 
+function preencherLinhas(lista: HTMLElement, texto: IndicadorTexto | null, falhou: boolean): void {
+    lista.replaceChildren();
+    const frase = (conteudo: string) => {
+        const p = document.createElement('p');
+        p.className = 'inicio-resumo-vazio';
+        p.textContent = conteudo;
+        lista.append(p);
+    };
+    if (!texto) {
+        if (falhou) frase(t('inicio.resumo_indisponivel'));
+        return;
+    }
+    if (!texto.linhas.length) {
+        frase(texto.vazio);
+        return;
+    }
+    texto.linhas.forEach((linha) => {
+        const item = document.createElement('div');
+        item.className = 'inicio-resumo-linha';
+        const dt = document.createElement('dt');
+        dt.textContent = linha.rotulo;
+        dt.title = linha.rotulo;
+        const dd = document.createElement('dd');
+        dd.textContent = linha.valor;
+        if (linha.estado) dd.dataset.estado = linha.estado;
+        item.append(dt, dd);
+        lista.append(item);
+    });
+}
+
 function preencherCard(card: HTMLElement, texto: IndicadorTexto | null, falhou: boolean): void {
     const numero = card.querySelector<HTMLElement>('[data-resumo-numero]');
     const unidade = card.querySelector<HTMLElement>('[data-resumo-unidade]');
-    const detalhe = card.querySelector<HTMLElement>('[data-resumo-detalhe]');
-    const status = card.querySelector<HTMLElement>('.inicio-resumo-status');
-    if (!numero || !unidade || !detalhe || !status) return;
+    const linhas = card.querySelector<HTMLElement>('[data-resumo-linhas]');
+    if (!numero || !unidade || !linhas) return;
 
-    if (!texto) {
-        numero.textContent = '—';
-        unidade.textContent = '';
-        detalhe.textContent = falhou ? t('inicio.resumo_indisponivel') : '';
-        detalhe.removeAttribute('title');
-        status.dataset.estado = 'neutro';
-        card.classList.toggle('is-carregando', !falhou);
-        return;
-    }
+    card.classList.toggle('is-carregando', !texto && !falhou);
+    numero.textContent = texto ? texto.numero : '—';
+    unidade.textContent = texto ? texto.unidade : '';
+    preencherLinhas(linhas, texto, falhou);
 
-    card.classList.remove('is-carregando');
-    numero.textContent = texto.numero;
-    unidade.textContent = texto.unidade;
-    detalhe.textContent = texto.detalhe;
-    // Texto longo é abreviado com reticências: o completo fica no title.
-    detalhe.title = texto.detalhe;
-    status.dataset.estado = texto.estado;
-
-    if (card.dataset.resumo === 'estoque') {
+    if (texto && card.dataset.resumo === 'estoque') {
         const badge = card.querySelector<HTMLElement>('.inicio-resumo-icone');
         if (badge) {
             Object.values(BADGE_ESTOQUE).forEach((classe) => badge.classList.remove(classe));
