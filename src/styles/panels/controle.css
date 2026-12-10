@@ -1124,13 +1124,15 @@
         display: none;
     }
 
-    #btn-novo-registro {
+    #btn-novo-registro,
+    #btn-resolver-registro {
         font-size: 0.85rem;
         padding: 6px 14px;
         min-width: auto;
     }
 
-    #btn-novo-registro .material-symbols-outlined {
+    #btn-novo-registro .material-symbols-outlined,
+    #btn-resolver-registro .material-symbols-outlined {
         margin-right: 4px;
     }
 

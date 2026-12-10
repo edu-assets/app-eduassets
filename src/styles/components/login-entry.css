@@ -617,3 +617,8 @@ html[data-theme="dark"] .login-gate-preferences .theme-toggle__sun {
         transition: none;
     }
 }
+
+/* The support address moves to its own line as a unit instead of breaking at the hyphen. */
+.login-gate-contact a {
+    white-space: nowrap;
+}
