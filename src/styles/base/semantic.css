@@ -12,6 +12,8 @@
   --line-strong: var(--slate-300);
   --brand: var(--primary-500);
   --brand-hover: var(--primary-600);
+  /* Hover fill under --on-brand text: stays dark in both themes (AA with slate-50). */
+  --brand-fill-hover: var(--primary-600);
   --brand-ink: var(--primary-600);
   --on-brand: var(--slate-50);
   --soft: color-mix(in srgb, var(--primary-500) 7%, var(--surface));
@@ -60,6 +62,7 @@
   --z-sticky: 10;
   --z-nav: 100;
   --z-menu: 200;
+  --z-drawer: 250;
   --z-consent: 300;
   --z-modal: 400;
   --z-toast: 500;

@@ -54,8 +54,9 @@ function violationsIn(text: string, rules: [RuleName, RegExp][]): { rule: RuleNa
     return found;
 }
 
-function scan(): Map<string, string[]> {
+function scan(): { byFile: Map<string, string[]>; unusedExceptions: string[] } {
     const byFile = new Map<string, string[]>();
+    const unusedExceptions: string[] = [];
     const add = (file: string, list: { rule: RuleName; line: number; text: string }[]) => {
         const allowed = { ...(EXCEPTIONS[file] ?? {}) };
         const kept = list.filter((v) => {
@@ -67,6 +68,9 @@ function scan(): Map<string, string[]> {
             return true;
         });
         if (kept.length) byFile.set(file, kept.map((v) => `${file}:${v.line} ${v.rule}: ${v.text}`));
+        for (const [rule, left] of Object.entries(allowed)) {
+            if (left) unusedExceptions.push(`${file} ${rule}: ${left} unused`);
+        }
     };
 
     for (const [path, css] of Object.entries(STYLE_SOURCES)) {
@@ -75,11 +79,11 @@ function scan(): Map<string, string[]> {
         add(file, violationsIn(stripComments(css), CSS_RULES));
     }
     add('index.html', violationsIn(indexHtml, [['inline style', /\sstyle="/]]));
-    return byFile;
+    return { byFile, unusedExceptions };
 }
 
 describe('design tokens', () => {
-    const found = scan();
+    const { byFile: found, unusedExceptions } = scan();
 
     it('uses only design-system values outside the pending files', () => {
         const outside = [...found].filter(([file]) => !PENDING.has(file)).flatMap(([, lines]) => lines);
@@ -89,6 +93,10 @@ describe('design tokens', () => {
     it('keeps the pending list honest: a clean file leaves it', () => {
         const clean = [...PENDING].filter((file) => !found.has(file));
         expect(clean).toEqual([]);
+    });
+
+    it('uses every exception, so a removed one cannot cover a new violation', () => {
+        expect(unusedExceptions).toEqual([]);
     });
 
     it('reads every stylesheet', () => {

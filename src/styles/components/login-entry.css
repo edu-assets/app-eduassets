@@ -116,7 +116,7 @@
     margin: 0 0 10px;
     color: var(--muted);
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: var(--text-xs);
     font-weight: 500;
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
@@ -291,7 +291,6 @@ html[data-theme="dark"] .login-gate-preferences .theme-toggle__sun {
     margin-bottom: 25px;
 }
 
-
 .login-gate-heading h1 {
     margin: 0 0 8px;
     color: var(--text-primary);
@@ -323,7 +322,7 @@ html[data-theme="dark"] .login-gate-preferences .theme-toggle__sun {
 .login-gate-form .form-group label {
     margin: 0;
     color: var(--text-primary);
-    font-size: 0.8rem;
+    font-size: var(--text-xs);
     font-weight: 600;
 }
 
@@ -364,8 +363,8 @@ html[data-theme="dark"] .login-gate-preferences .theme-toggle__sun {
 }
 
 .login-gate-submit:hover:not(:disabled) {
-    border-color: var(--brand-hover);
-    background: var(--brand-hover);
+    border-color: var(--brand-fill-hover);
+    background: var(--brand-fill-hover);
     transform: none;
 }
 
@@ -575,7 +574,7 @@ html[data-theme="dark"] .login-gate-preferences .theme-toggle__sun {
     }
 
     .login-gate-intro p {
-        font-size: 0.8rem;
+        font-size: var(--text-xs);
         line-height: 1.5;
     }
 
