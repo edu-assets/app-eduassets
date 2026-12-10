@@ -11,7 +11,7 @@ const CHAVES = [
     'devolucao.confirmar_retirada', 'devolucao.excluir_agendamento', 'devolucao.confirmar_retirada_titulo', 'devolucao.excluir_agendamento_titulo',
     'devolucao.detalhe_agendado_retirado', 'feedback.retirada_confirmada', 'feedback.agendamento_excluido',
     'dashboard.filtro_agendados', 'exportar.coluna_agendado_para', 'exportar.coluna_devolucao_prevista',
-    'inicio.num_retirada_hoje', 'inicio.num_retiradas_hoje', 'inicio.hoje_titulo',
+    'inicio.resumo_agendamento_hoje', 'inicio.resumo_agendamentos_hoje',
     'controle.agendamentos_afetados_um', 'controle.agendamentos_afetados_varios', 'shared.statusBadge.agendado',
     'backend.emprestimos.devolucao_prevista_obrigatoria', 'backend.emprestimos.data_retirada_alem_horizonte',
     'backend.emprestimos.devolucao_prevista_invalida', 'backend.emprestimos.nao_agendado',

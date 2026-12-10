@@ -57,6 +57,19 @@ export function attachAuthEvents(els: AuthEls, onInitialAccess: () => void = () 
         if (e.key === 'Escape') fecharDropdown();
     });
 
+    els.btnHeroLogin?.addEventListener('click', async () => {
+        if (isAutenticado()) {
+            await removerNotificacoesDoDispositivo();
+            registrarLogoutExplicito();
+            void sair().then(() => {
+                setEntryRoute('login');
+                showToast(t('feedback.sessao_encerrada'), 'success');
+            });
+            return;
+        }
+        mostrarTelaLogin(els);
+    });
+
     els.btnContinuarConvidado.addEventListener('click', () => {
         entrarComoConvidado();
         mostrarErroLogin(els, '');

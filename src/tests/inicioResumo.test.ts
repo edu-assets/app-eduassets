@@ -7,10 +7,7 @@ const dados = vi.hoisted(() => ({
     abertos: [] as LoanUI[],
     agendados: [] as LoanUI[],
     ocorrencias: [] as OcorrenciaUI[],
-    status: { equipamentos: 'pronto', emprestimos: 'pronto', ocorrencias: 'pronto' } as Record<string, string>,
-    agora: new Date(2026, 10, 18, 11, 0),
-    usuario: { nome: 'Marina Souza' } as { nome: string } | null,
-    convidado: false
+    status: { equipamentos: 'pronto', emprestimos: 'pronto', ocorrencias: 'pronto' } as Record<string, string>
 }));
 
 vi.mock('../core/state/equipamentoStore.js', () => ({ getEquipamentos: () => dados.equipamentos, subscribe: vi.fn() }));
@@ -20,61 +17,40 @@ vi.mock('../core/state/loadStatus.js', () => ({
     getLoadStatus: (chave: string) => ({ status: dados.status[chave] }),
     subscribeLoadStatus: vi.fn()
 }));
-vi.mock('../core/state/authStore.js', () => ({
-    getUsuario: () => dados.usuario,
-    isAcessoConvidadoAutorizado: () => dados.convidado,
-    subscribe: vi.fn()
-}));
-vi.mock('../core/time/serverClock.js', () => ({ agora: () => dados.agora }));
-vi.mock('../core/layout/navigation.js', () => ({ navegarPara: vi.fn() }));
 
 import { definirIdioma } from '../core/state/i18nStore.js';
-import { calcularResumoOperacoes, renderResumoOperacoes, textoSaudacao, textosNumeros } from '../features/inicio/resumo.js';
+import { calcularResumoOperacoes, renderResumoOperacoes, textosIndicadores } from '../features/inicio/resumo.js';
 
 const eq = (id: number, modelo: string, total: number, disponivel: number): Equipamento =>
     ({ id, modelo, categoriaId: 1, quantidadeTotal: total, quantidadeDisponivel: disponivel, quantidadeQuebrada: 0, createdAt: '', updatedAt: '' });
-const loan = (id: number, quando: Date, itens: Array<[number, number, string]>, responsavel = 'Rafael Lima'): LoanUI =>
-    ({ id, numero: id, aluno: 'Turma 2º B', responsavel, responsavelId: 1, status: 'aberto', data: '', dataDevolucao: null, observacao: '',
-        dataAgendada: null, dataPrevistaDevolucao: null, createdAt: quando,
-        itens: itens.map(([i, quantidade, nome]) => ({ id: i, quantidade, nome })) } as unknown as LoanUI);
+const loan = (id: number, hora: string, itens: Array<[number, number]>): LoanUI =>
+    ({ id, numero: id, aluno: 'A', responsavel: 'R', responsavelId: 1, status: 'aberto', data: '', dataDevolucao: null, observacao: '',
+        createdAt: new Date(`2026-11-18T${hora}:00`), itens: itens.map(([i, quantidade]) => ({ id: i, quantidade })) } as unknown as LoanUI);
 const oc = (id: number, tipo: string, status: 'aberto' | 'resolvidos' = 'aberto'): OcorrenciaUI =>
     ({ id, tipo, status, equipamentoId: 1 } as unknown as OcorrenciaUI);
-const agendado = (id: number, inicio: Date, fim: Date): LoanUI =>
-    ({ ...loan(id, inicio, [[3, 30, 'Tablet']]), status: 'agendado', dataAgendada: inicio.toISOString(), data: inicio.toISOString(),
-        dataPrevistaDevolucao: fim.toISOString() } as LoanUI);
 
 function montarDom(): void {
-    const numero = (chave: string) => `<div class="inicio-numero" data-numero="${chave}">
-        <dt class="inicio-numero-rotulo"></dt><dd class="inicio-numero-valor">—</dd></div>`;
-    document.body.innerHTML = `<section id="panel-inicio">
-        <p id="inicio-data"></p><h2 id="inicio-saudacao"></h2>
-        <dl class="inicio-numeros" aria-busy="true">${['abertos', 'disponiveis', 'hoje'].map(numero).join('')}</dl>
-        <div id="inicio-lista-abertos" aria-busy="true"></div>
-        <div id="inicio-lista-hoje" aria-busy="true"></div>
-        <div id="inicio-lista-atencao" aria-busy="true"></div></section>`;
+    const card = (chave: string) => `<a class="inicio-resumo-card" data-resumo="${chave}">
+        <span class="icon-badge inicio-resumo-icone"></span>
+        <span data-resumo-numero>—</span><span data-resumo-unidade></span>
+        <span class="inicio-resumo-status" data-estado="neutro"><span data-resumo-detalhe></span></span></a>`;
+    document.body.innerHTML = `<section class="inicio-resumo" aria-busy="true"><span id="inicio-resumo-atualizado" hidden></span>
+        ${['abertos', 'disponiveis', 'ocorrencias', 'estoque'].map(card).join('')}</section>`;
 }
-const valor = (chave: string) => document.querySelector(`[data-numero="${chave}"] .inicio-numero-valor`)!.textContent;
-const rotulo = (chave: string) => document.querySelector(`[data-numero="${chave}"] .inicio-numero-rotulo`)!.textContent;
-const lista = (id: string) => document.getElementById(`inicio-lista-${id}`)!;
+const card = (chave: string) => document.querySelector<HTMLElement>(`[data-resumo="${chave}"]`)!;
+const texto = (chave: string, sel: string) => card(chave).querySelector(sel)!.textContent;
 
-describe('painel do dia (Início)', () => {
+describe('resumo de operações do Início', () => {
     beforeEach(() => {
         definirIdioma('pt');
-        dados.agora = new Date(2026, 10, 18, 11, 0);
-        dados.usuario = { nome: 'Marina Souza' };
-        dados.convidado = false;
         dados.equipamentos = [eq(1, 'USB-C 20W', 10, 0), eq(2, 'Notebook', 20, 2), eq(3, 'Tablet', 10, 9)];
-        dados.abertos = [
-            loan(1, new Date(2026, 10, 18, 10, 30), [[2, 3, 'Notebook']], 'Ana Costa'),
-            loan(2, new Date(2026, 10, 18, 8, 10), [[1, 2, 'USB-C 20W'], [3, 1, 'Tablet']])
-        ];
-        dados.agendados = [];
+        dados.abertos = [loan(1, '10:30', [[2, 3]]), loan(2, '08:10', [[1, 2], [3, 1]])];
         dados.ocorrencias = [oc(1, 'manutencao'), oc(2, 'manutencao'), oc(3, 'quebrado'), oc(4, 'quebrado', 'resolvidos')];
         dados.status = { equipamentos: 'pronto', emprestimos: 'pronto', ocorrencias: 'pronto' };
         montarDom();
     });
 
-    it('calcula os números com as regras do Dashboard', () => {
+    it('calcula os indicadores com as regras do Dashboard', () => {
         const r = calcularResumoOperacoes(dados.equipamentos, dados.abertos, dados.ocorrencias);
         expect(r.abertos.total).toBe(2);
         expect(r.abertos.maisAntigo?.getHours()).toBe(8);
@@ -84,106 +60,89 @@ describe('painel do dia (Início)', () => {
         expect(r.alertas.baixos.map((e) => e.modelo)).toEqual(['Notebook']);
     });
 
-    it('conta só os agendamentos que começam hoje, sem mexer no total de abertos', () => {
-        const hoje = new Date(2026, 10, 23, 12, 0);
-        const r = calcularResumoOperacoes([], dados.abertos, [], [
-            agendado(10, new Date(2026, 10, 23, 8, 0), new Date(2026, 10, 23, 9, 0)),
-            agendado(11, new Date(2026, 10, 23, 23, 30), new Date(2026, 10, 24, 0, 30)),
-            agendado(12, new Date(2026, 10, 24, 9, 0), new Date(2026, 10, 24, 10, 0))
-        ], hoje);
-        expect(r.abertos.total).toBe(2);
-        expect(r.abertos.agendadosHoje).toBe(2);
-    });
-
-    it('saudação pelo período do dia, com o primeiro nome', () => {
-        expect(textoSaudacao(new Date(2026, 0, 1, 9), 'Marina Souza')).toBe('Bom dia, Marina');
-        expect(textoSaudacao(new Date(2026, 0, 1, 14), 'Marina')).toBe('Boa tarde, Marina');
-        expect(textoSaudacao(new Date(2026, 0, 1, 20), null)).toBe('Boa noite');
-    });
-
-    it('os três números da faixa, com singular e plural', () => {
-        const um = textosNumeros(calcularResumoOperacoes([], [dados.abertos[0]], [], []));
-        expect(um.abertos).toEqual({ valor: '1', rotulo: 'empréstimo em aberto' });
+    it('preenche os cards com textos, estados e o horário do empréstimo mais antigo', () => {
         renderResumoOperacoes();
-        expect(document.getElementById('inicio-saudacao')!.textContent).toBe('Bom dia, Marina');
-        expect(valor('abertos')).toBe('2');
-        expect(rotulo('abertos')).toBe('empréstimos em aberto');
-        expect(valor('disponiveis')).toBe('11');
-        expect(rotulo('disponiveis')).toBe('disponíveis de\u00a040');
-        expect(valor('hoje')).toBe('0');
-        expect(document.querySelector('.inicio-numeros')!.hasAttribute('aria-busy')).toBe(false);
+        expect(texto('abertos', '[data-resumo-numero]')).toBe('2');
+        expect(texto('abertos', '[data-resumo-unidade]')).toBe('empréstimos');
+        expect(texto('abertos', '[data-resumo-detalhe]')).toMatch(/^Mais antigo às 08:10$/);
+        expect(texto('disponiveis', '[data-resumo-unidade]')).toBe('de 40 unidades');
+        expect(texto('disponiveis', '[data-resumo-detalhe]')).toBe('6 emprestados · 28% livre');
+        expect(texto('ocorrencias', '[data-resumo-detalhe]')).toBe('2 em manutenção · 1 quebrado');
+        expect(card('ocorrencias').querySelector<HTMLElement>('.inicio-resumo-status')!.dataset.estado).toBe('alerta');
+        expect(texto('estoque', '[data-resumo-detalhe]')).toBe('USB-C 20W esgotado · +1');
+        expect(card('estoque').querySelector<HTMLElement>('.inicio-resumo-status')!.dataset.estado).toBe('erro');
+        expect(card('estoque').querySelector('.inicio-resumo-icone')!.classList.contains('icon-badge--error')).toBe(true);
+        expect(document.querySelector('.inicio-resumo')!.hasAttribute('aria-busy')).toBe(false);
+        expect(document.getElementById('inicio-resumo-atualizado')!.hidden).toBe(false);
     });
 
-    it('"Em aberto": o mais antigo primeiro, responsável à frente, itens e horário', () => {
-        renderResumoOperacoes();
-        const linhas = lista('abertos').querySelectorAll<HTMLElement>('.inicio-linha');
-        expect(linhas).toHaveLength(2);
-        expect(linhas[0].dataset.inicioId).toBe('2');
-        expect(linhas[0].querySelector('.inicio-linha-titulo')!.textContent).toBe('Rafael Lima');
-        expect(linhas[0].querySelector('.inicio-linha-itens')!.textContent).toBe('2x USB-C 20W · 1x Tablet');
-        expect(linhas[0].querySelector('.inicio-linha-tempo')!.textContent).toBe('08:10');
-        expect(lista('abertos').hasAttribute('aria-busy')).toBe(false);
-    });
-
-    it('empréstimo de outro dia mostra a data; mais de cinco vira um link para Devoluções', () => {
-        dados.abertos = Array.from({ length: 7 }, (_, i) => loan(i + 1, new Date(2026, 10, 10 + i, 9, 0), [[3, 1, 'Tablet']]));
-        renderResumoOperacoes();
-        expect(lista('abertos').querySelectorAll('.inicio-linha')).toHaveLength(5);
-        expect(lista('abertos').querySelector('.inicio-linha-tempo')!.textContent).toBe('desde 10/11');
-        expect(lista('abertos').querySelector('.inicio-mais')!.textContent).toBe('+2 em Devoluções');
-    });
-
-    it('convidado não vê nomes', () => {
-        dados.convidado = true;
-        renderResumoOperacoes();
-        expect(lista('abertos').textContent).not.toContain('Rafael Lima');
-        expect(lista('abertos').querySelector('.dado-restrito')).not.toBeNull();
-    });
-
-    it('"Retiradas de hoje": só as de hoje, em ordem, com a janela', () => {
-        dados.agendados = [
-            agendado(21, new Date(2026, 10, 18, 13, 30), new Date(2026, 10, 18, 15, 10)),
-            agendado(20, new Date(2026, 10, 18, 7, 0), new Date(2026, 10, 18, 9, 0)),
-            agendado(22, new Date(2026, 10, 19, 10, 0), new Date(2026, 10, 19, 11, 0))
-        ];
-        renderResumoOperacoes();
-        const tempos = [...lista('hoje').querySelectorAll('.inicio-linha-tempo')].map((e) => e.textContent);
-        expect(tempos).toEqual(['07:00–09:00', '13:30–15:10']);
-        expect(valor('hoje')).toBe('2');
-    });
-
-    it('"Precisa de atenção": esgotado, estoque baixo e ocorrências abertas, com estado', () => {
-        renderResumoOperacoes();
-        const linhas = [...lista('atencao').querySelectorAll<HTMLElement>('.inicio-linha')].map((l) => [
-            l.querySelector('.inicio-linha-titulo')!.textContent,
-            l.querySelector('.inicio-linha-estado')!.textContent,
-            l.querySelector<HTMLElement>('.inicio-linha-estado')!.dataset.estado
-        ]);
-        expect(linhas).toEqual([
-            ['USB-C 20W', 'Esgotado', 'bad'],
-            ['Notebook', '2 disponíveis', 'warn'],
-            ['Quebrados', '1', 'bad'],
-            ['Manutenção', '2', 'warn']
-        ]);
-    });
-
-    it('sem pendências: estados vazios', () => {
+    it('sem pendências: estados verdes e "Tudo certo"', () => {
         dados.equipamentos = [eq(1, 'Notebook', 10, 10)];
         dados.abertos = [];
         dados.ocorrencias = [];
         renderResumoOperacoes();
-        expect(lista('abertos').textContent).toContain('Nenhum empréstimo em aberto');
-        expect(lista('hoje').textContent).toContain('Nenhuma retirada agendada para hoje.');
-        expect(lista('atencao').textContent).toContain('Estoque e equipamentos sem pendências.');
+        expect(texto('abertos', '[data-resumo-detalhe]')).toBe('Nenhum empréstimo em aberto');
+        expect(texto('ocorrencias', '[data-resumo-unidade]')).toBe('abertas');
+        expect(texto('estoque', '[data-resumo-detalhe]')).toBe('Tudo certo');
+        expect(card('estoque').querySelector('.inicio-resumo-icone')!.classList.contains('icon-badge--success')).toBe(true);
     });
 
-    it('carga inicial: esqueleto; falha: "Indisponível no momento" sem quebrar as outras listas', () => {
+    it('carga inicial: esqueleto; falha: "Indisponível no momento" sem quebrar os outros cards', () => {
         dados.status.emprestimos = 'carregando';
         dados.status.ocorrencias = 'erro';
         renderResumoOperacoes();
-        expect(lista('abertos').querySelector('.inicio-esqueleto')).not.toBeNull();
-        expect(lista('abertos').getAttribute('aria-busy')).toBe('true');
-        expect(valor('abertos')).toBe('—');
-        expect(lista('atencao').textContent).toContain('Indisponível no momento');
+        expect(card('abertos').classList.contains('is-carregando')).toBe(true);
+        expect(texto('abertos', '[data-resumo-numero]')).toBe('—');
+        expect(texto('ocorrencias', '[data-resumo-detalhe]')).toBe('Indisponível no momento');
+        expect(card('ocorrencias').classList.contains('is-carregando')).toBe(false);
+        expect(texto('estoque', '[data-resumo-numero]')).toBe('2');
+        expect(document.querySelector('.inicio-resumo')!.getAttribute('aria-busy')).toBe('true');
+        expect(document.getElementById('inicio-resumo-atualizado')!.hidden).toBe(true);
+    });
+
+    describe('agendamentos de hoje', () => {
+        const agendado = (id: number, quando: Date): LoanUI =>
+            ({ ...loan(id, '09:00', [[1, 1]]), status: 'agendado', dataAgendada: quando.toISOString(), data: quando.toISOString() } as LoanUI);
+        const hoje = new Date(2026, 10, 23, 12, 0);
+
+        it('conta só os que começam no dia local de hoje, sem mexer no total de abertos', () => {
+            const r = calcularResumoOperacoes(dados.equipamentos, dados.abertos, dados.ocorrencias, [
+                agendado(10, new Date(2026, 10, 23, 8, 0)),
+                agendado(11, new Date(2026, 10, 23, 23, 30)),
+                agendado(12, new Date(2026, 10, 24, 9, 0))
+            ], hoje);
+            expect(r.abertos.total).toBe(2);
+            expect(r.abertos.agendadosHoje).toBe(2);
+        });
+
+        it('acrescenta "{n} agendamentos hoje" ao detalhe, mantendo o texto do mais antigo', () => {
+            const r = calcularResumoOperacoes(dados.equipamentos, dados.abertos, dados.ocorrencias,
+                [agendado(10, new Date(2026, 10, 23, 8, 0)), agendado(11, new Date(2026, 10, 23, 9, 0))], hoje);
+            const { abertos } = textosIndicadores(r);
+            expect(abertos.numero).toBe('2');
+            expect(abertos.detalhe).toBe('Mais antigo às 08:10 · 2 agendamentos hoje');
+        });
+
+        it('singular, sem abertos e sem agendamentos hoje', () => {
+            const um = textosIndicadores(calcularResumoOperacoes([], [], [], [agendado(10, new Date(2026, 10, 23, 8, 0))], hoje));
+            expect(um.abertos.detalhe).toBe('Nenhum empréstimo em aberto · 1 agendamento hoje');
+            const nenhum = textosIndicadores(calcularResumoOperacoes([], [], [], [agendado(10, new Date(2026, 10, 25, 8, 0))], hoje));
+            expect(nenhum.abertos.detalhe).toBe('Nenhum empréstimo em aberto');
+        });
+
+        it('o card lê os agendamentos do store', () => {
+            dados.agendados = [agendado(10, new Date())];
+            renderResumoOperacoes();
+            expect(texto('abertos', '[data-resumo-numero]')).toBe('2');
+            expect(texto('abertos', '[data-resumo-detalhe]')).toBe('Mais antigo às 08:10 · 1 agendamento hoje');
+            dados.agendados = [];
+        });
+    });
+
+    it('textos seguem o idioma escolhido', () => {
+        definirIdioma('en');
+        const textos = textosIndicadores(calcularResumoOperacoes(dados.equipamentos, dados.abertos, dados.ocorrencias));
+        expect(textos.disponiveis.detalhe).toBe('6 on loan · 28% free');
+        expect(textos.estoque.detalhe).toBe('USB-C 20W out of stock · +1');
     });
 });

@@ -161,60 +161,187 @@
                 <!-- PAINEL 0: Início -->
                 <section class="panel active" id="panel-inicio">
 
-                    <div class="inicio-faixa">
-                        <div class="inicio-faixa-texto">
-                            <p class="inicio-data" id="inicio-data" data-i18n-exclude></p>
-                            <h2 class="inicio-saudacao" id="inicio-saudacao" data-i18n-exclude>Olá</h2>
-                            <div class="inicio-faixa-acoes">
-                                <a href="#" class="btn btn-primary nav-link" data-panel="panel-emprestimo">
-                                    <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
-                                    <span data-i18n-key="shell.novo_emprestimo">Novo empréstimo</span>
-                                </a>
-                                <a href="#" class="btn btn-faixa nav-link" data-panel="panel-devolucao">
-                                    <span class="material-symbols-outlined" aria-hidden="true">assignment_return</span>
-                                    <span data-i18n-key="inicio.registrar_devolucao">Registrar devolução</span>
-                                </a>
+                    <div class="inicio-hero-card">
+                        <div class="inicio-hero-grid">
+                            <div class="inicio-hero-textos">
+                                <span class="inicio-tag">Bem-vindo ao</span>
+                                <img class="inicio-logo-img logo-tema-claro" src="/assets/logos/eduAssets_logo-light.svg"
+                                    alt="eduAssets" width="1806" height="256">
+                                <img class="inicio-logo-img logo-tema-escuro" src="/assets/logos/eduAssets_logo-dark.svg"
+                                    alt="" aria-hidden="true" width="1806" height="256">
+
+                                <span class="inicio-divider"></span>
+
+                                <!-- <h2 class="inicio-subtitulo">Gestão de equipamentos de forma simples!</h2> -->
+
+                                <p class="inicio-descricao">
+                                    Utilize o menu lateral para registrar empréstimos, realizar devoluções ou consultar
+                                    equipamentos.
+                                </p>
+
+                                <div class="inicio-botoes">
+                                    <a href="#" class="btn btn-primary inicio-cta nav-link"
+                                        data-i18n-key="shell.comecar" data-panel="panel-emprestimo">
+                                        <span class="material-symbols-outlined">open_in_new</span> Começar
+                                    </a>
+
+                                    <button type="button" class="btn btn-primary inicio-cta" id="btn-abrir-login-hero"
+                                        data-i18n-key="auth.login">
+                                        <span class="material-symbols-outlined">login</span> Login
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Espaço reservado para a imagem dos aparelhos (Photoshop) -->
+                            <div class="inicio-hero-img-placeholder">
+                                <span class="material-symbols-outlined">add_photo_alternate</span>
                             </div>
                         </div>
-                        <dl class="inicio-numeros" aria-busy="true" data-i18n-exclude>
-                            <div class="inicio-numero" data-numero="abertos">
-                                <dt class="inicio-numero-rotulo"></dt>
-                                <dd class="inicio-numero-valor">—</dd>
-                            </div>
-                            <div class="inicio-numero" data-numero="disponiveis">
-                                <dt class="inicio-numero-rotulo"></dt>
-                                <dd class="inicio-numero-valor">—</dd>
-                            </div>
-                            <div class="inicio-numero" data-numero="hoje">
-                                <dt class="inicio-numero-rotulo"></dt>
-                                <dd class="inicio-numero-valor">—</dd>
-                            </div>
-                        </dl>
                     </div>
 
-                    <div class="inicio-grade">
-                        <section class="inicio-bloco inicio-bloco--abertos" aria-labelledby="inicio-abertos-titulo">
-                            <header class="inicio-bloco-topo">
-                                <h3 class="inicio-bloco-titulo" id="inicio-abertos-titulo" data-i18n-key="inicio.resumo_em_aberto">Em aberto</h3>
-                                <a href="#" class="inicio-bloco-link nav-link" data-panel="panel-devolucao" data-i18n-key="inicio.ver_todos">Ver todos</a>
-                            </header>
-                            <div class="inicio-lista" id="inicio-lista-abertos" aria-busy="true" data-i18n-exclude></div>
-                        </section>
+                    <section class="inicio-resumo" aria-labelledby="inicio-resumo-titulo" aria-busy="true">
+                        <div class="inicio-resumo-header">
+                            <h3 class="inicio-resumo-titulo" id="inicio-resumo-titulo" data-i18n-key="inicio.resumo_titulo">Operações agora</h3>
+                            <span class="inicio-resumo-atualizado" id="inicio-resumo-atualizado" data-i18n-exclude hidden></span>
+                        </div>
+                        <div class="inicio-resumo-grid">
+                            <a href="#" class="inicio-resumo-card nav-link" data-panel="panel-devolucao" data-resumo="abertos">
+                                <span class="inicio-resumo-topo">
+                                    <span class="inicio-resumo-rotulo" data-i18n-key="inicio.resumo_em_aberto">Em aberto</span>
+                                    <span class="icon-badge icon-badge--md icon-badge--success inicio-resumo-icone">
+                                        <span class="material-symbols-outlined">assignment_return</span>
+                                    </span>
+                                </span>
+                                <span class="inicio-resumo-valor" data-i18n-exclude>
+                                    <span class="inicio-resumo-numero" data-resumo-numero>—</span>
+                                    <span class="inicio-resumo-unidade" data-resumo-unidade></span>
+                                </span>
+                                <span class="inicio-resumo-status" data-estado="neutro">
+                                    <span class="inicio-resumo-ponto" aria-hidden="true"></span>
+                                    <span class="inicio-resumo-detalhe" data-resumo-detalhe data-i18n-exclude></span>
+                                    <span class="material-symbols-outlined inicio-resumo-chevron">chevron_right</span>
+                                </span>
+                            </a>
+                            <a href="#" class="inicio-resumo-card nav-link" data-panel="panel-dashboard" data-resumo="disponiveis">
+                                <span class="inicio-resumo-topo">
+                                    <span class="inicio-resumo-rotulo" data-i18n-key="inicio.resumo_disponiveis">Disponíveis</span>
+                                    <span class="icon-badge icon-badge--md icon-badge--primary inicio-resumo-icone">
+                                        <span class="material-symbols-outlined">inventory_2</span>
+                                    </span>
+                                </span>
+                                <span class="inicio-resumo-valor" data-i18n-exclude>
+                                    <span class="inicio-resumo-numero" data-resumo-numero>—</span>
+                                    <span class="inicio-resumo-unidade" data-resumo-unidade></span>
+                                </span>
+                                <span class="inicio-resumo-status" data-estado="neutro">
+                                    <span class="inicio-resumo-ponto" aria-hidden="true"></span>
+                                    <span class="inicio-resumo-detalhe" data-resumo-detalhe data-i18n-exclude></span>
+                                    <span class="material-symbols-outlined inicio-resumo-chevron">chevron_right</span>
+                                </span>
+                            </a>
+                            <a href="#" class="inicio-resumo-card nav-link" data-panel="panel-controle" data-resumo="ocorrencias">
+                                <span class="inicio-resumo-topo">
+                                    <span class="inicio-resumo-rotulo" data-i18n-key="inicio.resumo_ocorrencias">Ocorrências</span>
+                                    <span class="icon-badge icon-badge--md icon-badge--warning inicio-resumo-icone">
+                                        <span class="material-symbols-outlined">build</span>
+                                    </span>
+                                </span>
+                                <span class="inicio-resumo-valor" data-i18n-exclude>
+                                    <span class="inicio-resumo-numero" data-resumo-numero>—</span>
+                                    <span class="inicio-resumo-unidade" data-resumo-unidade></span>
+                                </span>
+                                <span class="inicio-resumo-status" data-estado="neutro">
+                                    <span class="inicio-resumo-ponto" aria-hidden="true"></span>
+                                    <span class="inicio-resumo-detalhe" data-resumo-detalhe data-i18n-exclude></span>
+                                    <span class="material-symbols-outlined inicio-resumo-chevron">chevron_right</span>
+                                </span>
+                            </a>
+                            <a href="#" class="inicio-resumo-card nav-link" data-panel="panel-dashboard" data-resumo="estoque">
+                                <span class="inicio-resumo-topo">
+                                    <span class="inicio-resumo-rotulo" data-i18n-key="inicio.resumo_estoque">Estoque</span>
+                                    <span class="icon-badge icon-badge--md icon-badge--neutral inicio-resumo-icone">
+                                        <span class="material-symbols-outlined">warning</span>
+                                    </span>
+                                </span>
+                                <span class="inicio-resumo-valor" data-i18n-exclude>
+                                    <span class="inicio-resumo-numero" data-resumo-numero>—</span>
+                                    <span class="inicio-resumo-unidade" data-resumo-unidade></span>
+                                </span>
+                                <span class="inicio-resumo-status" data-estado="neutro">
+                                    <span class="inicio-resumo-ponto" aria-hidden="true"></span>
+                                    <span class="inicio-resumo-detalhe" data-resumo-detalhe data-i18n-exclude></span>
+                                    <span class="material-symbols-outlined inicio-resumo-chevron">chevron_right</span>
+                                </span>
+                            </a>
+                        </div>
+                    </section>
 
-                        <div class="inicio-coluna">
-                            <section class="inicio-bloco" aria-labelledby="inicio-hoje-titulo">
-                                <header class="inicio-bloco-topo">
-                                    <h3 class="inicio-bloco-titulo" id="inicio-hoje-titulo" data-i18n-key="inicio.hoje_titulo">Retiradas de hoje</h3>
-                                </header>
-                                <div class="inicio-lista" id="inicio-lista-hoje" aria-busy="true" data-i18n-exclude></div>
-                            </section>
+                    <div class="inicio-acoes">
+                        <h3 class="inicio-acoes-titulo">Ações rápidas</h3>
 
-                            <section class="inicio-bloco" aria-labelledby="inicio-atencao-titulo">
-                                <header class="inicio-bloco-topo">
-                                    <h3 class="inicio-bloco-titulo" id="inicio-atencao-titulo" data-i18n-key="inicio.atencao_titulo">Precisa de atenção</h3>
-                                </header>
-                                <div class="inicio-lista" id="inicio-lista-atencao" aria-busy="true" data-i18n-exclude></div>
-                            </section>
+                        <div class="inicio-acoes-grid">
+                            <a href="#" class="inicio-acao-card nav-link" data-panel="panel-emprestimo">
+                                <span class="inicio-acao-icon inicio-acao-icon-primary">
+                                    <span class="material-symbols-outlined">open_in_new</span>
+                                </span>
+                                <div class="inicio-acao-texto">
+                                    <span class="inicio-acao-titulo"><span class="inicio-rotulo-longo">Novo empréstimo</span><span class="inicio-rotulo-curto" data-i18n-key="inicio.acao_emprestimo_curto">Empréstimo</span></span>
+                                    <span class="inicio-acao-desc">Registrar um novo empréstimo de equipamento</span>
+                                </div>
+                                <span class="material-symbols-outlined inicio-acao-chevron">chevron_right</span>
+                            </a>
+
+                            <a href="#" class="inicio-acao-card nav-link" data-panel="panel-devolucao">
+                                <span class="inicio-acao-icon inicio-acao-icon-success">
+                                    <span class="material-symbols-outlined">assignment_return</span>
+                                </span>
+                                <div class="inicio-acao-texto">
+                                    <span class="inicio-acao-titulo">Devoluções</span>
+                                    <span class="inicio-acao-desc">Ver empréstimos em aberto e registrar
+                                        devoluções</span>
+                                </div>
+                                <span class="material-symbols-outlined inicio-acao-chevron">chevron_right</span>
+                            </a>
+
+                            <a href="#" class="inicio-acao-card nav-link" data-panel="panel-dashboard">
+                                <span class="inicio-acao-icon inicio-acao-icon-secondary">
+                                    <span class="material-symbols-outlined">dashboard</span>
+                                </span>
+                                <div class="inicio-acao-texto">
+                                    <span class="inicio-acao-titulo">Dashboard</span>
+                                    <span class="inicio-acao-desc">Ver estatísticas e registros do sistema</span>
+                                </div>
+                                <span class="material-symbols-outlined inicio-acao-chevron">chevron_right</span>
+                            </a>
+
+                            <a href="#" class="inicio-acao-card nav-link" data-panel="panel-controle">
+                                <span class="inicio-acao-icon inicio-acao-icon-warning">
+                                    <span class="material-symbols-outlined">inventory</span>
+                                </span>
+                                <div class="inicio-acao-texto">
+                                    <span class="inicio-acao-titulo">Controle</span>
+                                    <span class="inicio-acao-desc">Gerenciar ocorrências e manutenções</span>
+                                </div>
+                                <span class="material-symbols-outlined inicio-acao-chevron">chevron_right</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="inicio-dica-bar">
+                        <div class="inicio-dica-info">
+                            <span class="icon-badge icon-badge--sm icon-badge--info">
+                                <span class="material-symbols-outlined">info</span>
+                            </span>
+                            <div>
+                                <strong>Dica sobre uso</strong>
+                                <p>Consulte a documentação e o manual do usuário para obter mais informações sobre como
+                                    utilizar o sistema.</p>
+                            </div>
+                        </div>
+                        <div class="inicio-info-buttons">
+                            <a href="#" class="btn btn-neutral btn-sm nav-link" data-panel="panel-sobre">
+                                Ver documentação <span class="material-symbols-outlined">docs</span>
+                            </a>
                         </div>
                     </div>
 

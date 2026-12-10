@@ -18,6 +18,7 @@ export async function initAuth(): Promise<void> {
     });
     const els: AuthEls = {
         sidebarFooter,
+        btnHeroLogin: document.getElementById('btn-abrir-login-hero'),
         form: document.getElementById('login-form') as HTMLFormElement,
         emailInput: document.getElementById('login-email') as HTMLInputElement,
         senhaInput: document.getElementById('login-senha') as HTMLInputElement,
