@@ -1,6 +1,7 @@
 /* base */
 @import "base/reset.css";
 @import "base/variables.css";
+@import "base/semantic.css";
 @import "base/fonts.css";
 
 /* components */

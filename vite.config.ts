@@ -49,5 +49,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['src/tests/**/*.test.ts'],
+    // Real stylesheet text for src/tests/designTokens.test.ts (Vitest blanks CSS by default).
+    css: { include: [/src\/styles\/.+\.css/] },
   },
 });

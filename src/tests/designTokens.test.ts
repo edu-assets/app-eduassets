@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import indexHtml from '../../index.html?raw';
+
+/**
+ * Design-system guard (see the local DESIGN.md): colors come only from the palette and roles,
+ * layers only from the --z-* names, and no pill radius. The palette files are the only ones allowed raw values.
+ * PENDING lists the files not yet moved to the roles; it may only shrink, and it must be empty when the
+ * redesign is done. EXCEPTIONS are owner-approved, counted per file.
+ */
+const STYLE_SOURCES = import.meta.glob<string>('../styles/**/*.css', { query: '?raw', import: 'default', eager: true });
+
+const PALETTE_FILES = new Set(['base/variables.css', 'base/semantic.css']);
+
+const PENDING = new Set<string>([
+    'components/auth.css',
+    'components/consent.css',
+    'components/login-entry.css',
+    'components/modal.css',
+    'components/terms.css',
+    'components/toast.css',
+    'panels/cadastros.css',
+    'panels/config.css',
+    'panels/controle.css',
+    'panels/documentationStyles.css',
+    'panels/inicio.css',
+    'panels/sobre.css',
+    'index.html',
+]);
+
+const EXCEPTIONS: Record<string, Partial<Record<RuleName, number>>> = {
+    // 2026-12-09: outlined "back to the site" link next to the logo on the login brand panel.
+    'components/login-entry.css': { pill: 1 },
+};
+
+type RuleName = 'raw color' | 'numeric z-index' | 'pill' | 'inline style';
+
+const CSS_RULES: [RuleName, RegExp][] = [
+    ['raw color', /#[0-9a-fA-F]{3,8}\b(?![\w-])|\b(?:rgba?|hsla?|oklch)\(/],
+    ['numeric z-index', /z-index:\s*-?\d/],
+    ['pill', /border-radius:\s*(?:999|9999|50)px/],
+];
+
+function stripComments(css: string): string {
+    return css.replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+}
+
+function violationsIn(text: string, rules: [RuleName, RegExp][]): { rule: RuleName; line: number; text: string }[] {
+    const found: { rule: RuleName; line: number; text: string }[] = [];
+    text.split('\n').forEach((line, i) => {
+        for (const [rule, pattern] of rules) {
+            if (pattern.test(line)) found.push({ rule, line: i + 1, text: line.trim() });
+        }
+    });
+    return found;
+}
+
+function scan(): Map<string, string[]> {
+    const byFile = new Map<string, string[]>();
+    const add = (file: string, list: { rule: RuleName; line: number; text: string }[]) => {
+        const allowed = { ...(EXCEPTIONS[file] ?? {}) };
+        const kept = list.filter((v) => {
+            const left = allowed[v.rule] ?? 0;
+            if (left > 0) {
+                allowed[v.rule] = left - 1;
+                return false;
+            }
+            return true;
+        });
+        if (kept.length) byFile.set(file, kept.map((v) => `${file}:${v.line} ${v.rule}: ${v.text}`));
+    };
+
+    for (const [path, css] of Object.entries(STYLE_SOURCES)) {
+        const file = path.replace('../styles/', '');
+        if (PALETTE_FILES.has(file)) continue;
+        add(file, violationsIn(stripComments(css), CSS_RULES));
+    }
+    add('index.html', violationsIn(indexHtml, [['inline style', /\sstyle="/]]));
+    return byFile;
+}
+
+describe('design tokens', () => {
+    const found = scan();
+
+    it('uses only design-system values outside the pending files', () => {
+        const outside = [...found].filter(([file]) => !PENDING.has(file)).flatMap(([, lines]) => lines);
+        expect(outside).toEqual([]);
+    });
+
+    it('keeps the pending list honest: a clean file leaves it', () => {
+        const clean = [...PENDING].filter((file) => !found.has(file));
+        expect(clean).toEqual([]);
+    });
+
+    it('reads every stylesheet', () => {
+        expect(Object.keys(STYLE_SOURCES).length).toBeGreaterThan(30);
+    });
+
+    it('rules catch known bad samples', () => {
+        const rule = (name: RuleName): RegExp => CSS_RULES.find(([n]) => n === name)![1];
+        expect(rule('raw color').test('color: #1f2d3d;')).toBe(true);
+        expect(rule('raw color').test('background: rgba(0, 0, 0, 0.5);')).toBe(true);
+        expect(rule('raw color').test('color: var(--ink);')).toBe(false);
+        expect(rule('numeric z-index').test('z-index: 99999;')).toBe(true);
+        expect(rule('numeric z-index').test('z-index: var(--z-modal);')).toBe(false);
+        expect(rule('pill').test('border-radius: 999px;')).toBe(true);
+        expect(rule('pill').test('border-radius: var(--radius-sm);')).toBe(false);
+    });
+});

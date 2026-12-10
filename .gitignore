@@ -157,3 +157,9 @@ vite.config.ts.timestamp-*
 
 # Database backup artifacts (keep backups outside Git)
 backups/
+# AI-assisted design working files: kept locally, never tracked
+DESIGN.md
+PRODUCT.md
+.impeccable/
+.omc/
+docs/design/
