@@ -22,19 +22,20 @@
 .dashboard-resumo-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    gap: 20px;
+    gap: 16px;
     min-width: 0;
 }
 
+/* Flat summary: the icon carries the state color (no tinted tile), the figure is a mono reading. */
 .dashboard-resumo-card {
+    --state: var(--state-neutral);
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 10px;
-    background-color: var(--surface-white);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    box-shadow: var(--shadow-sm);
-    padding: 16px 14px;
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 16px;
     min-width: 0;
     box-sizing: border-box;
     overflow: hidden;
@@ -42,12 +43,8 @@
 
 .dashboard-resumo-icon {
     flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    border-radius: 9px;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    color: var(--state);
 }
 
 .dashboard-resumo-icon .material-symbols-outlined {
@@ -56,59 +53,42 @@
     height: 22px;
 }
 
-.dashboard-resumo-card-info .dashboard-resumo-icon {
-    background-color: var(--info-bg);
-    color: var(--info-color);
-}
-
-.dashboard-resumo-card-success .dashboard-resumo-icon {
-    background-color: var(--success-bg);
-    color: var(--success-color);
-}
-
-.dashboard-resumo-card-warning .dashboard-resumo-icon {
-    background-color: var(--warning-bg);
-    color: var(--warning-color);
-}
-
-.dashboard-resumo-card-error .dashboard-resumo-icon {
-    background-color: var(--error-bg);
-    color: var(--error-color);
-}
-
-.dashboard-resumo-card-secondary .dashboard-resumo-icon {
-    background-color: var(--secondary-bg);
-    color: var(--secondary-color);
-}
+/* Meaning, not habit: total is not a state; loans in progress are the normal (blue) state. */
+.dashboard-resumo-card-success { --state: var(--state-ok); }
+.dashboard-resumo-card-warning { --state: var(--state-info); }
+.dashboard-resumo-card-secondary { --state: var(--state-warn); }
+.dashboard-resumo-card-error { --state: var(--state-bad); }
 
 .dashboard-resumo-texto {
     display: flex;
     flex-direction: column;
+    gap: 6px;
     min-width: 0;
 }
 
 .dashboard-resumo-titulo {
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--muted);
     overflow-wrap: break-word;
 }
 
 .dashboard-resumo-numero {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    font-family: var(--font-heading);
-    line-height: 1.3;
+    font-family: var(--font-mono);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: var(--ink);
 }
 
 /* ===== Tabela de estoque / histórico: ocupa 100% da largura ===== */
 .dashboard-main {
     width: 100%;
-    background-color: var(--surface-white);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    box-shadow: var(--shadow-sm);
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
     padding: 24px;
     min-width: 0;
     box-sizing: border-box;
@@ -144,16 +124,24 @@
     align-items: center;
     gap: 6px;
     padding: 10px 16px;
-    font-size: 0.95rem;
+    font-size: 0.9375rem;
     font-weight: 600;
-    color: var(--text-secondary);
+    color: var(--muted);
     cursor: pointer;
     white-space: nowrap;
     border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color var(--dur-ui) var(--ease-soft), border-color var(--dur-ui) var(--ease-soft);
 }
 
 .dashboard-tab-link:hover {
-    color: var(--text-primary);
+    color: var(--ink);
+}
+
+.dashboard-tab-link:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+    border-radius: var(--radius-sm);
 }
 
 .dashboard-tab-link .material-symbols-outlined {
@@ -228,8 +216,8 @@
     cursor: pointer;
     border-radius: 6px;
     position: relative;
-    z-index: 0;
-    transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    z-index: var(--z-base);
+    transition: background-color var(--dur-ui) var(--ease-soft), border-color var(--dur-ui) var(--ease-soft), box-shadow var(--dur-ui) var(--ease-soft);
 }
 
 .estoque-row [data-col="categoria"] {
@@ -268,7 +256,7 @@
 .estoque-row:hover {
     background-color: var(--hover-light);
     border-bottom-color: transparent;
-    z-index: 1;
+    z-index: var(--z-raised);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-color) 52%, var(--border-color));
 }
 
@@ -610,10 +598,10 @@
     display: none;
     position: fixed;
     inset: 0;
-    background-color: rgba(5, 11, 28, 0.35);
-    z-index: 490;
+    background-color: color-mix(in srgb, var(--slate-950) 35%, transparent);
+    z-index: var(--z-modal);
     opacity: 0;
-    transition: opacity 0.25s ease;
+    transition: opacity var(--dur-ui) var(--ease-soft);
 }
 
 .dashboard-detalhe-backdrop.active {
@@ -629,14 +617,14 @@
     height: 100dvh;
     width: 100%;
     max-width: 400px;
-    background-color: var(--surface-white);
+    background-color: var(--surface);
     box-shadow: var(--shadow-lg);
-    z-index: 500;
+    z-index: calc(var(--z-modal) + 1);
     overflow-y: auto;
     padding: 24px;
     box-sizing: border-box;
     transform: translateX(100%);
-    transition: transform 0.3s ease;
+    transition: transform 250ms var(--ease-soft);
 }
 
 .dashboard-detalhe-drawer.open {
@@ -889,12 +877,10 @@
         flex-direction: column;
         align-items: stretch;
         padding: 16px;
-        background-color: var(--surface-white);
-        border: 1.5px solid color-mix(in srgb, var(--primary-color) 30%, var(--border-color));
-        border-left: 4px solid var(--primary-color);
-        border-radius: 8px;
+        background-color: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
         margin-bottom: 10px;
-        box-shadow: 0 2px 6px color-mix(in srgb, var(--primary-color) 10%, transparent);
     }
 
     .estoque-row [data-col="categoria"] {
@@ -963,12 +949,10 @@
         row-gap: 6px;
         min-height: 0;
         padding: 12px 14px;
-        background-color: var(--surface-white);
-        border: 1.5px solid color-mix(in srgb, var(--primary-color) 30%, var(--border-color));
-        border-left: 4px solid var(--primary-color);
-        border-radius: 8px;
+        background-color: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
         margin-bottom: 10px;
-        box-shadow: 0 2px 6px color-mix(in srgb, var(--primary-color) 10%, transparent);
         min-width: 0;
     }
 
@@ -1269,10 +1253,12 @@
 }
 
 .historico-filtro-rotulo {
-    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
     text-transform: uppercase;
-    font-weight: 600;
-    color: var(--text-muted);
+    letter-spacing: var(--tracking-label);
+    font-weight: 500;
+    color: var(--muted);
     margin-right: 2px;
     white-space: nowrap;
 }
@@ -1280,10 +1266,10 @@
 .historico-filtro-chip {
     border: 1px solid var(--border-color);
     background: transparent;
-    color: var(--text-primary);
-    border-radius: 999px;
+    color: var(--ink);
+    border-radius: var(--radius-md);
     padding: 4px 12px;
-    font-size: 0.8rem;
+    font-size: var(--text-xs);
     cursor: pointer;
     font-family: inherit;
     white-space: nowrap;
