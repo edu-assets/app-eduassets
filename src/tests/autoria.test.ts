@@ -28,7 +28,7 @@ const O = (o: object) => ({ ...baseOc, ...o }) as any;
 describe('chaves i18n de autoria', () => {
     it('existem em pt e en', () => {
         const chaves = Object.keys(pt).filter((k) => k.startsWith('autoria.'));
-        expect(chaves).toHaveLength(7);
+        expect(chaves).toHaveLength(8);
         chaves.forEach((k) => expect((en as Record<string, string>)[k]).toBeTruthy());
     });
 });

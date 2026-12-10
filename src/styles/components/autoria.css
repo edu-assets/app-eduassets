@@ -11,3 +11,11 @@
 .autoria-detalhe { margin-top: 8px; }
 .autoria-rotulo { font-weight: 600; }
 .autoria-data { opacity: 0.85; }
+/* One summary line in a table cell: never wraps; the full record is in the title. */
+.autoria-bloco--linha {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.autoria-bloco--linha .autoria-rotulo { font-weight: 400; }

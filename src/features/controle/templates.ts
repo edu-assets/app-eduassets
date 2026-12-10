@@ -1,8 +1,9 @@
 import { attr, html, raw } from '../../core/utils/html.js';
 import { renderEmptyState } from '../../shared/components/emptyState.js';
 import { caminhoIlustracao } from '../../shared/components/kitVisual.js';
-import { t, formatarDataHora, formatarDataHoraCurta } from '../../core/state/i18nStore.js';
-import { renderAutoriaOcorrencia, envolverAutoria } from '../../shared/components/autoria.js';
+import { t, formatarDataHoraCurta } from '../../core/state/i18nStore.js';
+import { renderAutoriaBloco } from '../../shared/components/autoria.js';
+import type { CampoAutor } from '../../core/utils/autoria.js';
 import type { OcorrenciaUI } from '../../types/index.js';
 
 interface ProblemaInfo {
@@ -51,12 +52,26 @@ export function renderControleMenuAcoes(tipo: string): string {
     `;
 }
 
+/** One authorship line under the date (who resolved it, or who created it); every line stays in the tooltip. */
+function renderAutoriaResumo(dados: OcorrenciaUI, ehResolvido: boolean): string {
+    // The column header already says what the date is ("Resolvido em", "Registrado em"): the line only says who.
+    const linha = renderAutoriaBloco(dados, [{ campo: ehResolvido ? 'resolvidoPor' : 'criadoPor', chave: 'autoria.por' }]);
+    if (!linha) return '';
+    const campos: [Exclude<CampoAutor, 'devolvidoPor'>, string][] = [['criadoPor', 'autoria.criada_por'], ['atualizadoPor', 'autoria.editado_por']];
+    if (ehResolvido) campos.push(['resolvidoPor', 'autoria.resolvida_por']);
+    const titulo = campos
+        .filter(([campo]) => dados[campo]?.nome)
+        .map(([campo, chave]) => `${t(chave)} ${dados[campo]!.nome}`)
+        .join('\n');
+    return html`<div class="autoria-bloco autoria-bloco--linha" title="${titulo}">${raw(linha)}</div>`;
+}
+
 export function renderControleLinha(tipo: string, dados: OcorrenciaUI): string {
     const problemaInfo = PROBLEMA_ICONS[dados.problema] || PROBLEMA_ICONS.outro;
     const iconeLinha = ICONE_POR_TIPO[tipo] || 'chat_bubble';
     const ehResolvido = tipo === 'resolvidos';
     const dataReferencia = ehResolvido ? (dados.resolvidoEm || dados.registradoEm) : dados.registradoEm;
-    const dataTexto = formatarDataHora(dataReferencia);
+    const dataTexto = formatarDataHoraCurta(dataReferencia);
     const numeroCelula = dados.numero
         ? html`<span class="registros-numero" data-col="numero">${dados.numero}</span>`
         : html`<span class="registros-numero registros-numero--vazio" data-col="numero" aria-label="${t('controle.sem_numero')}">—</span>`;
@@ -80,7 +95,7 @@ export function renderControleLinha(tipo: string, dados: OcorrenciaUI): string {
         ${raw(numeroCelula)}
         <span class="controle-problema-badge"><span class="material-symbols-outlined">${problemaInfo.icon}</span>${t(problemaInfo.label)}</span>
         <span data-col="descricao">${dados.descricao}</span>
-        <span class="registros-data" data-col="registrado-em"><time class="registros-data-valor" datetime="${dataReferencia}">${formatarDataHoraCurta(dataReferencia)}</time>${raw(envolverAutoria(renderAutoriaOcorrencia(dados)))}</span>
+        <span class="registros-data" data-col="registrado-em"><time class="registros-data-valor" datetime="${dataReferencia}">${formatarDataHoraCurta(dataReferencia)}</time>${raw(renderAutoriaResumo(dados, ehResolvido))}</span>
         ${raw(colunaMedidas)}
         ${raw(renderControleMenuAcoes(tipo))}
         </div>
