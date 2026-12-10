@@ -27,12 +27,12 @@ type ChavePreferencia = keyof PushPreferencias;
 
 const SWITCHES_PUSH: ChavePreferencia[] = ['emprestimo', 'devolucao', 'ocorrencia'];
 
-function definirSwitch(elemento: HTMLButtonElement, ativo: boolean, habilitado: boolean): void {
+function definirSwitch(elemento: HTMLButtonElement, ativo: boolean, habilitado: boolean, chaveRotulo?: string): void {
     elemento.classList.toggle('active', ativo);
     elemento.setAttribute('aria-checked', String(ativo));
     elemento.disabled = !habilitado;
     const rotulo = elemento.querySelector<HTMLElement>('.config-switch-label');
-    if (rotulo) rotulo.textContent = t(ativo ? 'notif.ligado' : 'notif.desligado');
+    if (rotulo) rotulo.textContent = t(chaveRotulo ?? (ativo ? 'notif.ligado' : 'notif.desligado'));
 }
 
 function definirRotuloBotao(botao: HTMLButtonElement, texto: string): void {
@@ -105,7 +105,10 @@ export function initNotificacoesConfig(): void {
         btnAtivar!.classList.toggle('btn-primary', !ativo);
         btnAtivar!.classList.toggle('btn-neutral', ativo);
 
-        switchesPush.forEach(({ chave, elemento }) => definirSwitch(elemento, preferencias[chave], ativo && !ocupado));
+        // A switch only reads "on" while push is active here; a blocked browser says so instead of a stale "On".
+        const rotuloInativo = estado.suporte === 'bloqueado' ? 'notif.switch_bloqueado' : undefined;
+        switchesPush.forEach(({ chave, elemento }) =>
+            definirSwitch(elemento, ativo && preferencias[chave], ativo && !ocupado, ativo ? undefined : rotuloInativo));
         btnTeste!.disabled = !(ativo && servidorDisponivel) || ocupado;
         definirSwitch(switchSom!, isSomAtivo(), true);
     }
