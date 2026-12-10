@@ -209,7 +209,7 @@ export function renderDashboardHistoricoDetalheBody(loan: LoanUI): string {
             <span class="icon-badge icon-badge--sm icon-badge--primary">
                 <span class="material-symbols-outlined">${getEquipamentoIcon(item.id)}</span>
             </span>
-            <span class="detalhe-item-nome">${item.quantidade}x ${item.nome}</span>
+            <span class="detalhe-item-nome"><span class="detalhe-item-qtd-num">${item.quantidade}x</span> ${item.nome}</span>
         </li>
     `).join('');
 
@@ -222,22 +222,22 @@ export function renderDashboardHistoricoDetalheBody(loan: LoanUI): string {
 
     return html`
         <div class="devolucao-detalhe-pessoa">
-            <span class="devolucao-papel-icon devolucao-papel-icon-sm">
-                <span class="material-symbols-outlined">badge</span>
-            </span>
-            <div class="devolucao-detalhe-pessoa-info">
-                <div class="devolucao-detalhe-pessoa-linha">
-                        <span class="info-resp">${raw(renderPessoaProtegida(loan.responsavel))}</span>
-                    <svg class="seta-svg" viewBox="0 0 40 12" xmlns="http://www.w3.org/2000/svg">
-                        <line x1="0" y1="6" x2="32" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                        <polyline points="26,1 36,6 26,11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                    <span class="info-value">${raw(renderPessoaProtegida(loan.aluno))}</span>
+            <div class="devolucao-detalhe-resp">
+                <span class="devolucao-papel-icon devolucao-papel-icon-sm">
+                    <span class="material-symbols-outlined">badge</span>
+                </span>
+                <div class="devolucao-detalhe-pessoa-info">
+                    <span class="devolucao-detalhe-rotulo">${t('devolucao.responsavel')}</span>
+                    <span class="info-resp">${raw(renderPessoaProtegida(loan.responsavel))}</span>
                 </div>
-                <span class="devolucao-detalhe-pessoa-data">${textoRetiradaDetalhe(loan)}</span>
-                ${raw(linhaPrevista)}
-                <span class="devolucao-detalhe-pessoa-data">${t('shell.devolucao')}: ${formatarDataHora(loan.dataDevolucao) || '—'}</span>
             </div>
+            <div class="devolucao-detalhe-solicitante">
+                <span class="devolucao-detalhe-rotulo">${t('shell.solicitante')}</span>
+                <span class="info-value">${raw(renderPessoaProtegida(loan.aluno))}</span>
+            </div>
+            <span class="devolucao-detalhe-pessoa-data">${textoRetiradaDetalhe(loan)}</span>
+            ${raw(linhaPrevista)}
+            <span class="devolucao-detalhe-pessoa-data">${t('shell.devolucao')}: ${formatarDataHora(loan.dataDevolucao) || '—'}</span>
         </div>
 
         <div class="devolucao-detalhe-secao">

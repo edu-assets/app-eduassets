@@ -212,8 +212,8 @@ export function renderDetalheItensView(itens: LoanItemUI[], comStatus = true): s
             <span class="icon-badge icon-badge--sm icon-badge--primary">
                 <span class="material-symbols-outlined">${getEquipamentoIcon(item.id)}</span>
             </span>
-            <span class="detalhe-item-nome" title="${item.quantidade}x ${item.nome}">${item.quantidade}x ${item.nome}</span>
-            ${raw(comStatus ? html`<span class="detalhe-item-status">${t('devolucao.pendente')}</span>` : '')}
+            <span class="detalhe-item-nome" title="${item.quantidade}x ${item.nome}"><span class="detalhe-item-qtd-num">${item.quantidade}x</span> ${item.nome}</span>
+            ${raw(comStatus ? html`<span class="detalhe-item-status status-badge status-badge--aberto">${t('devolucao.pendente')}</span>` : '')}
         </li>
     `).join('');
 }
