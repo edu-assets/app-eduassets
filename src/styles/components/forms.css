@@ -125,8 +125,7 @@
 }
 
 .input-auto {
-    color: var(--text-secondary);
-    font-style: italic;
+    color: var(--ink);
 }
 
 .form-hint {
@@ -136,10 +135,9 @@
     display: block;
 }
 
-/* Auto-filled value (date and time follow the clock): muted and italic until edited. Same border as every field. */
+/* Auto-filled value (date and time follow the clock): a real value in ink, not a placeholder; the pointer says it opens a picker. */
 .form-group input.input-auto {
-    color: var(--muted);
-    font-style: italic;
+    color: var(--ink);
     cursor: pointer;
 }
 

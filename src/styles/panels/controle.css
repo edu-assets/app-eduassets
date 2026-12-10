@@ -281,7 +281,6 @@
 
 .controle-busca-wrap input::placeholder {
     color: var(--text-muted);
-    font-style: italic;
 }
 
 .controle-busca-wrap input:disabled,

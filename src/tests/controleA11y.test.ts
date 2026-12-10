@@ -26,7 +26,11 @@ vi.mock('../core/ui/index.js', () => ({
 }));
 
 const HTML = `
-<div class="controle-registros-container">
+<div class="controle-tabs" id="devolucao-abas" role="tablist">
+  <button type="button" role="tab" class="controle-tab-link active" id="dev-a" data-tab="andamento">Em andamento</button>
+  <button type="button" role="tab" class="controle-tab-link" id="dev-b" data-tab="agendamentos">Agendamentos</button>
+</div>
+<section id="panel-controle"><div class="controle-registros-container">
   <button id="btn-novo-registro" type="button" aria-haspopup="menu" aria-expanded="false">Novo</button>
   <div id="novo-registro-menu" class="novo-registro-menu" role="menu">
     <button type="button" role="menuitem" class="novo-registro-opcao" data-tipo="observacao">Obs</button>
@@ -48,7 +52,7 @@ const HTML = `
   <div class="form-group"><select id="prob" required><option value=""></option><option value="tela">Tela</option></select></div>
   <textarea id="desc"></textarea>
   <button id="salvar" type="button">Salvar</button>
-</div>`;
+</div></section>`;
 
 function el<T extends HTMLElement>(id: string): T {
     return document.getElementById(id) as T;
@@ -131,8 +135,16 @@ describe('controle: acessibilidade e anti duplo clique', () => {
         expect(document.getElementById('num-field-error')).toBeNull();
     });
 
+    it('the Returns tabs (same class, earlier in the page) do not touch the Controle tabs', () => {
+        el('dev-b').click();
+        const ativa = document.querySelector<HTMLElement>('#panel-controle .controle-tab-link.active');
+        expect(ativa?.dataset.controleTab).toBe('observacao');
+        expect(document.querySelector('#panel-controle .controle-tab-content.active')?.id).toBe('tab-observacao');
+        expect(el('dev-a').getAttribute('aria-selected')).toBeNull();
+    });
+
     it('tabs: arrows, Home and End move focus and selection (roving tabindex)', () => {
-        const tabs = Array.from(document.querySelectorAll<HTMLElement>('.controle-tab-link'));
+        const tabs = Array.from(document.querySelectorAll<HTMLElement>('#panel-controle .controle-tab-link'));
         tabs[0].focus();
         const key = (k: string): void => {
             (document.activeElement as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));

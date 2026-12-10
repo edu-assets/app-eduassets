@@ -95,7 +95,7 @@ export function renderControle(els: ControleEls, estado: ControleEstado): void {
     });
 
     TIPOS_VISIVEIS.slice(0, 3).forEach(atualizarContagem);
-    atualizarPaginacaoTexto(els, document.querySelector<HTMLElement>('.controle-tab-content.active'));
+    atualizarPaginacaoTexto(els, document.querySelector<HTMLElement>('#panel-controle .controle-tab-content.active'));
 
     if (estado.linhaSelecionada) {
         const selecionadaAtual = buscarLinhaPorId(estado.linhaSelecionada.dataset.id ?? '');
@@ -131,15 +131,15 @@ export function atualizarPaginacaoTexto(els: ControleEls, tabContent: HTMLElemen
 }
 
 export function ativarAba(els: ControleEls, estado: ControleEstado, tab: string): void {
-    document.querySelectorAll('.controle-tab-link').forEach((t) => t.classList.remove('active'));
-    document.querySelectorAll('.controle-tab-content').forEach((c) => c.classList.remove('active'));
+    document.querySelectorAll('#panel-controle .controle-tab-link').forEach((t) => t.classList.remove('active'));
+    document.querySelectorAll('#panel-controle .controle-tab-content').forEach((c) => c.classList.remove('active'));
 
-    const tabLink = document.querySelector(`.controle-tab-link[data-controle-tab="${tab}"]`);
+    const tabLink = document.querySelector(`#panel-controle .controle-tab-link[data-controle-tab="${tab}"]`);
     const targetTab = document.getElementById(`tab-${tab}`);
 
     if (tabLink) tabLink.classList.add('active');
     if (targetTab) targetTab.classList.add('active');
-    sincronizarAbasAria(document.querySelectorAll('.controle-tab-link'));
+    sincronizarAbasAria(document.querySelectorAll('#panel-controle .controle-tab-link'));
 
     limparSelecao(els, estado);
     fecharTodosMenus();

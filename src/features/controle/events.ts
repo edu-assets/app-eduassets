@@ -89,7 +89,7 @@ function attachTecladoMenus(els: ControleEls): void {
 }
 
 export function attachControleEvents(els: ControleEls, estado: ControleEstado): void {
-    const tablist = document.querySelector<HTMLElement>('.controle-tabs');
+    const tablist = document.querySelector<HTMLElement>('#panel-controle .controle-tabs');
     if (tablist) attachTablistKeyboard(tablist, '.controle-tab-link');
     attachTecladoMenus(els);
     attachLimpezaErros(els);
@@ -109,7 +109,7 @@ export function attachControleEvents(els: ControleEls, estado: ControleEstado): 
     }
     document.getElementById('controle-btn-saiba-mais')?.addEventListener('click', () => abrirDocumentacao('manual-usuario'));
 
-    document.querySelectorAll<HTMLElement>('.controle-tab-link').forEach((tabLink) => {
+    document.querySelectorAll<HTMLElement>('#panel-controle .controle-tab-link').forEach((tabLink) => {
         tabLink.addEventListener('click', () => ativarAba(els, estado, tabLink.dataset.controleTab ?? ''));
     });
 
