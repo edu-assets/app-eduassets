@@ -60,9 +60,3 @@
 .icon-badge--warning   { color: var(--state-warn); }
 .icon-badge--error     { color: var(--state-bad); }
 
-/* Owner exception (Início is preserved): the summary keeps its tinted state tiles. */
-.inicio-resumo-icone.icon-badge--primary { background-color: var(--soft); }
-.inicio-resumo-icone.icon-badge--success { background-color: color-mix(in srgb, var(--state-ok) 12%, var(--surface)); }
-.inicio-resumo-icone.icon-badge--warning { background-color: color-mix(in srgb, var(--state-warn) 12%, var(--surface)); }
-.inicio-resumo-icone.icon-badge--error   { background-color: color-mix(in srgb, var(--state-bad) 12%, var(--surface)); }
-.inicio-resumo-icone.icon-badge--neutral { background-color: color-mix(in srgb, var(--ink) 6%, var(--surface)); }

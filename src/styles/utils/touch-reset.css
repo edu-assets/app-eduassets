@@ -73,12 +73,6 @@
         box-shadow: var(--shadow-sm);
     }
 
-    .inicio-acao-card:hover {
-        transform: none;
-        box-shadow: var(--shadow-sm);
-        border-color: var(--border-color);
-    }
-
     .devolucao-item:hover {
         background-color: var(--surface-white);
         border-color: var(--border-color);

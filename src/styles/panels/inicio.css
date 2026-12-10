@@ -1,819 +1,349 @@
 /* ==========================================================
-   INÍCIO
+   INÍCIO: painel do dia
+   Faixa escura com saudação, ações e três números (a linguagem do hero do site: número grande
+   sobre uma régua azul); embaixo, três listas que respondem "o que preciso fazer agora?".
 ========================================================== */
 
-/* ===== Hero ===== */
-.inicio-hero-card {
-    background-color: var(--surface-white);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    box-shadow: var(--shadow-sm);
-    padding: 40px 44px;
-}
-
-.inicio-botoes {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-}
-
-.inicio-hero-grid {
-    display: flex;
-    align-items: center;
-    gap: 48px;
-}
-
-.inicio-hero-textos {
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.inicio-tag {
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--primary-color);
-}
-
-.inicio-logo-img {
-    width: 100%;
-    max-width: 340px;
-    height: auto;
-    margin-top: 6px;
-    opacity: 0.6;
-}
-
-.inicio-divider {
-    width: 64px;
-    height: 4px;
-    border-radius: var(--radius-sm);
-    background-color: var(--primary-color);
-    margin: 14px 0 18px;
-}
-
-.inicio-subtitulo {
-    font-size: 1.15rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    font-family: var(--font-heading);
-    margin-bottom: 10px;
-}
-
-.inicio-descricao {
-    font-size: 0.95rem;
-    color: var(--text-secondary);
-    line-height: 1.65;
-    max-width: 440px;
-    margin-bottom: 24px;
-}
-
-.inicio-cta {
-    width: fit-content;
-    gap: 8px;
-}
-
-.inicio-cta .material-symbols-outlined {
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
-}
-
-.inicio-hero-img-placeholder {
-    position: relative;
-
-    flex: 1 1 420px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    aspect-ratio: 4 / 3;
-    border: 2px solid var(--border-color);
-    border-radius: 10px;
-    background-color: var(--surface-2);
-    color: var(--text-muted);
-    overflow: hidden;
-}
-
-.inicio-hero-img-placeholder::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-
-    background:
-        linear-gradient(160deg,
-            color-mix(in srgb, var(--surface-white) 35%, transparent) 0%,
-            color-mix(in srgb, var(--surface-white) 8%, transparent) 45%,
-            color-mix(in srgb, var(--surface-white) 22%, transparent) 100%),
-        url("/assets/img/notebook_home.webp");
-    background-size: cover;
-    background-position: center;
-    border-radius: 10px;
-
-    z-index: var(--z-base);
-}
-
-.inicio-hero-img-placeholder::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-
-    background:
-        linear-gradient(
-            color-mix(in srgb, var(--primary-600) 22%, transparent),
-            color-mix(in srgb, var(--slate-900) 28%, transparent)
-        );
-
-    pointer-events: none;
-    z-index: var(--z-raised);
-    filter:
-    brightness(.82)
-    contrast(1.08)
-    saturate(.80);
-}
-
-.inicio-hero-img-placeholder>* {
-    position: relative;
-    z-index: var(--z-raised);
-}
-
-.inicio-hero-img-placeholder img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 10px;
-}
-
-.inicio-hero-img-placeholder .material-symbols-outlined {
-    font-size: 40px;
-    width: 40px;
-    height: 40px;
-    display: none;
-}
-
-/* ===== Disposição: hero no topo; ações rápidas + dica presas à borda inferior =====
-   O painel ocupa no mínimo a altura da área de conteúdo (.main-content é o contêiner de rolagem);
-   o espaço livre fica entre o hero (e o resumo) e as ações. Em telas baixas tudo apenas empilha.
-   Escopo em `.active`: ver o aviso sobre especificidade na media query de telas baixas abaixo. */
 #panel-inicio.active {
     display: flex;
     flex-direction: column;
-    min-height: 100%;
+    gap: var(--space-section);
+    max-width: var(--page-w);
 }
 
-/* ===== Resumo de operações (features/inicio/resumo.ts) =====
-   Fica centralizado no espaço livre: ele e as ações rápidas têm margin-top: auto, que divide a sobra.
-   Todo card tem a mesma estrutura: rótulo + ícone / valor / linha de status. */
-.inicio-resumo {
-    margin-top: auto;
-    padding-top: 32px;
-}
-
-.inicio-resumo-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 16px;
-}
-
-.inicio-resumo-titulo {
-    margin: 0;
-    font-family: var(--font-heading);
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: var(--text-primary);
-}
-
-.inicio-resumo-atualizado {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-    white-space: nowrap;
-}
-
-.inicio-resumo-atualizado::before {
-    content: '';
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background-color: var(--success-color);
-}
-
-.inicio-resumo-atualizado[hidden] {
-    display: none;
-}
-
-.inicio-resumo-grid {
+/* ===== Faixa ===== */
+.inicio-faixa {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 24px 32px;
+    padding: 28px 32px;
+    border: 1px solid var(--band-line);
+    border-radius: var(--radius-lg);
+    background-color: var(--band);
+    color: var(--band-text);
 }
 
-.inicio-resumo-card {
+.inicio-faixa-texto {
     display: flex;
     flex-direction: column;
-    /* .nav-link centraliza os filhos; aqui cada linha precisa ocupar a largura do card
-       para que o ellipsis funcione e o texto não vaze no celular. */
-    align-items: stretch;
-    gap: 14px;
-    min-width: 0;
-    padding: 20px 22px 16px;
-    background-color: var(--surface-white);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    box-shadow: var(--shadow-sm);
-    color: inherit;
-    text-decoration: none;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.inicio-resumo-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-md);
-    border-color: color-mix(in srgb, var(--primary-color) 30%, transparent);
-}
-
-.inicio-resumo-card:focus-visible {
-    outline: 2px solid var(--primary-color);
-    outline-offset: 2px;
-}
-
-.inicio-resumo-topo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
     min-width: 0;
 }
 
-.inicio-resumo-rotulo {
-    min-width: 0;
-    overflow: hidden;
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
+.inicio-data {
+    margin: 0 0 6px;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-label);
     text-transform: uppercase;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--text-secondary);
+    color: var(--band-accent);
 }
 
-.inicio-resumo-icone {
-    flex-shrink: 0;
-    border-radius: 10px;
+.inicio-saudacao {
+    margin: 0 0 20px;
+    font-size: var(--text-xl);
+    font-weight: 600;
+    letter-spacing: var(--tracking-tight);
+    line-height: 1.2;
+    color: var(--band-text);
 }
 
-.inicio-resumo-valor {
+.inicio-faixa-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* Secondary action on the band: outlined in the band's own line color. */
+.btn-faixa {
+    border-color: var(--band-line);
+    background-color: transparent;
+    color: var(--band-text);
+}
+
+.btn-faixa:hover:not(:disabled) {
+    background-color: var(--band-raised);
+}
+
+.inicio-numeros {
+    display: flex;
+    gap: 24px;
+    margin: 0;
+}
+
+.inicio-numero {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 104px;
+    padding-left: 14px;
+    border-left: 2px solid var(--band-accent);
+}
+
+.inicio-numero-valor {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: var(--tracking-tight);
+    font-variant-numeric: tabular-nums;
+    color: var(--band-text);
+}
+
+.inicio-numero-rotulo {
+    max-width: 13ch;
+    font-size: var(--text-sm);
+    line-height: 1.35;
+    color: var(--band-muted);
+}
+
+/* ===== Listas ===== */
+.inicio-grade {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: var(--space-section);
+}
+
+.inicio-coluna {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-section);
+    min-width: 0;
+}
+
+.inicio-bloco {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+}
+
+.inicio-bloco-topo {
     display: flex;
     align-items: baseline;
-    gap: 8px;
-    min-width: 0;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--line);
 }
 
-.inicio-resumo-numero {
-    flex-shrink: 0;
-    font-family: var(--font-heading);
-    font-size: 2.25rem;
+.inicio-bloco-titulo {
+    margin: 0;
+    font-size: var(--text-md);
     font-weight: 600;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-    color: var(--text-primary);
+    color: var(--ink);
 }
 
-.inicio-resumo-unidade {
+.inicio-bloco-link,
+.inicio-mais {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--brand-ink);
+    text-decoration: none;
+}
+
+.inicio-bloco-link:hover,
+.inicio-mais:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.inicio-lista {
+    display: flex;
+    flex-direction: column;
+}
+
+.inicio-linha {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color var(--dur-ui) var(--ease-soft);
+}
+
+.inicio-linha:last-child {
+    border-bottom: 0;
+}
+
+@media (hover: hover) {
+    .inicio-linha:hover {
+        background-color: var(--soft);
+    }
+}
+
+.inicio-linha:focus-visible,
+.inicio-bloco-link:focus-visible,
+.inicio-mais:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+}
+
+.inicio-linha-icone {
+    font-size: 22px;
+    line-height: 24px;
+    color: var(--brand);
+}
+
+.inicio-linha-icone[data-estado="bad"] { color: var(--state-bad); }
+.inicio-linha-icone[data-estado="warn"] { color: var(--state-warn); }
+.inicio-linha-icone[data-estado="info"] { color: var(--state-info); }
+
+.inicio-linha-corpo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     min-width: 0;
+}
+
+.inicio-linha-titulo {
+    font-weight: 600;
+    color: var(--ink);
     overflow: hidden;
-    font-size: 0.875rem;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--text-secondary);
 }
 
-.inicio-resumo-status {
-    --ponto: var(--slate-400);
+.inicio-linha-sub {
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.inicio-linha-itens {
+    margin-top: 4px;
+    font-size: var(--text-sm);
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.inicio-linha-tempo {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: 24px;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.inicio-linha--atencao {
+    align-items: center;
+}
+
+.inicio-linha-estado {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.inicio-linha-estado[data-estado="bad"] { color: var(--state-bad); }
+.inicio-linha-estado[data-estado="warn"] { color: var(--state-warn); }
+.inicio-linha-estado[data-estado="info"] { color: var(--state-info); }
+
+.inicio-mais {
+    padding: 12px 20px;
+    border-top: 1px solid var(--line);
+}
+
+/* Empty, loading and error states inside a list. */
+.inicio-vazio {
     display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 8px;
-    min-width: 0;
-    padding-top: 12px;
-    border-top: 1px solid var(--border-color);
+    padding: 20px;
+    text-align: center;
+    color: var(--muted);
 }
 
-.inicio-resumo-status[data-estado="info"] { --ponto: var(--primary-color); }
-.inicio-resumo-status[data-estado="ok"] { --ponto: var(--success-color); }
-.inicio-resumo-status[data-estado="alerta"] { --ponto: var(--warning-color); }
-.inicio-resumo-status[data-estado="erro"] { --ponto: var(--error-color); }
-
-.inicio-resumo-ponto {
-    flex-shrink: 0;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: var(--ponto);
+.inicio-vazio p {
+    margin: 0;
 }
 
-.inicio-resumo-detalhe {
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: 1.3em;
-    overflow: hidden;
-    font-size: 0.8125rem;
-    line-height: 1.3;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--text-muted);
+.inicio-vazio .estado-ilustracao--sm {
+    width: 112px;
 }
 
-.inicio-resumo-chevron {
-    flex-shrink: 0;
-    font-size: 18px !important;
-    width: 18px;
-    height: 18px;
-    color: var(--text-secondary);
+.inicio-vazio--texto {
+    align-items: flex-start;
+    margin: 0;
+    padding: 16px 20px;
+    text-align: left;
+    font-size: var(--text-sm);
 }
 
-/* Carga inicial: o número vira um bloco de esqueleto (mesma animação de load-state.css). */
-.inicio-resumo-card.is-carregando .inicio-resumo-numero {
-    min-width: 2.5ch;
-    border-radius: 6px;
-    color: transparent;
-    background: linear-gradient(90deg, var(--border-color) 25%, var(--bg-light-alt) 50%, var(--border-color) 75%);
-    background-size: 200% 100%;
-    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+.inicio-esqueleto {
+    margin: 16px 20px 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .inicio-resumo-card.is-carregando .inicio-resumo-numero { animation: none; }
-    .inicio-resumo-card:hover { transform: none; }
-}
-
-/* Rótulo curto de ação: só no celular (ver max-width: 640px). */
-.inicio-rotulo-curto {
-    display: none;
-}
-
-/* ===== Ações rápidas ===== */
-.inicio-acoes {
-    margin-top: auto;
-    padding-top: 28px;
-}
-
-.inicio-acoes-titulo {
-    font-size: 1.05rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    font-family: var(--font-heading);
+.inicio-esqueleto:last-child {
     margin-bottom: 16px;
 }
 
-.inicio-acoes-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-}
-
-.inicio-acao-card {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    background-color: var(--surface-white);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    box-shadow: var(--shadow-sm);
-    padding: 20px;
-    text-decoration: none;
-    color: inherit;
-    cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.inicio-acao-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-md);
-    border-color: color-mix(in srgb, var(--primary-color) 30%, transparent);
-}
-
-.inicio-acao-icon {
-    flex-shrink: 0;
-    width: 54px;
-    height: 54px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.inicio-acao-icon .material-symbols-outlined {
-    font-size: 50px;
-    width: 40px;
-    height: 40px;
-}
-
-.inicio-acao-icon-primary {
-    background-color: var(--primary-50);
-    color: var(--primary-color);
-}
-
-.inicio-acao-icon-success {
-    background-color: var(--success-bg);
-    color: var(--success-color);
-}
-
-.inicio-acao-icon-secondary {
-    background-color: var(--secondary-bg);
-    color: var(--secondary-color);
-}
-
-.inicio-acao-icon-warning {
-    background-color: var(--warning-bg);
-    color: var(--warning-color);
-}
-
-.inicio-acao-texto {
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.inicio-acao-texto .inicio-acao-titulo {
-    font-size: 0.92rem;
-    font-weight: 700;
-    color: var(--text-primary);
-}
-
-.inicio-acao-desc {
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-    line-height: 1.4;
-}
-
-.inicio-acao-chevron {
-    flex-shrink: 0;
-    font-size: 18px !important;
-    width: 18px;
-    height: 18px;
-    color: var(--text-muted);
-    margin-top: 2px;
-}
-
-/* ===== Barra de dica ===== */
-.inicio-dica-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    margin-top: 24px;
-    padding: 16px 20px;
-    background-color: var(--info-bg);
-    border: 1px solid color-mix(in srgb, var(--info-color) 25%, transparent);
-    border-radius: 8px;
-}
-
-.inicio-dica-info {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    font-size: 0.85rem;
-    color: var(--info-color);
-}
-
-.inicio-dica-info .material-symbols-outlined {
-    font-size: 30px;
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-    margin-top: 1px;
-}
-
-.inicio-dica-bar p {
-    font-size: 0.85rem;
-    color: var(--info-color);
-    opacity: 0.9;
-    margin-top: 8px;
-}
-
-.inicio-info-buttons {
-    justify-content: center;
-    display: flex;
-    gap: 22px;
-    align-items: center;
-}
-
-.inicio-dica-info strong {
-    display: block;
-    margin-bottom: 2px;
-    color: var(--info-color);
-}
-
-.inicio-dica-info p {
-    color: var(--info-color);
-    opacity: 0.85;
-}
-
-/* ===== Responsivo ===== */
-@media (max-width: 1150px) {
-    .inicio-hero-grid {
-        flex-direction: column;
+/* ===== Responsive ===== */
+/* Below ~1180 px the numbers go under the greeting; at 1366 (school PC) they sit beside it. */
+@media (max-width: 1180px) {
+    .inicio-faixa {
+        grid-template-columns: 1fr;
+        align-items: start;
+        gap: 24px;
     }
+}
 
-    .inicio-acoes-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .inicio-resumo-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .inicio-dica-bar {
-        flex-wrap: wrap;
+@media (max-width: 960px) {
+    .inicio-grade {
+        grid-template-columns: 1fr;
     }
 }
 
 @media (max-width: 640px) {
-    .inicio-hero-card {
-        padding: 28px 24px;
+    .inicio-faixa {
+        padding: 20px 16px;
     }
 
-    .inicio-hero-grid {
-        gap: 28px;
-    }
-
-    .inicio-hero-img-placeholder {
-        aspect-ratio: auto;
-        width: 100%;
-        max-width: 100%;
-    }
-
-    /* Resumo 2×2 compacto: preserva altura no celular. */
-    .inicio-resumo {
-        padding-top: 20px;
-    }
-
-    .inicio-resumo-header {
-        margin-bottom: 10px;
-    }
-
-    .inicio-resumo-grid {
-        gap: 10px;
-    }
-
-    .inicio-resumo-card {
-        gap: 8px;
-        padding: 12px 14px;
-    }
-
-    .inicio-resumo-rotulo {
-        font-size: 0.69rem;
-    }
-
-    .inicio-resumo-icone {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-    }
-
-    .inicio-resumo-icone .material-symbols-outlined {
-        font-size: 16px;
-        width: 16px;
-        height: 16px;
-    }
-
-    .inicio-resumo-valor {
-        gap: 6px;
-    }
-
-    .inicio-resumo-numero {
-        font-size: 1.6rem;
-    }
-
-    .inicio-resumo-unidade {
-        font-size: 0.75rem;
-    }
-
-    .inicio-resumo-status {
-        gap: 6px;
-        padding-top: 0;
-        border-top: none;
-    }
-
-    .inicio-resumo-ponto {
-        width: 7px;
-        height: 7px;
-    }
-
-    .inicio-resumo-detalhe {
-        font-size: 0.75rem;
-    }
-
-    .inicio-resumo-chevron {
-        display: none;
-    }
-
-    /* Ações rápidas 2×2: só ícone e título curto. */
-    .inicio-acoes {
-        padding-top: 20px;
-    }
-
-    .inicio-acoes-titulo {
-        margin-bottom: 10px;
-    }
-
-    .inicio-acoes-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    .inicio-acao-card {
-        align-items: center;
-        gap: 10px;
-        min-height: 56px;
-        padding: 10px 12px;
-    }
-
-    .inicio-acao-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 8px;
-    }
-
-    .inicio-acao-icon .material-symbols-outlined {
-        font-size: 24px;
-        width: 24px;
-        height: 24px;
-    }
-
-    .inicio-acao-texto .inicio-acao-titulo {
-        overflow: hidden;
-        font-size: 0.85rem;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .inicio-acao-desc,
-    .inicio-acao-chevron,
-    .inicio-rotulo-longo {
-        display: none;
-    }
-
-    .inicio-rotulo-curto {
-        display: inline;
-    }
-
-    /* Dica compacta: título e botão na mesma linha, texto embaixo. */
-    .inicio-dica-bar {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        grid-template-areas:
-            "icone titulo botao"
-            "texto texto texto";
-        align-items: center;
-        column-gap: 8px;
-        row-gap: 6px;
-        margin-top: 14px;
-        padding: 12px 14px;
-    }
-
-    .inicio-dica-info,
-    .inicio-dica-info > div {
-        display: contents;
-    }
-
-    .inicio-dica-info > .icon-badge {
-        grid-area: icone;
-    }
-
-    .inicio-dica-info strong {
-        grid-area: titulo;
-        margin: 0;
-    }
-
-    .inicio-dica-bar p {
-        grid-area: texto;
-        margin: 0;
-        font-size: 0.8rem;
-        line-height: 1.45;
-    }
-
-    .inicio-info-buttons {
-        grid-area: botao;
-    }
-
-    .inicio-info-buttons .btn {
-        white-space: nowrap;
-    }
-}
-
-@media (min-width: 1024px) and (max-height: 650px) {
-    /* Distributes the whole panel vertically instead of stacking
-       everything against the top of a short viewport.
-       IMPORTANT: must stay scoped to `.active` — panels are hidden via
-       `.panel { display: none }` (panels-shell.css) and shown via
-       `.panel.active { display: block }`. An ID selector like
-       `#panel-inicio { display: flex }` on its own has higher
-       specificity than `.panel`'s `display: none`, so it would keep
-       Início visible even when it's not the active panel, breaking
-       the SPA navigation (other panels render stacked underneath it). */
-    #panel-inicio.active {
-        gap: 18px;
-    }
-
-    .inicio-resumo {
-        padding-top: 0;
-    }
-
-    .inicio-hero-card {
-        padding: 28px 32px;
-    }
-
-    .inicio-hero-grid {
-        gap: 32px;
-        align-items: stretch;
-    }
-
-    .inicio-hero-textos {
-        justify-content: center;
-        gap: 10px;
-    }
-
-    .inicio-logo-img {
-        max-width: 240px;
-        margin-top: 4px;
-    }
-
-    .inicio-divider {
-        margin: 8px 0 10px;
-    }
-
-    .inicio-descricao {
+    .inicio-saudacao {
         margin-bottom: 16px;
-        font-size: 0.88rem;
-        line-height: 1.55;
+        font-size: var(--text-lg);
     }
 
-    .inicio-botoes .btn {
-        padding: 10px 18px;
-        font-size: 0.9rem;
+    .inicio-faixa-acoes .btn {
+        flex: 1 1 100%;
     }
 
-    /* Keeps the hero image tall and impactful instead of squashed
-       into a thin banner strip. */
-    .inicio-hero-img-placeholder {
-        flex: 1 1 380px;
-        aspect-ratio: 4 / 3;
-        max-height: 280px;
-    }
-
-    .inicio-acoes {
-        margin-top: auto;
-        padding-top: 0;
-    }
-
-    .inicio-acoes-titulo {
-        margin-bottom: 12px;
-        font-size: 0.95rem;
-    }
-
-    .inicio-acoes-grid {
-        gap: 14px;
-    }
-
-    .inicio-acao-card {
-        padding: 14px;
+    .inicio-numeros {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 12px;
     }
 
-    .inicio-acao-icon {
-        width: 40px;
-        height: 40px;
+    .inicio-numero {
+        min-width: 0;
+        padding-left: 10px;
     }
 
-    .inicio-acao-icon .material-symbols-outlined {
-        font-size: 22px;
+    .inicio-numero-valor {
+        font-size: var(--text-xl);
     }
 
-    .inicio-acao-titulo {
-        font-size: 0.85rem;
+    .inicio-numero-rotulo {
+        font-size: var(--text-xs);
     }
 
-    .inicio-acao-desc {
-        font-size: 0.72rem;
+    .inicio-bloco-topo,
+    .inicio-linha,
+    .inicio-mais {
+        padding-left: 16px;
+        padding-right: 16px;
     }
+}
 
-    .inicio-dica-bar {
-        margin-top: 0;
-        padding: 12px 18px;
+@media (prefers-reduced-motion: reduce) {
+    .inicio-linha {
+        transition: none;
     }
 }

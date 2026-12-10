@@ -4,7 +4,6 @@ import type { AuthUser } from '../../types/index.js';
 
 export interface AuthEls {
     sidebarFooter: HTMLElement;
-    btnHeroLogin: HTMLElement | null;
     form: HTMLFormElement;
     emailInput: HTMLInputElement;
     senhaInput: HTMLInputElement;
@@ -23,20 +22,6 @@ export function renderAuthStatus(els: AuthEls, autenticado: boolean, usuario: Au
     document.body.classList.toggle('editor-mode', autenticado && usuario?.nivelAcesso === 'EDITOR');
 
     applyGuestMode(!autenticado);
-    renderHeroButton(els, autenticado);
-}
-
-export function renderHeroButton(els: AuthEls, autenticado: boolean): void {
-    if (!els.btnHeroLogin) return;
-
-    els.btnHeroLogin.classList.toggle('btn-primary', !autenticado);
-    els.btnHeroLogin.classList.toggle('btn-neutral', autenticado);
-
-    els.btnHeroLogin.dataset.i18nKey = autenticado ? 'auth.sair' : 'auth.login';
-
-    els.btnHeroLogin.innerHTML = autenticado
-        ? '<span class="material-symbols-outlined">logout</span> Sair'
-        : '<span class="material-symbols-outlined">login</span> Login';
 }
 
 export function mostrarErroLogin(els: AuthEls, mensagem: string): void {
