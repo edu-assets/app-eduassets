@@ -1,7 +1,7 @@
 .exportar-container {
     width: 100%;
-    max-width: 1120px;
-    margin: 28px auto 0;
+    max-width: var(--page-w-form);
+    margin: var(--space-section) 0 0;
     min-width: 0;
     box-sizing: border-box;
 }
@@ -31,10 +31,9 @@
     border: 1.5px solid var(--border-color);
     border-radius: 8px;
     background-color: var(--surface-white);
-    box-shadow: var(--shadow-sm);
     cursor: pointer;
     text-align: left;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .exportar-tipo-card:hover {
@@ -49,9 +48,6 @@
 
 .exportar-tipo-icon {
     flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -63,15 +59,9 @@
     height: 20px;
 }
 
-.exportar-tipo-icon-primary {
-    background-color: var(--primary-bg);
-    color: var(--primary-color);
-}
+.exportar-tipo-icon-primary { color: var(--brand-ink); }
 
-.exportar-tipo-icon-secondary {
-    background-color: var(--secondary-bg);
-    color: var(--secondary-color);
-}
+.exportar-tipo-icon-secondary { color: var(--brand-ink); }
 
 .exportar-tipo-texto {
     display: flex;
@@ -117,7 +107,6 @@
     border: 1px solid var(--border-color);
     border-radius: 8px;
     background-color: var(--surface-white);
-    box-shadow: var(--shadow-sm);
 }
 
 .exportar-equip-header {

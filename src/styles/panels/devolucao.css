@@ -3,8 +3,8 @@
     align-items: flex-start;
     gap: 24px;
     width: 100%;
-    max-width: 1300px;
-    margin: 28px auto 0 auto;
+    max-width: var(--page-w);
+    margin: var(--space-section) 0 0;
 }
 
 .devolucao-tabela-header,

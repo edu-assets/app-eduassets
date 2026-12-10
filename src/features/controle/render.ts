@@ -124,9 +124,10 @@ export function atualizarContagem(tipo: string): void {
 export function atualizarPaginacaoTexto(els: ControleEls, tabContent: HTMLElement | null): void {
     if (!tabContent || !els.paginacaoTexto) return;
     const total = tabContent.querySelectorAll('.registros-row').length;
+    // With no rows the empty state already says so; the count line stays blank instead of repeating it.
     els.paginacaoTexto.textContent = total > 0
         ? t('controle.mostrando_registros').replace(/\{total\}/g, String(total))
-        : t('controle.nenhum_registro_encontrado');
+        : '';
 }
 
 export function ativarAba(els: ControleEls, estado: ControleEstado, tab: string): void {

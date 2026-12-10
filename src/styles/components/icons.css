@@ -27,34 +27,42 @@
     text-decoration: none;
 }
 
-/* ICON BADGE — primitivo reutilizável  */
+/* ICON BADGE: a glyph in a fixed box (keeps alignment). No tile behind it (no icon tiles);
+   color only says something: brand-ink for the section's own mark, state colors for state, muted otherwise. */
 .icon-badge {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    border-radius: 8px;
-    background-color: var(--neutral-bg);
-    color: var(--text-secondary);
+    border-radius: var(--radius-md);
+    background: none;
+    color: var(--muted);
 }
 
-.icon-badge--circle { border-radius: 50%; }
+.icon-badge--circle { border-radius: var(--radius-full); }
 
-/* Tamanhos */
+/* Sizes */
 .icon-badge--sm { width: 28px; height: 28px; }
 .icon-badge--sm .material-symbols-outlined { font-size: 16px; width: 16px; height: 16px; }
 
 .icon-badge--md { width: 38px; height: 38px; }
 .icon-badge--md .material-symbols-outlined { font-size: 20px; width: 20px; height: 20px; }
 
-.icon-badge--lg { width: 46px; height: 46px; border-radius: 10px; }
+.icon-badge--lg { width: 46px; height: 46px; border-radius: var(--radius-lg); }
 .icon-badge--lg .material-symbols-outlined { font-size: 24px; width: 24px; height: 24px; }
 
-/* Cores semânticas */
-.icon-badge--primary   { background-color: var(--primary-bg);   color: var(--primary-color); }
-.icon-badge--secondary { background-color: var(--secondary-bg); color: var(--secondary-color); }
-.icon-badge--success    { background-color: var(--success-bg);   color: var(--success-color); }
-.icon-badge--warning   { background-color: var(--warning-bg);   color: var(--warning-color); }
-.icon-badge--error      { background-color: var(--error-bg);     color: var(--error-color); }
-.icon-badge--info       { background-color: var(--info-bg);      color: var(--info-color); }
-.icon-badge--neutral   { background-color: var(--neutral-bg);   color: var(--text-secondary); }
+/* Meaning */
+.icon-badge--primary   { color: var(--brand-ink); }
+.icon-badge--info      { color: var(--brand-ink); }
+.icon-badge--secondary { color: var(--muted); }
+.icon-badge--neutral   { color: var(--muted); }
+.icon-badge--success   { color: var(--state-ok); }
+.icon-badge--warning   { color: var(--state-warn); }
+.icon-badge--error     { color: var(--state-bad); }
+
+/* Owner exception (Início is preserved): the summary keeps its tinted state tiles. */
+.inicio-resumo-icone.icon-badge--primary { background-color: var(--soft); }
+.inicio-resumo-icone.icon-badge--success { background-color: color-mix(in srgb, var(--state-ok) 12%, var(--surface)); }
+.inicio-resumo-icone.icon-badge--warning { background-color: color-mix(in srgb, var(--state-warn) 12%, var(--surface)); }
+.inicio-resumo-icone.icon-badge--error   { background-color: color-mix(in srgb, var(--state-bad) 12%, var(--surface)); }
+.inicio-resumo-icone.icon-badge--neutral { background-color: color-mix(in srgb, var(--ink) 6%, var(--surface)); }

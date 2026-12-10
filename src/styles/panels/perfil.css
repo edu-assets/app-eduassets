@@ -1,8 +1,7 @@
 .perfil-container {
     width: 100%;
-    max-width: 700px;
-    margin: 0 auto;
-    margin-top: 38px;
+    max-width: var(--page-w-read);
+    margin: var(--space-section) 0 0;
 }
 
 @media (min-width: 1024px) and (max-height: 650px) {

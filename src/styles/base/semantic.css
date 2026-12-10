@@ -55,6 +55,13 @@
   --radius-xl: 16px;
   --radius-full: 50%;
 
+  /* Page frame: every panel's content starts on the title's left edge, one gap under the header.
+     Three widths: lists and tables, forms, reading and settings. */
+  --page-w: 1300px;
+  --page-w-form: 1000px;
+  --page-w-read: 800px;
+  --space-section: 24px;
+
   /* Motion: quiet hover, short press; all of it off under prefers-reduced-motion. */
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-press: 120ms;

@@ -1,8 +1,7 @@
 .controle-container {
     width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    margin-top: 38px;
+    max-width: var(--page-w);
+    margin: var(--space-section) 0 0;
     display: flex;
     flex-direction: column;
     gap: 24px;
@@ -16,73 +15,48 @@
 }
 
 .controle-resumo-card {
+    --state: var(--state-neutral);
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
     text-align: left;
     font-family: inherit;
-    color: var(--text-primary);
-    background-color: var(--surface-white);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    border-bottom: 3px solid transparent;
-    box-shadow: var(--shadow-sm);
-    padding: 20px;
+    color: var(--ink);
+    background-color: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
     cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color var(--dur-ui) var(--ease-soft), background-color var(--dur-ui) var(--ease-soft);
 }
 
+/* Same flat summary as the dashboard: the state lives in the icon, not in a colored edge. */
 .controle-resumo-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-md);
+    border-color: var(--line-strong);
+    background-color: color-mix(in srgb, var(--ink) 2%, var(--surface));
 }
 
 .controle-resumo-card:focus-visible {
-    outline: 2px solid var(--primary-color);
+    outline: 2px solid var(--brand);
     outline-offset: 2px;
 }
 
-.controle-resumo-card-info {
-    border-bottom-color: var(--info-color);
-}
-
-.controle-resumo-card-warning {
-    border-bottom-color: var(--warning-color);
-}
-
-.controle-resumo-card-error {
-    border-bottom-color: var(--error-color);
-}
+.controle-resumo-card-info { --state: var(--state-info); }
+.controle-resumo-card-warning { --state: var(--state-warn); }
+.controle-resumo-card-error { --state: var(--state-bad); }
 
 .controle-resumo-icon {
     flex-shrink: 0;
-    width: 48px;
-    height: 48px;
-    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
+    color: var(--state);
 }
 
 .controle-resumo-icon .material-symbols-outlined {
     font-size: 24px;
     width: 24px;
     height: 24px;
-}
-
-.controle-resumo-card-info .controle-resumo-icon {
-    background-color: var(--info-bg);
-    color: var(--info-color);
-}
-
-.controle-resumo-card-warning .controle-resumo-icon {
-    background-color: var(--warning-bg);
-    color: var(--warning-color);
-}
-
-.controle-resumo-card-error .controle-resumo-icon {
-    background-color: var(--error-bg);
-    color: var(--error-color);
 }
 
 .controle-resumo-texto {
@@ -93,23 +67,24 @@
 }
 
 .controle-resumo-titulo {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: var(--text-primary);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--muted);
     overflow-wrap: break-word;
 }
 
 .controle-resumo-numero {
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    font-family: var(--font-heading);
-    line-height: 1.3;
+    font-family: var(--font-mono);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    line-height: 1.25;
 }
 
 .controle-resumo-sub {
-    font-size: 0.8rem;
-    color: var(--text-muted);
+    font-size: var(--text-xs);
+    color: var(--muted);
     overflow-wrap: break-word;
 }
 
@@ -123,11 +98,10 @@
     width: 100%;
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--border-color);
-    background-color: var(--surface-white);
-    border-radius: 8px;
-    box-shadow: var(--shadow-sm);
-    padding: 26px;
+    border: 1px solid var(--line);
+    background-color: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 24px;
 }
 
 .controle-registros-header-row {
@@ -642,20 +616,21 @@ html[data-theme="dark"] .registros-row[data-problema="botao"] .controle-problema
     gap: 20px;
     margin-top: 20px;
     padding: 16px 20px;
-    background-color: var(--info-bg);
-    border: 1px solid color-mix(in srgb, var(--info-color) 25%, transparent);
-    border-radius: 8px;
+    background-color: var(--soft);
+    border: 1px solid var(--soft-line);
+    border-radius: var(--radius-md);
 }
 
 .controle-dica-info {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 0.85rem;
-    color: var(--info-color);
+    font-size: var(--text-sm);
+    color: var(--ink);
 }
 
 .controle-dica-info .material-symbols-outlined {
+    color: var(--brand-ink);
     font-size: 20px;
     width: 20px;
     height: 20px;
@@ -1006,11 +981,9 @@ html[data-theme="dark"] .registros-row[data-problema="botao"] .controle-problema
         position: relative;
         padding: 12px 14px;
         background-color: var(--surface-white);
-        border: 1.5px solid color-mix(in srgb, var(--primary-color) 30%, var(--border-color));
-        border-left: 4px solid var(--primary-color);
-        border-radius: 8px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
         margin-bottom: 10px;
-        box-shadow: 0 2px 6px color-mix(in srgb, var(--primary-color) 10%, transparent);
         min-width: 0;
     }
 
@@ -1164,9 +1137,8 @@ html[data-theme="dark"] .registros-row[data-problema="botao"] .controle-problema
         width: 36px;
         height: 36px;
         background-color: var(--surface-2);
-        border: 1px solid var(--border-color);
-        border-radius: 6px;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
     }
 
     .registros-row-menu-btn .material-symbols-outlined {

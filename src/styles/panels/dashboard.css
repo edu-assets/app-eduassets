@@ -11,8 +11,8 @@
 
 .dashboard-container {
     width: 100%;
-    max-width: 1300px;
-    margin: 24px auto 0 auto;
+    max-width: var(--page-w);
+    margin: var(--space-section) 0 0;
     display: flex;
     flex-direction: column;
     gap: 16px;

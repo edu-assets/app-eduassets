@@ -1,8 +1,7 @@
 .config-container {
     width: 100%;
-    max-width: 800px;
-    margin: 28px auto 0 auto;
-    margin-top: 38px;
+    max-width: var(--page-w-read);
+    margin: var(--space-section) 0 0;
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -20,7 +19,6 @@
     background-color: var(--surface-white);
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    box-shadow: var(--shadow-sm);
     padding: 24px;
     display: flex;
     flex-direction: column;
@@ -51,9 +49,6 @@
 /* icon badge - header do card */
 .config-icon {
     flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -65,15 +60,9 @@
     height: 22px;
 }
 
-.config-icon-secondary {
-    background-color: var(--secondary-bg);
-    color: var(--secondary-color);
-}
+.config-icon-secondary { color: var(--brand-ink); }
 
-.config-icon-info {
-    background-color: var(--info-bg);
-    color: var(--info-color);
-}
+.config-icon-info { color: var(--brand-ink); }
 
 /* item dentro do card */
 .config-item {
@@ -98,9 +87,6 @@
 
 .config-item-icon {
     flex-shrink: 0;
-    width: 34px;
-    height: 34px;
-    border-radius: 7px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -112,20 +98,11 @@
     height: 18px;
 }
 
-.config-item-icon-neutral {
-    background-color: var(--neutral-bg);
-    color: var(--text-secondary);
-}
+.config-item-icon-neutral { color: var(--muted); }
 
-.config-item-icon-success {
-    background-color: var(--success-bg);
-    color: var(--success-color);
-}
+.config-item-icon-success { color: var(--state-ok); }
 
-.config-item-icon-warning {
-    background-color: var(--warning-bg);
-    color: var(--warning-color);
-}
+.config-item-icon-warning { color: var(--state-warn); }
 
 .config-item-text {
     display: flex;
@@ -392,11 +369,11 @@ html[data-theme="dark"] .config-system-toggle.active {
 .config-notif-help {
     margin: 0 0 18px;
     padding: 12px 14px;
-    background-color: var(--info-bg);
-    border: 1px solid color-mix(in srgb, var(--info-color) 25%, transparent);
-    border-radius: 8px;
-    color: var(--info-color);
-    font-size: 0.85rem;
+    background-color: var(--soft);
+    border: 1px solid var(--soft-line);
+    border-radius: var(--radius-md);
+    color: var(--ink);
+    font-size: var(--text-sm);
     line-height: 1.45;
 }
 
@@ -413,20 +390,21 @@ html[data-theme="dark"] .config-system-toggle.active {
     justify-content: space-between;
     gap: 20px;
     padding: 16px 20px;
-    background-color: var(--info-bg);
-    border: 1px solid color-mix(in srgb, var(--info-color) 25%, transparent);
-    border-radius: 8px;
+    background-color: var(--soft);
+    border: 1px solid var(--soft-line);
+    border-radius: var(--radius-md);
 }
 
 .config-footer-info {
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 0.85rem;
-    color: var(--info-color);
+    font-size: var(--text-sm);
+    color: var(--ink);
 }
 
 .config-footer-info .material-symbols-outlined {
+    color: var(--brand-ink);
     font-size: 20px;
     width: 20px;
     height: 20px;
