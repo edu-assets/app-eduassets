@@ -92,6 +92,16 @@
     border-color: color-mix(in srgb, var(--ink) 30%, var(--surface));
 }
 
+/* Destructive next to other actions: neutral weight, red ink. The filled red is kept for its own confirm dialog. */
+.btn-neutral--danger {
+    color: var(--state-bad);
+}
+
+.btn-neutral--danger:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--state-bad) 6%, var(--surface));
+    border-color: color-mix(in srgb, var(--state-bad) 40%, var(--surface));
+}
+
 /* Caution (Limpar) and danger (Excluir) only confirm a choice inside their own dialog. */
 .btn-warning {
     background-color: var(--caution-fill);

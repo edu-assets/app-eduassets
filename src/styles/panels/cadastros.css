@@ -4,80 +4,55 @@
     margin: var(--space-section) 0 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
     gap: 24px;
 }
 
-.cadastros-info-banner {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 18px;
-    background-color: var(--soft);
-    border: 1px solid var(--soft-line);
-    border-radius: var(--radius-md);
-    font-size: var(--text-sm);
-    color: var(--ink);
-    align-self: stretch;
-}
-
-/* Notes read as ink on the soft brand tint; the icon carries the brand. */
-.cadastros-info-banner .material-symbols-outlined {
-    color: var(--brand-ink);
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
-}
-
+/* Modules as one list, not a grid of look-alike cards: icon, name and what it holds, chevron. */
 .cadastros-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    display: flex;
+    flex-direction: column;
     width: 100%;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    overflow: hidden;
 }
 
 .cadastro-card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    background-color: var(--surface-white);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 22px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        "icon title chev"
+        "icon desc chev";
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 2px;
+    padding: 16px 20px;
     text-decoration: none;
     color: inherit;
     cursor: pointer;
-    transition: border-color 0.2s ease;
+    transition: background-color var(--dur-ui) var(--ease-soft);
+}
+
+.cadastro-card + .cadastro-card {
+    border-top: 1px solid var(--line);
 }
 
 .cadastro-card:hover {
-    border-color: color-mix(in srgb, var(--primary-color) 40%, transparent);
+    background-color: color-mix(in srgb, var(--ink) 3%, var(--surface));
+}
+
+.cadastro-card:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
 }
 
 .cadastro-card-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    margin-bottom: 4px;
-}
-
-.cadastro-card-chevron {
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
-    color: var(--text-muted);
-    transition: transform 0.2s ease, color 0.2s ease;
-}
-
-.cadastro-card:hover .cadastro-card-chevron {
-    transform: translateX(3px);
-    color: var(--primary-color);
+    display: contents;
 }
 
 .cadastro-card-icon {
+    grid-area: icon;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -89,26 +64,37 @@
     height: 24px;
 }
 
-.cadastro-card-icon-primary { color: var(--brand-ink); }
-
-.cadastro-card-icon-success { color: var(--brand-ink); }
-
-.cadastro-card-icon-secondary { color: var(--brand-ink); }
-
+.cadastro-card-icon-primary,
+.cadastro-card-icon-success,
+.cadastro-card-icon-secondary,
 .cadastro-card-icon-info { color: var(--brand-ink); }
 
+.cadastro-card-chevron {
+    grid-area: chev;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: var(--muted);
+    transition: color var(--dur-ui) var(--ease-soft);
+}
+
+.cadastro-card:hover .cadastro-card-chevron {
+    color: var(--brand-ink);
+}
+
 .cadastro-card-title {
-    font-size: 1.05rem;
+    grid-area: title;
+    font-size: var(--text-base);
     font-weight: 600;
-    color: var(--text-primary);
-    text-transform: none;
+    color: var(--ink);
     font-family: var(--font-heading);
 }
 
 .cadastro-card-desc {
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-    line-height: 1.5;
+    grid-area: desc;
+    font-size: var(--text-sm);
+    color: var(--muted);
+    line-height: 1.45;
 }
 
 .cadastro-modal-list-wrap {
@@ -521,84 +507,12 @@
         margin-top: 12px;
         gap: 16px;
     }
-    .cadastros-info-banner {
-        padding: 10px 14px;
-        font-size: 0.8rem;
-    }
-    .cadastros-grid {
-        gap: 12px;
-    }
-    .cadastro-card {
-        padding: 14px 16px;
-        gap: 6px;
-    }
-    .cadastro-card-icon {
-        width: 36px;
-        height: 36px;
-    }
-    .cadastro-card-icon .material-symbols-outlined {
-        font-size: 20px;
-    }
-    .cadastro-card-title {
-        font-size: 0.95rem;
-    }
-    .cadastro-card-desc {
-        font-size: 0.78rem;
-    }
-}
-
-@media (max-width: 1024px) {
-    .cadastros-container {
-        max-width: 100%;
-        padding: 0 16px;
-    }
-
-    .cadastros-grid {
-        gap: 16px;
-    }
-
-    .cadastro-card {
-        padding: 18px;
-    }
 }
 
 @media (max-width: 640px) {
     .cadastros-container {
         margin-top: 16px;
         gap: 16px;
-    }
-
-    .cadastros-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-
-    .cadastro-card {
-        padding: 16px;
-        gap: 6px;
-    }
-
-    .cadastro-card-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 6px;
-    }
-
-    .cadastro-card-icon .material-symbols-outlined {
-        font-size: 20px;
-    }
-
-    .cadastro-card-title {
-        font-size: 0.95rem;
-    }
-
-    .cadastro-card-desc {
-        font-size: 0.8rem;
-    }
-
-    .cadastros-info-banner {
-        padding: 12px 14px;
-        font-size: 0.8rem;
     }
 
     /* Avatar + info on the first line, actions wrap on a full-width line below (no overflow:
@@ -628,16 +542,6 @@
 
     .cadastro-item-texto {
         flex-basis: 100%;
-    }
-}
-
-@media (max-width: 440px) {
-    .cadastros-container {
-        padding: 0 8px;
-    }
-
-    .cadastro-card {
-        padding: 14px 12px;
     }
 }
 

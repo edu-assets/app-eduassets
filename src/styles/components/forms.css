@@ -108,7 +108,6 @@
 .form-group input::placeholder,
 .form-group textarea::placeholder, .form-group select:invalid {
     color: var(--muted);
-    font-size: var(--text-sm);
 }
 
 .form-group select option {

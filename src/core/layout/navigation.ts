@@ -176,7 +176,11 @@ function atualizarTitulo(): void {
 function focarTitulo(painel: HTMLElement): void {
     const alvo = painel.querySelector<HTMLElement>('h1, h2') ?? painel;
     if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1');
-    alvo.focus();
+    // A new screen opens at its top: focusing the heading must not scroll it flush against the edge,
+    // which hid the content padding and clipped the title on tall panels.
+    alvo.focus({ preventScroll: true });
+    const rolagem = painel.closest<HTMLElement>('.main-content');
+    if (rolagem) rolagem.scrollTop = 0;
 }
 
 /** Gives every routed .nav-link a real href, so it can also be opened in a new tab or copied. */

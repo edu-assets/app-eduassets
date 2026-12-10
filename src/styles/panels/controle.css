@@ -313,12 +313,16 @@
     grid-template-columns: 32px 1fr 1fr 0.8fr 1fr 1.6fr 0.9fr 1.6fr 32px;
 }
 
+/* No column headings over an empty list: the empty state speaks alone. */
+.controle-tab-content:has(.controle-empty-state) .registros-header {
+    display: none;
+}
+
 .registros-header {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    color: var(--text-muted);
+    font-size: var(--text-xs);
+    color: var(--muted);
     font-weight: 600;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--line);
 }
 
 /* Cabeçalhos curtos: uma linha só, com reticências se a coluna ficar estreita. */
@@ -394,96 +398,23 @@
     align-items: center;
     gap: 6px;
     width: fit-content;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 0.78rem;
-    font-weight: 600;
-    white-space: nowrap;
     max-width: 100%;
-    border: 1px solid transparent;
-    transition: all 0.2s ease;
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
+    color: var(--ink);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    white-space: nowrap;
 }
 
+/* The problem type is a category, not a state: one neutral tag (the icon names the type). */
 .controle-problema-badge .material-symbols-outlined {
     font-size: 15px;
     width: 15px;
     height: 15px;
-    color: inherit;
-}
-
-/* ESTILIZAÇÃO POR TIPO DE PROBLEMA  */
-
-/* Tela - Azul Primário */
-.registros-row[data-problema="tela"] .controle-problema-badge {
-    background-color: color-mix(in srgb, var(--primary-color) 8%, transparent);
-    border-color: color-mix(in srgb, var(--primary-color) 25%, transparent);
-    color: var(--primary-dark);
-}
-
-/* Áudio - Ciano / Info */
-.registros-row[data-problema="audio"] .controle-problema-badge {
-    background-color: color-mix(in srgb, var(--info-color) 8%, transparent);
-    border-color: color-mix(in srgb, var(--info-color) 25%, transparent);
-    color: var(--info-color);
-}
-
-/* Bateria - Laranja / Warning */
-.registros-row[data-problema="bateria"] .controle-problema-badge {
-    background-color: color-mix(in srgb, var(--warning-color) 8%, transparent);
-    border-color: color-mix(in srgb, var(--warning-color) 35%, transparent);
-    color: var(--warning-color);
-}
-
-/* Carcaça - Vermelho / Error */
-.registros-row[data-problema="carcaca"] .controle-problema-badge {
-    background-color: color-mix(in srgb, var(--error-color) 8%, transparent);
-    border-color: color-mix(in srgb, var(--error-color) 25%, transparent);
-    color: var(--error-color);
-}
-
-/* Teclado - Verde / Success */
-.registros-row[data-problema="teclado"] .controle-problema-badge {
-    background-color: color-mix(in srgb, var(--success-color) 8%, transparent);
-    border-color: color-mix(in srgb, var(--success-color) 25%, transparent);
-    color: var(--success-color);
-}
-
-/* Cabo - Roxo / Secondary */
-.registros-row[data-problema="cabo"] .controle-problema-badge {
-    background-color: color-mix(in srgb, var(--secondary-color) 8%, transparent);
-    border-color: color-mix(in srgb, var(--secondary-color) 25%, transparent);
-    color: var(--secondary-color);
-}
-
-/* Touch - Rosa / Magenta */
-.registros-row[data-problema="touch"] .controle-problema-badge {
-    background-color: color-mix(in srgb, #db2777 8%, transparent);
-    border-color: color-mix(in srgb, #db2777 25%, transparent);
-    color: #be185d;
-}
-
-html[data-theme="dark"] .registros-row[data-problema="touch"] .controle-problema-badge {
-    color: #f472b6;
-}
-
-/* Botão - Violeta Intenso */
-.registros-row[data-problema="botao"] .controle-problema-badge {
-    background-color: color-mix(in srgb, #7c3aed 8%, transparent);
-    border-color: color-mix(in srgb, #7c3aed 25%, transparent);
-    color: #6d28d9;
-}
-
-html[data-theme="dark"] .registros-row[data-problema="botao"] .controle-problema-badge {
-    color: #a78bfa;
-}
-
-/* Outro / Padrão - Cinza Neutro Muted */
-.registros-row[data-problema="outro"] .controle-problema-badge,
-.controle-problema-badge {
-    /* Fallback caso não encontre o tipo */
-    background-color: var(--surface-2);
-    border-color: var(--border-color);
-    color: var(--text-secondary);
+    color: var(--muted);
 }
 
 /* menu de 3 pontos por linha */
@@ -1069,11 +1000,9 @@ html[data-theme="dark"] .registros-row[data-problema="botao"] .controle-problema
     .registros-row-resolvidos [data-col="medidas"]::before {
         content: attr(data-label);
         display: block;
-        font-size: 0.7rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        color: var(--text-muted);
+        font-size: var(--text-xs);
+        font-weight: 600;
+        color: var(--muted);
         margin-bottom: 2px;
     }
 

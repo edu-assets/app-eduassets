@@ -176,10 +176,9 @@
 
 .estoque-header {
     font-size: var(--text-xs);
-    text-transform: uppercase;
-    color: var(--text-muted);
+    color: var(--muted);
     font-weight: 600;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--line);
 }
 
 /* Cabeçalhos curtos: uma linha só, com reticências se a coluna ficar estreita. */
@@ -280,11 +279,10 @@
 }
 
 .historico-header {
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    color: var(--text-muted);
+    font-size: var(--text-xs);
+    color: var(--muted);
     font-weight: 600;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--line);
 }
 
 .historico-row {
@@ -990,11 +988,9 @@
 
     .estoque-row [data-col]:not([data-col="categoria"])::before {
         content: attr(data-label);
-        color: var(--text-muted);
+        color: var(--muted);
         font-weight: 600;
-        font-size: 0.72rem;
-        text-transform: uppercase;
-        letter-spacing: 0.02em;
+        font-size: var(--text-xs);
         margin-right: auto;
     }
 
