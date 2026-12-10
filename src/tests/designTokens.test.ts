@@ -11,18 +11,7 @@ const STYLE_SOURCES = import.meta.glob<string>('../styles/**/*.css', { query: '?
 
 const PALETTE_FILES = new Set(['base/variables.css', 'base/semantic.css']);
 
-const PENDING = new Set<string>([
-    'components/auth.css',
-    'components/login-entry.css',
-    'components/terms.css',
-    'panels/cadastros.css',
-    'panels/config.css',
-    'panels/controle.css',
-    'panels/documentationStyles.css',
-    'panels/inicio.css',
-    'panels/sobre.css',
-    'index.html',
-]);
+const PENDING = new Set<string>([]);
 
 const EXCEPTIONS: Record<string, Partial<Record<RuleName, number>>> = {
     // 2026-12-09: outlined "back to the site" link next to the logo on the login brand panel.

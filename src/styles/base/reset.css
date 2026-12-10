@@ -38,3 +38,9 @@ body {
         transition: none !important;
     }
 }
+
+/* Initially hidden; scripts reveal it by setting style.display inline, which still wins over this rule.
+   `:not(#_)` lifts it to id specificity so a component's own `display: flex` cannot show it early. */
+.is-hidden:not(#_) {
+    display: none;
+}

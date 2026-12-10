@@ -159,7 +159,7 @@
     border-radius: 6px;
     box-shadow: var(--shadow-md);
     overflow: hidden;
-    z-index: 20;
+    z-index: var(--z-menu);
 }
 
 .novo-registro-menu.active {
@@ -347,18 +347,19 @@
     border-radius: 6px;
     min-width: 0;
     position: relative;
-    z-index: 0;
+    z-index: var(--z-base);
     transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
+/* The row whose menu is open sits above hovered/selected neighbours so the menu is not covered. */
 .registros-row:has(.registros-row-menu.active) {
-    z-index: 5;
+    z-index: calc(var(--z-raised) + 1);
 }
 
 .registros-row:hover {
     background-color: var(--hover-light);
     border-bottom-color: transparent;
-    z-index: 1;
+    z-index: var(--z-raised);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-color) 52%, var(--border-color));
 }
 
@@ -369,10 +370,10 @@
 }
 
 .registros-row.selected {
-    background-color: color-mix(in srgb, var(--primary-color) 8%, transparent);
-    border-left-color: transparent;
-    box-shadow: inset 3px 0 0 var(--primary-color), inset 0 0 0 1px color-mix(in srgb, var(--primary-color) 34%, var(--border-color));
-    z-index: 1;
+    background-color: var(--soft);
+    border-bottom-color: transparent;
+    box-shadow: inset 0 0 0 1px var(--soft-line);
+    z-index: var(--z-raised);
 }
 
 .registros-row-icon {
@@ -381,15 +382,25 @@
     justify-content: center;
 }
 
+/* Asset tag: an identifier, not a link, so ink in mono rather than brand blue. */
 .registros-numero {
-    color: var(--primary-color);
-    font-weight: 600;
+    font-family: var(--font-mono);
+    color: var(--ink);
     overflow-wrap: anywhere;
 }
 
+.registros-numero--vazio {
+    color: var(--muted);
+}
+
 .registros-data {
-    font-size: 0.82rem;
-    color: var(--text-muted);
+    font-size: var(--text-xs);
+    color: var(--muted);
+}
+
+.registros-data-valor {
+    font-family: var(--font-mono);
+    white-space: nowrap;
 }
 
 /* badge de problema */
@@ -460,7 +471,7 @@
     border-radius: 6px;
     box-shadow: var(--shadow-md);
     overflow: hidden;
-    z-index: 15;
+    z-index: var(--z-menu);
 }
 
 .registros-row-menu.active {

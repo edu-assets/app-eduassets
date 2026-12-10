@@ -193,7 +193,7 @@ export function renderItensIcons(itens: LoanItemUI[]): string {
     const restantes = itens.length - visiveis.length;
 
     return visiveis.map(renderItemIconPill).join('') +
-        `<div class="devolucao-item-icon-pill devolucao-item-icon-mais" title="+${restantes} ${restantes > 1 ? t('devolucao.itens') : t('devolucao.item')}">...</div>`;
+        `<div class="devolucao-item-icon-pill devolucao-item-icon-mais" title="+${restantes} ${restantes > 1 ? t('devolucao.itens') : t('devolucao.item')}">+${restantes}</div>`;
 }
 
 export function renderItemIconPill(item: LoanItemUI): string {

@@ -195,9 +195,9 @@
     gap: 5px;
     min-height: 32px;
     padding: 5px 11px;
-    border-radius: 999px;
-    border: 1px solid var(--border-color);
-    background-color: var(--surface-2);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line-strong);
+    background-color: var(--surface);
     color: var(--text-secondary);
     font-size: 0.72rem;
     font-weight: 600;
@@ -237,9 +237,9 @@
     width: 32px;
     height: 32px;
     padding: 0;
-    border-radius: 999px;
-    border: 1px solid var(--border-color);
-    background-color: var(--surface-2);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line-strong);
+    background-color: var(--surface);
     color: var(--text-secondary);
     cursor: pointer;
     transition: border-color 0.15s ease, color 0.15s ease;
@@ -312,13 +312,13 @@
     margin-top: 3px;
 }
 
+/* Seals, not pills: a coloured word in the .status-badge language, no fill. */
 .cadastro-badge {
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    padding: 1px 8px;
-    border-radius: 999px;
-    font-size: 0.68rem;
+    padding: 0;
+    font-size: var(--text-xs);
     font-weight: 600;
     line-height: 1.5;
     white-space: nowrap;
@@ -330,14 +330,11 @@
 }
 
 .cadastro-badge--inativo {
-    background-color: var(--surface-2);
-    border: 1px solid var(--border-color);
-    color: var(--text-muted);
+    color: var(--muted);
 }
 
 .cadastro-badge--aviso {
-    background-color: color-mix(in srgb, var(--warning-color) 14%, transparent);
-    color: var(--warning-color);
+    color: var(--state-warn);
 }
 
 .cadastro-usuario-row--inativo .cadastro-usuario-nome,
@@ -582,7 +579,7 @@
 .cadastro-detalhe-header {
     position: sticky;
     top: 0;
-    z-index: 2;
+    z-index: var(--z-sticky);
     margin: 0;
     padding: 24px var(--sheet-gutter) 16px;
     background-color: var(--surface-white);
@@ -604,7 +601,7 @@
 .cadastro-detalhe-footer {
     position: sticky;
     bottom: 0;
-    z-index: 2;
+    z-index: var(--z-sticky);
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -882,13 +879,11 @@ img.cadastro-registro-midia.cadastro-item-icone {
 }
 
 .cadastro-badge--admin {
-    background-color: var(--primary-bg);
-    color: var(--primary-color);
+    color: var(--brand-ink);
 }
 
 .cadastro-badge--editor {
-    background-color: var(--secondary-bg);
-    color: var(--secondary-color);
+    color: var(--muted);
 }
 
 .cadastro-usuario-row--inativo .cadastro-registro-titulo,

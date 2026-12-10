@@ -69,6 +69,14 @@ export function formatarDataHora(valor: string | Date | null | undefined): strin
     return data.toLocaleString(getLocale());
 }
 
+/** Como `formatarDataHora`, sem os segundos: para colunas de tabela, onde o segundo é ruído. */
+export function formatarDataHoraCurta(valor: string | Date | null | undefined): string {
+    if (!valor) return '';
+    const data = valor instanceof Date ? valor : new Date(valor);
+    if (Number.isNaN(data.getTime())) return typeof valor === 'string' ? valor : '';
+    return data.toLocaleString(getLocale(), { dateStyle: 'short', timeStyle: 'short' });
+}
+
 export function definirIdioma(novoIdioma: Idioma): void {
     if (!ehIdiomaValido(novoIdioma) || novoIdioma === idioma) return;
     idioma = novoIdioma;

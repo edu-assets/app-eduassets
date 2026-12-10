@@ -3,7 +3,7 @@
     align-items: flex-start;
     padding: 24px;
     overflow-y: auto;
-    background: color-mix(in srgb, var(--bg-light) 92%, #000 8%);
+    background: color-mix(in srgb, var(--page) 92%, var(--slate-950));
 }
 
 .terms-screen__card {
@@ -17,7 +17,7 @@
     border: 1px solid var(--border-color);
     border-radius: 8px;
     background: var(--surface-white);
-    box-shadow: 0 12px 36px rgba(5, 11, 28, 0.16);
+    box-shadow: var(--shadow-lg);
 }
 
 .terms-screen__header {

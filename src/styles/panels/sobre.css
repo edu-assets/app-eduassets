@@ -53,7 +53,7 @@
 .sobre-divider {
     width: 52px;
     height: 3px;
-    border-radius: 50px;
+    border-radius: var(--radius-sm);
     background-color: var(--primary-color);
     margin: 4px 0 8px;
 }
@@ -130,40 +130,37 @@
 
 .sobre-doc-grupo-titulo {
     margin: 0;
-    color: var(--text-secondary);
-    font-size: 0.73rem;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
 }
 
 .sobre-doc-grupo-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 12px;
-    justify-content: center;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
 }
 
+/* A document is a link row (icon, name), not a grey tile: scannable and the same shape as Cadastros. */
 .sobre-doc-tile {
     position: relative;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 8px;
-    padding: 16px 12px;
-    border: 1px solid var(--border-color);
-    border-radius: 10px;
-    background-color: var(--surface-2);
+    justify-content: flex-start;
+    text-align: left;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
     cursor: pointer;
     font-family: inherit;
     transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .sobre-doc-tile:hover {
-    border-color: color-mix(in srgb, var(--primary-color) 35%, transparent);
-    background-color: var(--surface-white);
+    border-color: var(--line-strong);
+    background-color: var(--soft);
 }
 
 .sobre-doc-tile-icon {  
@@ -173,18 +170,18 @@
 }
 
 .sobre-doc-tile-icon .material-symbols-outlined {
-    font-size: 26px;
-    width: 26px;
-    height: 26px;
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
 }
 
 .sobre-doc-tile-icon-primary { color: var(--brand-ink); }
 .sobre-doc-tile-icon-secondary { color: var(--brand-ink); }
 
 .sobre-doc-tile-nome {
-    font-size: 0.88rem;
-    font-weight: 700;
-    color: var(--text-primary);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink);
 }
 
 /* ===== Sistema: versão + descrição + tecnologias ===== */
@@ -216,9 +213,7 @@
     gap: 20px 24px;
     margin-top: 20px;
     padding: 22px 12px 6px;
-    border-top: 1px solid var(--border-color);
-    border-radius: 16px;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--primary-color) 5%, transparent), transparent 72%);
+    border-top: 1px solid var(--line);
 }
 
 .sobre-tech-item {
@@ -237,37 +232,17 @@
     width: 46px;
     height: 46px;
     padding: 9px;
-    border-radius: 13px;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 10px color-mix(in srgb, currentColor 16%, transparent);
+    /* Monochrome marks, no tile: thirteen brand colours read as noise next to the product's one blue. */
+    color: var(--muted);
 }
 
 .sobre-tech-icon {
     fill: currentColor;
 }
 
-.sobre-tech-icon[data-tech="css"] { background-color: #E5F0FE; color: #264DE4; }
-.sobre-tech-icon[data-tech="typescript"] { background-color: #E5F0FE; color: #3178C6; }
-.sobre-tech-icon[data-tech="vite"] { background-color: #F1ECFF; color: #646CFF; }
-.sobre-tech-icon[data-tech="nodedotjs"] { background-color: #E5F8EB; color: #3C873A; }
-.sobre-tech-icon[data-tech="express"] { background-color: var(--neutral-bg); color: var(--text-primary); }
-.sobre-tech-icon[data-tech="prisma"] { background-color: var(--neutral-bg); color: var(--text-primary); }
-.sobre-tech-icon[data-tech="zod"] { background-color: #FFF7D6; color: #3E67B1; }
-.sobre-tech-icon[data-tech="postgresql"] { background-color: #E5F0FE; color: #336791; }
-.sobre-tech-icon[data-tech="neon"] { background-color: #F4EAFE; color: #8A2BE2; }
-.sobre-tech-icon[data-tech="python"] { background-color: #FFF4D5; color: #3776AB; }
-.sobre-tech-icon[data-tech="raspberrypi"] { background-color: #FCE7EE; color: #C51A4A; }
-.sobre-tech-icon[data-tech="arduino"] { background-color: #E5F8F7; color: #00979D; }
-.sobre-tech-icon[data-tech="cloudflarepages"] { background-color: #FFF0E2; color: #F38020; }
-.sobre-tech-icon[data-tech="docker"] { background-color: #E5F0FE; color: #2496ED; }
-.sobre-tech-icon[data-tech="nginx"] { background-color: #E5F8EB; color: #009639; }
-
-/* Tema escuro: fundo pastel claro estoura; usa mistura da cor da marca com a superfície */
-html[data-theme="dark"] .sobre-tech-icon[data-tech]:not([data-tech="express"]):not([data-tech="prisma"]) {
-    background-color: color-mix(in srgb, currentColor 18%, var(--surface-white));
-}
 
 .sobre-tech-label {
     display: block;
@@ -317,11 +292,9 @@ html[data-theme="dark"] .sobre-tech-icon[data-tech]:not([data-tech="express"]):n
 .sobre-status-badge {
     display: inline-flex;
     align-items: center;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background-color: var(--success-bg);
-    color: var(--success-color);
-    font-size: 0.75rem;
+    padding: 0;
+    color: var(--state-ok);
+    font-size: var(--text-xs);
     font-weight: 700;
     flex-shrink: 0;
     white-space: nowrap;

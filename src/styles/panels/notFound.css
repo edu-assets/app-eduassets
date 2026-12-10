@@ -90,9 +90,8 @@
 }
 
 .notfound-acao-item:hover {
-    transform: translateY(-3px);
-    border-color: color-mix(in srgb, var(--primary-color) 40%, transparent);
-    box-shadow: var(--shadow-sm);
+    border-color: var(--line-strong);
+    background-color: var(--soft);
 }
 
 .notfound-acao-icon {
@@ -111,9 +110,10 @@
     height: 20px;
 }
 
-.notfound-acao-icon-primary { background-color: var(--primary-bg); color: var(--primary-color); }
-.notfound-acao-icon-secondary { background-color: var(--secondary-bg); color: var(--secondary-color); }
-.notfound-acao-icon-success { background-color: var(--success-bg); color: var(--success-color); }
+/* Icons without tiles, one ink: these are destinations, not states. */
+.notfound-acao-icon-primary,
+.notfound-acao-icon-secondary,
+.notfound-acao-icon-success { color: var(--brand-ink); }
 
 .notfound-acao-texto {
     display: flex;

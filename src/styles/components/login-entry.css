@@ -49,7 +49,7 @@
 .login-gate-scope,
 .login-gate-architecture {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-raised);
 }
 
 /* Logo + "back to the site" pill share the top row of the brand panel. */
@@ -207,9 +207,9 @@
     display: inline-flex;
     gap: 2px;
     padding: 3px;
-    border: 1px solid var(--border-color);
-    border-radius: 999px;
-    background: var(--surface-white);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
 }
 
 .login-gate-preferences .lang-switch button {
@@ -219,7 +219,7 @@
     height: 28px;
     padding: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     background: transparent;
     cursor: pointer;
     opacity: 0.55;

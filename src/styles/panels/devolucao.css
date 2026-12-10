@@ -326,9 +326,15 @@
     color: var(--muted);
 }
 
+/* The model name is what identifies the item: wrap to a second line before cutting it. */
 .devolucao-item-icon-pill-texto {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    line-height: 1.3;
 }
 
 .devolucao-item-icon-mais {

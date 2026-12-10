@@ -1,7 +1,7 @@
 import { attr, html, raw } from '../../core/utils/html.js';
 import { renderEmptyState } from '../../shared/components/emptyState.js';
 import { caminhoIlustracao } from '../../shared/components/kitVisual.js';
-import { t, formatarDataHora } from '../../core/state/i18nStore.js';
+import { t, formatarDataHora, formatarDataHoraCurta } from '../../core/state/i18nStore.js';
 import { renderAutoriaOcorrencia, envolverAutoria } from '../../shared/components/autoria.js';
 import type { OcorrenciaUI } from '../../types/index.js';
 
@@ -55,7 +55,11 @@ export function renderControleLinha(tipo: string, dados: OcorrenciaUI): string {
     const problemaInfo = PROBLEMA_ICONS[dados.problema] || PROBLEMA_ICONS.outro;
     const iconeLinha = ICONE_POR_TIPO[tipo] || 'chat_bubble';
     const ehResolvido = tipo === 'resolvidos';
-    const dataTexto = formatarDataHora(ehResolvido ? (dados.resolvidoEm || dados.registradoEm) : dados.registradoEm);
+    const dataReferencia = ehResolvido ? (dados.resolvidoEm || dados.registradoEm) : dados.registradoEm;
+    const dataTexto = formatarDataHora(dataReferencia);
+    const numeroCelula = dados.numero
+        ? html`<span class="registros-numero" data-col="numero">${dados.numero}</span>`
+        : html`<span class="registros-numero registros-numero--vazio" data-col="numero" aria-label="${t('controle.sem_numero')}">—</span>`;
 
     const colunaMedidas = ehResolvido
         ? html`<span data-col="medidas" data-label="${t('shell.medidas_tomadas')}">${dados.medidas || '—'}</span>`
@@ -73,10 +77,10 @@ export function renderControleLinha(tipo: string, dados: OcorrenciaUI): string {
         </span>
         <span data-col="categoria">${dados.categoria}</span>
         <span data-col="modelo">${dados.modelo}</span>
-        <span class="registros-numero" data-col="numero">${dados.numero}</span>
+        ${raw(numeroCelula)}
         <span class="controle-problema-badge"><span class="material-symbols-outlined">${problemaInfo.icon}</span>${t(problemaInfo.label)}</span>
         <span data-col="descricao">${dados.descricao}</span>
-        <span class="registros-data" data-col="registrado-em">${dataTexto}${raw(envolverAutoria(renderAutoriaOcorrencia(dados)))}</span>
+        <span class="registros-data" data-col="registrado-em"><time class="registros-data-valor" datetime="${dataReferencia}">${formatarDataHoraCurta(dataReferencia)}</time>${raw(envolverAutoria(renderAutoriaOcorrencia(dados)))}</span>
         ${raw(colunaMedidas)}
         ${raw(renderControleMenuAcoes(tipo))}
         </div>

@@ -130,7 +130,7 @@
     border: 1px solid var(--border-color);
     border-radius: 8px;
     box-shadow: var(--shadow-lg);
-    z-index: 20;
+    z-index: var(--z-menu);
 }
 
 .doc-search-result {
@@ -251,12 +251,12 @@
     height: 32px;
     border: none;
     border-radius: 6px;
-    background-color: rgba(255, 255, 255, 0.08);
+    background-color: color-mix(in srgb, var(--slate-50) 8%, transparent);
     color: var(--slate-300);
     cursor: pointer;
 }
 
-.doc-code-copy-btn:hover { background-color: rgba(255, 255, 255, 0.16); }
+.doc-code-copy-btn:hover { background-color: color-mix(in srgb, var(--slate-50) 16%, transparent); }
 
 /* ===== Tables ===== */
 .doc-table-wrap { overflow-x: auto; margin-bottom: 16px; -webkit-overflow-scrolling: touch; }
@@ -491,4 +491,8 @@
         flex-direction: column;
         gap: 4px;
     }
+}
+
+#doc-content-title {
+    margin-top: 0;
 }

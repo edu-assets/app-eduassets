@@ -279,7 +279,6 @@
 #panel-emprestimo .form-group.col-md input {
     width: 100%;
     box-sizing: border-box;
-    font-size: 0.92rem;
 }
 
 #panel-emprestimo .form-group-align-btn {
@@ -689,3 +688,7 @@
 }
 
 /* O estado inválido dos campos (borda/anel em --error-color) vem de forms.css. */
+
+#observacao {
+    resize: none;
+}

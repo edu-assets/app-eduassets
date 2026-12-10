@@ -51,7 +51,7 @@
 .inicio-divider {
     width: 64px;
     height: 4px;
-    border-radius: 50px;
+    border-radius: var(--radius-sm);
     background-color: var(--primary-color);
     margin: 14px 0 18px;
 }
@@ -118,7 +118,7 @@
     background-position: center;
     border-radius: 10px;
 
-    z-index: 0;
+    z-index: var(--z-base);
 }
 
 .inicio-hero-img-placeholder::after {
@@ -128,12 +128,12 @@
 
     background:
         linear-gradient(
-            rgba(36, 87, 214, 0.22),
-            rgba(10, 18, 40, 0.28)
+            color-mix(in srgb, var(--primary-600) 22%, transparent),
+            color-mix(in srgb, var(--slate-900) 28%, transparent)
         );
 
     pointer-events: none;
-    z-index: 1;
+    z-index: var(--z-raised);
     filter:
     brightness(.82)
     contrast(1.08)
@@ -142,7 +142,7 @@
 
 .inicio-hero-img-placeholder>* {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-raised);
 }
 
 .inicio-hero-img-placeholder img {

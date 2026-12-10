@@ -284,7 +284,8 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
     describe('Excluir empréstimo no painel de detalhes', () => {
         const botao = () => document.getElementById('btn-detalhe-excluir-emprestimo') as HTMLButtonElement;
         const abrir = (id: number) => lista().querySelector<HTMLElement>(`[data-id="${id}"] .detalhes-btn`)!.click();
-        const visivel = () => botao().style.display !== 'none';
+        // Hidden by default through the .is-hidden class; the panel then shows or hides it with an inline display.
+        const visivel = () => (botao().style.display ? botao().style.display !== 'none' : !botao().classList.contains('is-hidden'));
 
         it('botão no padrão visual: neutro, ícone delete, entre Confirmar Devolução e Cancelar, escondido por padrão', () => {
             expect(botao().classList.contains('btn-neutral')).toBe(true);

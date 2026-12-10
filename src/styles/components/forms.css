@@ -31,6 +31,12 @@
     transition: border-color var(--dur-ui) var(--ease-soft), background-color var(--dur-ui) var(--ease-soft);
 }
 
+/* Text fields and selects share one height, so a row of mixed controls lines up (a select is 2px taller by default). */
+.form-group input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.form-group select {
+    min-height: 44px;
+}
+
 .form-group select:hover,
 .form-group textarea:hover {
     background-color: var(--input-hover-bg);
@@ -152,4 +158,8 @@ section .form-label-description {
     font-size: 0.9rem;
     color: var(--text-secondary);
     margin-bottom: 8px;
+}
+
+.form-group--flush {
+    margin-bottom: 0;
 }
