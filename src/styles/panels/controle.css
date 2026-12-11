@@ -1156,3 +1156,8 @@
         padding-inline: 0;
     }
 }
+
+/* PREVIEW 4b item 4: record actions appear only when a row is selected. */
+.controle-registros-toolbar > .btn:disabled {
+    display: none;
+}

@@ -967,48 +967,7 @@
 
                     <div class="controle-container">
 
-                        <!-- Cards de resumo -->
-                        <div class="controle-resumo-grid">
-                            <button type="button" class="controle-resumo-card controle-resumo-card-info"
-                                data-controle-tab="observacao">
-                                <span class="controle-resumo-icon">
-                                    <span class="material-symbols-outlined">chat_bubble</span>
-                                </span>
-                                <div class="controle-resumo-texto">
-                                    <span class="controle-resumo-titulo">Observações</span>
-                                    <span class="controle-resumo-numero" id="contagem-observacao">—</span>
-                                    <span class="controle-resumo-sub">Registros em aberto</span>
-                                </div>
-                                <span class="material-symbols-outlined controle-resumo-chevron">chevron_right</span>
-                            </button>
-
-                            <button type="button" class="controle-resumo-card controle-resumo-card-warning"
-                                data-controle-tab="manutencao">
-                                <span class="controle-resumo-icon">
-                                    <span class="material-symbols-outlined">build</span>
-                                </span>
-                                <div class="controle-resumo-texto">
-                                    <span class="controle-resumo-titulo">Manutenção</span>
-                                    <span class="controle-resumo-numero" id="contagem-manutencao">—</span>
-                                    <span class="controle-resumo-sub">Registros em aberto</span>
-                                </div>
-                                <span class="material-symbols-outlined controle-resumo-chevron">chevron_right</span>
-                            </button>
-
-                            <button type="button" class="controle-resumo-card controle-resumo-card-error"
-                                data-controle-tab="quebrado">
-                                <span class="controle-resumo-icon">
-                                    <span class="material-symbols-outlined">heart_broken</span>
-                                </span>
-                                <div class="controle-resumo-texto">
-                                    <span class="controle-resumo-titulo">Quebrados</span>
-                                    <span class="controle-resumo-numero" id="contagem-quebrado">—</span>
-                                    <span class="controle-resumo-sub">Registros em aberto</span>
-                                </div>
-                                <span class="material-symbols-outlined controle-resumo-chevron">chevron_right</span>
-                            </button>
-                        </div>
-
+                        <!-- PREVIEW 4b item 4: counts moved into the tabs; no summary cards. -->
                         <div class="controle-registros-container">
                             <div class="controle-registros-header-row">
                                 <div>
@@ -1051,13 +1010,13 @@
                                 <div class="controle-tabs" role="tablist">
                                     <button type="button" role="tab" class="controle-tab-link active" id="controle-tab-btn-observacao"
                                         aria-selected="true" aria-controls="tab-observacao" tabindex="0"
-                                        data-controle-tab="observacao">Observação</button>
+                                        data-controle-tab="observacao">Observação <span class="controle-tab-contagem">(<span id="contagem-observacao">—</span>)</span></button>
                                     <button type="button" role="tab" class="controle-tab-link" id="controle-tab-btn-manutencao"
                                         aria-selected="false" aria-controls="tab-manutencao" tabindex="-1"
-                                        data-controle-tab="manutencao">Manutenção</button>
+                                        data-controle-tab="manutencao">Manutenção <span class="controle-tab-contagem">(<span id="contagem-manutencao">—</span>)</span></button>
                                     <button type="button" role="tab" class="controle-tab-link" id="controle-tab-btn-quebrado"
                                         aria-selected="false" aria-controls="tab-quebrado" tabindex="-1"
-                                        data-controle-tab="quebrado">Quebrado</button>
+                                        data-controle-tab="quebrado">Quebrado <span class="controle-tab-contagem">(<span id="contagem-quebrado">—</span>)</span></button>
                                     <button type="button" role="tab" class="controle-tab-link" id="controle-tab-btn-resolvidos"
                                         aria-selected="false" aria-controls="tab-resolvidos" tabindex="-1"
                                         data-controle-tab="resolvidos">Resolvidos</button>
@@ -1124,18 +1083,6 @@
                                 <span class="controle-paginacao-texto" id="controle-paginacao-texto"></span>
                             </div>
 
-                            <div class="controle-dica-bar">
-                                <div class="controle-dica-info">
-                                    <span class="icon-badge icon-badge--sm icon-badge--info">
-                                        <span class="material-symbols-outlined">info</span>
-                                    </span>
-                                    <span><strong data-i18n-key="shell.dica">Dica:</strong> <span
-                                            data-i18n-key="controle.dica_texto">Clique em um registro para selecioná-lo e, em seguida, resolver, editar ou excluir.</span></span>
-                                </div>
-                                <button type="button" class="btn btn-neutral btn-sm" id="controle-btn-saiba-mais">
-                                    <span data-i18n-key="shell.saiba_mais">Saiba mais</span> <span class="material-symbols-outlined">open_in_new</span>
-                                </button>
-                            </div>
                         </div>
                     </div>
                 </section>
