@@ -1,4 +1,6 @@
 import { initNavigation, initMobileNavigation, initLinksDoSite } from './core/layout/index.js';
+import { initFaixaCabecalho } from './core/layout/faixaCabecalho.js';
+import { initSidebarRecolher } from './core/layout/sidebarRecolher.js';
 import { initModals, initConfirm } from './core/ui/index.js';
 import { initTheme } from './core/state/themeStore.js';
 import { initI18n } from './core/state/i18nStore.js';
@@ -65,6 +67,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         initDocumentation,
         initNotificacoes,
         initBannerNotificacoes,
+        initFaixaCabecalho,
+        initSidebarRecolher,
         initNavigation
     ];
 

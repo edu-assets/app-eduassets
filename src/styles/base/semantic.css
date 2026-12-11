@@ -1,8 +1,10 @@
 /* Roles and scales on top of the palette in variables.css (which the landing page syncs as its tokens.css,
    so roles live here and stay out of that sync). Same role names as the site's semantic.css.
    60-30-10: --page/--surface are the 60, --band (eduAssets ink blue, never the near-black slate-950 alone)
-   is the 30 and lives only in the app chrome (sidebar, mobile bar), --brand is the 10 (primary action,
-   selection, focus, mono labels). */
+   is the 30 and lives in the app chrome as an L (sidebar or mobile bar, plus the band behind each screen's
+   title, see faixaCabecalho.ts) and on the summary panels, --brand is the 10 (primary action, selection,
+   focus, mono labels). The band's blue follows the theme: deep ink on light, a brighter blue on dark so it
+   reads as blue, not as one more dark surface. */
 :root {
   --page: var(--slate-100);
   --surface: var(--surface-white);
@@ -107,7 +109,10 @@ html[data-theme="dark"] {
   --soft: color-mix(in srgb, var(--primary-400) 10%, var(--surface));
   --soft-line: color-mix(in srgb, var(--primary-400) 24%, var(--surface));
 
-  /* The band keeps its value; in dark it needs a visible edge against the ground (see sidebar border). */
+  /* On the dark ground (slate-900) the ink band would read as one more dark surface: a brighter, more
+     saturated blue keeps it the 30 of the theme. */
+  --band: color-mix(in srgb, var(--primary-900) 78%, var(--primary-800));
+  --band-raised: color-mix(in srgb, var(--primary-700) 50%, var(--band));
   --band-line: color-mix(in srgb, var(--slate-50) 12%, transparent);
 
   --state-ok: var(--success-color);

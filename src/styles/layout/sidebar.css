@@ -15,7 +15,8 @@
 }
 
 .sidebar {
-    width: 260px;
+    --sidebar-w: 260px;
+    width: var(--sidebar-w);
     background-color: var(--band);
     color: var(--band-text);
     display: flex;
@@ -134,6 +135,97 @@
     position: relative;
 }
 
+/* Desktop: fold the sidebar into a narrow rail (sidebarRecolher.ts). Visible by default.
+   While folding, nav and footer keep their full width and are clipped, so text never rewraps mid-animation. */
+.sidebar-recolher-btn {
+    display: none;
+}
+
+@media (min-width: 1025px) {
+    .sidebar {
+        flex-shrink: 0;
+    }
+
+    .sidebar.is-animando {
+        transition: width 220ms var(--ease-soft);
+    }
+
+    .sidebar.is-recolhida,
+    .sidebar.is-animando {
+        overflow: hidden;
+    }
+
+    .sidebar.is-recolhida {
+        width: 64px;
+    }
+
+    .sidebar.is-recolhida .sidebar-nav,
+    .sidebar.is-recolhida .sidebar-footer,
+    .sidebar.is-animando .sidebar-nav,
+    .sidebar.is-animando .sidebar-footer {
+        min-width: var(--sidebar-w);
+    }
+
+    .sidebar.is-recolhida .sidebar-nav,
+    .sidebar.is-recolhida .sidebar-footer {
+        visibility: hidden;
+    }
+
+    .sidebar.is-animando:not(.is-recolhida) .brand-section {
+        min-width: var(--sidebar-w);
+    }
+
+    .sidebar.is-recolhida .brand-section {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    .sidebar.is-recolhida .brand-logo {
+        display: none;
+    }
+
+    .sidebar-recolher-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        margin-left: 12px;
+        border: none;
+        border-radius: var(--radius-md);
+        background: transparent;
+        color: var(--band-muted);
+        cursor: pointer;
+        transition: background-color var(--dur-ui) var(--ease-soft), color var(--dur-ui) var(--ease-soft), transform var(--dur-ui) var(--ease-soft);
+    }
+
+    .sidebar-recolher-btn:hover {
+        background-color: color-mix(in srgb, var(--band-text) 8%, transparent);
+        color: var(--band-text);
+    }
+
+    .sidebar-recolher-btn:focus-visible {
+        outline: 2px solid var(--band-accent);
+        outline-offset: 2px;
+        color: var(--band-text);
+    }
+
+    .sidebar-recolher-btn:active {
+        transform: scale(0.92);
+    }
+
+    .sidebar.is-recolhida .sidebar-recolher-btn {
+        margin-left: 0;
+    }
+
+    .sidebar-recolher-btn .material-symbols-outlined {
+        font-size: 22px;
+        width: 22px;
+        height: 22px;
+    }
+}
+
 .main-content {
     flex: 1;
     min-height: 0;
@@ -147,7 +239,7 @@
 /* responsiveness for specific school monitor */
 @media (min-width: 1024px) and (max-height: 650px) {
     .sidebar {
-        width: 210px;
+        --sidebar-w: 210px;
     }
 
     .brand-section {
