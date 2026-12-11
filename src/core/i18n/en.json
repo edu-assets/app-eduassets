@@ -222,6 +222,7 @@
   "emprestimo.quantidade_maxima": "Maximum quantity available: {max}.",
   "emprestimo.sem_unidades_disponiveis": "No units of this equipment available.",
   "emprestimo.responsavel_pelo_emprestimo": "Person responsible for the loan",
+  "exportar.periodo_intervalo": "{inicio} to {fim}",
   "exportar.equipamentos": "Equipment",
   "exportar.emprestimos_e_devolucoes": "Loans and returns",
   "exportar.estado_atual_do_inventario": "Current inventory. Click to filter by period.",

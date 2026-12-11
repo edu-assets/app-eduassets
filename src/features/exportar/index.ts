@@ -1,3 +1,4 @@
+import { subscribe as subscribeI18n } from '../../core/state/i18nStore.js';
 import { getEquipamentos, subscribe as subscribeEquipamentos } from '../../core/state/equipamentoStore.js';
 import { attachExportarEvents } from './events.js';
 import { atualizarResumo, definirPeriodoPadrao, popularChecklistEquipamentos } from './render.js';
@@ -38,4 +39,5 @@ export function initExportar(): void {
 
     attachExportarEvents(els);
     atualizarResumo(els);
+    subscribeI18n(() => atualizarResumo(els));
 }

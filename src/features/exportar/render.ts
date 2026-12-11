@@ -1,6 +1,6 @@
 import { renderEquipamentoChecklistItem } from './templates.js';
 import type { Equipamento } from '../../types/index.js';
-import { t } from '../../core/state/i18nStore.js';
+import { t, getLocale } from '../../core/state/i18nStore.js';
 import { setButtonLoading } from '../../shared/dom/buttonLoading.js';
 
 const FORMATOS_LABEL: Record<string, string> = { csv: 'CSV (.csv)', excel: 'Excel (.xlsx)', pdf: 'PDF (.pdf)' };
@@ -126,18 +126,21 @@ export function atualizarResumo(els: ExportarEls): void {
         els.resumoTipo.textContent = `${tipoLabel(tipo)} (${marcados}/${total})`;
         els.resumoPeriodo.textContent = els.dataInicialInput.disabled
             ? t('exportar.estado_atual_do_sistema')
-            : `${formatarDataBR(els.dataInicialInput.value)} a ${formatarDataBR(els.dataFinalInput.value)}`;
+            : intervalo(els.dataInicialInput.value, els.dataFinalInput.value);
         return;
     }
 
     els.resumoTipo.textContent = tipoLabel(tipo) || '—';
-    const inicio = els.dataInicialInput.value ? formatarDataBR(els.dataInicialInput.value) : '—';
-    const fim = els.dataFinalInput.value ? formatarDataBR(els.dataFinalInput.value) : '—';
-    els.resumoPeriodo.textContent = `${inicio} a ${fim}`;
+    els.resumoPeriodo.textContent = intervalo(els.dataInicialInput.value, els.dataFinalInput.value);
 }
 
-function formatarDataBR(isoDate: string): string {
-    if (!isoDate) return '—';
-    const [ano, mes, dia] = isoDate.split('-');
-    return `${dia}/${mes}/${ano}`;
+function intervalo(inicio: string, fim: string): string {
+    return t('exportar.periodo_intervalo').replace('{inicio}', formatarDataLocal(inicio)).replace('{fim}', formatarDataLocal(fim));
+}
+
+/** "2026-12-01" in the interface language (01/12/2026 or 12/01/2026); built as a local date, so no time-zone shift. */
+export function formatarDataLocal(isoDate: string): string {
+    const [ano, mes, dia] = isoDate.split('-').map(Number);
+    if (!ano || !mes || !dia) return '—';
+    return new Date(ano, mes - 1, dia).toLocaleDateString(getLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
