@@ -34,6 +34,16 @@ export function initSidebarRecolher(): void {
         btn.setAttribute('aria-label', rotulo);
         btn.title = rotulo;
         if (icone) icone.textContent = oculta ? 'left_panel_open' : 'left_panel_close';
+        dicasDosLinks();
+    };
+
+    // Rail shows icons only: the page name becomes the link's tooltip.
+    const dicasDosLinks = (): void => {
+        sidebar.querySelectorAll<HTMLElement>('.sidebar-nav .nav-link').forEach((link) => {
+            const nome = link.querySelector('span:not(.material-symbols-outlined)')?.textContent?.trim();
+            if (oculta && nome) link.title = nome;
+            else link.removeAttribute('title');
+        });
     };
 
     const fimAnimacao = (e: TransitionEvent): void => {
@@ -51,6 +61,7 @@ export function initSidebarRecolher(): void {
         window.setTimeout(() => sidebar.classList.remove('is-animando'), 400);
     });
 
-    subscribeI18n(aplicar);
+    // The page names are translated by the i18n scan; read them after it ran.
+    subscribeI18n(() => requestAnimationFrame(aplicar));
     aplicar();
 }
