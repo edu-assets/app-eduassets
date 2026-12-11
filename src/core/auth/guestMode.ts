@@ -48,23 +48,32 @@ function buildBanner(id: string, className: string, textKey: string, dismissible
             /* ignore */
         }
         el.remove();
+        syncBanners(document.body.classList.contains('guest-mode'));
     });
     return el;
 }
 
+/**
+ * Exactly one guest notice on screen, never two: the app-wide banner while it is up; once it is dismissed,
+ * only the inline notice on Novo empréstimo (the screen where a guest tries to write) remains.
+ */
 function syncBanners(guest: boolean): void {
     const main = document.querySelector('.main-content');
     const banner = document.getElementById('guest-banner');
+    const notice = document.getElementById('guest-loan-notice');
     if (!guest) {
         banner?.remove();
-        document.getElementById('guest-loan-notice')?.remove();
+        notice?.remove();
         return;
     }
-    if (main && !banner && !isDismissed()) {
-        main.prepend(buildBanner('guest-banner', 'guest-banner', 'convidado.banner', true));
+    if (!isDismissed() && main) {
+        notice?.remove();
+        if (!banner) main.prepend(buildBanner('guest-banner', 'guest-banner', 'convidado.banner', true));
+        return;
     }
+    banner?.remove();
     const panel = document.getElementById('panel-emprestimo');
-    if (panel && !document.getElementById('guest-loan-notice')) {
+    if (panel && !notice) {
         const sub = panel.querySelector('.panel-subtitle');
         const notice = buildBanner('guest-loan-notice', 'guest-banner guest-banner--inline', 'convidado.aviso', false);
         if (sub) sub.after(notice);

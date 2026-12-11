@@ -19,10 +19,16 @@ describe('guestMode', () => {
         vi.clearAllMocks();
     });
 
-    it('shows banner and loan notice for guests, removes when authenticated', () => {
+    it('shows one guest notice at a time: the banner, then the loan notice once it is dismissed', () => {
+        applyGuestMode(true);
         applyGuestMode(true);
         expect(document.getElementById('guest-banner')?.getAttribute('role')).toBe('status');
+        expect(document.querySelectorAll('.guest-banner')).toHaveLength(1);
+        (document.querySelector('.guest-banner__close') as HTMLElement).click();
         expect(document.getElementById('guest-loan-notice')).not.toBeNull();
+        expect(document.querySelectorAll('.guest-banner')).toHaveLength(1);
+        applyGuestMode(true);
+        expect(document.querySelectorAll('.guest-banner')).toHaveLength(1);
         applyGuestMode(false);
         expect(document.getElementById('guest-banner')).toBeNull();
         expect(document.getElementById('guest-loan-notice')).toBeNull();
@@ -61,6 +67,7 @@ describe('guestMode', () => {
         applyGuestMode(true);
         definirIdioma('en');
         expect(document.querySelector('#guest-banner .guest-banner__text')?.textContent).toBe('Guest mode — read-only');
+        (document.querySelector('.guest-banner__close') as HTMLElement).click();
         expect(document.querySelector('#guest-loan-notice .guest-banner__text')?.textContent).toBe('Sign in to save changes.');
         expect(document.querySelector('.guest-banner__login')?.textContent).toBe('Sign in');
         expect(document.getElementById('b')!.title).toBe('Sign in to save changes.');
