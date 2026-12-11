@@ -2,9 +2,9 @@ import { attr, html, raw } from '../../core/utils/html.js';
 import { renderEmptyState } from '../../shared/components/emptyState.js';
 import { caminhoIlustracao } from '../../shared/components/kitVisual.js';
 import { t, formatarDataHoraCurta } from '../../core/state/i18nStore.js';
-import { renderAutoriaBloco } from '../../shared/components/autoria.js';
 import type { CampoAutor } from '../../core/utils/autoria.js';
 import type { OcorrenciaUI } from '../../types/index.js';
+import { getIconeCategoria } from '../../core/utils/equipamentoIcons.js';
 
 interface ProblemaInfo {
     label: string;
@@ -52,11 +52,11 @@ export function renderControleMenuAcoes(tipo: string): string {
     `;
 }
 
-/** One authorship line under the date (who resolved it, or who created it); every line stays in the tooltip. */
+/** Who leads the cell (the header says "Registrado por" / "Resolvida por"); every authorship line stays in the tooltip. */
 function renderAutoriaResumo(dados: OcorrenciaUI, ehResolvido: boolean): string {
-    // The column header already says what the date is ("Resolvido em", "Registrado em"): the line only says who.
-    const linha = renderAutoriaBloco(dados, [{ campo: ehResolvido ? 'resolvidoPor' : 'criadoPor', chave: 'autoria.por' }]);
-    if (!linha) return '';
+    const autor = dados[ehResolvido ? 'resolvidoPor' : 'criadoPor']?.nome;
+    if (!autor) return '';
+    const linha = html`<span class="registros-autor">${autor}</span>`;
     const campos: [Exclude<CampoAutor, 'devolvidoPor'>, string][] = [['criadoPor', 'autoria.criada_por'], ['atualizadoPor', 'autoria.editado_por']];
     if (ehResolvido) campos.push(['resolvidoPor', 'autoria.resolvida_por']);
     const titulo = campos
@@ -68,13 +68,15 @@ function renderAutoriaResumo(dados: OcorrenciaUI, ehResolvido: boolean): string 
 
 export function renderControleLinha(tipo: string, dados: OcorrenciaUI): string {
     const problemaInfo = PROBLEMA_ICONS[dados.problema] || PROBLEMA_ICONS.outro;
-    const iconeLinha = ICONE_POR_TIPO[tipo] || 'chat_bubble';
+    // The row icon is the item's category, tinted by the tab (blue note, amber maintenance, red broken, green resolved).
+    const iconeLinha = getIconeCategoria(dados.categoria);
     const ehResolvido = tipo === 'resolvidos';
     const dataReferencia = ehResolvido ? (dados.resolvidoEm || dados.registradoEm) : dados.registradoEm;
     const dataTexto = formatarDataHoraCurta(dataReferencia);
+    // Category and asset number share the line under the model: one muted line instead of a column of its own.
     const numeroCelula = dados.numero
         ? html`<span class="registros-numero" data-col="numero">${dados.numero}</span>`
-        : html`<span class="registros-numero registros-numero--vazio" data-col="numero" aria-label="${t('controle.sem_numero')}">—</span>`;
+        : '';
 
     const colunaMedidas = ehResolvido
         ? html`<span data-col="medidas" data-label="${t('shell.medidas_tomadas')}">${dados.medidas || '—'}</span>`
@@ -86,16 +88,15 @@ export function renderControleLinha(tipo: string, dados: OcorrenciaUI): string {
             data-modelo="${dados.modelo}" data-numero="${dados.numero}" data-descricao="${dados.descricao}"
             data-registrado-em="${dataTexto}"${ehResolvido ? attr('data-medidas', dados.medidas || '') : ''}>
         <span class="registros-row-icon">
-            <span class="icon-badge icon-badge--md icon-badge--primary">
-                <span class="material-symbols-outlined">${iconeLinha}</span>
+            <span class="icon-badge icon-badge--md icon-badge--primary" title="${dados.categoria}">
+                <span class="material-symbols-outlined" aria-hidden="true">${iconeLinha}</span>
             </span>
         </span>
-        <span data-col="categoria">${dados.categoria}</span>
         <span data-col="modelo">${dados.modelo}</span>
-        ${raw(numeroCelula)}
+        <span class="registros-sublinha"><span data-col="categoria">${dados.categoria}</span>${raw(numeroCelula)}</span>
         <span class="controle-problema-badge"><span class="material-symbols-outlined">${problemaInfo.icon}</span>${t(problemaInfo.label)}</span>
         <span data-col="descricao">${dados.descricao}</span>
-        <span class="registros-data" data-col="registrado-em"><time class="registros-data-valor" datetime="${dataReferencia}">${formatarDataHoraCurta(dataReferencia)}</time>${raw(renderAutoriaResumo(dados, ehResolvido))}</span>
+        <span class="registros-data" data-col="registrado-em">${raw(renderAutoriaResumo(dados, ehResolvido))}<time class="registros-data-valor" datetime="${dataReferencia}">${formatarDataHoraCurta(dataReferencia)}</time></span>
         ${raw(colunaMedidas)}
         ${raw(renderControleMenuAcoes(tipo))}
         </div>

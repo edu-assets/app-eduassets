@@ -215,6 +215,9 @@
 }
 
 .controle-tab-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     background: none;
     border: 0;
     font-family: inherit;
@@ -316,30 +319,30 @@
    the description is the body text, the date and authorship recede. Phones keep their own card layout below. */
 @media (min-width: 641px) {
     .registros-header {
-        grid-template-columns: 32px minmax(0, 1.5fr) minmax(0, 0.7fr) minmax(0, 0.9fr) minmax(0, 2.2fr) minmax(8.5rem, 1.1fr) 32px;
+        grid-template-columns: 32px minmax(0, 1.6fr) minmax(0, 0.9fr) minmax(0, 2.3fr) minmax(8.5rem, 1.1fr) 32px;
     }
 
     .registros-header-resolvidos {
-        grid-template-columns: 32px minmax(0, 1.4fr) minmax(0, 0.7fr) minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(8.5rem, 1fr) minmax(0, 1.6fr) 32px;
+        grid-template-columns: 32px minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(0, 1.5fr) minmax(8.5rem, 1fr) minmax(0, 1.6fr) 32px;
     }
 
     .registros-row {
-        grid-template-columns: 32px minmax(0, 1.5fr) minmax(0, 0.7fr) minmax(0, 0.9fr) minmax(0, 2.2fr) minmax(8.5rem, 1.1fr) 32px;
+        grid-template-columns: 32px minmax(0, 1.6fr) minmax(0, 0.9fr) minmax(0, 2.3fr) minmax(8.5rem, 1.1fr) 32px;
         grid-template-areas:
-            "icon titulo num badge desc meta menu"
-            "icon cat    num badge desc meta menu";
+            "icon titulo badge desc meta menu"
+            "icon cat    badge desc meta menu";
         row-gap: 2px;
     }
 
     .registros-row-resolvidos {
-        grid-template-columns: 32px minmax(0, 1.4fr) minmax(0, 0.7fr) minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(8.5rem, 1fr) minmax(0, 1.6fr) 32px;
+        grid-template-columns: 32px minmax(0, 1.5fr) minmax(0, 0.9fr) minmax(0, 1.5fr) minmax(8.5rem, 1fr) minmax(0, 1.6fr) 32px;
         grid-template-areas:
-            "icon titulo num badge desc meta medidas menu"
-            "icon cat    num badge desc meta medidas menu";
+            "icon titulo badge desc meta medidas menu"
+            "icon cat    badge desc meta medidas menu";
     }
 
     .registros-row .registros-row-icon { grid-area: icon; }
-    .registros-row [data-col="numero"] { grid-area: num; }
+    .registros-row .registros-sublinha { grid-area: cat; align-self: start; }
     .registros-row .controle-problema-badge { grid-area: badge; }
     .registros-row [data-col="descricao"] { grid-area: desc; }
     .registros-row .registros-data { grid-area: meta; }
@@ -354,8 +357,6 @@
     }
 
     .registros-row [data-col="categoria"] {
-        grid-area: cat;
-        align-self: start;
         font-size: var(--text-xs);
         color: var(--muted);
     }
@@ -443,10 +444,25 @@
     justify-content: center;
 }
 
-/* Asset tag: an identifier, not a link, so ink in mono rather than brand blue. */
+/* Category · asset tag: one muted line under the model, instead of a column of its own. */
+.registros-sublinha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 6px;
+    min-width: 0;
+    font-size: var(--text-xs);
+    color: var(--muted);
+}
+
+.registros-sublinha > * + *::before {
+    content: "·";
+    margin-right: 6px;
+}
+
+/* Asset tag: an identifier, not a link, so mono rather than brand blue. */
 .registros-numero {
     font-family: var(--font-mono);
-    color: var(--ink);
     overflow-wrap: anywhere;
 }
 
@@ -455,8 +471,22 @@
 }
 
 .registros-data {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     font-size: var(--text-xs);
     color: var(--muted);
+}
+
+/* Who registered (or resolved) it leads the cell; the date recedes under the name. */
+.registros-autor {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.registros-data .autoria-bloco--linha {
+    margin: 0;
 }
 
 .registros-data-valor {
@@ -975,7 +1005,7 @@
         grid-template-columns: minmax(0, max-content) minmax(0, 1fr) auto;
         grid-template-areas:
             "titulo titulo badge"
-            "cat num num"
+            "cat cat cat"
             "desc desc desc"
             "meta meta meta";
         align-items: center;
@@ -1017,7 +1047,6 @@
     }
 
     .registros-row [data-col="categoria"] {
-        grid-area: cat;
         font-size: 0.78rem;
         color: var(--text-muted);
         overflow: hidden;
@@ -1025,16 +1054,8 @@
         white-space: nowrap;
     }
 
-    .registros-row [data-col="numero"] {
-        grid-area: num;
-        font-size: 0.78rem;
-        font-weight: 600;
-    }
-
-    .registros-row [data-col="numero"]::before {
-        content: "\0000b7\0000a0N\0000ba\0000a0";
-        color: var(--text-muted);
-        font-weight: 400;
+    .registros-row .registros-sublinha {
+        grid-area: cat;
     }
 
     .registros-row .controle-problema-badge {
@@ -1082,6 +1103,7 @@
         grid-area: meta;
         display: flex;
         align-items: baseline;
+        flex-direction: row;
         flex-wrap: nowrap;
         gap: 4px;
         min-width: 0;
@@ -1104,7 +1126,11 @@
         font-size: inherit;
     }
 
-    .registros-row .registros-data .autoria-bloco::before {
+    .registros-row .registros-data .autoria-bloco {
+        flex: 0 1 auto;
+    }
+
+    .registros-row .registros-data .autoria-bloco + .registros-data-valor::before {
         content: "\0000b7\0000a0";
     }
 
@@ -1160,4 +1186,17 @@
 /* PREVIEW 4b item 4: record actions appear only when a row is selected. */
 .controle-registros-toolbar > .btn:disabled {
     display: none;
+}
+
+/* Each Controle tab names its type with the icon the records carry (note, wrench, broken heart, check). */
+.controle-tab-link > .material-symbols-outlined {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+@media (max-width: 640px) {
+    .controle-tab-link > .material-symbols-outlined {
+        display: none;
+    }
 }
