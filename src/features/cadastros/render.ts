@@ -29,6 +29,7 @@ export interface CadastroModalEls {
     headerIcone: HTMLElement | null;
     headerIconeSymbol: HTMLElement | null;
     camposWrap: HTMLElement;
+    btnNovoTexto?: HTMLElement | null;
 }
 
 export interface CadastroListaEls {
@@ -63,11 +64,15 @@ function agruparCamposEmLinhas(camposComOpcoes: CampoComOpcoes[]): CampoComOpcoe
 export function abrirModalCadastro(
     els: CadastroModalEls,
     config: CadastroConfig,
-    camposComOpcoes: CampoComOpcoes[]
+    camposComOpcoes: CampoComOpcoes[],
+    descricaoLista = ''
 ): void {
     els.titulo.textContent = t(config.titulo);
 
-    if (els.subtitulo) els.subtitulo.textContent = t(config.descricao) || '';
+    // The list view is described like the module's card ("Cadastre e gerencie..."); the create form keeps
+    // config.descricao ("Adicione um novo...") as its own subtitle.
+    if (els.subtitulo) els.subtitulo.textContent = descricaoLista || t(config.descricao) || '';
+    if (els.btnNovoTexto) els.btnNovoTexto.textContent = t(config.novo);
     if (els.headerIcone) els.headerIcone.className = `modal-header-icon modal-header-icon-${config.iconeClasse || 'primary'}`;
     if (els.headerIconeSymbol) els.headerIconeSymbol.textContent = config.icone || 'list_alt';
 

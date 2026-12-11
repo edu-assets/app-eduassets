@@ -29,6 +29,7 @@ import {
     aplicarErrosCampos,
     mostrarErroCampo,
     limparCamposFormulario,
+    limparErrosCampos,
     prepararPainelRfid,
     exibirModoGravacao,
     exibirCartaoRevogado,
@@ -79,6 +80,9 @@ export interface CadastrosEls {
     listaWrap: HTMLElement;
     btnCancelar: HTMLElement | null;
     btnSalvar: HTMLButtonElement | null;
+    /** List view's primary action: opens the create form in the sheet's detail view. */
+    btnNovo?: HTMLButtonElement | null;
+    btnNovoTexto?: HTMLElement | null;
     busca?: HTMLInputElement | null;
     /** Single-scroll sheet hosting the list view and the per-record detail views (no stacked modals). */
     sheet: SheetCadastro;
@@ -132,13 +136,28 @@ export function attachCadastrosEvents(els: CadastrosEls, estado: CadastrosEstado
         card.addEventListener('click', (e) => {
             e.preventDefault();
             if (bloquearSeNaoAdmin('Cadastros disponível apenas para administradores.')) return;
-            abrirCadastro(els, estado, card.dataset.cadastro ?? null);
+            const descricao = card.querySelector('.cadastro-card-desc')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+            abrirCadastro(els, estado, card.dataset.cadastro ?? null, descricao);
         });
     });
 
+    els.btnNovo?.addEventListener('click', () => abrirNovo(els, estado));
+
+    // Cancelar belongs to the create form: it steps back to the list (the X still closes everything).
     if (els.btnCancelar) {
-        els.btnCancelar.addEventListener('click', () => closeModal('modal-cadastro'));
+        els.btnCancelar.addEventListener('click', () => {
+            if (els.sheet.emDetalhe()) els.sheet.voltarParaLista();
+            else closeModal('modal-cadastro');
+        });
     }
+
+    // Enter in a create field saves, like the edit forms do.
+    els.camposWrap.addEventListener('keydown', (e) => {
+        const alvo = e.target as HTMLElement;
+        if (e.key !== 'Enter' || !(alvo instanceof HTMLInputElement)) return;
+        e.preventDefault();
+        void salvarRegistro(els, estado);
+    });
 
     if (els.btnSalvar) {
         els.btnSalvar.addEventListener('click', () => salvarRegistro(els, estado));
@@ -360,7 +379,27 @@ function atualizarUsuarioLocal(els: CadastrosEls, usuarioAtualizado: Usuario): v
     renderizarLista(els);
 }
 
-async function abrirCadastro(els: CadastrosEls, estado: CadastrosEstado, tipo: string | null): Promise<void> {
+/** Opens the create form ("Novo equipamento") in its own view; Voltar, Cancelar or a save return to the list. */
+function abrirNovo(els: CadastrosEls, estado: CadastrosEstado): void {
+    if (bloquearSeNaoAdmin()) return;
+    const config = getConfig(estado.tipoAtual);
+    if (!config) return;
+    const primeiro = els.camposWrap.querySelector<HTMLElement>('input, select, textarea');
+    els.sheet.abrirDetalhe({
+        titulo: t(config.novo),
+        subtitulo: t(config.descricao),
+        hospedarCorpo: [els.camposWrap],
+        hospedarRodape: [els.btnCancelar, els.btnSalvar].filter((b): b is HTMLElement => !!b),
+        gatilho: '#cadastro-modal-novo',
+        focar: primeiro?.id ? `#${primeiro.id}` : null,
+        aoSair: () => {
+            limparCamposFormulario(config.campos);
+            limparErrosCampos(config.campos.map((campo) => campo.id));
+        }
+    });
+}
+
+async function abrirCadastro(els: CadastrosEls, estado: CadastrosEstado, tipo: string | null, descricaoLista = ''): Promise<void> {
     const config = getConfig(tipo);
     if (!config) return;
 
@@ -380,7 +419,7 @@ async function abrirCadastro(els: CadastrosEls, estado: CadastrosEstado, tipo: s
         return;
     }
 
-    abrirModalCadastro(els, config, camposComOpcoes);
+    abrirModalCadastro(els, config, camposComOpcoes, descricaoLista);
     await recarregarLista(els, estado);
 }
 
@@ -442,6 +481,8 @@ async function criarEAtualizar(
         if (estado.tipoAtual === 'responsaveis') await carregarResponsaveis();
         showToast('Registro criado com sucesso', 'success');
         limparCamposFormulario(campos);
+        // Back to the list, which now includes the new record.
+        if (els.sheet.emDetalhe()) els.sheet.voltarParaLista();
         await recarregarLista(els, estado, true);
     } catch (erro) {
         showToast(traduzirErro(erro, 'feedback.erro_salvar_registro'), 'error');

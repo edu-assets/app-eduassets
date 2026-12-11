@@ -29,6 +29,8 @@ export interface CampoCadastro {
 export interface CadastroConfig<T = unknown> {
     titulo: string;
     descricao: string;
+    /** Label of the list view's primary action, which opens the create form ("Novo equipamento"). */
+    novo: string;
     icone: string;
     iconeClasse: string;
     listar: () => Promise<T[]>;
@@ -43,6 +45,7 @@ const CADASTRO_CONFIG: Record<TipoCadastro, CadastroConfig<any>> = {
     equipamentos: {
         titulo: 'cadastros.titulo_equipamentos',
         descricao: 'cadastros.desc_equipamentos',
+        novo: 'cadastros.novo_equipamento',
         icone: 'devices',
         iconeClasse: 'primary',
         listar: () => equipamentosApi.listarEquipamentos(),
@@ -67,6 +70,7 @@ const CADASTRO_CONFIG: Record<TipoCadastro, CadastroConfig<any>> = {
     responsaveis: {
         titulo: 'cadastros.titulo_responsaveis',
         descricao: 'cadastros.desc_responsaveis',
+        novo: 'cadastros.novo_responsavel',
         icone: 'badge',
         iconeClasse: 'success',
         // Admin-only screen: includes deactivated people so they stay manageable (can be reactivated).
@@ -84,6 +88,7 @@ const CADASTRO_CONFIG: Record<TipoCadastro, CadastroConfig<any>> = {
     usuarios: {
         titulo: 'cadastros.titulo_usuarios',
         descricao: 'cadastros.desc_usuarios',
+        novo: 'cadastros.novo_usuario',
         icone: 'admin_panel_settings',
         iconeClasse: 'secondary',
         listar: () => usuariosApi.listarUsuarios(),
@@ -112,6 +117,7 @@ const CADASTRO_CONFIG: Record<TipoCadastro, CadastroConfig<any>> = {
     categorias: {
         titulo: 'cadastros.titulo_categorias',
         descricao: 'cadastros.desc_categorias',
+        novo: 'cadastros.nova_categoria',
         icone: 'category',
         iconeClasse: 'info',
         listar: () => categoriasApi.listarCategorias(),

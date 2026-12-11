@@ -1106,7 +1106,10 @@
                                 </div>
                             </div>
                             <div class="modal-body">
-                                <div id="cadastro-modal-fields" class="modal-fields"></div>
+                                <!-- the create form opens in its own view ("Novo ..."); it waits here, hidden -->
+                                <div class="cadastro-novo-origem" hidden>
+                                    <div id="cadastro-modal-fields" class="modal-fields"></div>
+                                </div>
 
                                 <div class="cadastro-modal-list-wrap">
                                     <span class="cadastro-modal-list-title">Cadastrados</span>
@@ -1117,10 +1120,15 @@
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button class="btn btn-neutral" id="cadastro-modal-cancelar"
-                                    type="button">Cancelar</button>
-                                <button class="btn btn-success" id="cadastro-modal-salvar" type="button">
-                                    <span class="material-symbols-outlined">save</span> Salvar</button>
+                                <button class="btn btn-primary" id="cadastro-modal-novo" type="button" data-i18n-exclude>
+                                    <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                                    <span id="cadastro-modal-novo-texto">Novo</span></button>
+                                <div class="cadastro-novo-origem" hidden>
+                                    <button class="btn btn-neutral" id="cadastro-modal-cancelar"
+                                        type="button">Cancelar</button>
+                                    <button class="btn btn-success" id="cadastro-modal-salvar" type="button">
+                                        <span class="material-symbols-outlined">save</span> Salvar</button>
+                                </div>
                             </div>
                         </div>
                     </div>

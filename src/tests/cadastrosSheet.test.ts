@@ -5,6 +5,7 @@ import type { Categoria, Equipamento, Responsavel, Usuario } from '../types/inde
 
 const mocks = vi.hoisted(() => ({
     listarRegistros: vi.fn(),
+    criarRegistro: vi.fn(),
     atualizarUsuario: vi.fn(),
     ajustarTotalEquipamento: vi.fn(),
     renomearCategoria: vi.fn(),
@@ -19,6 +20,7 @@ vi.mock('../features/cadastros/service.js', async (importOriginal) => {
     return {
         ...original,
         listarRegistros: mocks.listarRegistros,
+        criarRegistro: mocks.criarRegistro,
         carregarOpcoesCampo: async () => [{ value: '1', label: 'Notebook' }],
         atualizarUsuario: mocks.atualizarUsuario,
         ajustarTotalEquipamento: mocks.ajustarTotalEquipamento,
@@ -97,6 +99,7 @@ let iniciado = false;
 beforeEach(async () => {
     Object.values(mocks).forEach((m) => m.mockReset());
     mocks.listarRegistros.mockImplementation(async (tipo: string) => DADOS[tipo] ?? []);
+    mocks.criarRegistro.mockResolvedValue({});
     mocks.atualizarUsuario.mockResolvedValue({});
     mocks.ajustarTotalEquipamento.mockResolvedValue({});
     mocks.renomearCategoria.mockResolvedValue({});
@@ -260,6 +263,52 @@ describe('Cadastros sheet: edit replaces the list (no nested modal, no inner scr
         await abrir('usuarios');
         expect(el('#cadastro-modal-list').querySelector('form, input')).toBeNull();
         expect(el('#modal-cadastro .modal-box').classList.contains('cadastro-sheet')).toBe(true);
+    });
+});
+
+describe('Cadastros: the list opens first, "Novo" opens the create form in its own view', () => {
+    it('list view shows only the list and the Novo action; the create fields are not on it', async () => {
+        await abrir('equipamentos');
+        expect(emDetalhe()).toBe(false);
+        expect(el('#cadastro-modal-novo-texto').textContent).toBe(t('cadastros.novo_equipamento'));
+        expect(el('#cadastro-modal-fields').closest('[hidden]')).not.toBeNull();
+        expect(el('#cadastro-modal-salvar').closest('[hidden]')).not.toBeNull();
+        expect(el('#cadastro-modal-cancelar').closest('[hidden]')).not.toBeNull();
+    });
+
+    it('Novo hosts the fields with Cancelar and Salvar; Cancelar steps back to the list, not out of the modal', async () => {
+        await abrir('equipamentos');
+        el('#cadastro-modal-novo').click();
+        expect(emDetalhe()).toBe(true);
+        expect(el('#cadastro-detalhe-titulo').textContent).toBe(t('cadastros.novo_equipamento'));
+        expect(el('#cadastro-detalhe-body #cadastro-modal-fields')).toBeTruthy();
+        expect(el('#cadastro-detalhe-footer #cadastro-modal-salvar')).toBeTruthy();
+        expect(document.activeElement?.id).toBe('cad-categoria');
+
+        el<HTMLInputElement>('#cad-modelo').value = 'Rascunho';
+        el('#cadastro-modal-cancelar').click();
+        expect(emDetalhe()).toBe(false);
+        expect(modaisAtivos()).toEqual(['modal-cadastro']);
+        expect(document.activeElement?.id).toBe('cadastro-modal-novo');
+        expect(el<HTMLInputElement>('#cad-modelo').value).toBe('');
+        expect(el('#cadastro-modal-fields').closest('[hidden]')).not.toBeNull();
+    });
+
+    it('a successful save returns to the refreshed list; validation errors keep the form open', async () => {
+        await abrir('categorias');
+        el('#cadastro-modal-novo').click();
+        el('#cadastro-modal-salvar').click();
+        await flush();
+        expect(mocks.criarRegistro).not.toHaveBeenCalled();
+        expect(emDetalhe()).toBe(true);
+
+        const campo = el('#cadastro-detalhe-body').querySelector<HTMLInputElement>('input')!;
+        campo.value = 'Tablet';
+        campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        await flush();
+        expect(mocks.criarRegistro).toHaveBeenCalledWith('categorias', expect.any(Object));
+        expect(emDetalhe()).toBe(false);
+        expect(mocks.listarRegistros).toHaveBeenCalledTimes(2);
     });
 });
 

@@ -20,6 +20,8 @@ export function initCadastros(): void {
         listaWrap: document.getElementById('cadastro-modal-list') as HTMLElement,
         btnCancelar: document.getElementById('cadastro-modal-cancelar'),
         btnSalvar: document.getElementById('cadastro-modal-salvar') as HTMLButtonElement | null,
+        btnNovo: document.getElementById('cadastro-modal-novo') as HTMLButtonElement | null,
+        btnNovoTexto: document.getElementById('cadastro-modal-novo-texto'),
         busca: document.getElementById('cadastro-modal-busca') as HTMLInputElement | null,
         sheet,
         rfidModal: {
