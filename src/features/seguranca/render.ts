@@ -13,6 +13,8 @@ export interface SegurancaEls {
     erro: HTMLElement | null;
     btnSalvar: HTMLButtonElement;
     btnCancelar: HTMLElement;
+    /** "Forgot it? Ask an administrator.": editors cannot reset their own password from the login screen's flow. */
+    dicaEditor?: HTMLElement | null;
 }
 
 export interface SegurancaEstado {
@@ -23,6 +25,7 @@ export function renderInfoConta(els: SegurancaEls, usuario: AuthUser | null): vo
     if (els.email) els.email.textContent = usuario?.login ?? '—';
     // Campo oculto só para gerenciadores de senha atualizarem a conta certa.
     if (els.usernameOculto) els.usernameOculto.value = usuario?.login ?? '';
+    if (els.dicaEditor) els.dicaEditor.hidden = usuario?.nivelAcesso !== 'EDITOR';
     if (els.senhaAlteradaEm) {
         const valor = usuario?.senhaAlteradaEm;
         els.senhaAlteradaEm.textContent = valor

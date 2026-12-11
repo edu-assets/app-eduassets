@@ -487,6 +487,7 @@
   "validation.seguranca.preencha_campos": "Preencha todos os campos de senha.",
   "validation.seguranca.senha_minima": "A nova senha deve ter no mínimo 12 caracteres.",
   "validation.seguranca.confirmacao_incorreta": "A confirmação não corresponde à nova senha.",
+  "seguranca.esqueceu_editor": "Esqueceu? Peça ao administrador.",
   "feedback.erro_alterar_senha": "Erro ao alterar senha.",
   "feedback.estoque_insuficiente_item": "{nome} (disponível: {disponivel}, solicitado: {solicitado})",
   "feedback.estoque_insuficiente_detalhe": "Estoque insuficiente: {detalhes}",

@@ -487,6 +487,7 @@
   "validation.seguranca.preencha_campos": "Fill in all password fields.",
   "validation.seguranca.senha_minima": "The new password must be at least 12 characters long.",
   "validation.seguranca.confirmacao_incorreta": "The confirmation does not match the new password.",
+  "seguranca.esqueceu_editor": "Forgot it? Ask an administrator.",
   "feedback.erro_alterar_senha": "Error changing password.",
   "feedback.estoque_insuficiente_item": "{nome} (available: {disponivel}, requested: {solicitado})",
   "feedback.estoque_insuficiente_detalhe": "Insufficient stock: {detalhes}",

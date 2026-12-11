@@ -1,11 +1,11 @@
 import { setButtonLoading } from '../../shared/dom/buttonLoading.js';
-import { sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
+import { limparErroCampo, sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
 import { showToast } from '../../core/ui/index.js';
 import { t, traduzirErro } from '../../core/state/i18nStore.js';
 import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
 import { getUsuario, atualizarUsuarioLocal } from '../../core/state/authStore.js';
 import { fetchMe } from '../../core/api/auth.js';
-import { trocarSenha, validarTrocaSenha } from './service.js';
+import { SENHA_ATUAL_INCORRETA, trocarSenha, validarTrocaSenha } from './service.js';
 import { alternarFormSenha, mostrarErro, renderInfoConta } from './render.js';
 import type { SegurancaEls, SegurancaEstado } from './render.js';
 
@@ -33,6 +33,28 @@ export function attachSegurancaEvents(els: SegurancaEls, estado: SegurancaEstado
         els.btnToggleSenha.focus();
     });
 
+    // "Confirmar" checked while typing: an error as soon as the typed text stops matching the new password, after a
+    // short pause (one announcement per pause, not per key), and at once on leaving the field. Matching clears it.
+    let pausa = 0;
+    const conferirConfirmacao = (final: boolean): void => {
+        window.clearTimeout(pausa);
+        const nova = els.inputNova.value;
+        const confirmar = els.inputConfirmar.value;
+        const diverge = confirmar !== '' && confirmar !== nova && (final || !nova.startsWith(confirmar));
+        if (!diverge) {
+            if (els.inputConfirmar.getAttribute('aria-invalid') === 'true') limparErroCampo(els.inputConfirmar);
+            return;
+        }
+        const sinalizar = () => sinalizarErroCampo(els.inputConfirmar, t('validation.seguranca.confirmacao_incorreta'), false);
+        if (final) sinalizar();
+        else pausa = window.setTimeout(sinalizar, 500);
+    };
+    els.inputConfirmar.addEventListener('input', () => conferirConfirmacao(false));
+    els.inputConfirmar.addEventListener('blur', () => conferirConfirmacao(true));
+    els.inputNova.addEventListener('input', () => {
+        if (els.inputConfirmar.value) conferirConfirmacao(false);
+    });
+
     els.formSenha.addEventListener('submit', async (event) => {
         event.preventDefault();
         if (bloquearSeConvidado() || els.btnSalvar.disabled) return;
@@ -55,7 +77,12 @@ export function attachSegurancaEvents(els: SegurancaEls, estado: SegurancaEstado
             alternarFormSenha(els, estado, false);
             await atualizarPainelAposTroca(els);
         } catch (erro) {
-            mostrarErro(els, traduzirErro(erro, 'feedback.erro_alterar_senha'));
+            // Wrong current password: said on that field, where the fix is.
+            if (erro instanceof Error && erro.message === SENHA_ATUAL_INCORRETA) {
+                sinalizarErroCampo(els.inputAtual, t(erro.message));
+            } else {
+                mostrarErro(els, traduzirErro(erro, 'feedback.erro_alterar_senha'));
+            }
         } finally {
             setButtonLoading(els.btnSalvar, false);
         }

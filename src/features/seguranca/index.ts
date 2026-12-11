@@ -19,7 +19,8 @@ export function initSeguranca(): void {
         inputConfirmar: document.getElementById('seguranca-senha-confirmar') as HTMLInputElement,
         erro: document.getElementById('seguranca-senha-erro'),
         btnSalvar: document.getElementById('seguranca-senha-salvar') as HTMLButtonElement,
-        btnCancelar: document.getElementById('seguranca-senha-cancelar') as HTMLElement
+        btnCancelar: document.getElementById('seguranca-senha-cancelar') as HTMLElement,
+        dicaEditor: document.getElementById('seguranca-dica-editor')
     };
 
     const estado: SegurancaEstado = { formAberto: false };
