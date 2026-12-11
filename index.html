@@ -24,7 +24,7 @@
 
     <!-- PWA (installable app; required for Web Push on iPhone/iPad) -->
     <link rel="manifest" href="/manifest.webmanifest">
-    <meta name="theme-color" content="#2563EB">
+    <meta name="theme-color" content="#0E2355">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="eduAssets">
 
@@ -39,6 +39,9 @@
 <body>
 
     <div class="app-container">
+
+        <!-- Not a hash link: the router owns the hash. navigation.ts moves focus to the open panel's heading. -->
+        <button type="button" class="skip-link" data-i18n-key="shell.pular_para_o_conteudo">Pular para o conteúdo</button>
 
         <header class="mobile-topbar">
             <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Abrir menu"
@@ -364,7 +367,7 @@
                                     <div class="form-row">
                                         <div class="form-group">
                                             <label for="solicitante">Solicitante</label>
-                                            <input id="solicitante" name="solicitante" list="solicitantes-sugestoes"
+                                            <input id="solicitante" autocomplete="off" name="solicitante" list="solicitantes-sugestoes"
                                                 placeholder="Solicitante do empréstimo" required>
                                             <datalist id="solicitantes-sugestoes"></datalist>
                                         </div>
@@ -378,7 +381,7 @@
                                                     Hora</span> <span class="form-label-optional"
                                                     data-i18n-key="shell.clique_para_alterar">(Clique para
                                                     alterar)</span></label>
-                                            <input type="text" id="data-emprestimo" name="data-emprestimo"
+                                            <input type="text" id="data-emprestimo" autocomplete="off" name="data-emprestimo"
                                                 class="input-auto" required>
                                         </div>
                                     </div>
@@ -396,7 +399,7 @@
 
                                         <div class="form-group col-sm">
                                             <label for="quantidade">Qtd.</label>
-                                            <input type="number" id="quantidade" name="quantidade" min="1" value="1"
+                                            <input type="number" id="quantidade" autocomplete="off" name="quantidade" min="1" value="1"
                                                 aria-describedby="quantidade-erro quantidade-aviso">
                                             <span class="form-error" id="quantidade-erro" role="alert" hidden></span>
                                             <span class="form-aviso" id="quantidade-aviso" role="status" hidden></span>
@@ -501,7 +504,7 @@
                                     <div class="modal-form-col modal-confirmar-devolucao-form">
                                         <div class="form-group">
                                             <label for="modal-devolucao-data">Data e Hora da Devolução</label>
-                                            <input type="text" id="modal-devolucao-data" class="input-auto">
+                                            <input type="text" id="modal-devolucao-data" name="modal-devolucao-data" autocomplete="off" class="input-auto">
                                             <span class="form-hint">Preenchido automaticamente — clique para
                                                 alterar</span>
                                         </div>
@@ -597,11 +600,11 @@
                                         <div class="form-row">
                                             <div class="form-group">
                                                 <label for="detalhe-equipamento">Equipamento</label>
-                                                <select id="detalhe-equipamento"></select>
+                                                <select id="detalhe-equipamento" name="detalhe-equipamento"></select>
                                             </div>
                                             <div class="form-group detalhe-qtd-group">
                                                 <label for="detalhe-quantidade">Quantidade</label>
-                                                <input type="number" id="detalhe-quantidade" min="1" value="1">
+                                                <input type="number" id="detalhe-quantidade" name="detalhe-quantidade" autocomplete="off" min="1" value="1">
                                             </div>
                                         </div>
 
@@ -737,7 +740,7 @@
                                         <div class="controle-busca-wrap">
                                             <span class="material-symbols-outlined">search</span>
                                             <input type="text" placeholder="Buscar por informações…"
-                                                aria-label="Buscar por informações…" id="dashboard-busca">
+                                                aria-label="Buscar por informações…" id="dashboard-busca" name="dashboard-busca" autocomplete="off">
                                         </div>
                                     </div>
                                 </div>
@@ -831,13 +834,13 @@
                                 <div class="form-row">
                                     <div class="form-group">
                                         <label for="controle-modal-categoria">Categoria</label>
-                                        <select id="controle-modal-categoria" required>
+                                        <select id="controle-modal-categoria" name="controle-modal-categoria" required>
                                             <option value="" disabled selected hidden>Selecionar categoria</option>
                                         </select>
                                     </div>
                                     <div class="form-group">
                                         <label for="controle-modal-modelo">Modelo</label>
-                                        <select id="controle-modal-modelo" required>
+                                        <select id="controle-modal-modelo" name="controle-modal-modelo" required>
                                             <option value="" disabled selected hidden>Selecionar modelo</option>
                                         </select>
                                     </div>
@@ -845,11 +848,11 @@
                                 <div class="form-row">
                                     <div class="form-group">
                                         <label for="controle-modal-numero">Número</label>
-                                        <input type="text" id="controle-modal-numero" placeholder="Ex: NB-014" maxlength="50" required>
+                                        <input type="text" id="controle-modal-numero" name="controle-modal-numero" autocomplete="off" placeholder="Ex: NB-014" maxlength="50" required>
                                     </div>
                                     <div class="form-group">
                                         <label for="controle-modal-problema">Problema</label>
-                                        <select id="controle-modal-problema" required>
+                                        <select id="controle-modal-problema" name="controle-modal-problema" required>
                                             <option value="" disabled selected hidden>Selecionar tipo de problema
                                             </option>
                                             <option value="tela">Tela</option>
@@ -867,7 +870,7 @@
                                 <div class="form-row">
                                     <div class="form-group">
                                         <label for="controle-modal-descricao">Descrição</label>
-                                        <textarea id="controle-modal-descricao" rows="3" maxlength="2000"
+                                        <textarea id="controle-modal-descricao" name="controle-modal-descricao" rows="3" maxlength="2000"
                                             placeholder="Descreva o ocorrido…"></textarea>
                                     </div>
                                 </div>
@@ -875,7 +878,7 @@
                                 <div class="form-row is-hidden" id="controle-modal-medidas-row">
                                     <div class="form-group">
                                         <label for="controle-modal-medidas">Medidas tomadas</label>
-                                        <textarea id="controle-modal-medidas" rows="3" maxlength="2000"
+                                        <textarea id="controle-modal-medidas" name="controle-modal-medidas" rows="3" maxlength="2000"
                                             placeholder="Descreva a resolução aplicada…"></textarea>
                                     </div>
                                 </div>
@@ -922,7 +925,7 @@
 
                                 <div class="form-group form-group--flush">
                                     <label for="controle-resolver-medidas">Medidas tomadas</label>
-                                    <textarea id="controle-resolver-medidas" rows="4" maxlength="2000"
+                                    <textarea id="controle-resolver-medidas" name="controle-resolver-medidas" rows="4" maxlength="2000"
                                         placeholder="Descreva a resolução aplicada para este registro…"></textarea>
                                 </div>
 
@@ -1047,7 +1050,7 @@
                                 <div class="controle-tabs-ferramentas">
                                     <div class="controle-busca-wrap">
                                         <span class="material-symbols-outlined">search</span>
-                                        <input type="text" placeholder="Buscar registros…" aria-label="Buscar registros…" id="controle-busca">
+                                        <input type="text" placeholder="Buscar registros…" aria-label="Buscar registros…" id="controle-busca" name="controle-busca" autocomplete="off">
                                     </div>
                                 </div>
                             </div>
@@ -1148,7 +1151,7 @@
 
                                 <div class="cadastro-modal-list-wrap">
                                     <span class="cadastro-modal-list-title">Cadastrados</span>
-                                    <input type="search" id="cadastro-modal-busca" class="cadastro-modal-busca"
+                                    <input type="search" id="cadastro-modal-busca" name="cadastro-modal-busca" class="cadastro-modal-busca"
                                         placeholder="Buscar nos cadastrados" aria-label="Buscar nos cadastrados"
                                         autocomplete="off">
                                     <div class="cadastro-modal-list" id="cadastro-modal-list"></div>
@@ -1425,11 +1428,11 @@
                                     <div class="form-row exportar-periodo-wrap" id="exportar-periodo-wrap">
                                         <div class="form-group">
                                             <label for="data-inicial">Data inicial</label>
-                                            <input type="date" id="data-inicial" name="data-inicial">
+                                            <input type="date" id="data-inicial" autocomplete="off" name="data-inicial">
                                         </div>
                                         <div class="form-group">
                                             <label for="data-final">Data final</label>
-                                            <input type="date" id="data-final" name="data-final">
+                                            <input type="date" id="data-final" autocomplete="off" name="data-final">
                                         </div>
                                     </div>
                                 </section>
@@ -1469,7 +1472,7 @@
                                     </header>
                                     <div class="form-group form-group--flush">
                                         <label for="exportar-observacao" class="visually-hidden">Observação</label>
-                                        <textarea id="exportar-observacao" rows="3"
+                                        <textarea id="exportar-observacao" name="exportar-observacao" rows="3"
                                             placeholder="Ex: Relatório gerado para auditoria trimestral…"></textarea>
                                     </div>
                                 </section>
@@ -1789,7 +1792,7 @@
                                         <span class="config-item-desc" data-i18n-key="sessao.config_duracao_desc">Antes de encerrar, um aviso permite continuar conectado.</span>
                                     </div>
                                 </div>
-                                <select class="config-select" id="config-sessao-duracao" disabled>
+                                <select class="config-select" id="config-sessao-duracao" name="config-sessao-duracao" disabled>
                                     <option value="15" data-i18n-key="sessao.minutos_15">15 minutos</option>
                                     <option value="30" data-i18n-key="sessao.minutos_30">30 minutos</option>
                                     <option value="60" data-i18n-key="sessao.minutos_60">60 minutos</option>
@@ -2684,7 +2687,7 @@
                 <div class="doc-main">
                     <div class="doc-search-wrap">
                         <span class="material-symbols-outlined doc-search-icon">search</span>
-                        <input type="text" id="doc-search-input" placeholder="Buscar na documentação…">
+                        <input type="text" id="doc-search-input" name="doc-search-input" autocomplete="off" placeholder="Buscar na documentação…">
                         <div class="doc-search-results" id="doc-search-results"></div>
                     </div>
 

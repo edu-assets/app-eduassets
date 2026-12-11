@@ -217,6 +217,11 @@ function aoMudarSessao(): void {
 
 function aoClicar(event: MouseEvent): void {
     const target = event.target as HTMLElement;
+    if (target.closest('.skip-link')) {
+        const painel = document.querySelector<HTMLElement>('main .panel.active');
+        if (painel) focarTitulo(painel);
+        return;
+    }
     const tab = target.closest<HTMLElement>('.dashboard-tab-link');
     if (tab) {
         sincronizarAbaNaUrl(tab);

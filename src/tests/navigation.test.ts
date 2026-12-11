@@ -121,6 +121,18 @@ describe('hash router', () => {
         expect(document.activeElement).toBe(titulo);
     });
 
+    it('skip link moves focus to the open panel heading without touching the hash', async () => {
+        window.history.replaceState(null, '', '/#app/inicio');
+        initNavigation();
+        await irPara('#app/dashboard');
+        document.body.insertAdjacentHTML('afterbegin', '<button type="button" class="skip-link">Pular</button>');
+        const skip = document.querySelector<HTMLButtonElement>('.skip-link')!;
+        skip.focus();
+        skip.click();
+        expect(document.activeElement).toBe(document.querySelector('#panel-dashboard h2'));
+        expect(window.location.hash).toBe('#app/dashboard');
+    });
+
     it('marks the active nav link with aria-current only inside the main navigation', () => {
         window.history.replaceState(null, '', '/#app/inicio');
         initNavigation();
