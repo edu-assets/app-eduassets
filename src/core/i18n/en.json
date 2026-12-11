@@ -836,7 +836,7 @@
   "emprestimo.devolucao_prevista": "Expected return",
   "emprestimo.aviso_disponivel_agora_singular": "Only {n} available right now.",
   "emprestimo.aviso_disponivel_agora_plural": "Only {n} available right now.",
-  "emprestimo.aviso_nenhuma_disponivel_agora": "None available right now.",
+  "emprestimo.aviso_nenhuma_disponivel_agora": "Unavailable",
   "feedback.agendamento_registrado": "Schedule registered for {data}",
   "agendamento.confirmar_titulo": "Would you like to schedule the use of this equipment?",
   "agendamento.sim": "Yes",

@@ -836,7 +836,7 @@
   "emprestimo.devolucao_prevista": "Devolução prevista",
   "emprestimo.aviso_disponivel_agora_singular": "Só {n} disponível agora.",
   "emprestimo.aviso_disponivel_agora_plural": "Só {n} disponíveis agora.",
-  "emprestimo.aviso_nenhuma_disponivel_agora": "Nenhuma disponível agora.",
+  "emprestimo.aviso_nenhuma_disponivel_agora": "Indisponível",
   "feedback.agendamento_registrado": "Agendamento registrado para {data}",
   "agendamento.confirmar_titulo": "Gostaria de agendar o uso desses equipamentos?",
   "agendamento.sim": "Sim",

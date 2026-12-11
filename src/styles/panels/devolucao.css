@@ -1252,12 +1252,13 @@
     white-space: normal;
 }
 
-/* Desktop: the open panel is always at full height and fixed in place beside the list (alturaDetalhe.ts measures
-   where it starts and how much screen is left, on open and on resize only). One scroll per column, none nested. */
+/* Desktop: the open panel stays fixed in place beside the list and is as tall as its content, never taller than
+   the screen left below its start (alturaDetalhe.ts measures that on open and resize only). A short loan gives a
+   short panel; a long one fills the screen and scrolls inside, title and actions pinned. One scroll per column. */
 @media (min-width: 1025px) {
     .devolucao-detalhe-painel:not(.is-vazio) {
         top: var(--detalhe-top, 16px);
-        height: var(--detalhe-altura, calc(100dvh - 32px));
-        max-height: none;
+        height: auto;
+        max-height: var(--detalhe-altura, calc(100dvh - 32px));
     }
 }
