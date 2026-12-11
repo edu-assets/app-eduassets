@@ -269,7 +269,7 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
 
     it('detalhes do agendamento no painel: título, janela e ações de agendamento', () => {
         aba('agendamentos').click();
-        lista().querySelector<HTMLElement>('[data-id="10"] .detalhes-btn')!.click();
+        lista().querySelector<HTMLElement>('[data-id="10"] .devolucao-col-resp')!.click();
         const painel = document.querySelector('.devolucao-detalhe-painel')!;
         expect(painel.classList.contains('is-agendamento')).toBe(true);
         expect(document.getElementById('devolucao-detalhe-titulo')!.textContent).toBe('Detalhes do Agendamento');
@@ -283,7 +283,7 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
 
     describe('Excluir empréstimo no painel de detalhes', () => {
         const botao = () => document.getElementById('btn-detalhe-excluir-emprestimo') as HTMLButtonElement;
-        const abrir = (id: number) => lista().querySelector<HTMLElement>(`[data-id="${id}"] .detalhes-btn`)!.click();
+        const abrir = (id: number) => lista().querySelector<HTMLElement>(`[data-id="${id}"] .devolucao-col-resp`)!.click();
         // Hidden by default through the .is-hidden class; the panel then shows or hides it with an inline display.
         const visivel = () => (botao().style.display ? botao().style.display !== 'none' : !botao().classList.contains('is-hidden'));
 
@@ -329,7 +329,7 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
 
         it('não aparece no detalhe de um agendamento', () => {
             aba('agendamentos').click();
-            lista().querySelector<HTMLElement>('[data-id="10"] .detalhes-btn')!.click();
+            lista().querySelector<HTMLElement>('[data-id="10"] .devolucao-col-resp')!.click();
             expect(visivel()).toBe(false);
             expect(document.querySelector('.devolucao-detalhe-painel')!.classList.contains('is-agendamento')).toBe(true);
         });

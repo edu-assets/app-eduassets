@@ -355,7 +355,8 @@
 
                     <div class="emprestimo-container">
                         <div class="conteudo-container">
-                            <form id="form-emprestimo" class="form-emprestimo">
+                            <form id="form-emprestimo" class="emprestimo-layout">
+                                <div class="form-emprestimo">
 
                                 <div class="form-section">
                                     <p class="form-label"><span class="form-label-number" aria-hidden="true">01</span> <span
@@ -438,12 +439,35 @@
                                     </div>
                                 </div>
 
-                                <div class="form-actions">
-                                    <button class="btn btn-primary registrar-emprestimo" type="submit"
+                                </div>
+
+                                <!-- the summary and the one action on a band panel, as in Exportar. -->
+                                <aside class="exportar-resumo emprestimo-resumo" aria-labelledby="emprestimo-resumo-titulo">
+                                    <h3 class="exportar-resumo-titulo" id="emprestimo-resumo-titulo">Resumo do empréstimo</h3>
+                                    <p class="exportar-resumo-desc">Confira antes de registrar.</p>
+                                    <dl class="exportar-resumo-lista">
+                                        <div class="exportar-resumo-item">
+                                            <dt>Responsável</dt>
+                                            <dd id="emprestimo-resumo-responsavel">—</dd>
+                                        </div>
+                                        <div class="exportar-resumo-item">
+                                            <dt>Solicitante</dt>
+                                            <dd id="emprestimo-resumo-solicitante">—</dd>
+                                        </div>
+                                        <div class="exportar-resumo-item">
+                                            <dt>Itens</dt>
+                                            <dd id="emprestimo-resumo-itens">—</dd>
+                                        </div>
+                                        <div class="exportar-resumo-item">
+                                            <dt>Data e hora</dt>
+                                            <dd id="emprestimo-resumo-data">—</dd>
+                                        </div>
+                                    </dl>
+                                    <button class="btn btn-primary registrar-emprestimo exportar-resumo-btn" type="submit"
                                         data-i18n-key="emprestimo.registrar_emprestimo" data-requires-auth>
                                         <span class="material-symbols-outlined">check</span>Registrar Empréstimo
                                     </button>
-                                </div>
+                                </aside>
                             </form>
                         </div>
                     </div>
@@ -542,7 +566,7 @@
 
                         <div class="devolucao-detalhe-backdrop" id="devolucao-detalhe-backdrop"></div>
 
-                        <aside class="devolucao-detalhe-painel">
+                        <aside class="devolucao-detalhe-painel is-vazio">
 
                             <div class="devolucao-detalhe-empty" id="devolucao-detalhe-empty">
                                 <span class="icon-badge icon-badge--lg icon-badge--neutral">
@@ -744,14 +768,12 @@
 
                             <div class="dashboard-tab-content" id="tab-historico" role="tabpanel" aria-labelledby="tab-btn-historico">
                                 <div class="historico-header">
-                                    <span>ID</span>
-                                    <span>Solicitante</span>
                                     <span>Responsável</span>
+                                    <span>Solicitante</span>
                                     <span>Retirada</span>
                                     <span>Devolução</span>
                                     <span>Itens</span>
                                     <span>Status</span>
-                                    <span></span>
                                 </div>
                                 <div class="historico-lista" id="historico-lista"></div>
                                 <div class="historico-paginacao" id="historico-paginacao" hidden>

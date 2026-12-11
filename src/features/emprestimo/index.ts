@@ -8,6 +8,7 @@ import { iniciarSugestoesSolicitante } from './solicitantes.js';
 import { renderItens, popularSelectEquipamentos, popularSelectResponsaveis } from './render.js';
 import { subscribe as subscribeI18n } from '../../core/state/i18nStore.js';
 import type { LoanItemUI } from '../../types/index.js';
+import { ligarResumoEmprestimo } from './resumo.js';
 
 export async function initEmprestimo(): Promise<void> {
     const form = document.querySelector<HTMLFormElement>('#panel-emprestimo form');
@@ -58,6 +59,7 @@ export async function initEmprestimo(): Promise<void> {
     subscribeResponsaveis((responsaveis) => popularSelectResponsaveis(els.responsavelSelect, responsaveis));
 
     attachEmprestimoEvents(els, estado);
+    ligarResumoEmprestimo(form);
     atualizarRotuloSubmit(els);
     iniciarSugestoesSolicitante();
 

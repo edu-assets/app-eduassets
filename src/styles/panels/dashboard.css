@@ -270,7 +270,7 @@
 .historico-header,
 .historico-row {
     display: grid;
-    grid-template-columns: 50px 1.3fr 1.4fr 1.1fr 1.1fr 1.4fr 100px 85px;
+    grid-template-columns: 1.4fr 1.3fr 1.25fr 1.1fr 1.4fr 100px;
     align-items: center;
     gap: 8px;
     padding: 10px 12px;
@@ -380,7 +380,7 @@
     color: var(--primary-color);
 }
 
-.historico-header span:nth-child(7),
+.historico-header span:nth-child(6),
 .historico-row [data-col="status"] {
     display: flex;
     justify-content: center;
@@ -615,16 +615,16 @@
     .historico-header,
     .historico-row {
         display: grid;
-        grid-template-columns: 55px minmax(0, 1.3fr) minmax(0, 1.4fr) minmax(0, 1.1fr) minmax(0, 1.1fr) minmax(0, 1.5fr) 100px 90px;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.3fr) minmax(0, 1.25fr) minmax(0, 1.1fr) minmax(0, 1.5fr) 100px;
         align-items: center;
         gap: 12px;
         padding: 12px 16px;
         min-height: 56px;
     }
 
+    .historico-header span:nth-child(3),
     .historico-header span:nth-child(4),
-    .historico-header span:nth-child(5),
-    .historico-header span:nth-child(7),
+    .historico-header span:nth-child(6),
     .historico-row [data-col="retirada"],
     .historico-row [data-col="devolucao"],
     .historico-row [data-col="status"] {
@@ -869,10 +869,9 @@
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto;
         grid-template-areas:
-            "numero numero status"
-            "solic solic solic"
+            "solic solic status"
             "data resp resp"
-            "itens itens btn";
+            "itens itens itens";
         align-items: center;
         column-gap: 8px;
         row-gap: 6px;
@@ -913,7 +912,7 @@
         font-size: 0.72rem;
     }
 
-    .historico-row [data-col="solicitante"] {
+    .historico-row [data-col="responsavel"] {
         grid-area: solic;
         font-size: 1rem;
         font-weight: 600;
@@ -932,7 +931,7 @@
         white-space: nowrap;
     }
 
-    .historico-row [data-col="responsavel"] {
+    .historico-row [data-col="solicitante"] {
         grid-area: resp;
         font-size: 0.78rem;
         font-weight: 400;
@@ -942,7 +941,7 @@
         text-overflow: ellipsis;
     }
 
-    .historico-row [data-col="responsavel"]::before {
+    .historico-row [data-col="solicitante"]::before {
         content: "\0000b7\0000a0";
     }
 
@@ -1282,5 +1281,28 @@
 
     #panel-dashboard:has(.dashboard-detalhe-drawer.open) .dashboard-resumo-titulo {
         overflow-wrap: normal;
+    }
+}
+
+/* One-line dates; with the inspector open below 1440px the table drops Devolução
+   (the inspector shows it) instead of squeezing every name. The loan number is a database key: not shown. */
+.historico-data {
+    white-space: nowrap;
+}
+
+.historico-row:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: -2px;
+}
+
+@media (min-width: 1025px) and (max-width: 1439px) {
+    #panel-dashboard:has(.dashboard-detalhe-drawer.open) .historico-header,
+    #panel-dashboard:has(.dashboard-detalhe-drawer.open) .historico-row {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 1.1fr) minmax(0, 1.3fr) 96px;
+    }
+
+    #panel-dashboard:has(.dashboard-detalhe-drawer.open) .historico-header span:nth-child(4),
+    #panel-dashboard:has(.dashboard-detalhe-drawer.open) .historico-row [data-col="devolucao"] {
+        display: none;
     }
 }

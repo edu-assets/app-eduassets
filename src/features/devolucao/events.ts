@@ -67,9 +67,40 @@ interface DevolucaoEls {
     devolucaoPicker: FlatpickrInstance;
 }
 
+function fecharMenusLista(lista: HTMLElement): void {
+    lista.querySelectorAll('.registros-row-menu.active').forEach((menu) => {
+        menu.classList.remove('active');
+        menu.previousElementSibling?.setAttribute('aria-expanded', 'false');
+    });
+}
+
 export function attachDevolucaoEvents(els: DevolucaoEls, estado: DevolucaoEstado): void {
+    els.lista.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const card = e.target as HTMLElement;
+        if (!card.classList.contains('devolucao-item')) return;
+        e.preventDefault();
+        card.click();
+    });
+
     els.lista.addEventListener('click', (e) => {
         const target = e.target as HTMLElement;
+
+        // Row menu "⋯" (agendamentos): same markup and keyboard handling as the Controle row menu.
+        const menuBtn = target.closest<HTMLElement>('.devolucao-menu-btn');
+        if (menuBtn) {
+            e.stopPropagation();
+            const menu = menuBtn.nextElementSibling as HTMLElement | null;
+            const abrir = !menu?.classList.contains('active');
+            fecharMenusLista(els.lista);
+            if (menu && abrir) {
+                menu.classList.add('active');
+                menuBtn.setAttribute('aria-expanded', 'true');
+                menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
+            }
+            return;
+        }
+        if (target.closest('.registros-row-menu-opcao')) fecharMenusLista(els.lista);
 
         const btnDevolver = target.closest<HTMLElement>('.devolver-btn');
         if (btnDevolver) {
@@ -92,7 +123,7 @@ export function attachDevolucaoEvents(els: DevolucaoEls, estado: DevolucaoEstado
             return;
         }
 
-        // O botão Detalhes (acessível por teclado) cai no mesmo caminho do clique no card.
+        // The whole card opens the detail panel (by keyboard: Enter or Space on the focused card, below).
         const card = target.closest<HTMLElement>('.devolucao-item');
         if (!card) return;
 

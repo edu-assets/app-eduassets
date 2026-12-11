@@ -127,15 +127,14 @@ describe('disponibilidade no empréstimo', () => {
 });
 
 describe('card de devolução', () => {
-    it('tem botão Detalhes que não aninha role=button no card', () => {
+    it('abre pelo cartão focável, sem botão Detalhes e sem aninhar role=button', () => {
         document.body.innerHTML = renderDevolucaoCard({
             id: 7, responsavel: 'Ana', aluno: 'Beto', itens: [], createdAt: new Date(), observacao: ''
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
         } as any);
         const card = document.querySelector('.devolucao-item') as HTMLElement;
-        const btn = card.querySelector<HTMLButtonElement>('.detalhes-btn');
-        expect(btn?.type).toBe('button');
-        expect(btn?.textContent?.trim()).toBe('Detalhes');
+        expect(card.querySelector('.detalhes-btn')).toBeNull();
+        expect(card.getAttribute('tabindex')).toBe('0');
         expect(card.getAttribute('role')).toBeNull();
     });
 });

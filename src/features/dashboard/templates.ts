@@ -146,15 +146,13 @@ export function renderDashboardHistoricoContent(loans: LoanUI[], limiteChips: nu
     if (!loans.length) return '';
 
     return loans.map((loan) => html`
-        <div class="historico-row" data-id="${loan.id}">
-            <span class="historico-numero" data-col="numero">#${loan.numero}</span>
-            <span data-col="solicitante" data-label="${t('shell.solicitante')}">${raw(renderPessoaProtegida(loan.aluno))}</span>
+        <div class="historico-row" data-id="${loan.id}" role="button" tabindex="0">
             <span data-col="responsavel" data-label="${t('devolucao.responsavel')}">${raw(renderPessoaProtegida(loan.responsavel))}</span>
+            <span data-col="solicitante" data-label="${t('shell.solicitante')}">${raw(renderPessoaProtegida(loan.aluno))}</span>
             <span class="historico-data" data-col="retirada" data-label="${t('shell.retirada')}">${formatarDataHoraCurta(loan.data)}</span>
             <span class="historico-data" data-col="devolucao" data-label="${t('shell.devolucao')}">${formatarDataHoraCurta(loan.dataDevolucao) || '—'}</span>
             <div class="historico-itens" data-col="itens" data-label="Itens">${raw(renderDashboardChipsItens(loan.itens, limiteChips))}</div>
             <span data-col="status" data-label="${t('shell.status')}">${raw(renderStatusBadge(loan.status))}</span>
-            <button type="button" class="btn btn-neutral btn-sm historico-detalhes-btn" data-id="${loan.id}">${t('dashboard.detalhes')}</button>
         </div>
     `).join('');
 }

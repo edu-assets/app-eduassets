@@ -59,7 +59,7 @@
      Three widths: lists and tables, forms, reading and settings. */
   --page-w: 1300px;
   --page-w-form: 1000px;
-  --page-w-read: 800px;
+  --page-w-read: var(--page-w);
   --space-section: 24px;
 
   /* Motion: quiet hover, short press; all of it off under prefers-reduced-motion. */

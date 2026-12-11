@@ -10,7 +10,30 @@
     flex-direction: column;
     align-items: stretch;
     width: 100%;
-    max-width: var(--page-w-form);
+    max-width: var(--page-w);
+}
+
+/* Steps on the left, the summary with "Registrar" on the band panel at the right (same grid as Exportar). */
+.emprestimo-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 24px;
+    align-items: start;
+}
+
+.emprestimo-resumo #emprestimo-resumo-data {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+}
+
+@media (max-width: 1100px) {
+    .emprestimo-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .emprestimo-resumo {
+        position: static;
+    }
 }
 
 .form-emprestimo {
@@ -313,9 +336,14 @@
 }
 
 #panel-emprestimo .registrar-emprestimo {
-    width: auto;
-    min-width: 240px;
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
     margin-top: 0;
+}
+
+.emprestimo-resumo-itens-linha {
+    display: block;
 }
 
 /* ==========================================
@@ -686,3 +714,15 @@
 
 /* O estado inválido dos campos (borda/anel em --error-color) vem de forms.css. */
 
+
+/* with the summary beside the steps, three fields no longer fit one line at 1366;
+   each keeps a readable width and the date moves to its own line instead of cutting the placeholders. */
+#panel-emprestimo .form-row:has(#solicitante) {
+    flex-wrap: wrap;
+    row-gap: 16px;
+}
+
+#panel-emprestimo .form-row:has(#solicitante) > .form-group {
+    flex: 1 1 220px;
+    min-width: 0;
+}

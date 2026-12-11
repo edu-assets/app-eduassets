@@ -226,11 +226,13 @@ export function fecharDetalhe(els: FecharDetalheEls, estado: DevolucaoEstado): v
     els.painel?.classList.remove('is-agendamento');
     els.detalheConteudo.style.display = 'none';
     els.detalheEmpty.style.display = 'flex';
+    els.detalheEmpty.closest('.devolucao-detalhe-painel')?.classList.add('is-vazio');
     marcarLinhaSelecionada(els, null);
     fecharPainelMobile(els);
 }
 
 export function mostrarDetalhe(els: { detalheEmpty: HTMLElement; detalheConteudo: HTMLElement }): void {
+    els.detalheEmpty.closest('.devolucao-detalhe-painel')?.classList.remove('is-vazio');
     els.detalheEmpty.style.display = 'none';
     els.detalheConteudo.style.display = 'flex';
 }

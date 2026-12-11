@@ -119,20 +119,24 @@ export function renderAgendamentoColData(loan: LoanUI, referencia: Date): string
 export function renderAgendamentoCard(loan: LoanUI, referencia: Date): string {
     const estado = estadoAgendamento(loan, referencia);
     return html`
-        <div class="devolucao-item devolucao-item--agendamento" data-id="${loan.id}" data-agendamento="1">
+        <div class="devolucao-item devolucao-item--agendamento" data-id="${loan.id}" data-agendamento="1" tabindex="0">
             ${raw(renderColResp(loan))}
             <div class="devolucao-col-equip">
                 <div class="devolucao-itens-icons">${raw(renderItensIcons(loan.itens))}</div>
             </div>
             <div class="devolucao-col-data">${raw(renderAgendamentoColData(loan, referencia))}</div>
             <div class="devolucao-col-acao">
-                <button type="button" class="btn btn-primary btn-sm confirmar-retirada-btn" data-id="${loan.id}" data-requires-auth${raw(estado.podeConfirmar ? '' : ' disabled')}>
-                    <span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span>${t('devolucao.confirmar_retirada')}
+                <button type="button" class="btn btn-primary btn-sm confirmar-retirada-btn" data-id="${loan.id}" title="${t('devolucao.confirmar_retirada')}" data-requires-auth${raw(estado.podeConfirmar ? '' : ' disabled')}>
+                    <span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span><span class="devolucao-acao-rotulo">${t('devolucao.confirmar_retirada')}</span>
                 </button>
-                <button type="button" class="btn btn-neutral btn-sm excluir-agendamento-btn" data-id="${loan.id}" data-requires-auth>
-                    <span class="material-symbols-outlined" aria-hidden="true">event_busy</span>${t('devolucao.excluir_agendamento')}
-                </button>
-                <button type="button" class="btn btn-neutral btn-sm detalhes-btn" data-id="${loan.id}">${t('dashboard.detalhes')}</button>
+                <span class="registros-row-menu-wrap">
+                    <button type="button" class="registros-row-menu-btn devolucao-menu-btn" aria-label="${t('controle.mais_opcoes')}" aria-haspopup="menu" aria-expanded="false">
+                        <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
+                    </button>
+                    <div class="registros-row-menu" role="menu">
+                        <button type="button" role="menuitem" class="registros-row-menu-opcao registros-row-menu-opcao-danger excluir-agendamento-btn" data-id="${loan.id}" data-requires-auth>${t('devolucao.excluir_agendamento')}</button>
+                    </div>
+                </span>
             </div>
         </div>
     `;
@@ -162,7 +166,7 @@ export function renderDevolucaoCard(loan: LoanUI): string {
     ` : '';
 
     return html`
-        <div class="devolucao-item" data-id="${loan.id}">
+        <div class="devolucao-item" data-id="${loan.id}" tabindex="0">
             ${raw(renderColResp(loan))}
             <div class="devolucao-col-equip">
                 <div class="devolucao-itens-icons">${raw(renderItensIcons(loan.itens))}</div>
@@ -178,7 +182,6 @@ export function renderDevolucaoCard(loan: LoanUI): string {
             </div>
             <div class="devolucao-col-acao">
                 <button class="btn btn-primary btn-sm devolver-btn" data-id="${loan.id}" data-requires-auth>${t('devolucao.devolver')}</button>
-                <button type="button" class="btn btn-neutral btn-sm detalhes-btn" data-id="${loan.id}">${t('dashboard.detalhes')}</button>
             </div>
         </div>
     `;

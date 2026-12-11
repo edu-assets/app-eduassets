@@ -34,7 +34,7 @@ describe('botão Detalhes do card', () => {
         };
         attachDevolucaoEvents(els, { idPendente: null, idDetalheAberto: null, itensEditando: [], itensOriginais: [], modoEdicaoAtivo: false });
 
-        lista.querySelector<HTMLButtonElement>('.detalhes-btn')!.click();
+        lista.querySelector<HTMLElement>('.devolucao-col-resp')!.click();
         expect(abrirDetalhe).toHaveBeenCalledTimes(1);
         expect(abrirDetalhe.mock.calls[0][2]).toBe(loan);
     });

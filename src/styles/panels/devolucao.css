@@ -1011,8 +1011,9 @@
     gap: 6px;
 }
 
-.devolucao-col-acao .detalhes-btn {
-    width: 100%;
+.devolucao-item:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
 }
 
 /* ===== Devoluções: busca e ordenação ===== */
@@ -1141,14 +1142,59 @@
 @media (min-width: 1025px) {
     .devolucao-tabela-header--agendamento,
     .devolucao-item--agendamento {
-        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.3fr) minmax(0, 1.3fr) 168px;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.4fr) minmax(0, 1.3fr) 216px;
+    }
+
+    /* nothing selected, no empty panel; the list takes the whole width. */
+    .devolucao-detalhe-painel.is-vazio {
+        display: none;
     }
 }
 
+/* One main action per row; "Detalhes" and "Excluir agendamento" live in the "⋯" menu. */
+.devolucao-item--agendamento .devolucao-col-acao {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
 .devolucao-item--agendamento .devolucao-col-acao .btn {
-    width: 100%;
-    white-space: normal;
-    text-align: center;
+    flex: 1 1 auto;
+    white-space: nowrap;
+    justify-content: center;
+}
+
+/* The open menu must not be clipped by the row's rounded box. */
+.devolucao-item:has(.registros-row-menu.active) {
+    position: relative;
+    z-index: var(--z-raised);
+    overflow: visible;
+}
+
+/* With the detail panel open below 1440px, the row keeps its names whole: the main action shrinks to its icon
+   (the panel next to it repeats it in full, and the button keeps its name for screen readers and on hover). */
+@media (min-width: 1025px) and (max-width: 1439px) {
+    .devolucao-layout:has(.devolucao-detalhe-painel:not(.is-vazio)) .devolucao-item--agendamento,
+    .devolucao-layout:has(.devolucao-detalhe-painel:not(.is-vazio)) .devolucao-tabela-header--agendamento {
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.3fr) minmax(0, 1.3fr) 96px;
+    }
+
+    .devolucao-layout:has(.devolucao-detalhe-painel:not(.is-vazio)) .devolucao-acao-rotulo {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+.devolucao-menu-btn {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
 }
 
 /* Painel de detalhes aberto num agendamento: troca as ações de devolução pelas de agendamento. */
@@ -1171,4 +1217,12 @@
 .devolucao-detalhe-painel.is-agendamento #btn-confirmar-devolucao-painel,
 .devolucao-detalhe-painel.is-agendamento #btn-detalhe-excluir-emprestimo {
     display: none !important;
+}
+
+/* the release time and the column heading wrap instead of being cut. */
+.devolucao-item--agendamento .info-data-texto,
+.devolucao-tabela-header--agendamento span {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
 }

@@ -214,14 +214,19 @@ export function attachDashboardEvents(els: DashboardEls, estado: DashboardEstado
         renderHistoricoAtual(els, estado);
     });
 
-    // The whole row opens the record (the Detalhes button stays for keyboard and touch).
+    // The whole row opens the record; it is a focusable button-like row (Enter/Space), as in Estoque.
     els.historicoLista.addEventListener('click', (e) => {
         const target = e.target as HTMLElement;
-        const btn = target.closest<HTMLElement>('.historico-detalhes-btn');
         const row = target.closest<HTMLElement>('.historico-row');
-        if (!btn && (!row || target.closest('a, button, input, select, textarea'))) return;
-        const id = btn?.dataset.id ?? row?.dataset.id;
-        if (id) abrirHistoricoPorId(String(id));
+        if (!row || target.closest('a, button, input, select, textarea')) return;
+        if (row.dataset.id) abrirHistoricoPorId(row.dataset.id);
+    });
+    els.historicoLista.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const row = (e.target as HTMLElement).closest<HTMLElement>('.historico-row');
+        if (!row?.dataset.id) return;
+        e.preventDefault();
+        abrirHistoricoPorId(row.dataset.id);
     });
 
     subscribeEquipamentos(() => {

@@ -178,7 +178,7 @@ export function exibirDetalheEstoque(els: DashboardEls, equipamento: Equipamento
 }
 
 export function abrirDetalheHistorico(els: DashboardEls, loan: LoanUI): void {
-    els.detalheTitulo.textContent = `${t('devolucao.emprestimo')} #${loan.numero}`;
+    els.detalheTitulo.textContent = t('devolucao.emprestimo');
     if (els.detalheEstado) els.detalheEstado.innerHTML = renderStatusBadge(loan.status);
     els.detalheBody.innerHTML = renderDashboardHistoricoDetalheBody(loan);
     definirAlvoInspecao(els, { tipo: 'historico', id: String(loan.id) });
