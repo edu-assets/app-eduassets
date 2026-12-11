@@ -1,0 +1,127 @@
+/* Motion layer: the feedback every interactive surface shares, in one place.
+   - Colors ease (hover never snaps); movement is transform/opacity only.
+   - Press: small controls sink to 0.96, cards to 0.985, table rows only tint (a full-width row that shrinks looks broken).
+   - Enter: panels, side panels, dialogs, menus and tab content arrive in 140–220 ms, ease-out.
+   - Under prefers-reduced-motion nothing moves; colors still change. Low specificity (:where) so a panel's own rule wins. */
+
+/* ===== 1. Colors ease on every clickable surface ===== */
+:where(
+    .nav-link, .controle-tab-link, .dashboard-tab-link, .historico-filtro-chip, .config-tema-btn,
+    .config-toggle-btn, .exportar-formato-btn, .controle-pagina-btn, .modal-close-btn, .devolucao-detalhe-fechar,
+    .user-menu-trigger, .user-menu-item, .registros-row-menu-btn, .registros-row-menu-opcao, .item-emprestimo-remover,
+    .seguranca-toggle-btn, .icon-btn, .devolucao-ordem-opcao, .novo-registro-opcao, .detalhe-excluir-link,
+    .devolucao-detalhe-editar-btn, .cadastro-detalhe-voltar, .cadastro-usuario-acao, .cadastro-rfid-chip,
+    .itens-emprestimo-mais, .mobile-menu-btn, .sidebar-close-btn, .doc-sidebar-item, .doc-toc-item,
+    .devolucao-item, .historico-row, .estoque-row, .registros-row, .cadastro-card, .inicio-acao-card,
+    .inicio-resumo-card, .exportar-tipo-card, .exportar-equip-item, .sobre-doc-tile, .notfound-acao-item,
+    .doc-search-result
+) {
+    transition: background-color var(--dur-ui) var(--ease-soft), border-color var(--dur-ui) var(--ease-soft),
+        color var(--dur-ui) var(--ease-soft), box-shadow var(--dur-ui) var(--ease-soft),
+        transform var(--dur-press) var(--ease-soft);
+}
+
+/* Keyboard focus is always visible on custom clickables (cards and rows with tabindex). */
+:where([tabindex="0"], [role="button"], [role="tab"], .nav-link):focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+/* Rows sit edge to edge: the ring goes inside so the list never clips it. */
+:where(.historico-row, .estoque-row, .registros-row):focus-visible {
+    outline-offset: -2px;
+}
+
+/* Table rows answer the press with a deeper tint, never with a shrink. */
+:where(.historico-row, .estoque-row, .registros-row):active {
+    background-color: var(--soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+    /* ===== 2. Press ===== */
+    :where(
+        .nav-link, .controle-tab-link, .dashboard-tab-link, .historico-filtro-chip, .config-tema-btn,
+        .config-toggle-btn, .exportar-formato-btn, .controle-pagina-btn, .modal-close-btn, .devolucao-detalhe-fechar,
+        .user-menu-trigger, .registros-row-menu-btn, .item-emprestimo-remover, .seguranca-toggle-btn, .icon-btn,
+        .devolucao-detalhe-editar-btn, .cadastro-detalhe-voltar, .cadastro-rfid-chip, .itens-emprestimo-mais,
+        .mobile-menu-btn, .sidebar-close-btn
+    ):active:not(:disabled) {
+        transform: scale(0.96);
+    }
+
+    :where(
+        .devolucao-item, .cadastro-card, .inicio-acao-card, .exportar-tipo-card, .exportar-equip-item,
+        .sobre-doc-tile, .notfound-acao-item, .novo-registro-opcao
+    ):active {
+        transform: scale(0.985);
+    }
+
+    /* ===== 3. Arrivals ===== */
+
+    /* Changing screen: the new panel settles in instead of popping. */
+    .panel.active {
+        animation: motion-rise 180ms var(--ease-soft);
+    }
+
+    /* Switching tab: only the content fades, the tab bar stays put. */
+    .controle-tab-content.active,
+    .dashboard-tab-content.active {
+        animation: motion-fade 160ms var(--ease-soft);
+    }
+
+    /* Devoluções: the detail panel slides in from the list's side. */
+    .devolucao-detalhe-painel:not(.is-vazio) {
+        animation: motion-slide-in 220ms var(--ease-soft);
+    }
+
+    /* Phone: the same panel opens as a centered sheet. */
+    .devolucao-detalhe-painel.mobile-aberto {
+        animation: motion-sheet-center 220ms var(--ease-soft);
+    }
+
+    /* Dialogs: the dim fades, the box rises and grows from 96 %. */
+    .modal-overlay.active,
+    .dashboard-detalhe-backdrop.active {
+        animation: motion-fade 160ms var(--ease-soft);
+    }
+
+    .modal-overlay.active .modal-box {
+        animation: motion-pop 200ms var(--ease-soft);
+    }
+
+    /* Menus grow from the button that opened them. */
+    .registros-row-menu.active {
+        transform-origin: top right;
+        animation: motion-menu 140ms var(--ease-soft);
+    }
+
+    .user-menu-dropdown.active {
+        transform-origin: bottom center;
+        animation: motion-menu 140ms var(--ease-soft);
+    }
+}
+
+@keyframes motion-fade {
+    from { opacity: 0; }
+}
+
+@keyframes motion-rise {
+    from { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes motion-slide-in {
+    from { opacity: 0; transform: translateX(16px); }
+}
+
+@keyframes motion-sheet-center {
+    from { opacity: 0; transform: translate(-50%, -47%) scale(0.97); }
+}
+
+@keyframes motion-pop {
+    from { opacity: 0; transform: translateY(8px) scale(0.96); }
+}
+
+@keyframes motion-menu {
+    from { opacity: 0; transform: scale(0.95); }
+}

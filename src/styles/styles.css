@@ -44,6 +44,7 @@
 
 
 /* utils */
+@import "utils/motion.css";
 @import "utils/touch-reset.css";
 
 /* Keep protected app content out of the first paint until the entry route is resolved. */

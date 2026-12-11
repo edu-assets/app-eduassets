@@ -15,9 +15,9 @@
         color var(--dur-ui) var(--ease-soft), transform var(--dur-press) var(--ease-soft);
 }
 
-/* Press: the button sinks 1px. No lift on hover. */
+/* Press: the button gives under the finger (scale 0.97). No lift on hover. */
 .btn:active:not(:disabled) {
-    transform: translateY(1px);
+    transform: scale(0.97);
 }
 
 .btn:focus-visible {
@@ -87,9 +87,11 @@
     border-color: var(--line-strong);
 }
 
+/* Hover takes the brand tint, the same answer a list card gives, so a secondary action reads as live. */
 .btn-neutral:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--ink) 5%, var(--surface));
-    border-color: color-mix(in srgb, var(--ink) 30%, var(--surface));
+    background-color: var(--soft);
+    border-color: var(--soft-line);
+    color: var(--brand-ink);
 }
 
 /* Destructive next to other actions: neutral weight, red ink. The filled red is kept for its own confirm dialog. */
@@ -98,6 +100,7 @@
 }
 
 .btn-neutral--danger:hover:not(:disabled) {
+    color: var(--state-bad);
     background-color: color-mix(in srgb, var(--state-bad) 6%, var(--surface));
     border-color: color-mix(in srgb, var(--state-bad) 40%, var(--surface));
 }

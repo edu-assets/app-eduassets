@@ -10,6 +10,7 @@ import { abrirPainelOverlay, fecharPainelOverlay } from '../../shared/dom/overla
 import { renderStatusBadge } from '../../shared/components/statusBadge.js';
 import { definirAlvoInspecao, limparAlvoInspecao, idVizinho, marcarLinhaInspecionada, rolarAteLinha } from './inspector.js';
 import type { Equipamento, LoanUI, CategoriaResumoDados } from '../../types/index.js';
+import { animarTroca } from '../../core/ui/motion.js';
 import { renderAutoriaEquipamento, envolverAutoria } from '../../shared/components/autoria.js';
 import { t } from '../../core/state/i18nStore.js';
 import { sincronizarAbasAria } from '../../shared/dom/tabs.js';
@@ -199,6 +200,7 @@ function abrirDetalhe(els: DashboardEls): void {
     rolarAteLinha(els);
     // Focus moves into the panel when it opens, so keyboard and screen-reader users land on the record.
     if (!jaAberto) els.detalheDrawer.focus({ preventScroll: true });
+    else animarTroca(els.detalheBody);
 }
 
 export function fecharDetalhe(els: DashboardEls): void {

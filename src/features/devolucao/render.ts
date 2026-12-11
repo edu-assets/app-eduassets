@@ -1,4 +1,5 @@
 import { openModal } from '../../core/ui/index.js';
+import { animarTroca } from '../../core/ui/motion.js';
 import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
 import { formatarDataCard, gerarIniciais } from './utils.js';
 import { estadoAgendamento, formatarJanela } from './agendamento.js';
@@ -232,9 +233,13 @@ export function fecharDetalhe(els: FecharDetalheEls, estado: DevolucaoEstado): v
 }
 
 export function mostrarDetalhe(els: { detalheEmpty: HTMLElement; detalheConteudo: HTMLElement }): void {
-    els.detalheEmpty.closest('.devolucao-detalhe-painel')?.classList.remove('is-vazio');
+    const painel = els.detalheEmpty.closest('.devolucao-detalhe-painel');
+    const jaAberto = !!painel && !painel.classList.contains('is-vazio');
+    painel?.classList.remove('is-vazio');
     els.detalheEmpty.style.display = 'none';
     els.detalheConteudo.style.display = 'flex';
+    // First open: the panel slides in (CSS). Already open: only the content changes, so only it fades.
+    if (jaAberto) animarTroca(els.detalheConteudo);
 }
 
 export function setModoEdicao(els: SetModoEdicaoEls, estado: DevolucaoEstado, ativo: boolean): void {
