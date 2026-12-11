@@ -108,6 +108,54 @@ export async function criarDataHoraPicker(input: HTMLElement, opcoes: OpcoesData
     return instance;
 }
 
+const DATA_FORMATS_VISIVEIS: Record<Idioma, string> = {
+    pt: 'd/m/Y',
+    en: 'm/d/Y'
+};
+
+interface InputComPicker extends HTMLInputElement {
+    _flatpickr?: FlatpickrInstance;
+}
+
+/**
+ * Date-only field shown in the app's language (not the browser's): the input keeps its ISO value (Y-m-d), read
+ * as before by filters and exports, while a visible twin shows d/m/Y or m/d/Y and opens the app-language calendar.
+ * The same calendar on phones too (no native picker in the system language).
+ */
+export async function criarDataPicker(input: HTMLInputElement): Promise<FlatpickrInstance> {
+    const idioma = getIdioma() as Idioma;
+    const { flatpickr, locale } = await carregarFlatpickr(idioma);
+    const instance = flatpickr(input, {
+        dateFormat: 'Y-m-d',
+        altInput: true,
+        altFormat: DATA_FORMATS_VISIVEIS[idioma],
+        locale,
+        disableMobile: true
+    });
+    const visivel = instance.altInput;
+    if (visivel && input.id) {
+        // The label keeps pointing at what the user sees and types into.
+        visivel.id = `${input.id}-visivel`;
+        document.querySelector<HTMLLabelElement>(`label[for="${input.id}"]`)?.setAttribute('for', visivel.id);
+        visivel.disabled = input.disabled;
+    }
+    return instance;
+}
+
+/** Sets a date field's ISO value, keeping its visible twin (criarDataPicker) in step. */
+export function definirValorData(input: HTMLInputElement, valor: string): void {
+    const picker = (input as InputComPicker)._flatpickr;
+    if (picker) picker.setDate(valor || [], false);
+    else input.value = valor;
+}
+
+/** Enables/disables a date field and its visible twin together. */
+export function definirDataDesativada(input: HTMLInputElement, desativado: boolean): void {
+    input.disabled = desativado;
+    const visivel = (input as InputComPicker)._flatpickr?.altInput;
+    if (visivel) visivel.disabled = desativado;
+}
+
 /** Fim do dia local (23:59) de `data`. */
 export function fimDoDia(data: Date): Date {
     const d = new Date(data);

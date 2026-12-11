@@ -2,6 +2,7 @@ import { renderEquipamentoChecklistItem } from './templates.js';
 import type { Equipamento } from '../../types/index.js';
 import { t, getLocale } from '../../core/state/i18nStore.js';
 import { setButtonLoading } from '../../shared/dom/buttonLoading.js';
+import { definirDataDesativada, definirValorData } from '../../core/ui/datepicker.js';
 
 const FORMATOS_LABEL: Record<string, string> = { csv: 'CSV (.csv)', excel: 'Excel (.xlsx)', pdf: 'PDF (.pdf)' };
 function tipoLabel(tipo: string): string {
@@ -35,8 +36,8 @@ export function definirPeriodoPadrao(els: ExportarEls): void {
     const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
     const fimMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0);
 
-    els.dataInicialInput.value = paraInputDate(inicioMes);
-    els.dataFinalInput.value = paraInputDate(fimMes);
+    definirValorData(els.dataInicialInput, paraInputDate(inicioMes));
+    definirValorData(els.dataFinalInput, paraInputDate(fimMes));
 }
 
 function paraInputDate(date: Date): string {
@@ -73,12 +74,10 @@ export function selecionarTipo(els: ExportarEls, tipo: string): void {
 
     const ehEquipamentos = tipo === 'equipamentos';
 
-    els.dataInicialInput.disabled = ehEquipamentos;
-    els.dataFinalInput.disabled = ehEquipamentos;
+    definirDataDesativada(els.dataInicialInput, ehEquipamentos);
+    definirDataDesativada(els.dataFinalInput, ehEquipamentos);
     els.periodoWrap.classList.toggle('exportar-periodo-disabled', ehEquipamentos);
-    els.periodoDesc.textContent = ehEquipamentos
-        ? t('exportar.estado_atual_do_inventario')
-        : t('shell.mes_atual_selecionado_por_padrao_ajuste_');
+    atualizarTextoPeriodo(els);
 
     els.equipWrap.style.display = ehEquipamentos ? 'flex' : 'none';
 
@@ -95,10 +94,18 @@ export function selecionarFormato(els: ExportarEls, formato: string): void {
     atualizarResumo(els);
 }
 
+/** The Período hint follows the data type and the language (set from code, so the i18n scan leaves it alone). */
+export function atualizarTextoPeriodo(els: ExportarEls): void {
+    els.periodoDesc.textContent = els.dataInicialInput.disabled
+        ? t('exportar.estado_atual_do_inventario')
+        : t('shell.mes_atual_selecionado_por_padrao_ajuste_');
+}
+
 export function habilitarPeriodo(els: ExportarEls): void {
-    els.dataInicialInput.disabled = false;
-    els.dataFinalInput.disabled = false;
+    definirDataDesativada(els.dataInicialInput, false);
+    definirDataDesativada(els.dataFinalInput, false);
     els.periodoWrap.classList.remove('exportar-periodo-disabled');
+    atualizarTextoPeriodo(els);
 }
 
 export function atualizarContagemEquipamentos(els: ExportarEls): void {

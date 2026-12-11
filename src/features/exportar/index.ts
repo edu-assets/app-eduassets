@@ -1,8 +1,9 @@
 import { subscribe as subscribeI18n } from '../../core/state/i18nStore.js';
 import { getEquipamentos, subscribe as subscribeEquipamentos } from '../../core/state/equipamentoStore.js';
 import { attachExportarEvents } from './events.js';
-import { atualizarResumo, definirPeriodoPadrao, popularChecklistEquipamentos } from './render.js';
+import { atualizarContagemEquipamentos, atualizarResumo, atualizarTextoPeriodo, definirPeriodoPadrao, popularChecklistEquipamentos } from './render.js';
 import type { ExportarEls } from './render.js';
+import { ligarDatasExportar } from './datas.js';
 
 export function initExportar(): void {
     const form = document.getElementById('form-exportar') as HTMLFormElement | null;
@@ -34,10 +35,15 @@ export function initExportar(): void {
     };
 
     definirPeriodoPadrao(els);
+    ligarDatasExportar(els);
     popularChecklistEquipamentos(els, getEquipamentos());
     subscribeEquipamentos(() => popularChecklistEquipamentos(els, getEquipamentos()));
 
     attachExportarEvents(els);
     atualizarResumo(els);
-    subscribeI18n(() => atualizarResumo(els));
+    atualizarTextoPeriodo(els);
+    subscribeI18n(() => {
+        atualizarContagemEquipamentos(els);
+        atualizarTextoPeriodo(els);
+    });
 }
