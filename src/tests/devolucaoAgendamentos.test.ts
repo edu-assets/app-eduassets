@@ -287,9 +287,9 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
         // Hidden by default through the .is-hidden class; the panel then shows or hides it with an inline display.
         const visivel = () => (botao().style.display ? botao().style.display !== 'none' : !botao().classList.contains('is-hidden'));
 
-        it('botão no padrão visual: neutro, ícone delete, entre Confirmar Devolução e Cancelar, escondido por padrão', () => {
-            expect(botao().classList.contains('btn-neutral')).toBe(true);
-            expect(botao().classList.contains('btn-block')).toBe(true);
+        it('link discreto (não um botão do peso do primário), ícone delete, logo abaixo de Confirmar Devolução, escondido por padrão', () => {
+            expect(botao().classList.contains('detalhe-excluir-link')).toBe(true);
+            expect(botao().classList.contains('btn')).toBe(false);
             expect(botao().hasAttribute('data-requires-auth')).toBe(true);
             expect(botao().dataset.i18nKey).toBe('devolucao.excluir_emprestimo');
             expect(botao().querySelector('.material-symbols-outlined')!.textContent).toBe('delete');

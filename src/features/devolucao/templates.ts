@@ -207,14 +207,14 @@ export function renderItemIconPill(item: LoanItemUI): string {
     `;
 }
 
-export function renderDetalheItensView(itens: LoanItemUI[], comStatus = true): string {
+// Every item of an open loan is pending until the return: the panel says it once (title and action), not per row.
+export function renderDetalheItensView(itens: LoanItemUI[]): string {
     return itens.map((item) => html`
         <li>
             <span class="icon-badge icon-badge--sm icon-badge--primary">
                 <span class="material-symbols-outlined">${getEquipamentoIcon(item.id)}</span>
             </span>
             <span class="detalhe-item-nome" title="${item.quantidade}x ${item.nome}"><span class="detalhe-item-qtd-num">${item.quantidade}x</span> ${item.nome}</span>
-            ${raw(comStatus ? renderStatusIndicator('aberto', t('devolucao.pendente'), 'detalhe-item-status') : '')}
         </li>
     `).join('');
 }

@@ -1,4 +1,5 @@
 import { openModal } from '../../core/ui/index.js';
+import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
 import { formatarDataCard, gerarIniciais } from './utils.js';
 import { estadoAgendamento, formatarJanela } from './agendamento.js';
 import {
@@ -167,9 +168,9 @@ function atualizarAcoesDetalheAgendamento(
     if (els.detalheAgendamentoHint) els.detalheAgendamentoHint.textContent = textoLiberacaoAgendamento(estado, referencia);
 }
 
-export function renderDetalheItens(els: DetalheItensEls, itens: LoanItemUI[], editMode: boolean, comStatus = true): void {
+export function renderDetalheItens(els: DetalheItensEls, itens: LoanItemUI[], editMode: boolean): void {
     els.detalheItensContagem.textContent = `(${itens.length})`;
-    els.detalheLista.innerHTML = editMode ? renderDetalheItensEdit(itens) : renderDetalheItensView(itens, comStatus);
+    els.detalheLista.innerHTML = editMode ? renderDetalheItensEdit(itens) : renderDetalheItensView(itens);
 }
 
 export function renderObservacao(els: ObservacaoEls, observacao: string | null | undefined): void {
@@ -202,7 +203,7 @@ export function abrirDetalhe(els: AbrirDetalheEls, estado: DevolucaoEstado, loan
         els.btnDetalheExcluirEmprestimo.dataset.permitido = podeExcluirEmprestimo(loan, getUsuario()?.nivelAcesso, agora()) ? '1' : '0';
     }
     setModoEdicao(els, estado, false);
-    renderDetalheItens(els, estado.itensEditando, false, !agendamento);
+    renderDetalheItens(els, estado.itensEditando, false);
     renderObservacao(els, loan.observacao);
 
     mostrarDetalhe(els);
@@ -243,7 +244,9 @@ export function setModoEdicao(els: SetModoEdicaoEls, estado: DevolucaoEstado, at
     if (els.btnDetalheExcluirEmprestimo) {
         els.btnDetalheExcluirEmprestimo.style.display = !ativo && els.btnDetalheExcluirEmprestimo.dataset.permitido === '1' ? 'inline-flex' : 'none';
     }
-    els.btnDetalheCancelar.textContent = ativo ? t('devolucao.cancelar_edicao') : t('shell.cancelar');
+    // Outside editing, the header's close button already dismisses the panel; a second "Cancelar" only repeated it.
+    els.btnDetalheCancelar.textContent = t('devolucao.cancelar_edicao');
+    els.btnDetalheCancelar.style.display = ativo ? 'inline-flex' : 'none';
 }
 
 export function marcarLinhaSelecionada(els: ListaEls, id: number | string | null): void {
@@ -271,8 +274,7 @@ function preencherResumoConfirmacao(els: ModalConfirmacaoEls, loan: LoanUI | und
         ['iniciais', gerarIniciais(loan.responsavel)],
         ['responsavel', loan.responsavel],
         ['aluno', loan.aluno],
-        ['data', t('devolucao.retirado_em').replace('{data}', formatarDataCard(loan.createdAt))],
-        ['itens', `${loan.itens.length} ${loan.itens.length === 1 ? t('devolucao.item') : t('devolucao.itens')}`]
+        ['data', t('devolucao.retirado_em').replace('{data}', formatarDataCard(loan.createdAt))]
     ];
 
     camposEsperados.forEach(([nome, valor]) => {
@@ -288,7 +290,8 @@ function preencherResumoConfirmacao(els: ModalConfirmacaoEls, loan: LoanUI | und
 
             const icon = document.createElement('span');
             icon.className = 'material-symbols-outlined';
-            icon.textContent = 'inventory_2';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = getEquipamentoIcon(item.id);
 
             const texto = document.createElement('span');
             texto.className = 'modal-summary-item-text';

@@ -488,12 +488,6 @@
                                             </span>
                                             <span data-summary="data"></span>
                                         </span>
-                                        <span class="modal-summary-row">
-                                            <span class="icon-badge icon-badge--sm icon-badge--neutral">
-                                                <span class="material-symbols-outlined">inventory_2</span>
-                                            </span>
-                                            <span data-summary="itens"></span>
-                                        </span>
 
                                         <div class="modal-summary-items" data-summary="itens-lista">
                                             <span class="modal-summary-label">Itens emprestados</span>
@@ -627,7 +621,7 @@
                                         data-i18n-key="shell.confirmar_devolucao" data-requires-auth>
                                         <span class="material-symbols-outlined">check</span> Confirmar Devolução
                                     </button>
-                                    <button class="btn btn-neutral btn-block is-hidden" id="btn-detalhe-excluir-emprestimo"
+                                    <button type="button" class="detalhe-excluir-link is-hidden" id="btn-detalhe-excluir-emprestimo"
                                         data-requires-auth data-i18n-key="devolucao.excluir_emprestimo">
                                         <span class="material-symbols-outlined">delete</span> Excluir empréstimo
                                     </button>
@@ -643,8 +637,8 @@
                                         data-i18n-key="devolucao.excluir_agendamento">
                                         <span class="material-symbols-outlined">event_busy</span> Excluir agendamento
                                     </button>
-                                    <button class="btn btn-neutral btn-block" data-i18n-key="shell.cancelar"
-                                        id="btn-detalhe-cancelar">Cancelar</button>
+                                    <button class="btn btn-neutral btn-block" data-i18n-key="devolucao.cancelar_edicao"
+                                        id="btn-detalhe-cancelar">Cancelar edição</button>
                                 </div>
 
                             </div>
