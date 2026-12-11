@@ -1,3 +1,5 @@
+import { subscribe as subscribeI18n, t } from '../../core/state/i18nStore.js';
+
 /** Keeps the band summary next to the form in step with what is filled in. */
 const LIMITE_LINHAS = 3;
 
@@ -26,14 +28,38 @@ export function atualizarResumoEmprestimo(form: HTMLFormElement): void {
         destino.textContent = '—';
         return;
     }
-    const visiveis = linhas.slice(0, LIMITE_LINHAS);
-    if (linhas.length > LIMITE_LINHAS) visiveis.push(`+${linhas.length - LIMITE_LINHAS}`);
-    for (const linha of visiveis) {
+    // Past the limit the list ends in "…": a toggle that opens every item (and closes them again).
+    const excede = linhas.length > LIMITE_LINHAS;
+    if (!excede) delete destino.dataset.expandido;
+    const expandido = excede && destino.dataset.expandido === 'true';
+    const visiveis = excede && !expandido ? linhas.slice(0, LIMITE_LINHAS) : linhas;
+    visiveis.forEach((linha, i) => {
         const span = document.createElement('span');
         span.className = 'emprestimo-resumo-itens-linha';
+        if (expandido && i >= LIMITE_LINHAS) span.classList.add('is-revelada');
         span.textContent = linha;
         destino.append(span);
-    }
+    });
+    if (!excede) return;
+
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'emprestimo-resumo-mais';
+    botao.setAttribute('aria-expanded', String(expandido));
+    const rotulo = expandido
+        ? t('emprestimo.resumo_ver_menos')
+        : t('emprestimo.resumo_ver_todos').replace('{n}', String(linhas.length));
+    botao.setAttribute('aria-label', rotulo);
+    botao.title = rotulo;
+    botao.innerHTML = expandido
+        ? '<span class="material-symbols-outlined" aria-hidden="true">expand_less</span>'
+        : '<span aria-hidden="true">…</span><span class="material-symbols-outlined" aria-hidden="true">expand_more</span>';
+    botao.addEventListener('click', () => {
+        destino.dataset.expandido = String(!expandido);
+        atualizarResumoEmprestimo(form);
+        destino.querySelector<HTMLButtonElement>('.emprestimo-resumo-mais')?.focus();
+    });
+    destino.append(botao);
 }
 
 export function ligarResumoEmprestimo(form: HTMLFormElement): void {
@@ -42,5 +68,6 @@ export function ligarResumoEmprestimo(form: HTMLFormElement): void {
     form.addEventListener('change', atualizar);
     const lista = form.querySelector('#itens-emprestimo-list');
     if (lista) new MutationObserver(atualizar).observe(lista, { childList: true, subtree: true });
+    subscribeI18n(atualizar);
     atualizar();
 }

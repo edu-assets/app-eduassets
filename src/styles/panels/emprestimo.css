@@ -346,6 +346,43 @@
     display: block;
 }
 
+/* "…" after the third kind of item: opens the full list in place; expand_less closes it. */
+.emprestimo-resumo-mais {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 32px;
+    margin-top: 4px;
+    padding: 0 8px 0 10px;
+    border: 1px solid var(--band-line);
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--band-text);
+    font: 600 var(--text-base) / 1 var(--font-body);
+    cursor: pointer;
+    transition: background-color var(--dur-ui) var(--ease-soft), border-color var(--dur-ui) var(--ease-soft);
+}
+
+.emprestimo-resumo-mais .material-symbols-outlined {
+    font-size: 20px;
+}
+
+.emprestimo-resumo-mais:hover {
+    border-color: var(--band-muted);
+    background-color: color-mix(in srgb, var(--band-text) 8%, transparent);
+}
+
+.emprestimo-resumo-mais:focus-visible {
+    outline: 2px solid var(--band-text);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .emprestimo-resumo-itens-linha.is-revelada {
+        animation: motion-fade var(--dur-ui) var(--ease-soft) both;
+    }
+}
+
 /* ==========================================
    RESPONSIVIDADE: PAINEL DE EMPRÉSTIMO
    ========================================== */

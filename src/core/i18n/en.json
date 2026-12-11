@@ -126,6 +126,8 @@
   "feedback.configuracoes_salvas": "Settings saved successfully",
   "feedback.emprestimo_registrado": "Loan registered successfully",
   "feedback.emprestimo_nao_registrado": "Loan not registered.",
+  "emprestimo.resumo_ver_todos": "Show all {n} items",
+  "emprestimo.resumo_ver_menos": "Show fewer",
   "emprestimo.registrar_emprestimo": "Register Loan",
   "feedback.emprestimo_atualizado": "Loan updated successfully",
   "feedback.devolucao_registrada": "Return registered for {data}",

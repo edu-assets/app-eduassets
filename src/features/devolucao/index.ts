@@ -3,6 +3,7 @@ import { criarDataAutoPicker } from '../../core/ui/index.js';
 import { renderLista, popularSelectDetalheEquipamento, atualizarTemposAgendamentos } from './render.js';
 import type { AbaDevolucao } from './render.js';
 import { attachDevolucaoEvents } from './events.js';
+import { ligarAlturaDetalhe } from './alturaDetalhe.js';
 import { getLoansAbertos, getAgendamentos, subscribe } from '../../core/state/loanStore.js';
 import { agora } from '../../core/time/serverClock.js';
 import { attachTablistKeyboard, sincronizarAbasAria } from '../../shared/dom/tabs.js';
@@ -75,6 +76,7 @@ export async function initDevolucao(): Promise<void> {
     };
 
     attachDevolucaoEvents(els, estado);
+    if (els.painel) ligarAlturaDetalhe(els.painel);
 
     const filtro = criarFiltroDevolucoes();
     // A aba não é lembrada entre sessões: cada abertura do app começa em "Em andamento".

@@ -126,6 +126,8 @@
   "feedback.configuracoes_salvas": "Configurações salvas com sucesso",
   "feedback.emprestimo_registrado": "Empréstimo registrado com sucesso",
   "feedback.emprestimo_nao_registrado": "Empréstimo não registrado.",
+  "emprestimo.resumo_ver_todos": "Mostrar todos os {n} itens",
+  "emprestimo.resumo_ver_menos": "Mostrar menos",
   "emprestimo.registrar_emprestimo": "Registrar Empréstimo",
   "feedback.emprestimo_atualizado": "Empréstimo atualizado com sucesso",
   "feedback.devolucao_registrada": "Devolução registrada para {data}",
