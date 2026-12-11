@@ -44,7 +44,20 @@ export function initSidebarRecolher(): void {
             if (oculta && nome) link.title = nome;
             else link.removeAttribute('title');
         });
+        // Account: the user's name on the photo, or "Entrar" on the guest's sign-in icon.
+        const conta = sidebar.querySelector<HTMLElement>('#user-menu-trigger, #btn-auth-toggle');
+        const nomeConta = conta?.matches('#user-menu-trigger')
+            ? conta.querySelector('.user-menu-name')?.textContent?.trim()
+            : conta?.textContent?.replace(/^\s*login\s*/, '').trim();
+        if (conta) {
+            if (oculta && nomeConta) conta.title = nomeConta;
+            else conta.removeAttribute('title');
+        }
     };
+
+    // The footer is re-rendered on sign-in and sign-out.
+    const rodape = document.getElementById('sidebar-footer');
+    if (rodape) new MutationObserver(() => dicasDosLinks()).observe(rodape, { childList: true });
 
     const fimAnimacao = (e: TransitionEvent): void => {
         if (e.target === sidebar && e.propertyName === 'width') sidebar.classList.remove('is-animando');

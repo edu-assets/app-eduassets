@@ -148,7 +148,7 @@
         transition: width 220ms var(--ease-soft);
     }
 
-    .sidebar.is-recolhida,
+    /* Clipped only while folding; the folded rail must let the account menu open beside it. */
     .sidebar.is-animando {
         overflow: hidden;
     }
@@ -157,14 +157,50 @@
         width: 64px;
     }
 
-    .sidebar.is-recolhida .sidebar-footer,
     .sidebar.is-animando:not(.is-recolhida) .sidebar-nav,
-    .sidebar.is-animando .sidebar-footer {
+    .sidebar.is-animando:not(.is-recolhida) .sidebar-footer {
         min-width: var(--sidebar-w);
     }
 
+    /* Account in the rail: the user's photo only (guest: the sign-in icon). The menu opens beside the rail. */
     .sidebar.is-recolhida .sidebar-footer {
-        visibility: hidden;
+        justify-content: center;
+        padding-inline: 8px;
+    }
+
+    .sidebar.is-recolhida .user-menu-trigger {
+        width: auto;
+        justify-content: center;
+    }
+
+    .sidebar.is-recolhida .user-menu-chevron,
+    .sidebar.is-recolhida .sidebar-footer:not(.user-menu) .user-menu-avatar {
+        display: none;
+    }
+
+    .sidebar.is-recolhida .user-menu-info {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .sidebar.is-recolhida .sidebar-footer:not(.user-menu) .auth-status-action {
+        justify-content: center;
+        gap: 0;
+        width: 48px;
+        height: 40px;
+        padding: 0;
+        font-size: 0;
+    }
+
+    .sidebar.is-recolhida .user-menu-dropdown {
+        left: calc(100% + 8px);
+        right: auto;
+        bottom: 0;
+        min-width: 220px;
     }
 
     /* Rail: icons only. The page name stays in the link for screen readers and shows as a tooltip. */
@@ -196,7 +232,7 @@
         transform: none;
     }
 
-    .sidebar.is-recolhida .nav-link > span:not(.material-symbols-outlined) {
+    .sidebar.is-recolhida .sidebar-nav .nav-link > span:not(.material-symbols-outlined) {
         position: absolute;
         width: 1px;
         height: 1px;
