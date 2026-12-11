@@ -317,7 +317,6 @@
 /* ===== 04 Note ===== */
 .exportar-card-observacao textarea {
     min-height: 88px;
-    resize: vertical;
 }
 
 /* ===== Summary + action (band panel) ===== */

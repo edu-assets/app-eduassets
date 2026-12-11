@@ -37,6 +37,11 @@
     min-height: 44px;
 }
 
+/* One behaviour for every text area: it grows downwards only, so it never breaks the column width. */
+.form-group textarea {
+    resize: vertical;
+}
+
 .form-group select:hover,
 .form-group textarea:hover {
     background-color: var(--input-hover-bg);
