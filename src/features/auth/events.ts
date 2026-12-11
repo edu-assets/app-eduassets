@@ -26,7 +26,7 @@ export function attachAuthEvents(els: AuthEls, onInitialAccess: () => void = () 
             return;
         }
 
-        if (target.closest('#btn-user-menu-sair')) {
+        if (target.closest('#btn-user-menu-sair, #conta-sair')) {
             fecharDropdown();
             await sairExplicitamente();
             return;

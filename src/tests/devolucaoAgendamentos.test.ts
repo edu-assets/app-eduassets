@@ -135,16 +135,19 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
         expect(lista().getAttribute('aria-labelledby')).toBe('devolucao-tab-agendamentos');
     });
 
-    it('badges por horário: Hoje, Agendado (outro dia), Atrasado e Expirado', () => {
+    it('"Quando" numa linha (Hoje ou dd/mm + janela); só Atrasado e Expirado ganham alerta', () => {
         m.agendados = [agendado(10, 'Eva', 20), agendado(11, 'Fabio', 60 * 30), agendado(12, 'Gil', -10), agendado(13, 'Hugo', -90)];
         aba('agendamentos').click();
-        const badge = (id: number) => lista().querySelector(`[data-id="${id}"] .status-badge`)!;
-        expect(badge(10).textContent).toMatch(/^Hoje \d{2}:\d{2}$/);
-        expect(badge(10).classList.contains('status-badge--hoje')).toBe(true);
-        expect(badge(11).textContent).toBe('Agendado');
-        expect(badge(12).textContent).toBe('Atrasado');
-        expect(badge(13).textContent).toBe('Expirado');
-        expect(badge(13).classList.contains('status-badge--expirado')).toBe(true);
+        const dia = (id: number) => lista().querySelector(`[data-id="${id}"] .agendamento-dia`)!.textContent;
+        const alerta = (id: number) => lista().querySelector(`[data-id="${id}"] .agendamento-alerta`)?.textContent ?? null;
+        expect(dia(10)).toBe('Hoje');
+        expect(lista().querySelector('[data-id="10"] .agendamento-janela')!.textContent).toMatch(/^\d{2}:\d{2} – \d{2}:\d{2}$/);
+        expect(dia(11)).toMatch(/^\d{2}\/\d{2}$/);
+        expect(alerta(10)).toBeNull();
+        expect(alerta(11)).toBeNull();
+        expect(alerta(12)).toBe('Atrasado');
+        expect(alerta(13)).toBe('Expirado');
+        expect(lista().querySelector('.status-badge')).toBeNull();
     });
 
     it('"Confirmar retirada" só habilita dentro da janela; o relógio reavalia sem trocar de aba', () => {
@@ -155,25 +158,23 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
         expect(botao(10).disabled).toBe(false);
         expect(botao(14).disabled).toBe(true);
         expect(botao(15).disabled).toBe(true);
-        expect(lista().querySelector('[data-id="14"] .info-data-relativa')!.textContent).toContain('Retirada liberada a partir de');
 
         // 16 min depois o início de Ivo está a 29 min: a janela abriu; o card não foi recriado.
         const card = lista().querySelector('[data-id="14"]');
         vi.advanceTimersByTime(16 * 60_000);
         expect(lista().querySelector('[data-id="14"]')).toBe(card);
         expect(botao(14).disabled).toBe(false);
-        expect(lista().querySelector('[data-id="14"] .info-data-relativa')).toBeNull();
     });
 
-    it('o timer troca o badge de Hoje para Atrasado e de Atrasado para Expirado', () => {
+    it('o timer passa o alerta de nenhum para Atrasado e de Atrasado para Expirado', () => {
         m.agendados = [agendado(10, 'Eva', 5, 30)];
         aba('agendamentos').click();
-        const badge = () => lista().querySelector('[data-id="10"] .status-badge')!;
-        expect(badge().textContent).toMatch(/^Hoje/);
+        const alerta = () => lista().querySelector('[data-id="10"] .agendamento-alerta')?.textContent ?? null;
+        expect(alerta()).toBeNull();
         vi.advanceTimersByTime(INTERVALO_ATUALIZACAO_AGENDAMENTOS_MS * 12); // +6 min
-        expect(badge().textContent).toBe('Atrasado');
+        expect(alerta()).toBe('Atrasado');
         vi.advanceTimersByTime(30 * 60_000);
-        expect(badge().textContent).toBe('Expirado');
+        expect(alerta()).toBe('Expirado');
         expect(lista().querySelector<HTMLButtonElement>('[data-id="10"] .confirmar-retirada-btn')!.disabled).toBe(true);
     });
 

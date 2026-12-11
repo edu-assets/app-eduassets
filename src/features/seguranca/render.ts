@@ -28,6 +28,7 @@ export function renderInfoConta(els: SegurancaEls, usuario: AuthUser | null): vo
         els.senhaAlteradaEm.textContent = valor
             ? formatarDataHora(valor)
             : t('shell.sem_registro');
+        els.senhaAlteradaEm.classList.toggle('is-vazio', !valor);
     }
 }
 
@@ -42,6 +43,8 @@ export function alternarFormSenha(els: SegurancaEls, estado: SegurancaEstado, ab
     estado.formAberto = abrir;
     els.formSenha.style.display = abrir ? 'flex' : 'none';
     els.btnToggleSenha.setAttribute('aria-expanded', String(abrir));
+    // Open, the form's own Cancelar closes it: the toggle steps aside instead of repeating it.
+    els.btnToggleSenha.hidden = abrir;
 
     els.inputAtual.value = '';
     els.inputNova.value = '';

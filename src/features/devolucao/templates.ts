@@ -1,7 +1,7 @@
 import { html, raw } from '../../core/utils/html.js';
 import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
 import { gerarIniciais, formatarHora } from './utils.js';
-import { estadoAgendamento, formatarHoraCurta, formatarInstante, formatarJanela } from './agendamento.js';
+import { estadoAgendamento, formatarInstante, partesQuando } from './agendamento.js';
 import type { EstadoAgendamento } from './agendamento.js';
 import { renderEmptyState, renderEmptyStateSemResultados } from '../../shared/components/emptyState.js';
 import { caminhoIlustracao } from '../../shared/components/kitVisual.js';
@@ -68,24 +68,17 @@ export function renderAgendamentoTabelaHeader(): string {
         <div class="devolucao-tabela-header devolucao-tabela-header--agendamento">
             <span>${t('devolucao.responsavel')}</span>
             <span>${t('devolucao.equipamentos')}</span>
-            <span>${t('agendamento.periodo')}</span>
-            <span>${t('devolucao.acoes')}</span>
+            <span>${t('agendamento.quando')}</span>
+            <span aria-hidden="true"></span>
         </div>
     `;
 }
 
-const SITUACAO_BADGE: Record<EstadoAgendamento['situacao'], string> = {
-    expirado: 'devolucao.badge_expirado',
+/** Só o que pede atenção ganha palavra: "Atrasado" e "Expirado" (vermelho). "Hoje" já está no dia. */
+const ALERTA_SITUACAO: Partial<Record<EstadoAgendamento['situacao'], string>> = {
     atrasado: 'devolucao.badge_atrasado',
-    hoje: 'devolucao.badge_hoje',
-    agendado: 'devolucao.badge_agendado'
+    expirado: 'devolucao.badge_expirado'
 };
-
-/** Badge do agendamento: "Hoje {hora}" / "Atrasado" / "Expirado" / "Agendado" (data na linha da janela). */
-export function renderBadgeAgendamento(estado: EstadoAgendamento): string {
-    const texto = t(SITUACAO_BADGE[estado.situacao]).replace('{hora}', formatarHoraCurta(estado.inicio));
-    return renderStatusIndicator(estado.situacao, texto);
-}
 
 /** Texto de apoio quando a retirada ainda não está liberada (vazio nos demais casos). */
 export function textoLiberacaoAgendamento(estado: EstadoAgendamento, referencia: Date): string {
@@ -93,26 +86,15 @@ export function textoLiberacaoAgendamento(estado: EstadoAgendamento, referencia:
     return t('devolucao.retirada_a_partir_de').replace('{hora}', formatarInstante(estado.liberaEm, referencia));
 }
 
-/** Coluna de período: badge + janela + aviso de liberação. Refeita pelo timer sem recriar o card. */
+/** Coluna "Quando": dia e janela numa linha; abaixo, só se pedir atenção, "Atrasado" ou "Expirado". Refeita pelo timer. */
 export function renderAgendamentoColData(loan: LoanUI, referencia: Date): string {
     const estado = estadoAgendamento(loan, referencia);
-    const liberacao = textoLiberacaoAgendamento(estado, referencia);
-    const aviso = liberacao ? html`
-        <span class="info-data-relativa">
-            <span class="icon-badge icon-badge--sm icon-badge--neutral">
-                <span class="material-symbols-outlined">lock_clock</span>
-            </span>
-            <span class="info-data-texto" title="${liberacao}">${liberacao}</span>
-        </span>` : '';
+    const { dia, janela } = partesQuando(estado.inicio, estado.fim, referencia);
+    const chave = ALERTA_SITUACAO[estado.situacao];
+    const alerta = chave ? html`<span class="agendamento-alerta">${t(chave)}</span>` : '';
     return html`
-        ${raw(renderBadgeAgendamento(estado))}
-        <span class="info-data-completa">
-            <span class="icon-badge icon-badge--sm icon-badge--neutral">
-                <span class="material-symbols-outlined">event</span>
-            </span>
-            ${formatarJanela(estado.inicio, estado.fim)}
-        </span>
-        ${raw(aviso)}
+        <span class="agendamento-quando"><span class="agendamento-dia">${dia}</span><span class="agendamento-janela">${janela}</span></span>
+        ${raw(alerta)}
     `;
 }
 

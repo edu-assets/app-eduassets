@@ -1,5 +1,5 @@
 import { agora } from '../../core/time/serverClock.js';
-import { getLocale } from '../../core/state/i18nStore.js';
+import { getLocale, t } from '../../core/state/i18nStore.js';
 import type { LoanUI } from '../../types/index.js';
 
 /** A retirada pode ser confirmada a partir de 30 min antes do início, até o fim da janela agendada. */
@@ -61,6 +61,15 @@ export function formatarJanela(inicio: Date, fim: Date | null): string {
     if (!fim || Number.isNaN(fim.getTime())) return comeco;
     const mesmoDia = inicio.toDateString() === fim.toDateString();
     return `${comeco} – ${mesmoDia ? '' : `${formatarDataCurta(fim)} `}${formatarHoraCurta(fim)}`;
+}
+
+/** "Quando" em uma linha: o dia ("Hoje" ou dd/mm) e a janela de horas; o fim leva a data só se for outro dia. */
+export function partesQuando(inicio: Date, fim: Date | null, referencia: Date = agora()): { dia: string; janela: string } {
+    if (Number.isNaN(inicio.getTime())) return { dia: '', janela: '' };
+    const dia = inicio.toDateString() === referencia.toDateString() ? t('agendamento.hoje') : formatarDataCurta(inicio);
+    if (!fim || Number.isNaN(fim.getTime())) return { dia, janela: formatarHoraCurta(inicio) };
+    const mesmoDia = inicio.toDateString() === fim.toDateString();
+    return { dia, janela: `${formatarHoraCurta(inicio)} – ${mesmoDia ? '' : `${formatarDataCurta(fim)} `}${formatarHoraCurta(fim)}` };
 }
 
 /** Hora (mesmo dia de `referencia`) ou "dd/mm hora" (outro dia). */

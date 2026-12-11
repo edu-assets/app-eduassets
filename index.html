@@ -1985,62 +1985,62 @@
                 </section>
 
                 <!-- panel 9: seguranca -->
-                <section class="panel" id="panel-seguranca">
+                <!-- Minha conta: perfil + senha (antes "Meu Perfil" e "Segurança") -->
+                <section class="panel" id="panel-conta">
                     <h2 class="panel-title">
                         <span class="icon-badge icon-badge--lg icon-badge--primary">
-                            <span class="material-symbols-outlined">lock</span>
+                            <span class="material-symbols-outlined">account_circle</span>
                         </span>
-                        Segurança
+                        Minha conta
                     </h2>
-                    <p class="panel-subtitle">Gerencie a segurança da sua conta.</p>
-
-                    <div class="seguranca-container">
-                        <div class="config-card">
-                            <div class="config-card-header">
-                                <span class="config-icon config-icon-info">
-                                    <span class="material-symbols-outlined">verified_user</span>
-                                </span>
-                                <div>
-                                    <h3 class="config-card-title">Segurança da conta</h3>
-                                    <p class="config-card-desc">Altere sua senha regularmente para manter sua conta
-                                        segura.</p>
-                                </div>
+                    <p class="panel-subtitle">Seus dados de acesso e sua senha.</p>
+                    <div class="conta-container">
+                        <div class="conta-identidade">
+                            <span class="conta-avatar" id="conta-avatar" aria-hidden="true"></span>
+                            <div class="conta-identidade-texto">
+                                <p class="conta-nome" id="perfil-nome" data-i18n-exclude>—</p>
+                                <p class="conta-meta"><span class="conta-nivel" id="perfil-nivel" data-i18n-exclude>—</span><span class="conta-login" id="perfil-email" data-i18n-exclude>—</span></p>
+                                <p class="conta-papel" id="conta-papel" data-i18n-exclude></p>
                             </div>
-
-                            <div class="sobre-info-list">
-                                <div class="sobre-info-item">
-                                    <div class="sobre-info-label">
-                                        <span class="icon-badge icon-badge--sm icon-badge--neutral">
-                                            <span class="material-symbols-outlined">mail</span>
-                                        </span> E-mail
-                                    </div>
-                                    <span class="sobre-info-valor" id="seguranca-email">—</span>
-                                </div>
-                                <div class="sobre-info-item">
-                                    <div class="sobre-info-label">
-                                        <span class="icon-badge icon-badge--sm icon-badge--neutral">
-                                            <span class="material-symbols-outlined">password</span>
-                                        </span> Senha
-                                    </div>
-                                    <span class="sobre-info-valor">••••••••</span>
-                                </div>
-                                <div class="sobre-info-item">
-                                    <div class="sobre-info-label">
-                                        <span class="icon-badge icon-badge--sm icon-badge--neutral">
-                                            <span class="material-symbols-outlined">history</span>
-                                        </span> Última alteração
-                                    </div>
-                                    <span class="sobre-info-valor" id="seguranca-senha-alterada-em">Sem registro</span>
-                                </div>
-                            </div>
-
-                            <button type="button" class="seguranca-toggle-btn" id="seguranca-toggle-senha"
-                                aria-expanded="false" aria-controls="seguranca-form-senha" data-requires-auth>
-                                <span class="material-symbols-outlined">lock_reset</span>
-                                Alterar senha
-                                <span class="material-symbols-outlined seguranca-toggle-chevron">expand_more</span>
+                            <button type="button" class="btn btn-neutral btn-sm conta-sair" id="conta-sair">
+                                <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+                                Sair
                             </button>
-
+                        </div>
+                        <section class="config-card conta-atividade" aria-labelledby="conta-atividade-titulo">
+                            <h3 class="config-card-title" id="conta-atividade-titulo">Sua atividade</h3>
+                            <dl class="conta-numeros">
+                                <div class="conta-numero">
+                                    <dt>Empréstimos em aberto</dt>
+                                    <dd id="conta-n-emprestimos" data-i18n-exclude>—</dd>
+                                </div>
+                                <div class="conta-numero">
+                                    <dt>Ocorrências abertas</dt>
+                                    <dd id="conta-n-ocorrencias" data-i18n-exclude>—</dd>
+                                </div>
+                                <div class="conta-numero">
+                                    <dt>Ocorrências resolvidas</dt>
+                                    <dd id="conta-n-resolvidas" data-i18n-exclude>—</dd>
+                                </div>
+                            </dl>
+                            <ul class="conta-recentes" id="conta-recentes" data-i18n-exclude></ul>
+                            <a href="#app/devolucoes" class="conta-link nav-link" data-panel="panel-devolucao">
+                                Ver em Devoluções
+                                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+                            </a>
+                        </section>
+                        <section class="config-card conta-senha" aria-labelledby="conta-senha-titulo">
+                            <div class="conta-senha-topo">
+                                <div>
+                                    <h3 class="config-card-title" id="conta-senha-titulo">Senha</h3>
+                                    <p class="conta-senha-data"><span>Última alteração</span> <span id="seguranca-senha-alterada-em" data-i18n-exclude>Sem registro</span></p>
+                                </div>
+                                <button type="button" class="btn btn-neutral" id="seguranca-toggle-senha"
+                                    aria-expanded="false" aria-controls="seguranca-form-senha" data-requires-auth>
+                                    <span class="material-symbols-outlined" aria-hidden="true">lock_reset</span>
+                                    Alterar senha
+                                </button>
+                            </div>
                             <form class="seguranca-form-senha is-hidden" id="seguranca-form-senha" novalidate>
                                 <input type="text" id="seguranca-username-oculto" name="username" autocomplete="username" hidden readonly tabindex="-1" aria-hidden="true">
                                 <div class="form-row">
@@ -2075,61 +2075,7 @@
                                     </button>
                                 </div>
                             </form>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- panel 10: meu perfil -->
-                <section class="panel" id="panel-perfil">
-                    <h2 class="panel-title">
-                        <span class="icon-badge icon-badge--lg icon-badge--primary">
-                            <span class="material-symbols-outlined">person</span>
-                        </span>
-                        Meu Perfil
-                    </h2>
-                    <p class="panel-subtitle">Informações da sua conta.</p>
-
-                    <div class="perfil-container">
-                        <div class="config-card">
-                            <div class="config-card-header">
-                                <span class="config-icon config-icon-info">
-                                    <span class="material-symbols-outlined">badge</span>
-                                </span>
-                                <div>
-                                    <h3 class="config-card-title">Informações da conta</h3>
-                                    <p class="config-card-desc">Dados vinculados à sua conta de acesso.</p>
-                                </div>
-                            </div>
-
-                            <div class="sobre-info-list">
-                                <div class="sobre-info-item">
-                                    <div class="sobre-info-label">
-                                        <span class="icon-badge icon-badge--sm icon-badge--neutral">
-                                            <span class="material-symbols-outlined">person</span>
-                                        </span> Nome completo
-                                    </div>
-                                    <span class="sobre-info-valor" id="perfil-nome">—</span>
-                                </div>
-                                <div class="sobre-info-item">
-                                    <div class="sobre-info-label">
-                                        <span class="icon-badge icon-badge--sm icon-badge--neutral">
-                                            <span class="material-symbols-outlined">mail</span>
-                                        </span>
-                                        E-mail
-                                    </div>
-                                    <span class="sobre-info-valor" id="perfil-email">—</span>
-                                </div>
-                                <div class="sobre-info-item">
-                                    <div class="sobre-info-label">
-                                        <span class="icon-badge icon-badge--sm icon-badge--neutral">
-                                            <span class="material-symbols-outlined">shield</span>
-                                        </span>
-                                        Nível de acesso
-                                    </div>
-                                    <span class="sobre-info-valor" id="perfil-nivel">—</span>
-                                </div>
-                            </div>
-                        </div>
+                        </section>
                     </div>
                 </section>
 

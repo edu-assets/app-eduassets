@@ -17,8 +17,7 @@ export type SlugRota =
     | 'exportar'
     | 'configuracoes'
     | 'sobre'
-    | 'seguranca'
-    | 'perfil';
+    | 'conta';
 
 /** Who may open a panel: everyone in the app (guest included), signed-in users, or administrators. */
 export type AcessoRota = 'todos' | 'autenticado' | 'admin';
@@ -50,8 +49,7 @@ export const ROTAS: readonly DefinicaoRota[] = [
     { slug: 'exportar', painelId: 'panel-exportar', tituloChave: 'shell.exportar', acesso: 'todos' },
     { slug: 'configuracoes', painelId: 'panel-config', tituloChave: 'shell.configuracoes', acesso: 'todos' },
     { slug: 'sobre', painelId: 'panel-sobre', tituloChave: 'shell.sobre', acesso: 'todos' },
-    { slug: 'seguranca', painelId: 'panel-seguranca', tituloChave: 'shell.seguranca_da_conta', acesso: 'autenticado' },
-    { slug: 'perfil', painelId: 'panel-perfil', tituloChave: 'auth.meu_perfil', acesso: 'autenticado' },
+    { slug: 'conta', painelId: 'panel-conta', tituloChave: 'conta.titulo', acesso: 'autenticado' },
 ];
 
 const ROTA_POR_SLUG = new Map<string, DefinicaoRota>(ROTAS.map((rota) => [rota.slug, rota]));
@@ -66,8 +64,11 @@ export function getDefinicaoRota(slug: SlugRota): DefinicaoRota {
     return ROTA_POR_SLUG.get(slug)!;
 }
 
+/** Old links ("#app/perfil", "#app/seguranca") open the merged account page. */
+const ALIAS_SLUG: Readonly<Record<string, SlugRota>> = { perfil: 'conta', seguranca: 'conta' };
+
 export function rotaDoSlug(slug: string): DefinicaoRota | null {
-    return ROTA_POR_SLUG.get(slug) ?? null;
+    return ROTA_POR_SLUG.get(ALIAS_SLUG[slug] ?? slug) ?? null;
 }
 
 export function rotaDoPainel(painelId: string): DefinicaoRota | null {

@@ -1095,13 +1095,39 @@
 }
 
 /* ===== Devoluções: aba Agendamentos ===== */
-/* The time window is the first thing read on a schedule card: a tinted block in mono. */
-.devolucao-item--agendamento .info-data-completa {
-    padding: 6px 10px;
-    border: 1px solid var(--soft-line);
-    border-radius: var(--radius-md);
-    background-color: var(--soft);
-    font-weight: 500;
+/* "Quando" is one line: the day leads (ink, bold), the hour window follows in mono.
+   Only a state that needs action adds a second line, in red. */
+.agendamento-quando {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
+    row-gap: 2px;
+    min-width: 0;
+}
+
+.agendamento-dia {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.agendamento-janela {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.agendamento-alerta {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--state-bad);
+}
+
+/* A schedule that cannot be picked up yet (or expired) shows no button at all. */
+.devolucao-item--agendamento .confirmar-retirada-btn:disabled,
+.devolucao-detalhe-painel.is-agendamento #btn-detalhe-confirmar-retirada:disabled {
+    display: none;
 }
 
 .devolucao-col-data .icon-badge {

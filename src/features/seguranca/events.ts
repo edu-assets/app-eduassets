@@ -25,9 +25,13 @@ export function attachSegurancaEvents(els: SegurancaEls, estado: SegurancaEstado
     els.btnToggleSenha.addEventListener('click', () => {
         if (bloquearSeConvidado()) return;
         alternarFormSenha(els, estado, !estado.formAberto);
+        if (estado.formAberto) els.inputAtual.focus();
     });
 
-    els.btnCancelar.addEventListener('click', () => alternarFormSenha(els, estado, false));
+    els.btnCancelar.addEventListener('click', () => {
+        alternarFormSenha(els, estado, false);
+        els.btnToggleSenha.focus();
+    });
 
     els.formSenha.addEventListener('submit', async (event) => {
         event.preventDefault();

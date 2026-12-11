@@ -5,7 +5,7 @@ import { aprimorarCampoSenha } from '../../shared/components/passwordField.js';
 import type { SegurancaEls, SegurancaEstado } from './render.js';
 
 export function initSeguranca(): void {
-    const painel = document.getElementById('panel-seguranca');
+    const painel = document.getElementById('panel-conta');
     if (!painel) return;
 
     const els: SegurancaEls = {

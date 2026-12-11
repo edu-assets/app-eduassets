@@ -17,17 +17,11 @@ export function renderUserMenuAutenticado(usuario: AuthUser): string {
             <span class="material-symbols-outlined user-menu-chevron">expand_more</span>
         </button>
         <div class="user-menu-dropdown" id="user-menu-dropdown">
-            <a href="#app/perfil" class="user-menu-item nav-link" data-panel="panel-perfil">
+            <a href="#app/conta" class="user-menu-item nav-link" data-panel="panel-conta">
                 <span class="icon-badge icon-badge--sm icon-badge--neutral">
-                    <span class="material-symbols-outlined">person</span>
+                    <span class="material-symbols-outlined">account_circle</span>
                 </span>
-                ${t('auth.meu_perfil')}
-            </a>
-            <a href="#app/seguranca" class="user-menu-item nav-link" data-panel="panel-seguranca">
-                <span class="icon-badge icon-badge--sm icon-badge--neutral">
-                    <span class="material-symbols-outlined">lock</span>
-                </span>
-                ${t('shell.seguranca_da_conta')}
+                ${t('conta.titulo')}
             </a>
             <button type="button" class="user-menu-item user-menu-item-danger" id="btn-user-menu-sair">
                 <span class="icon-badge icon-badge--sm icon-badge--error">

@@ -39,7 +39,7 @@ function montarShell(): void {
                 <a href="#" class="nav-link" data-panel="panel-dashboard">Dashboard</a>
                 <a href="#" class="nav-link" data-panel="panel-cadastros" data-requires-admin>Cadastros</a>
             </nav>
-            <div id="sidebar-footer"><a href="#app/perfil" class="nav-link" data-panel="panel-perfil">Meu perfil</a></div>
+            <div id="sidebar-footer"><a href="#app/perfil" class="nav-link" data-panel="panel-conta">Minha conta</a></div>
         </aside>
         <main>
             <section class="panel active" id="panel-inicio">
@@ -52,7 +52,7 @@ function montarShell(): void {
                 <button class="dashboard-tab-link" role="tab" data-tab="historico">Histórico</button>
             </section>
             ${painel('panel-cadastros')}
-            ${painel('panel-perfil')}
+            ${painel('panel-conta')}
             ${painel('panel-404')}
         </main>`;
     // Minimal stand-in for the dashboard tab logic (features/dashboard).
