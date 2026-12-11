@@ -478,11 +478,11 @@
     color: var(--muted);
 }
 
-/* Who registered (or resolved) it leads the cell; the date recedes under the name. */
+/* Who registered (or resolved) it leads the cell in the theme blue; the date recedes under the name. */
 .registros-autor {
     font-size: var(--text-sm);
     font-weight: 600;
-    color: var(--ink);
+    color: var(--brand-ink);
 }
 
 .registros-data .autoria-bloco--linha {

@@ -134,12 +134,14 @@ export function aprimorarCampoSenha(input: HTMLInputElement, opcoes: PasswordFie
         REGRAS_SENHA.forEach(({ regra, chave }, i) => {
             const ok = av[regra];
             if (ok) atendidas++;
+            // The length ceiling is a technical limit nobody hits by accident: it only shows when it fails.
+            itens[i].hidden = regra === 'bytes' && ok;
             itens[i].dataset.state = ok ? 'met' : 'unmet';
             itens[i].innerHTML = '';
             const icone = document.createElement('span');
-            icone.className = 'password-rules__icon';
+            icone.className = 'material-symbols-outlined password-rules__icon';
             icone.setAttribute('aria-hidden', 'true');
-            icone.textContent = ok ? '✓' : '○';
+            icone.textContent = ok ? 'check_circle' : 'radio_button_unchecked';
             const estado = document.createElement('span');
             estado.className = 'visually-hidden';
             estado.textContent = `${t(ok ? 'password.atendida' : 'password.pendente')}: `;

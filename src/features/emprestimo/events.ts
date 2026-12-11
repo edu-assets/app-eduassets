@@ -1,3 +1,4 @@
+import { celebrarBotao } from '../../core/ui/motion.js';
 import { showToast, openModal } from '../../core/ui/index.js';
 import { removerItemPorId } from '../../core/utils/listaItens.js';
 import { renderItens, renderModalItens, popularSelectEquipamentos, disponivelRestante, capacidadeRestante } from './render.js';
@@ -249,6 +250,8 @@ export function attachEmprestimoEvents(els: EmprestimoEventosEls, estado: Empres
                 : t('feedback.emprestimo_registrado'),
             'success'
         );
+        // Registrar answers with a green check before the form clears for the next loan.
+        celebrarBotao(els.btnSubmit);
         els.form.reset();
         definirAgora(els.picker);
         els.dataInput.classList.add('input-auto');

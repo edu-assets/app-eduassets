@@ -1,3 +1,4 @@
+import { marcarConcluido } from '../../core/ui/motion.js';
 import { closeModal, showToast, confirmarExclusao } from '../../core/ui/index.js';
 import {
     ativarAba,
@@ -307,6 +308,8 @@ async function salvarResolucao(els: ControleEls, estado: ControleEstado): Promis
 
     resolvendoRegistro = true;
     setButtonLoading(els.btnResolverConfirmar, true);
+    // The resolved record leaves its tab in green.
+    marcarConcluido(estado.idResolvendo);
     try {
         await resolverRegistro(estado.idResolvendo, medidas);
         showToast('Registro marcado como resolvido', 'success');

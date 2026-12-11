@@ -574,32 +574,9 @@
     padding-top: 12px;
 }
 
-/* Destructive and rare: a quiet link under the actions, never a button with the primary's weight. */
-.detalhe-excluir-link {
-    align-self: center;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    padding: 0 8px;
-    border: 0;
-    background: none;
-    color: var(--error-color);
-    font: 500 var(--text-sm) / 1.2 var(--font-body);
-    cursor: pointer;
-}
-
+/* Excluir empréstimo: a full button with red ink and red outline (btn-neutral--danger), like Excluir agendamento. */
 .detalhe-excluir-link .material-symbols-outlined {
     font-size: 18px;
-}
-
-.detalhe-excluir-link:hover {
-    text-decoration: underline;
-}
-
-.detalhe-excluir-link:focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: 2px;
-    border-radius: var(--radius-sm);
 }
 
 .detalhe-emprestimo-lista {

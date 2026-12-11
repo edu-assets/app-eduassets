@@ -1,3 +1,4 @@
+import { marcarConcluido } from '../../core/ui/motion.js';
 import { showToast, closeModal } from '../../core/ui/index.js';
 import { getLoansAbertos, getLoansAtivos, getAgendamentos } from '../../core/state/loanStore.js';
 import { confirmarRetiradaAgendamento, excluirAgendamentoComConfirmacao, excluirEmprestimoComConfirmacao } from './agendamentoAcoes.js';
@@ -152,6 +153,8 @@ export function attachDevolucaoEvents(els: DevolucaoEls, estado: DevolucaoEstado
         }
 
         setButtonLoading(els.btnConfirmarDevolucao, true);
+        // The returned card leaves the list in green (the list re-renders while the request settles).
+        marcarConcluido(estado.idPendente);
         try {
             const gravada = await confirmarDevolucao(Number(estado.idPendente), dataDevolucaoParaEnvio(dataAutomatica, selecionada));
             // Mostra o horário que o servidor gravou (no modo automático pode diferir do exibido no campo).

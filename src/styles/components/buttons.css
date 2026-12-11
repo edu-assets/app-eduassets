@@ -12,7 +12,7 @@
     white-space: nowrap;
     cursor: pointer;
     transition: background-color var(--dur-ui) var(--ease-soft), border-color var(--dur-ui) var(--ease-soft),
-        color var(--dur-ui) var(--ease-soft), transform var(--dur-press) var(--ease-soft);
+        color var(--dur-ui) var(--ease-soft), box-shadow var(--dur-ui) var(--ease-soft), transform var(--dur-press) var(--ease-soft);
 }
 
 /* Press: the button gives under the finger (scale 0.97). No lift on hover. */
@@ -94,9 +94,11 @@
     color: var(--brand-ink);
 }
 
-/* Destructive next to other actions: neutral weight, red ink. The filled red is kept for its own confirm dialog. */
+/* Destructive next to other actions: red ink and red outline, so a delete never reads as an ordinary action.
+   The filled red is kept for its own confirm dialog. */
 .btn-neutral--danger {
     color: var(--state-bad);
+    border-color: color-mix(in srgb, var(--state-bad) 45%, var(--surface));
 }
 
 .btn-neutral--danger:hover:not(:disabled) {

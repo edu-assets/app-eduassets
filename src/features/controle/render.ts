@@ -1,3 +1,4 @@
+import { animarLista } from '../../core/ui/motion.js';
 import { openModal } from '../../core/ui/index.js';
 import { getOcorrenciasPorTipo } from '../../core/state/ocorrenciasStore.js';
 import { renderControleLinha, renderControleEmptyState, ICONE_POR_TIPO } from './templates.js';
@@ -91,7 +92,10 @@ export function renderControle(els: ControleEls, estado: ControleEstado): void {
             ? registrosFiltrados.map((registro) => renderControleLinha(tipo, registro)).join('')
             : renderControleEmptyState();
 
-        tabContent.innerHTML = header + rows;
+        // A new record arrives tinted, a resolved one slides out: the rows around them glide into place.
+        animarLista(tabContent, '.registros-row', () => {
+            tabContent.innerHTML = header + rows;
+        });
     });
 
     TIPOS_VISIVEIS.slice(0, 3).forEach(atualizarContagem);

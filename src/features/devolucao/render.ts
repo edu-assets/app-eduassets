@@ -1,5 +1,5 @@
 import { openModal } from '../../core/ui/index.js';
-import { animarTroca } from '../../core/ui/motion.js';
+import { animarLista, animarTroca } from '../../core/ui/motion.js';
 import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
 import { formatarDataCard, gerarIniciais } from './utils.js';
 import { estadoAgendamento, formatarJanela } from './agendamento.js';
@@ -127,9 +127,12 @@ export function renderLista(
         return;
     }
 
-    els.lista.innerHTML = agendamentos
-        ? renderAgendamentoTabelaHeader() + loans.map((loan) => renderAgendamentoCard(loan, referencia)).join('')
-        : renderDevolucaoTabelaHeader() + loans.map(renderDevolucaoCard).join('');
+    // Same list changing (a loan returned, one arrived): rows glide instead of jumping.
+    animarLista(els.lista, '.devolucao-item', () => {
+        els.lista.innerHTML = agendamentos
+            ? renderAgendamentoTabelaHeader() + loans.map((loan) => renderAgendamentoCard(loan, referencia)).join('')
+            : renderDevolucaoTabelaHeader() + loans.map(renderDevolucaoCard).join('');
+    });
 
     if (estado.idDetalheAberto) {
         const aindaExiste = loans.some((loan) => loan.id === estado.idDetalheAberto);

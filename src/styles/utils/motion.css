@@ -59,9 +59,18 @@
 
     /* ===== 3. Arrivals ===== */
 
-    /* Changing screen: the new panel settles in instead of popping. */
-    .panel.active {
-        animation: motion-rise 180ms var(--ease-soft);
+    /* Changing screen: the new page settles in from the top down (title, subtitle, content 40 ms apart).
+       Nothing waits: the page is there at once and only its pieces ease into place. */
+    .panel.active > :is(.panel-title, .dashboard-header-row, .inicio-hero-card, .notfound-container) {
+        animation: motion-rise 260ms var(--ease-soft) both;
+    }
+
+    .panel.active > :is(.panel-subtitle, .inicio-acoes) {
+        animation: motion-rise 260ms var(--ease-soft) 40ms both;
+    }
+
+    .panel.active > :not(.panel-title, .panel-subtitle, .modal-overlay, .dashboard-header-row, .inicio-hero-card, .notfound-container, .inicio-acoes, .visually-hidden) {
+        animation: motion-rise 300ms var(--ease-soft) 80ms both;
     }
 
     /* Switching tab: only the content fades, the tab bar stays put. */
@@ -102,12 +111,52 @@
     }
 }
 
+/* ===== 4. Hover that moves (the fluid feel the main branch had), only with a real pointer ===== */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+
+    /* Sidebar: the link slides toward the content it opens. */
+    .sidebar-nav .nav-link {
+        transition: background-color var(--dur-ui) var(--ease-soft), color var(--dur-ui) var(--ease-soft),
+            transform 250ms var(--ease-soft);
+    }
+
+    .sidebar-nav .nav-link:hover:not(.active) {
+        transform: translateX(4px);
+    }
+
+    /* Buttons rise 1px under the pointer and sink on press. */
+    .btn:hover:not(:disabled) {
+        transform: translateY(-1px);
+    }
+
+    .btn-primary:hover:not(:disabled),
+    .btn-success:hover:not(:disabled) {
+        box-shadow: var(--shadow-sm);
+    }
+
+    .btn:active:not(:disabled) {
+        transform: scale(0.97);
+        box-shadow: none;
+    }
+
+    /* Cards that open something lift a little, with the shadow that says "this floats now". */
+    :where(.inicio-acao-card, .cadastro-card, .exportar-tipo-card, .sobre-doc-tile, .notfound-acao-item):hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+    }
+
+    :where(.inicio-acao-card, .cadastro-card, .exportar-tipo-card, .sobre-doc-tile, .notfound-acao-item):active {
+        transform: scale(0.985);
+        box-shadow: none;
+    }
+}
+
 @keyframes motion-fade {
     from { opacity: 0; }
 }
 
 @keyframes motion-rise {
-    from { opacity: 0; transform: translateY(6px); }
+    from { opacity: 0; transform: translateY(10px); }
 }
 
 @keyframes motion-slide-in {
@@ -124,4 +173,94 @@
 
 @keyframes motion-menu {
     from { opacity: 0; transform: scale(0.95); }
+}
+
+/* ===== 5. Actions that talk back ===== */
+
+/* Lists that animate their rows lay the leaving row over themselves. */
+#lista-devolucoes-items,
+.controle-tab-content {
+    position: relative;
+}
+
+/* A row the user just finished (returned, resolved, picked up) turns green before it slides away. */
+.is-saindo {
+    pointer-events: none;
+    z-index: var(--z-raised);
+}
+
+.is-saindo.is-concluido {
+    border-color: color-mix(in srgb, var(--state-ok) 55%, var(--surface));
+    background-color: var(--success-bg);
+    transition: background-color 160ms var(--ease-soft), border-color 160ms var(--ease-soft);
+}
+
+/* Its content steps back and a green check says "done" over it. */
+.is-saindo.is-concluido > * {
+    opacity: 0.15;
+}
+
+.is-saindo.is-concluido::after {
+    content: "check_circle";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    font-family: 'Material Symbols Outlined';
+    font-size: 36px;
+    line-height: 1;
+    color: var(--state-ok);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .is-saindo.is-concluido::after {
+        animation: motion-check 360ms var(--ease-soft);
+    }
+}
+
+/* A row that just arrived (a new record, a loan someone else registered) carries the brand tint for a moment. */
+.is-recem-chegado {
+    background-color: var(--soft);
+    border-color: var(--soft-line);
+}
+
+/* The action button confirms the action: green, with a check that pops in; the label keeps the size. */
+.btn.is-sucesso,
+.btn.is-sucesso:hover:not(:disabled) {
+    position: relative;
+    background-color: var(--success-hover);
+    border-color: var(--success-hover);
+    color: transparent;
+}
+
+.btn.is-sucesso > * {
+    visibility: hidden;
+}
+
+.btn.is-sucesso::after {
+    content: "check";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: 'Material Symbols Outlined';
+    font-size: 24px;
+    color: var(--white);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .btn.is-sucesso::after {
+        animation: motion-check 420ms var(--ease-soft);
+    }
+
+    /* The success toast's check pops, so the eye goes to it. */
+    .toast-success .material-symbols-outlined:first-child {
+        animation: motion-check 420ms var(--ease-soft) 80ms both;
+    }
+}
+
+@keyframes motion-check {
+    0% { opacity: 0; transform: scale(0.4) rotate(-12deg); }
+    60% { opacity: 1; transform: scale(1.15) rotate(0); }
+    100% { opacity: 1; transform: scale(1); }
 }

@@ -1,3 +1,4 @@
+import { marcarConcluido } from '../../core/ui/motion.js';
 import { confirmarAcao, showToast } from '../../core/ui/index.js';
 import { confirmarRetirada, excluirAgendamento, excluirEmprestimo } from '../../core/state/loanStore.js';
 import { atualizarAgora } from '../../core/state/liveSync.js';
@@ -80,6 +81,8 @@ export async function confirmarRetiradaAgendamento(loan: LoanUI): Promise<boolea
     });
     if (!confirmado) return false;
 
+    // The picked-up schedule leaves the Agendamentos list in green.
+    marcarConcluido(loan.id);
     try {
         await confirmarRetirada(loan.id);
         showToast(t('feedback.retirada_confirmada'), 'success');
