@@ -1,4 +1,4 @@
-import { getPreferenciaTema, getTemaResolvido, definirTema, subscribe as subscribeTema } from '../../core/state/themeStore.js';
+import { getPreferenciaTema, definirTema, subscribe as subscribeTema } from '../../core/state/themeStore.js';
 import { getIdioma, definirIdioma, subscribe as subscribeI18n, t } from '../../core/state/i18nStore.js';
 import { marcarTemaAtivo, marcarIdiomaAtivo } from './render.js';
 import type { IdiomaPreferencia } from './render.js';
@@ -45,28 +45,14 @@ export function attachConfigEvents(): void {
     });
 }
 
+/** Claro / Escuro / Sistema: three named choices, the saved preference marked (not the resolved theme). */
 export function attachTemaToggle(grupoTema: HTMLElement): void {
-    const toggle = grupoTema.querySelector<HTMLButtonElement>('[data-config-theme-toggle]');
-    const systemButton = grupoTema.querySelector<HTMLButtonElement>('[data-tema="system"]');
-
-    const sincronizarEstado = (): void => {
-        marcarTemaAtivo(grupoTema, getPreferenciaTema());
-        if (!toggle) return;
-        const temaEscuro = getTemaResolvido() === 'dark';
-        const label = t(temaEscuro ? 'auth.tema_ativar_claro' : 'auth.tema_ativar_escuro');
-        toggle.setAttribute('aria-pressed', String(temaEscuro));
-        toggle.setAttribute('aria-label', label);
-        toggle.title = label;
-    };
-
-    toggle?.addEventListener('click', () => {
-        definirTema(getTemaResolvido() === 'dark' ? 'light' : 'dark');
+    grupoTema.querySelectorAll<HTMLButtonElement>('[data-tema]').forEach((btn) => {
+        btn.addEventListener('click', () => definirTema(btn.dataset.tema as Parameters<typeof definirTema>[0]));
     });
-    systemButton?.addEventListener('click', () => definirTema('system'));
-
+    const sincronizarEstado = (): void => marcarTemaAtivo(grupoTema, getPreferenciaTema());
     sincronizarEstado();
     subscribeTema(sincronizarEstado);
-    subscribeI18n(sincronizarEstado);
 }
 
 export function attachIdiomaToggle(grupoIdioma: HTMLElement): void {

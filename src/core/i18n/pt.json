@@ -712,7 +712,6 @@
   "notif.som_desc": "Toca um aviso sonoro quando uma notificação chega com o eduAssets aberto. O som da notificação do sistema é o padrão do aparelho.",
   "notif.teste_titulo": "Notificação de teste",
   "notif.teste_desc": "Envia uma notificação aos seus dispositivos com as notificações ativas.",
-  "notif.aplicacao_imediata": "As opções desta seção são aplicadas na hora.",
   "notif.ligado": "Ativado",
   "notif.desligado": "Desativado",
   "notif.switch_bloqueado": "Bloqueado no navegador",

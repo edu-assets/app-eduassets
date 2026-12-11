@@ -1532,13 +1532,17 @@
                                     </div>
                                 </div>
                                 <div class="config-theme-controls" id="config-tema-group" role="group" aria-label="Tema" data-i18n-aria-label="shell.tema">
-                                    <button type="button" class="config-theme-toggle icon-btn theme-toggle" data-config-theme-toggle aria-label="Ativar tema escuro" data-i18n-aria-label="auth.tema_ativar_escuro" title="Ativar tema escuro" data-i18n-title="auth.tema_ativar_escuro" aria-pressed="false">
-                                        <span class="theme-toggle__moon"><span class="material-symbols-outlined" aria-hidden="true">dark_mode</span></span>
-                                        <span class="theme-toggle__sun"><span class="material-symbols-outlined" aria-hidden="true">light_mode</span></span>
+                                    <button type="button" class="config-tema-btn" data-tema="light" aria-pressed="false">
+                                        <span class="material-symbols-outlined" aria-hidden="true">light_mode</span>
+                                        <span data-i18n-key="auth.tema_claro">Claro</span>
                                     </button>
-                                    <button type="button" class="config-system-toggle" data-tema="system" aria-label="Sistema" data-i18n-aria-label="auth.tema_sistema" title="Sistema" data-i18n-title="auth.tema_sistema" aria-pressed="false">
+                                    <button type="button" class="config-tema-btn" data-tema="dark" aria-pressed="false">
+                                        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
+                                        <span data-i18n-key="auth.tema_escuro">Escuro</span>
+                                    </button>
+                                    <button type="button" class="config-tema-btn" data-tema="system" aria-pressed="false">
                                         <span class="material-symbols-outlined" aria-hidden="true">brightness_auto</span>
-                                        <span data-i18n-key="shell.sistema">Sistema</span>
+                                        <span data-i18n-key="auth.tema_sistema">Sistema</span>
                                     </button>
                                 </div>
                             </div>
@@ -1744,7 +1748,6 @@
                                 </button>
                             </div>
 
-                            <p class="config-notif-note" data-i18n-key="notif.aplicacao_imediata">As opções desta seção são aplicadas na hora.</p>
                         </div>
 
                         <div class="config-card" id="config-sessao-card" hidden>

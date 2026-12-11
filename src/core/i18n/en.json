@@ -712,7 +712,6 @@
   "notif.som_desc": "Plays a sound when a notification arrives while eduAssets is open. The system notification sound is your device default.",
   "notif.teste_titulo": "Test notification",
   "notif.teste_desc": "Sends a notification to your devices that have notifications turned on.",
-  "notif.aplicacao_imediata": "The options in this section apply immediately.",
   "notif.ligado": "On",
   "notif.desligado": "Off",
   "notif.switch_bloqueado": "Blocked in the browser",

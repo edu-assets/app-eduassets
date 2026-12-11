@@ -135,48 +135,12 @@
     flex-shrink: 0;
 }
 
-.config-theme-toggle {
-    display: inline-grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    background: var(--surface-white);
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-}
-
-.config-theme-toggle:hover,
-.config-system-toggle:hover {
+.config-tema-btn:hover {
     background: var(--hover-light);
     color: var(--text-primary);
 }
 
-.config-theme-toggle .material-symbols-outlined {
-    font-size: 22px;
-}
-
-.config-theme-toggle .theme-toggle__moon,
-.config-theme-toggle .theme-toggle__sun {
-    display: inline-flex;
-}
-
-.config-theme-toggle .theme-toggle__sun {
-    display: none;
-}
-
-html[data-theme="dark"] .config-theme-toggle .theme-toggle__moon {
-    display: none;
-}
-
-html[data-theme="dark"] .config-theme-toggle .theme-toggle__sun {
-    display: inline-flex;
-}
-
-.config-system-toggle {
+.config-tema-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -196,11 +160,11 @@ html[data-theme="dark"] .config-theme-toggle .theme-toggle__sun {
     transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
-.config-system-toggle .material-symbols-outlined {
+.config-tema-btn .material-symbols-outlined {
     font-size: 18px;
 }
 
-.config-system-toggle.active {
+.config-tema-btn.active {
     border-color: var(--brand);
     background: var(--soft);
     color: var(--brand-ink);
@@ -257,8 +221,7 @@ html[data-theme="dark"] .config-theme-toggle .theme-toggle__sun {
     height: 100%;
 }
 
-.config-theme-toggle:focus-visible,
-.config-system-toggle:focus-visible,
+.config-tema-btn:focus-visible,
 .config-lang-switch .config-toggle-btn:focus-visible {
     outline: 2px solid var(--primary-color);
     outline-offset: 2px;
@@ -380,12 +343,6 @@ html[data-theme="dark"] .config-theme-toggle .theme-toggle__sun {
     color: var(--ink);
     font-size: var(--text-sm);
     line-height: 1.45;
-}
-
-.config-notif-note {
-    margin: 16px 0 0;
-    font-size: 0.8rem;
-    color: var(--text-muted);
 }
 
 /* barra de rodapé */
