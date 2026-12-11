@@ -4,7 +4,6 @@
     gap: 16px;
     padding: 12px 20px;
     background-color: var(--band);
-    border-bottom: 1px solid var(--band-line);
     flex-shrink: 0;
     z-index: var(--z-nav);
 }

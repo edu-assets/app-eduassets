@@ -21,7 +21,6 @@
     color: var(--band-text);
     display: flex;
     flex-direction: column;
-    border-right: 1px solid var(--band-line);
     z-index: var(--z-nav);
 }
 

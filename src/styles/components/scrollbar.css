@@ -21,8 +21,14 @@
     border-width: 3px; 
 }
 
+/* Invisible until the pointer or focus is in the menu: no line between the sidebar and the screen. */
 .sidebar-nav {
-    scrollbar-color: var(--slate-600) transparent;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color var(--dur-ui) var(--ease-soft);
+}
+.sidebar-nav:hover,
+.sidebar-nav:focus-within {
+    scrollbar-color: var(--band-line) transparent;
 }
 .sidebar-nav::-webkit-scrollbar-thumb {
     background-color: var(--slate-600);
