@@ -75,7 +75,8 @@
 
 /* In a dialog the body's gap is the only rhythm: a row's own bottom margin would add to it
    (36px between rows and 44px above the footer in the Controle dialogs). */
-.modal-body > .form-row {
+.modal-body > .form-row,
+.modal-fields > .form-row {
     margin-bottom: 0;
 }
 
