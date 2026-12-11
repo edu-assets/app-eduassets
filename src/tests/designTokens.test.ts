@@ -3,7 +3,7 @@ import indexHtml from '../../index.html?raw';
 
 /**
  * Design-system guard (see the local DESIGN.md): colors come only from the palette and roles,
- * layers only from the --z-* names, and no pill radius. The palette files are the only ones allowed raw values.
+ * layers only from the --z-* names, radii only on the 4/6/10/16 scale, and no pill radius. The palette files are the only ones allowed raw values.
  * PENDING lists the files not yet moved to the roles; it may only shrink, and it must be empty when the
  * redesign is done. EXCEPTIONS are owner-approved, counted per file.
  */
@@ -20,12 +20,14 @@ const EXCEPTIONS: Record<string, Partial<Record<RuleName, number>>> = {
     'panels/config.css': { pill: 2 },
 };
 
-type RuleName = 'raw color' | 'numeric z-index' | 'pill' | 'inline style';
+type RuleName = 'raw color' | 'numeric z-index' | 'pill' | 'off-scale radius' | 'inline style';
 
 const CSS_RULES: [RuleName, RegExp][] = [
     ['raw color', /#[0-9a-fA-F]{3,8}\b(?![\w-])|\b(?:rgba?|hsla?|oklch)\(/],
     ['numeric z-index', /z-index:\s*-?\d/],
     ['pill', /border-radius:\s*(?:999|9999|50)px/],
+    // Pill sizes are left to the pill rule; any other px radius must be 4, 6, 10 or 16 (prefer the --radius-* names).
+    ['off-scale radius', /border-radius:[^;]*?(?<![\d.])(?!(?:0|4|6|10|16|50|999|9999)px)\d+(?:\.\d+)?px/],
 ];
 
 function stripComments(css: string): string {
@@ -100,5 +102,9 @@ describe('design tokens', () => {
         expect(rule('numeric z-index').test('z-index: var(--z-modal);')).toBe(false);
         expect(rule('pill').test('border-radius: 999px;')).toBe(true);
         expect(rule('pill').test('border-radius: var(--radius-sm);')).toBe(false);
+        expect(rule('off-scale radius').test('border-radius: 8px;')).toBe(true);
+        expect(rule('off-scale radius').test('border-radius: 6px 6px 0 2px;')).toBe(true);
+        expect(rule('off-scale radius').test('border-radius: 10px 10px 0 0;')).toBe(false);
+        expect(rule('off-scale radius').test('border-radius: var(--radius-md);')).toBe(false);
     });
 });

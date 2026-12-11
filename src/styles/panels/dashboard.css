@@ -362,7 +362,7 @@
     padding: 3px 7px;
     background-color: var(--surface-2);
     border: 1px solid var(--border-color);
-    border-radius: 5px;
+    border-radius: var(--radius-sm);
     font-size: var(--text-xs);
     color: var(--text-secondary);
 }
@@ -686,7 +686,7 @@
     .dashboard-resumo-icon {
         width: 34px;
         height: 34px;
-        border-radius: 8px;
+        border-radius: var(--radius-md);
     }
 
     .dashboard-resumo-icon .material-symbols-outlined {

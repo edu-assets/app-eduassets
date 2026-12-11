@@ -248,7 +248,7 @@
     height: 38px;
     padding: 0;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
@@ -329,7 +329,7 @@ html[data-theme="dark"] .login-gate-preferences .theme-toggle__sun {
     min-height: 43px;
     padding: 10px 11px;
     border: 1px solid var(--input-border);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     background: var(--input-bg);
     color: var(--text-primary);
     font-size: 0.9rem;
@@ -346,7 +346,7 @@ html[data-theme="dark"] .login-gate-preferences .theme-toggle__sun {
 .login-gate-guest {
     min-height: 43px;
     gap: 8px;
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     font-size: 0.87rem;
     font-weight: 600;
 }
@@ -444,7 +444,7 @@ html[data-theme="dark"] .login-gate-preferences .theme-toggle__sun {
 }
 
 .login-gate-footnote a:focus-visible {
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
     outline: 2px solid var(--primary-color);
     outline-offset: 2px;
 }

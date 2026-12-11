@@ -767,7 +767,7 @@
         transform: translate(-50%, -50%);
 
         background-color: var(--surface-white);
-        border-radius: 8px;
+        border-radius: var(--radius-lg);
 
         /* size adjustments */
         width: calc(100% - 32px);

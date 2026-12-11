@@ -18,7 +18,7 @@
 .config-card {
     background-color: var(--surface-white);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     padding: 24px;
     display: flex;
     flex-direction: column;
@@ -142,7 +142,7 @@
     height: 44px;
     padding: 0;
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--surface-white);
     color: var(--text-secondary);
     cursor: pointer;
@@ -347,7 +347,7 @@ html[data-theme="dark"] .config-theme-toggle .theme-toggle__sun {
     padding: 8px 10px;
     background-color: var(--input-bg);
     border: 1.5px solid var(--input-border);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     font: inherit;
     font-size: 0.9rem;
     color: var(--text-primary);

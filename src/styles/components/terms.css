@@ -15,7 +15,7 @@
     padding: 0;
     overflow: hidden;
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     background: var(--surface-white);
     box-shadow: var(--shadow-lg);
 }
@@ -129,7 +129,7 @@
     width: 18px;
     height: 3px;
     margin: 0 8px 3px 0;
-    border-radius: 99px;
+    border-radius: var(--radius-sm);
     background: var(--primary-color);
     content: "";
 }
@@ -196,7 +196,7 @@
 }
 
 .terms-contact-link:focus-visible {
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
     outline: 2px solid var(--primary-color);
     outline-offset: 2px;
 }
@@ -206,7 +206,7 @@
     min-height: 36px;
     padding: 8px 14px;
     border: 1px solid var(--border-color);
-    border-radius: 5px;
+    border-radius: var(--radius-md);
     background: var(--surface-white);
     color: var(--text-primary);
     cursor: pointer;

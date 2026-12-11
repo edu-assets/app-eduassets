@@ -56,7 +56,7 @@
     width: 100%;
     background-color: var(--surface-white);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
     padding: 26px;
     text-align: left;
@@ -82,7 +82,7 @@
     gap: 12px;
     padding: 16px;
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     text-decoration: none;
     color: inherit;
     cursor: pointer;
@@ -101,7 +101,7 @@
     justify-content: center;
     width: 38px;
     height: 38px;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
 }
 
 .notfound-acao-icon .material-symbols-outlined {
@@ -151,7 +151,7 @@
     padding: 14px 18px;
     background-color: var(--info-bg);
     border: 1px solid color-mix(in srgb, var(--info-color) 25%, transparent);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     font-size: 0.85rem;
     color: var(--info-color);
     text-align: left;
