@@ -8,7 +8,8 @@ type Idioma = 'pt' | 'en';
 
 interface FlatpickrModulo {
     flatpickr: typeof Flatpickr;
-    locale: Flatpickr.CustomLocale | undefined; 
+    /** English uses flatpickr's built-in 'default' (passing undefined logs "invalid locale undefined"). */
+    locale: Flatpickr.CustomLocale | 'default'; 
 }
 
 const modulePromises: Partial<Record<Idioma, Promise<FlatpickrModulo>>> = {};
@@ -31,7 +32,7 @@ function carregarFlatpickr(idioma: Idioma): Promise<FlatpickrModulo> {
                 return { flatpickr: flatpickrMod.default, locale: l10nMod.Portuguese };
             }
 
-            return { flatpickr: flatpickrMod.default, locale: undefined };
+            return { flatpickr: flatpickrMod.default, locale: 'default' };
         })();
     }
     return modulePromises[idioma]!;
@@ -137,7 +138,7 @@ export async function aplicarIdiomaAosPickers(): Promise<void> {
             return;
         }
         const datas = [...picker.selectedDates];
-        picker.set({ locale: locale ?? 'default', time_24hr: idioma === 'pt', dateFormat: DATE_FORMATS[idioma] });
+        picker.set({ locale, time_24hr: idioma === 'pt', dateFormat: DATE_FORMATS[idioma] });
         picker.setDate(datas, false);
         sincronizarMobileInput(picker);
     });

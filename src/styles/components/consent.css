@@ -122,3 +122,49 @@
         transition: none;
     }
 }
+
+
+/* Critique F2: while the notice is open it docks as a full-width bottom strip and the app (and any
+   dialog, the sign-in gate included) ends above it, so it never covers an action, a pinned footer or
+   the phone's bottom bar. --consent-h comes from analyticsConsent.ts. */
+html.has-cookie-consent .cookie-consent {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-width: none;
+    padding: 14px max(20px, calc((100% - 880px) / 2)) calc(14px + env(safe-area-inset-bottom, 0px));
+    border-width: 1px 0 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+html.has-cookie-consent .app-container {
+    height: calc(100dvh - var(--consent-h, 0px));
+}
+
+html.has-cookie-consent .modal-overlay:not(.modal-overlay--inline) {
+    bottom: var(--consent-h, 0px);
+}
+
+@media (max-width: 720px) {
+    html.has-cookie-consent .cookie-consent {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+}
+
+/* Fixed sheets and drawers also end above the strip. */
+html.has-cookie-consent .dashboard-detalhe-drawer,
+html.has-cookie-consent .sidebar {
+    height: calc(100dvh - var(--consent-h, 0px));
+    max-height: calc(100dvh - var(--consent-h, 0px));
+}
+
+html.has-cookie-consent .devolucao-detalhe-painel.mobile-aberto {
+    top: calc((100dvh - var(--consent-h, 0px)) / 2);
+    max-height: calc(100dvh - var(--consent-h, 0px) - 32px);
+}
+
+html.has-cookie-consent :is(.dashboard-detalhe-backdrop, .devolucao-detalhe-backdrop, .sidebar-backdrop) {
+    bottom: var(--consent-h, 0px);
+}
