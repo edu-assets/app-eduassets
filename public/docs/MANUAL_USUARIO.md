@@ -2,9 +2,9 @@
 
 ## 1. Visão geral
 
-O eduAssets organiza o inventário e o empréstimo de equipamentos escolares. A interface cobre **Novo empréstimo**, **Devoluções**, **Dashboard**, **Controle**, **Cadastros**, **Exportar**, **Configurações**, **Segurança** e **Meu Perfil**.
+O eduAssets organiza o inventário e o empréstimo de equipamentos escolares. A interface cobre **Novo empréstimo**, **Devoluções**, **Dashboard**, **Ocorrências**, **Cadastros**, **Exportar**, **Configurações**, **Segurança** e **Meu Perfil**.
 
-O modelo atual acompanha quantidades por **categoria/modelo**. Ele não faz rastreamento individual por número de série; o campo **Número** em Controle é uma identificação informada pelo operador para a ocorrência.
+O modelo atual acompanha quantidades por **categoria/modelo**. Ele não faz rastreamento individual por número de série; o campo **Número** em Ocorrências é uma identificação informada pelo operador para a ocorrência.
 
 **Formulários e ações:** campos obrigatórios vazios ou preenchidos em formato inválido ficam destacados, com o aviso logo abaixo do próprio campo (no lugar do balão do navegador); o cursor vai para o primeiro campo a corrigir e o aviso some assim que o campo fica correto. Enquanto uma ação é processada, o botão mostra um indicador de carregamento, mantém o tamanho e não aceita cliques repetidos.
 
@@ -13,8 +13,8 @@ O modelo atual acompanha quantidades por **categoria/modelo**. Ele não faz rast
 | Papel | O que pode fazer na operação | O que é restrito |
 | --- | --- | --- |
 | **Convidado** | Consultar estoque, categorias, histórico e ocorrências anonimizados; usar consultas/exportações derivadas desses dados. | Não cria, altera, resolve, devolve ou exclui registros. Identificação do solicitante, responsável, observações e detalhes da ocorrência são omitidos/mascarados. Listagem de responsáveis, **Cadastros**, **Segurança** e **Meu Perfil** exigem autenticação. |
-| **Editor** | Fazer login, registrar empréstimos e agendamentos, editar itens de empréstimos abertos, confirmar devoluções e retiradas agendadas, excluir agendamentos, excluir empréstimos em andamento registrados por engano (até 24 horas depois do registro) e criar/editar/resolver registros em **Controle**; alterar a própria senha. | Não acessa a gestão de **Cadastros**, não provisiona/revoga RFID e não exclui ocorrências. |
-| **Administrador** | Tudo que o Editor faz, além de operar **Cadastros**, gerenciar usuários e cartões RFID, excluir registros de **Controle** e excluir empréstimos em andamento a qualquer momento. | Continua sujeito às validações de estoque, formato e campos obrigatórios. |
+| **Editor** | Fazer login, registrar empréstimos e agendamentos, editar itens de empréstimos abertos, confirmar devoluções e retiradas agendadas, excluir agendamentos, excluir empréstimos em andamento registrados por engano (até 24 horas depois do registro) e criar/editar/resolver registros em **Ocorrências**; alterar a própria senha. | Não acessa a gestão de **Cadastros**, não provisiona/revoga RFID e não exclui ocorrências. |
+| **Administrador** | Tudo que o Editor faz, além de operar **Cadastros**, gerenciar usuários e cartões RFID, excluir registros de **Ocorrências** e excluir empréstimos em andamento a qualquer momento. | Continua sujeito às validações de estoque, formato e campos obrigatórios. |
 
 > **Importante:** os indicadores, menus e bloqueios da UI ajudam na usabilidade, mas **não são o controle de segurança**. A fronteira de segurança é o backend, que exige autenticação/JWT e aplica as permissões nas rotas. Não trate a ocultação de um botão como prova de autorização.
 
@@ -48,28 +48,30 @@ O fluxo só funciona quando a configuração, a rede, a ponte local, as dependê
 
 ## 3. Início
 
-Em **Início**, use os atalhos **Novo empréstimo**, **Devoluções**, **Dashboard** e **Controle** (no celular, **Empréstimo**, **Devoluções**, **Dashboard** e **Controle**, em grade 2×2). O botão **Começar** abre o painel **Registrar Empréstimo**. A tela também oferece **Ver documentação**.
+Em **Início**, use os atalhos **Novo empréstimo**, **Devoluções**, **Dashboard** e **Ocorrências** (no celular, **Empréstimo**, **Devoluções**, **Dashboard** e **Ocorrências**, em grade 2×2). O botão **Começar** abre o painel **Registrar Empréstimo**. A tela também oferece **Ver documentação**.
 
 **Operações agora:** um resumo com quatro indicadores, cada um abre o painel correspondente:
 
 - **Em aberto:** empréstimos ainda não devolvidos e o horário do mais antigo (abre **Devoluções**). Agendamentos não entram nesse número; quando há agendamentos para hoje, o cartão mostra também **N agendamento(s) hoje**.
 - **Disponíveis:** unidades disponíveis do total, quantas estão emprestadas e a porcentagem livre (abre o **Dashboard**).
-- **Ocorrências:** ocorrências abertas, separadas em manutenção, quebrados e observações (abre **Controle**).
+- **Ocorrências:** ocorrências abertas, separadas em manutenção, quebrados e observações (abre **Ocorrências**).
 - **Estoque:** modelos **Esgotados** ou com **Estoque baixo**, pelas mesmas regras do **Dashboard**; mostra **Tudo certo** quando não há nenhum (abre o **Dashboard**).
 
 O ponto colorido de cada indicador mostra a situação: verde quando está tudo em ordem, laranja quando pede atenção e vermelho para modelos esgotados. **Atualizado às** indica a última atualização dos números, que acompanham a atualização automática abaixo.
 
 **Atualização automática:** a tela se atualiza sozinha enquanto está aberta (a cada 30 segundos quando há mudanças, com intervalos maiores, até 5 minutos, quando nada muda), assim que você volta para o app ou para a aba e, para administradores, quando chega uma notificação. Depois de 10 minutos sem uso (sem mouse, teclado ou toque), a atualização pausa para economizar recursos e volta na hora em que você mexe na tela. Não é preciso recarregar a página.
 
-## 4. Registrar Empréstimo
+## 4. Novo empréstimo
 
-O painel aparece no menu como **Novo empréstimo** e tem o título **Registrar Empréstimo**. Requer **Editor** ou **Administrador**; convidados veem o aviso "Faça login para registrar alterações." antes do formulário.
+O painel aparece no menu e no título como **Novo empréstimo**. Requer **Editor** ou **Administrador**; convidados veem o aviso "Faça login para registrar alterações." antes do formulário.
 
-1. Em **Dados do Empréstimo**, preencha **Solicitante** (para usuários logados, o campo sugere nomes já usados) e selecione o **Responsável**.
+1. Em **Dados do Empréstimo**, preencha **Solicitante** (vem com **Aluno**; troque pelo nome do aluno se souber; para usuários logados, o campo sugere nomes já usados) e selecione o **Responsável**.
 2. Confira **Data e Hora** (início da retirada). O campo é preenchido automaticamente; clique nele se precisar escolher outra data ou horário.
 3. Em **Itens do Empréstimo**, escolha **Equipamento**, informe **Qtd.** e clique em **Adicionar**. Repita para cada modelo; os itens aparecem em **Itens adicionados** como chips compactos, com o ícone do equipamento e só o modelo em uma linha (a categoria aparece ao passar o mouse e para leitores de tela).
 4. Se necessário, preencha **Observação (opcional)**.
-5. Clique em **Registrar Empréstimo**. Quando **Data e Hora** está no futuro, o botão mostra **Agendar**.
+5. Clique em **Registrar empréstimo** (ou Ctrl+Enter). Quando **Data e Hora** está no futuro, o botão mostra **Agendar**.
+
+**Atalhos:** **/** leva à busca da tela aberta; Ctrl+Enter registra o empréstimo. **Adicionar** só habilita depois de escolher o equipamento, e Enter também adiciona.
 
 **Agendamentos:** uma retirada com data e hora mais de 5 minutos no futuro vira um **agendamento** (status **Agendado**), com até 15 dias de antecedência. Ao enviar uma data futura, abre a janela de agendamento **Gostaria de agendar o uso desses equipamentos?**, com um aviso de que os equipamentos ficarão reservados e os campos **Início do agendamento** (a data escolhida) e **Devolução prevista** (início mais 1 hora, posterior ao início, janela de até 15 dias). **Agendar** confirma; **Cancelar** volta ao formulário sem registrar nada. Empréstimos imediatos não pedem devolução prevista: o sistema considera o fim do dia atual.
 
@@ -132,11 +134,11 @@ O **Dashboard** apresenta os cartões **Total de equipamentos**, **Disponíveis*
 - **Filtros do Histórico:** o Histórico carrega 50 empréstimos por vez; use **Carregar mais** e acompanhe **Mostrando N empréstimos** (vale também para Convidados). Os chips de status (**Todos**, **Abertos**, **Devolvidos**, **Agendados**) e de período (**Hoje**, **7 dias**, **Este mês**, **Tudo**) combinam com a busca, que para usuários logados é feita no servidor sobre todo o histórico. **Limpar filtros** volta à visão completa.
 - Na aba **Estoque**, o botão **Exportar** baixa imediatamente um CSV do estoque atual. Na aba **Histórico**, **Exportar** leva ao painel **Exportar**, onde há mais opções.
 
-O estoque exibido é derivado de empréstimos abertos e ocorrências de manutenção/quebra; agendamentos só passam a contar quando a retirada é confirmada. Consulte **Controle** para registrar ou resolver uma ocorrência antes de interpretar os números.
+O estoque exibido é derivado de empréstimos abertos e ocorrências de manutenção/quebra; agendamentos só passam a contar quando a retirada é confirmada. Consulte **Ocorrências** para registrar ou resolver uma ocorrência antes de interpretar os números.
 
-## 7. Controle
+## 7. Ocorrências
 
-O painel **Controle** separa os registros nas abas **Observação**, **Manutenção**, **Quebrado** e **Resolvidos**. Os cartões de resumo mostram registros em aberto. Os cartões dos registros separam título, status e detalhes, como os cartões de **Estoque**. Usuários autenticados veem quem criou, alterou e resolveu cada registro. **Saiba mais** abre este manual. Se a carga falhar, o painel mostra um erro com **Tentar novamente**.
+O painel **Ocorrências** separa os registros nas abas **Observação**, **Manutenção**, **Quebrado** e **Resolvidos**. Os cartões de resumo mostram registros em aberto. Os cartões dos registros separam título, status e detalhes, como os cartões de **Estoque**. Usuários autenticados veem quem criou, alterou e resolveu cada registro. **Saiba mais** abre este manual. Se a carga falhar, o painel mostra um erro com **Tentar novamente**.
 
 ### Criar ou editar um registro
 
@@ -144,7 +146,9 @@ O painel **Controle** separa os registros nas abas **Observação**, **Manutenç
 2. No formulário, selecione **Categoria** e **Modelo**, informe **Número**, escolha o **Problema** e, se quiser, preencha **Descrição**; se ficar vazia, o sistema registra “—”. Os tipos de problema disponíveis incluem **Tela**, **Áudio**, **Bateria**, **Cabo**, **Touch**, **Teclado**, **Botão**, **Carcaça** e **Outro**.
 3. Clique em **Salvar**. Para uma linha existente, selecione-a, clique em **Editar**, ajuste os campos e salve. Os campos obrigatórios mostram o erro no próprio campo, e salvar, resolver e excluir ignoram cliques duplos.
 
-As abas e os menus de **Controle** funcionam pelo teclado: setas e Home/End para navegar e Esc para fechar.
+Para criar, use **Registrar ocorrência**. Ao escolher o **Modelo**, a **Categoria** é preenchida sozinha, e o campo **Número** sugere os números já registrados para o modelo. Clicar em uma linha abre o menu dela (**Resolver**, **Editar**, **Excluir**). Um problema achado na devolução pode ser registrado direto do detalhe do empréstimo, em **Registrar problema**: o modelo já vem preenchido quando o empréstimo tem um só.
+
+As abas e os menus de **Ocorrências** funcionam pelo teclado: setas e Home/End para navegar e Esc para fechar.
 
 **Observação** é uma anotação e não altera o estoque. **Manutenção** retira a quantidade afetada de disponíveis até a resolução. **Quebrado** também retira de disponíveis e incrementa a contagem de quebrados. Registrar uma **Manutenção** ou um **Quebrado** nunca falha por causa de agendamentos: se as unidades afetadas fazem falta a agendamentos futuros, o sistema mostra um aviso com a lista dos agendamentos que não cabem mais.
 
@@ -227,7 +231,7 @@ Para desativar neste dispositivo, clique em **Desativar neste dispositivo**.
 - **Brave:** ative **Usar serviços do Google para mensagens push** em `brave://settings/privacy`.
 - **Só aparece dentro do app:** a notificação é do sistema e aparece mesmo com a aba do eduAssets em segundo plano, com outro programa à frente ou com a aba fechada (navegador aberto). Se ela só aparece dentro do app, confira o sistema operacional: no Windows, **Configurações › Sistema › Notificações** (notificações ativadas, navegador permitido e **Não incomodar** desligado); no macOS, **Ajustes do Sistema › Notificações › o navegador**.
 
-**Conteúdo:** o título é **Novo empréstimo**, **Novo agendamento**, **Devolução registrada** ou **Nova ocorrência**. Empréstimos e devoluções mostram o solicitante, os equipamentos e quem registrou, por exemplo: *João Silva · Notebook Dell ×2, Projetor Epson ×1 · por Ana Souza*. Ocorrências mostram os equipamentos, o tipo (**Observação**, **Manutenção** ou **Quebrado**) e quem registrou. Os equipamentos aparecem como "Categoria Modelo", até três itens e depois "e mais N". A notificação nunca mostra observações, descrições, problemas, medidas tomadas nem números de patrimônio, e um pedido de ocorrência gera uma única notificação, mesmo com vários números de patrimônio. O texto está em português nesta versão e pode aparecer na tela de bloqueio. Ao tocar em uma notificação de empréstimo ou devolução, o app abre o **Dashboard** na aba **Histórico**; uma notificação de agendamento abre o painel **Devoluções**; uma notificação de ocorrência abre o painel **Controle**.
+**Conteúdo:** o título é **Novo empréstimo**, **Novo agendamento**, **Devolução registrada** ou **Nova ocorrência**. Empréstimos e devoluções mostram o solicitante, os equipamentos e quem registrou, por exemplo: *João Silva · Notebook Dell ×2, Projetor Epson ×1 · por Ana Souza*. Ocorrências mostram os equipamentos, o tipo (**Observação**, **Manutenção** ou **Quebrado**) e quem registrou. Os equipamentos aparecem como "Categoria Modelo", até três itens e depois "e mais N". A notificação nunca mostra observações, descrições, problemas, medidas tomadas nem números de patrimônio, e um pedido de ocorrência gera uma única notificação, mesmo com vários números de patrimônio. O texto está em português nesta versão e pode aparecer na tela de bloqueio. Ao tocar em uma notificação de empréstimo ou devolução, o app abre o **Dashboard** na aba **Histórico**; uma notificação de agendamento abre o painel **Devoluções**; uma notificação de ocorrência abre o painel **Ocorrências**.
 
 **Som e alerta:** a notificação do sistema usa o som e a vibração padrão do dispositivo, pois os navegadores não permitem som personalizado. Com o app aberto e visível, ele também exibe um aviso destacado e toca um som próprio, que pode ser desligado no interruptor **Som dentro do app**. No computador a notificação permanece até ser dispensada; no Android, ela vibra.
 

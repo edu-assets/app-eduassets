@@ -223,7 +223,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    /* Monochrome marks, no tile: thirteen brand colours read as noise next to the product's one blue. */
+    /* Monochrome marks, no tile: thirteen brand colours read as noise next to the project's one blue. */
     color: var(--muted);
 }
 

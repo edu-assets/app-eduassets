@@ -61,7 +61,7 @@ describe('atualizarUsuario payload', () => {
         expect((en as Record<string, string>)[chave]).toBeTruthy();
     });
 
-    it('has the exact PT texts required by the product', () => {
+    it('has the exact PT texts required by the project', () => {
         const p = pt as Record<string, string>;
         expect(p['backend.usuarios.nao_pode_desativar_a_si_mesmo']).toBe('Você não pode desativar a própria conta.');
         expect(p['backend.usuarios.nao_pode_rebaixar_a_si_mesmo']).toBe('Você não pode rebaixar o próprio nível de acesso.');

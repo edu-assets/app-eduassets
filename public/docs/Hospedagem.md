@@ -1,6 +1,6 @@
 # Hospedagem e operação do EduAssets
 
-> **Versão do produto: oficial 1.2.0 (12/11/2026).** O registro abaixo descreve a topologia observada em 23/10/2026; não é uma verificação da infraestrutura remota no momento desta leitura.
+> **Versão do projeto: oficial 1.2.0 (12/11/2026).** O registro abaixo descreve a topologia observada em 23/10/2026; não é uma verificação da infraestrutura remota no momento desta leitura.
 
 ## 1. Topologia implantada
 

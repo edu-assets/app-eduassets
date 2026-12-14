@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Single command to set (or verify) the eduAssets product version across the sibling repositories.
+ * Single command to set (or verify) the eduAssets project version across the sibling repositories.
  * The canonical version is the "version" field of app/package.json.
  *
  *   npm run version:set -- <x.y.z> [--date YYYY-MM-DD]   set the version everywhere
@@ -98,16 +98,16 @@ const REPOS = [
             {
                 file: 'README.md',
                 patterns: [{
-                    name: 'README product status (version + release date)',
-                    re: new RegExp(`(?<pre>\\*\\*Product status:\\*\\* official version )(?<ver>${SEMVER})(?<mid>, released )(?<date>${ISO})(?<post>)`),
+                    name: 'README project status (version + release date)',
+                    re: new RegExp(`(?<pre>\\*\\*Project status:\\*\\* official version )(?<ver>${SEMVER})(?<mid>, released )(?<date>${ISO})(?<post>)`),
                     dateFormat: 'iso'
                 }]
             },
             {
                 file: 'README_PT.md',
                 patterns: [{
-                    name: 'README_PT status do produto (versão + data)',
-                    re: new RegExp(`(?<pre>\\*\\*Status do produto:\\*\\* versão oficial )(?<ver>${SEMVER})(?<mid>, publicada em )(?<date>${BR})(?<post>)`),
+                    name: 'README_PT status do projeto (versão + data)',
+                    re: new RegExp(`(?<pre>\\*\\*Status do projeto:\\*\\* versão oficial )(?<ver>${SEMVER})(?<mid>, publicada em )(?<date>${BR})(?<post>)`),
                     dateFormat: 'br'
                 }]
             },

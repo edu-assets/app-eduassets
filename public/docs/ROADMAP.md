@@ -1,10 +1,10 @@
 # Roadmap — eduAssets
 
-> **Versão oficial 1.8.0, publicada em 24/11/2026.** Esta página descreve o escopo do produto e suas direções de evolução; não é um painel de disponibilidade da infraestrutura.
+> **Versão oficial 1.8.0, publicada em 24/11/2026.** Esta página descreve o escopo do projeto e suas direções de evolução; não é um painel de disponibilidade da infraestrutura.
 
 ## Escopo atual
 
-Da 1.3 à 1.8, o produto ganhou o banner e a ativação guiada de notificações push com uma fonte única de versão (1.3), a autoria dos registros e a gestão de usuários (1.4), o histórico com filtros, rotas por painel e sessão mais segura (1.5), o resumo de operações no Início, o kit visual e os avatares (1.6) e o agendamento de equipamentos com reserva por janela de horário (1.7) e a exclusão de empréstimos registrados por engano, com devolução das unidades ao estoque (1.8). Os detalhes de cada versão estão no changelog.
+Da 1.3 à 1.8, o projeto ganhou o banner e a ativação guiada de notificações push com uma fonte única de versão (1.3), a autoria dos registros e a gestão de usuários (1.4), o histórico com filtros, rotas por painel e sessão mais segura (1.5), o resumo de operações no Início, o kit visual e os avatares (1.6) e o agendamento de equipamentos com reserva por janela de horário (1.7) e a exclusão de empréstimos registrados por engano, com devolução das unidades ao estoque (1.8). Os detalhes de cada versão estão no changelog.
 
 ### Base da 1.2
 
@@ -12,7 +12,7 @@ A versão 1.2.0 ampliou o escopo da 1.0.x com a redefinição de senha pelo admi
 
 O navegador usa sessões exclusivamente por cookie seguro; se o suporte não puder ser confirmado, o login falha fechado e nenhum JWT é persistido em `localStorage`. O backend valida a origem das mutações autenticadas e pode manter compatibilidade Bearer para clientes legados não-browser. O login RFID de navegador troca um código de uso único por cookie. O modo Convidado recebe projeções minimizadas no servidor; as permissões efetivas são aplicadas pela API.
 
-O produto inclui documentação canônica bilíngue, leitor integrado no app e site de apresentação separado. O RFID permanece opcional e os templates públicos de implantação o mantêm desabilitado por padrão.
+O projeto inclui documentação canônica bilíngue, leitor integrado no app e site de apresentação separado. O RFID permanece opcional e os templates públicos de implantação o mantêm desabilitado por padrão.
 
 ## Operação e arquitetura
 

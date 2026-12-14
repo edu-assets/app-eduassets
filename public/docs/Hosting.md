@@ -1,6 +1,6 @@
 # EduAssets hosting and operations
 
-> **Product version: official 1.2.0 (November 12, 2026).** The record below describes the topology observed on October 23, 2026; it is not a check of remote infrastructure at the time you read this guide.
+> **Project version: official 1.2.0 (November 12, 2026).** The record below describes the topology observed on October 23, 2026; it is not a check of remote infrastructure at the time you read this guide.
 
 ## 1. Deployed topology
 

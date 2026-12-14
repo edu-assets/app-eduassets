@@ -1,6 +1,6 @@
 # Changelog — eduAssets
 
-Este changelog preserva registros datados de desenvolvimento e implantação. A versão atual do produto é a **1.8.0 oficial**, publicada em 24/11/2026; entradas anteriores permanecem como histórico.
+Este changelog preserva registros datados de desenvolvimento e implantação. A versão atual do projeto é a **1.8.0 oficial**, publicada em 24/11/2026; entradas anteriores permanecem como histórico.
 
 ## v1.8.0 — Excluir empréstimo registrado por engano — 24 de novembro de 2026
 

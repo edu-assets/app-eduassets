@@ -53,7 +53,7 @@ npm run preview    # Preview the production build locally
 
 ## Versioning
 
-The product version has a single source: `version` in this repository's `package.json`. The app reads it at build time (`__APP_VERSION__`, exported by `src/core/version.ts`) for the badge in About. Never edit the version number by hand anywhere else.
+The project version has a single source: `version` in this repository's `package.json`. The app reads it at build time (`__APP_VERSION__`, exported by `src/core/version.ts`) for the badge in About. Never edit the version number by hand anywhere else.
 
 To change the version (for example, a new release), run in this folder:
 

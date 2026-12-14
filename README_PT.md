@@ -53,7 +53,7 @@ npm run preview    # Pré-visualização local da build de produção
 
 ## Versionamento
 
-A versão do produto tem uma única fonte: o campo `version` do `package.json` deste repositório. O app a lê no build (`__APP_VERSION__`, exportada por `src/core/version.ts`) para o selo em Sobre. Nunca edite o número da versão à mão em outro lugar.
+A versão do projeto tem uma única fonte: o campo `version` do `package.json` deste repositório. O app a lê no build (`__APP_VERSION__`, exportada por `src/core/version.ts`) para o selo em Sobre. Nunca edite o número da versão à mão em outro lugar.
 
 Para mudar a versão (por exemplo, num novo lançamento), rode nesta pasta:
 

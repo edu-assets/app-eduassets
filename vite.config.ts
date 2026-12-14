@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 import type { Plugin } from 'vite';
 
-// package.json is the single source of truth for the product version (see scripts/set-version.mjs).
+// package.json is the single source of truth for the project version (see scripts/set-version.mjs).
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
 /** Replaces %APP_VERSION% in index.html at build/serve time so the static HTML is right before any JS runs. */

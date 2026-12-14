@@ -2,9 +2,9 @@
 
 ## 1. Overview
 
-eduAssets manages school-equipment inventory and loans. The interface covers **New loan**, **Returns**, **Dashboard**, **Control**, **Records**, **Export**, **Settings**, **Security**, and **My Profile**.
+eduAssets manages school-equipment inventory and loans. The interface covers **New loan**, **Returns**, **Dashboard**, **Incidents**, **Records**, **Export**, **Settings**, **Security**, and **My Profile**.
 
-The current data model tracks quantities by **category/model**. It does not provide per-serial-number tracking; the **Number** field in Control is an operator-supplied identifier for an issue record.
+The current data model tracks quantities by **category/model**. It does not provide per-serial-number tracking; the **Number** field in Incidents is an operator-supplied identifier for an issue record.
 
 **Forms and actions:** required fields left empty or filled in an invalid format are highlighted, with the message right below the field (instead of the browser's bubble); the cursor moves to the first field to fix and the message disappears as soon as the field is valid. While an action is processed, its button shows a loading indicator, keeps its size and ignores repeated clicks.
 
@@ -13,8 +13,8 @@ The current data model tracks quantities by **category/model**. It does not prov
 | Role | Operational capabilities | Restricted actions |
 | --- | --- | --- |
 | **Guest** | View anonymized stock, categories, loan summaries and issue summaries; use searches/exports derived from those views. | Cannot create, update, resolve, return, or delete records. Requester/responsible identities, notes and issue details are omitted/masked. Responsible-party listing, **Records**, **Security** and **My Profile** require authentication. |
-| **Editor** | Sign in, register loans and schedules, edit items in open loans, confirm returns and scheduled pickups, delete schedules, delete in-progress loans registered by mistake (up to 24 hours after registration), create/edit/resolve **Control** records, and change the account's own password. | Cannot use **Records**, provision/revoke RFID, or delete issues. |
-| **Administrator** | Everything an Editor can do, plus **Records**, user and RFID-card management, deleting **Control** records, and deleting in-progress loans at any time. | Still subject to stock, format, and required-field validation. |
+| **Editor** | Sign in, register loans and schedules, edit items in open loans, confirm returns and scheduled pickups, delete schedules, delete in-progress loans registered by mistake (up to 24 hours after registration), create/edit/resolve **Incidents** records, and change the account's own password. | Cannot use **Records**, provision/revoke RFID, or delete issues. |
+| **Administrator** | Everything an Editor can do, plus **Records**, user and RFID-card management, deleting **Incidents** records, and deleting in-progress loans at any time. | Still subject to stock, format, and required-field validation. |
 
 > **Important:** menus, indicators, and UI guards improve usability, but **they are not the security control**. The backend is the security boundary: it requires authentication/JWTs and enforces permissions on its routes. Do not treat a hidden button as proof of authorization.
 
@@ -48,28 +48,30 @@ The flow works only when configuration, networking, the local bridge, dependenci
 
 ## 3. Home
 
-On **Home**, use the shortcuts **New loan**, **Returns**, **Dashboard**, and **Control** (on mobile, **Loan**, **Returns**, **Dashboard**, and **Control**, in a 2×2 grid). **Get started** opens the **Register Loan** panel. The page also offers **View documentation**.
+On **Home**, use the shortcuts **New loan**, **Returns**, **Dashboard**, and **Incidents** (on mobile, **Loan**, **Returns**, **Dashboard**, and **Incidents**, in a 2×2 grid). **Get started** opens the **Register Loan** panel. The page also offers **View documentation**.
 
 **Operations now:** a summary with four indicators; each one opens the related panel:
 
 - **Open:** loans not yet returned and the time of the oldest one (opens **Returns**). Schedules are not counted in this number; when there are schedules for today, the card also shows **N schedule(s) today**.
 - **Available:** available units out of the total, how many are on loan, and the free percentage (opens the **Dashboard**).
-- **Incidents:** open incidents, split into maintenance, broken, and notes (opens **Control**).
+- **Incidents:** open incidents, split into maintenance, broken, and notes (opens **Incidents**).
 - **Stock:** models that are **Out of stock** or **Low stock**, using the same rules as the **Dashboard**; shows **All good** when there are none (opens the **Dashboard**).
 
 The colored dot on each indicator shows its status: green when everything is in order, orange when it needs attention, and red for out-of-stock models. **Updated at** shows when the numbers were last refreshed; they follow the automatic updates below.
 
 **Automatic updates:** the screen refreshes itself while it is open (every 30 seconds when there are changes, with longer intervals, up to 5 minutes, when nothing changes), as soon as you return to the app or tab and, for administrators, when a notification arrives. After 10 minutes without use (no mouse, keyboard or touch), updates pause to save resources and resume as soon as you interact with the screen. There is no need to reload the page.
 
-## 4. Register Loan
+## 4. New loan
 
-The sidebar item is **New loan** and the panel title is **Register Loan**. It requires an **Editor** or **Administrator** session; guests see the notice "Sign in to save changes." before the form.
+The sidebar item and the panel title are **New loan**. It requires an **Editor** or **Administrator** session; guests see the notice "Sign in to save changes." before the form.
 
 1. Under **Loan Details**, fill in **Requester** (for signed-in users the field suggests names already used) and select the **Responsible** person.
 2. Check **Date and Time** (the start of the pickup). It is filled automatically; click it to choose a different date or time when needed.
 3. Under **Loan Items**, choose **Equipment**, enter **Qty.**, and click **Add**. Repeat for each model; items appear under **Added items** as compact chips with the equipment icon and only the model name on one line (the category appears on hover and for screen readers).
 4. Optionally fill in **Note**.
-5. Click **Register Loan**. When **Date and Time** is in the future, the button reads **Schedule**.
+5. Click **Register loan** (or Ctrl+Enter). When **Date and Time** is in the future, the button reads **Schedule**.
+
+**Shortcuts:** **/** jumps to the search of the open screen; Ctrl+Enter registers the loan. **Add** is enabled only after choosing the equipment, and Enter also adds.
 
 **Schedules:** a pickup more than 5 minutes in the future becomes a **schedule** (status **Scheduled**), up to 15 days ahead. When you submit a future date, the scheduling window **Would you like to schedule the use of this equipment?** opens, with a notice that the equipment will be reserved and the fields **Schedule start** (the chosen date) and **Expected return** (start plus 1 hour, after the start, window of up to 15 days). **Schedule** confirms; **Cancel** returns to the form without saving anything. Immediate loans do not ask for an expected return: the system uses the end of the current day.
 
@@ -132,11 +134,11 @@ The **Dashboard** shows **Total equipment**, **Available**, **On Loan**, **Maint
 - **History filters:** History loads 50 loans at a time; use **Load more** and follow **Showing N loans** (guests too). The status chips (**All**, **Open**, **Returned**, **Scheduled**) and period chips (**Today**, **7 days**, **This month**, **All time**) combine with search, which for signed-in users runs on the server over the whole history. **Clear filters** returns to the full view.
 - In **Stock**, **Export** immediately downloads a CSV of the current stock. In **History**, **Export** takes you to the **Export** panel for more options.
 
-Displayed stock is derived from open loans and maintenance/broken issues; schedules only count once their pickup is confirmed. Check **Control** before interpreting a count affected by an issue.
+Displayed stock is derived from open loans and maintenance/broken issues; schedules only count once their pickup is confirmed. Check **Incidents** before interpreting a count affected by an issue.
 
-## 7. Control
+## 7. Incidents
 
-**Control** separates records into **Observation**, **Maintenance**, **Broken**, and **Resolved** tabs. Summary cards show open records. The record cards separate title, status and details, like the **Stock** cards. Signed-in users see who created, changed and resolved each record. **Learn more** opens this manual. If loading fails, the panel shows an error with **Try again**.
+**Incidents** separates records into **Observation**, **Maintenance**, **Broken**, and **Resolved** tabs. Summary cards show open records. The record cards separate title, status and details, like the **Stock** cards. Signed-in users see who created, changed and resolved each record. **Learn more** opens this manual. If loading fails, the panel shows an error with **Try again**.
 
 ### Create or edit a record
 
@@ -144,7 +146,9 @@ Displayed stock is derived from open loans and maintenance/broken issues; schedu
 2. In the form, select **Category** and **Model**, enter **Number**, choose the **Issue**, and optionally fill in **Description**; an empty description is stored as “—”. Available issue choices include **Screen**, **Audio**, **Battery**, **Cable**, **Touchscreen**, **Keyboard**, **Button**, **Casing**, and **Other**.
 3. Click **Save**. For an existing row, select it, click **Edit**, change the fields, and save. Required fields show the error inline, and save, resolve and delete ignore double clicks.
 
-The **Control** tabs and menus work with the keyboard: arrows and Home/End to navigate and Esc to close.
+To add one, use **Register incident**. Choosing the **Model** fills in the **Category**, and the **Number** field suggests numbers already recorded for that model. Clicking a row opens its menu (**Resolve**, **Edit**, **Delete**). A problem found at return time can be recorded straight from the loan detail with **Report a problem**: the model is pre-filled when the loan has only one.
+
+The **Incidents** tabs and menus work with the keyboard: arrows and Home/End to navigate and Esc to close.
 
 **Observation** is a note and does not change stock. **Maintenance** removes the affected quantity from available stock until resolution. **Broken** also removes it from available stock and increments the broken count. Registering a **Maintenance** or **Broken** issue never fails because of schedules: if the affected units are needed by future schedules, the system shows a warning listing the schedules that no longer fit.
 
@@ -227,7 +231,7 @@ To turn it off on this device, click **Turn off on this device**.
 - **Brave:** turn on **Use Google services for push messaging** in `brave://settings/privacy`.
 - **Only appears inside the app:** the notification is a system notification and appears even with the eduAssets tab in the background, another program in front, or the tab closed (browser open). If it only appears inside the app, check the operating system: on Windows, **Settings › System › Notifications** (notifications on, the browser allowed and **Do not disturb** off); on macOS, **System Settings › Notifications › the browser**.
 
-**Content:** the title is **Novo empréstimo**, **Novo agendamento**, **Devolução registrada** or **Nova ocorrência** (Portuguese in this version). Loan and return notifications show the requester, the equipment and who registered the operation, for example: *João Silva · Notebook Dell ×2, Projetor Epson ×1 · por Ana Souza*. Issue notifications show the equipment, the type (**Observação**, **Manutenção** or **Quebrado**) and who registered it. Equipment appears as "Category Model", up to three items and then "e mais N" ("and N more"). A notification never shows notes, descriptions, problem text, measures taken or patrimony numbers, and one issue request produces a single notification even when it has several patrimony numbers. The notification can appear on the lock screen. Tapping a loan or return notification opens the **Dashboard** on the **History** tab; tapping a schedule notification opens the **Returns** panel; tapping an issue notification opens the **Control** panel.
+**Content:** the title is **Novo empréstimo**, **Novo agendamento**, **Devolução registrada** or **Nova ocorrência** (Portuguese in this version). Loan and return notifications show the requester, the equipment and who registered the operation, for example: *João Silva · Notebook Dell ×2, Projetor Epson ×1 · por Ana Souza*. Issue notifications show the equipment, the type (**Observação**, **Manutenção** or **Quebrado**) and who registered it. Equipment appears as "Category Model", up to three items and then "e mais N" ("and N more"). A notification never shows notes, descriptions, problem text, measures taken or patrimony numbers, and one issue request produces a single notification even when it has several patrimony numbers. The notification can appear on the lock screen. Tapping a loan or return notification opens the **Dashboard** on the **History** tab; tapping a schedule notification opens the **Returns** panel; tapping an issue notification opens the **Incidents** panel.
 
 **Sound and alerts:** the system notification uses the device's default sound and vibration, because browsers do not allow a custom sound. With the app open and visible, it also shows a highlighted toast and plays its own short sound, which can be turned off with the **Sound inside the app** switch. On desktop the notification stays until dismissed; on Android it vibrates.
 

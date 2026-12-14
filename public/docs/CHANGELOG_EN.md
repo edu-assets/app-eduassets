@@ -1,6 +1,6 @@
 # Changelog — eduAssets
 
-This changelog preserves dated development and deployment records. The current product version is **official 1.8.0**, released on November 24, 2026; earlier entries remain historical.
+This changelog preserves dated development and deployment records. The current project version is **official 1.8.0**, released on November 24, 2026; earlier entries remain historical.
 
 ## v1.8.0 — Delete a loan registered by mistake — November 24, 2026
 
