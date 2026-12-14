@@ -3,8 +3,10 @@
 @media (hover: none), (pointer: coarse) {
 
     /* ===== Botões ===== */
+    /* Back to the resting fill (--brand). --primary-color is a lighter blue in the dark theme: a tapped button
+       stayed light, with white text below contrast. */
     .btn-primary:hover:not(:disabled) {
-        background-color: var(--primary-color);
+        background-color: var(--brand);
         transform: none;
     }
 
@@ -19,7 +21,7 @@
     }
 
     .registrar-emprestimo:hover {
-        background-color: var(--primary-color);
+        background-color: var(--brand);
         transform: none;
     }
 

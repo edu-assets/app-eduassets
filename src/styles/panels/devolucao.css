@@ -225,8 +225,9 @@
     padding: 8px 14px;
     font-size: 0.85rem;
     font-weight: 600;
-    background-color: var(--primary-color);
-    color: var(--text-on-primary);
+    /* Same fill as .btn-primary: --primary-color turns lighter in the dark theme and white on it fails contrast. */
+    background-color: var(--brand);
+    color: var(--on-brand);
     border: none;
     border-radius: 6px;
     cursor: pointer;

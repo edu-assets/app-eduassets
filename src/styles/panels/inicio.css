@@ -411,6 +411,17 @@
     border-top: 1px solid var(--line);
 }
 
+/* Before the numbers arrive the list is empty: it keeps the room of the rows its card always shows (one row is
+   1lh of the row text plus its 8px padding; +9px for the top padding and border), so "Operações agora" does not
+   grow and push the tip below the fold (CLS). Rows of a grid line still stretch to the tallest card. */
+.inicio-resumo-linhas:empty {
+    min-height: calc(var(--resumo-linhas, 1) * (1lh + 8px) + 9px);
+    font-size: var(--text-sm);
+}
+
+.inicio-resumo-card[data-resumo="abertos"] { --resumo-linhas: 2; }
+.inicio-resumo-card[data-resumo="ocorrencias"] { --resumo-linhas: 3; }
+
 .inicio-resumo-linha {
     display: flex;
     align-items: baseline;
