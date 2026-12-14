@@ -1167,6 +1167,17 @@
 }
 
 /* A schedule that cannot be picked up yet (or expired) shows no button at all. */
+/* Crítica F10: sem ação ainda, a linha diz quando a retirada abre, em texto discreto. */
+.agendamento-libera {
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.agendamento-libera:empty {
+    display: none;
+}
+
 .devolucao-item--agendamento .confirmar-retirada-btn:disabled,
 .devolucao-detalhe-painel.is-agendamento #btn-detalhe-confirmar-retirada:disabled {
     display: none;
@@ -1260,7 +1271,9 @@
 
 .devolucao-detalhe-painel.is-agendamento #btn-detalhe-editar,
 .devolucao-detalhe-painel.is-agendamento #btn-confirmar-devolucao-painel,
-.devolucao-detalhe-painel.is-agendamento #btn-detalhe-excluir-emprestimo {
+.devolucao-detalhe-painel.is-agendamento #btn-detalhe-excluir-emprestimo,
+.devolucao-detalhe-painel.is-agendamento #btn-detalhe-registrar-problema,
+.devolucao-detalhe-painel.is-editando #btn-detalhe-registrar-problema {
     display: none !important;
 }
 

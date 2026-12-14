@@ -101,13 +101,6 @@ export function atualizarTextoPeriodo(els: ExportarEls): void {
         : t('shell.mes_atual_selecionado_por_padrao_ajuste_');
 }
 
-export function habilitarPeriodo(els: ExportarEls): void {
-    definirDataDesativada(els.dataInicialInput, false);
-    definirDataDesativada(els.dataFinalInput, false);
-    els.periodoWrap.classList.remove('exportar-periodo-disabled');
-    atualizarTextoPeriodo(els);
-}
-
 export function atualizarContagemEquipamentos(els: ExportarEls): void {
     const checkboxes = els.equipListaContainer.querySelectorAll<HTMLInputElement>('.exportar-equip-checkbox');
     const marcados = els.equipListaContainer.querySelectorAll<HTMLInputElement>('.exportar-equip-checkbox:checked');
@@ -131,9 +124,8 @@ export function atualizarResumo(els: ExportarEls): void {
         const total = els.equipListaContainer.querySelectorAll('.exportar-equip-checkbox').length;
         const marcados = els.equipListaContainer.querySelectorAll('.exportar-equip-checkbox:checked').length;
         els.resumoTipo.textContent = `${tipoLabel(tipo)} (${marcados}/${total})`;
-        els.resumoPeriodo.textContent = els.dataInicialInput.disabled
-            ? t('exportar.estado_atual_do_sistema')
-            : intervalo(els.dataInicialInput.value, els.dataFinalInput.value);
+        // O inventário sai sempre no estado atual: as datas não filtram equipamentos.
+        els.resumoPeriodo.textContent = t('exportar.estado_atual_do_sistema');
         return;
     }
 

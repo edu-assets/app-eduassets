@@ -170,7 +170,10 @@ export function atualizarTemposAgendamentos(
         const colData = card.querySelector<HTMLElement>('.devolucao-col-data');
         if (colData) colData.innerHTML = renderAgendamentoColData(loan, referencia);
         const botao = card.querySelector<HTMLButtonElement>('.confirmar-retirada-btn');
-        if (botao) botao.disabled = !estadoAgendamento(loan, referencia).podeConfirmar;
+        const estado = estadoAgendamento(loan, referencia);
+        if (botao) botao.disabled = !estado.podeConfirmar;
+        const libera = card.querySelector<HTMLElement>('.agendamento-libera');
+        if (libera) libera.textContent = textoLiberacaoAgendamento(estado, referencia);
     });
     const aberto = idDetalheAberto == null ? undefined : loans.find((l) => l.id === idDetalheAberto);
     if (aberto?.status === 'agendado') atualizarAcoesDetalheAgendamento(els, aberto, referencia);
@@ -270,6 +273,7 @@ export function mostrarDetalhe(els: { detalheEmpty: HTMLElement; detalheConteudo
 
 export function setModoEdicao(els: SetModoEdicaoEls, estado: DevolucaoEstado, ativo: boolean): void {
     estado.modoEdicaoAtivo = ativo;
+    els.detalheEditWrap.closest('.devolucao-detalhe-painel')?.classList.toggle('is-editando', ativo);
     els.detalheEditWrap.style.display = ativo ? 'block' : 'none';
     els.btnDetalheEditar.style.display = ativo ? 'none' : 'inline-flex';
     els.btnDetalheSalvar.style.display = ativo ? 'inline-flex' : 'none';

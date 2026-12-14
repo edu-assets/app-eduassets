@@ -1,4 +1,7 @@
 import { marcarConcluido } from '../../core/ui/motion.js';
+import { navegarPara } from '../../core/layout/navigation.js';
+import { EVENTO_REGISTRAR_OCORRENCIA } from '../controle/registrarOcorrencia.js';
+import type { RegistrarOcorrenciaDetalhe } from '../controle/registrarOcorrencia.js';
 import { showToast, closeModal } from '../../core/ui/index.js';
 import { getLoansAbertos, getLoansAtivos, getAgendamentos } from '../../core/state/loanStore.js';
 import { confirmarRetiradaAgendamento, excluirAgendamentoComConfirmacao, excluirEmprestimoComConfirmacao } from './agendamentoAcoes.js';
@@ -80,6 +83,7 @@ interface DevolucaoEls {
     btnDetalheConfirmarRetirada?: HTMLButtonElement | null;
     btnDetalheExcluirAgendamento?: HTMLElement | null;
     btnDetalheExcluirEmprestimo?: HTMLElement | null;
+    btnDetalheRegistrarProblema?: HTMLElement | null;
     painel: HTMLElement | null;
     backdrop: HTMLElement | null;
     devolucaoPicker: FlatpickrInstance;
@@ -230,6 +234,17 @@ export function attachDevolucaoEvents(els: DevolucaoEls, estado: DevolucaoEstado
         const alvo = getLoansAbertos().find((l) => l.id === estado.idDetalheAberto);
         if (!alvo) return;
         if (await excluirEmprestimoComConfirmacao(alvo)) fecharDetalhe(els, estado);
+    });
+
+    // Crítica F17: o problema achado na devolução vira ocorrência sem redigitar o modelo (quando o empréstimo tem um só).
+    els.btnDetalheRegistrarProblema?.addEventListener('click', () => {
+        const alvo = getLoansAbertos().find((l) => l.id === estado.idDetalheAberto);
+        if (!alvo) return;
+        const ids = [...new Set(alvo.itens.map((item) => String(item.id)))];
+        navegarPara('controle');
+        document.dispatchEvent(new CustomEvent<RegistrarOcorrenciaDetalhe>(EVENTO_REGISTRAR_OCORRENCIA, {
+            detail: { tipo: 'quebrado', equipamentoId: ids.length === 1 ? ids[0] : null }
+        }));
     });
 
     els.btnDetalheFechar.addEventListener('click', () => fecharDetalhe(els, estado));

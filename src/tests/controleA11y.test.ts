@@ -10,7 +10,9 @@ vi.mock('../features/controle/service.js', () => ({
     resolverRegistro: vi.fn(),
     listarCategoriasDisponiveis: () => ['Notebook'],
     listarEquipamentosPorCategoria: () => [{ id: 1, modelo: 'Dell' }],
-    filtrarOcorrencias: (lista: unknown[]) => lista
+    filtrarOcorrencias: (lista: unknown[]) => lista,
+    categoriaDoEquipamento: () => 'Notebook',
+    numerosConhecidos: () => []
 }));
 const abrirDocumentacao = vi.fn();
 vi.mock('../features/sobre/index.js', () => ({ abrirDocumentacao: (...a: unknown[]) => abrirDocumentacao(...a) }));

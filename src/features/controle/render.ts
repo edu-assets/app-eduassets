@@ -2,7 +2,7 @@ import { animarLista } from '../../core/ui/motion.js';
 import { openModal } from '../../core/ui/index.js';
 import { getOcorrenciasPorTipo } from '../../core/state/ocorrenciasStore.js';
 import { renderControleLinha, renderControleEmptyState, ICONE_POR_TIPO } from './templates.js';
-import { listarCategoriasDisponiveis, filtrarOcorrencias, listarEquipamentosPorCategoria } from './service.js';
+import { listarCategoriasDisponiveis, filtrarOcorrencias, listarEquipamentosPorCategoria, categoriaDoEquipamento, numerosConhecidos } from './service.js';
 import { fillSelect, renderPlaceholderOption } from '../../shared/dom/fillSelect.js';
 import { renderOpcoesSelect } from '../../shared/components/selectOptions.js';
 import { t } from '../../core/state/i18nStore.js';
@@ -193,6 +193,25 @@ export function popularSelectModelos(els: ControleEls, categoriaNome: string | n
     fillSelect(els.campoModelo, renderPlaceholderOption(t('shell.selecionar_modelo')), renderOpcoesSelect(opcoes));
 }
 
+/** O modelo escolhido define a categoria e as sugestões de número. */
+export function aoEscolherModelo(els: ControleEls): void {
+    const id = els.campoModelo.value;
+    const categoria = id ? categoriaDoEquipamento(id) : '';
+    if (categoria && els.campoCategoria.value !== categoria) {
+        els.campoCategoria.value = categoria;
+        popularSelectModelos(els, categoria);
+        els.campoModelo.value = id;
+    }
+    const lista = document.getElementById('controle-numeros-sugeridos');
+    if (lista) {
+        lista.replaceChildren(...(id ? numerosConhecidos(id) : []).map((numero) => {
+            const opcao = document.createElement('option');
+            opcao.value = numero;
+            return opcao;
+        }));
+    }
+}
+
 function limparCamposModal(els: ControleEls): void {
     [els.campoNumero, els.campoDescricao, els.campoMedidas].forEach((campo) => {
         if (campo) campo.value = '';
@@ -225,7 +244,7 @@ function atualizarHeaderModal(els: ControleEls, tipo: string): void {
     }
 }
 
-export function abrirNovoRegistro(els: ControleEls, estado: ControleEstado, tipo: string): void {
+export function abrirNovoRegistro(els: ControleEls, estado: ControleEstado, tipo: string, equipamentoId: string | null = null): void {
     estado.tipoAtual = tipo;
     estado.idEditando = null;
     estado.linhaEditando = null;
@@ -238,8 +257,11 @@ export function abrirNovoRegistro(els: ControleEls, estado: ControleEstado, tipo
     limparErrosModal(els);
     limparErrosMedidas(els);
     alternarCampoMedidas(els, false);
+    if (equipamentoId) els.campoModelo.value = equipamentoId;
+    aoEscolherModelo(els);
 
     openModal('modal-controle-novo');
+    if (equipamentoId && els.campoModelo.value) els.campoNumero.focus();
 }
 
 export function abrirEdicaoRegistro(els: ControleEls, estado: ControleEstado, row: HTMLElement): void {

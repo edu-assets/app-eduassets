@@ -653,6 +653,10 @@
                                         data-requires-auth data-i18n-key="devolucao.excluir_emprestimo">
                                         <span class="material-symbols-outlined">delete</span> Excluir empréstimo
                                     </button>
+                                    <button type="button" class="btn btn-neutral btn-block" id="btn-detalhe-registrar-problema"
+                                        data-requires-auth data-i18n-key="devolucao.registrar_problema">
+                                        <span class="material-symbols-outlined">report</span> Registrar problema
+                                    </button>
                                     <p class="devolucao-detalhe-pessoa-data detalhe-agendamento-hint"
                                         id="detalhe-agendamento-hint" data-i18n-exclude></p>
                                     <button class="btn btn-primary btn-block detalhe-agendamento-acao"
@@ -868,7 +872,8 @@
                                 <div class="form-row">
                                     <div class="form-group">
                                         <label for="controle-modal-numero">Número</label>
-                                        <input type="text" id="controle-modal-numero" name="controle-modal-numero" autocomplete="off" placeholder="Ex: NB-014" maxlength="50" required>
+                                        <input type="text" id="controle-modal-numero" name="controle-modal-numero" autocomplete="off" placeholder="Ex: NB-014" maxlength="50" list="controle-numeros-sugeridos" required>
+                                        <datalist id="controle-numeros-sugeridos"></datalist>
                                     </div>
                                     <div class="form-group">
                                         <label for="controle-modal-problema">Problema</label>

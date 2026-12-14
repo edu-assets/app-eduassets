@@ -1,5 +1,5 @@
 import { getEquipamentos } from '../../core/state/equipamentoStore.js';
-import { addOcorrencia, updateOcorrencia, deleteOcorrencia, resolveOcorrencia } from '../../core/state/ocorrenciasStore.js';
+import { addOcorrencia, updateOcorrencia, deleteOcorrencia, resolveOcorrencia, getOcorrencias } from '../../core/state/ocorrenciasStore.js';
 import type { TipoOcorrencia, ControleRegistroDados, OcorrenciaUpdatePayload, OcorrenciaUI, AgendamentoAfetado } from '../../types/index.js';
 
 const TIPO_API_MAP: Record<string, TipoOcorrencia> = {
@@ -17,11 +17,24 @@ export interface EquipamentoOpcao {
     modelo: string;
 }
 
+/** Sem categoria escolhida, lista todos os modelos (a categoria vem do modelo); com ela, só os da categoria. */
 export function listarEquipamentosPorCategoria(categoriaNome: string | null): EquipamentoOpcao[] {
-    if (!categoriaNome) return [];
     return getEquipamentos()
-        .filter((item) => item.categoria?.nome === categoriaNome)
-        .map((item) => ({ id: item.id, modelo: item.modelo }));
+        .filter((item) => !categoriaNome || item.categoria?.nome === categoriaNome)
+        .map((item) => ({ id: item.id, modelo: item.modelo }))
+        .sort((a, b) => a.modelo.localeCompare(b.modelo));
+}
+
+export function categoriaDoEquipamento(equipamentoId: string | number): string {
+    return getEquipamentos().find((item) => String(item.id) === String(equipamentoId))?.categoria?.nome ?? '';
+}
+
+/** Números já registrados para o modelo, para sugerir no campo Número. */
+export function numerosConhecidos(equipamentoId: string | number): string[] {
+    const numeros = getOcorrencias()
+        .filter((o) => String(o.equipamentoId) === String(equipamentoId) && o.numero)
+        .map((o) => o.numero.trim());
+    return [...new Set(numeros)].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 }
 
 /** Devolve os agendamentos que a nova ocorrência deixou sem unidades suficientes (vazio na maioria dos casos). */

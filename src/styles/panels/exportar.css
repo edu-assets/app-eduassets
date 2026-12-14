@@ -277,15 +277,9 @@
     min-width: 0;
 }
 
+/* Crítica F22: Equipamentos sai no estado atual; sem campos de data que não filtram nada. */
 .exportar-periodo-wrap.exportar-periodo-disabled {
-    cursor: pointer;
-}
-
-.exportar-periodo-wrap.exportar-periodo-disabled input {
-    background-color: var(--page);
-    color: var(--muted);
-    cursor: pointer;
-    pointer-events: none;
+    display: none;
 }
 
 /* ===== 03 Format ===== */

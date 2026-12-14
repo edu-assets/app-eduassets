@@ -158,12 +158,17 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
         expect(botao(10).disabled).toBe(false);
         expect(botao(14).disabled).toBe(true);
         expect(botao(15).disabled).toBe(true);
+        // Crítica F10: sem ação ainda, a linha diz quando a retirada abre.
+        const libera = (id: number) => lista().querySelector<HTMLElement>(`[data-id="${id}"] .agendamento-libera`)!.textContent ?? '';
+        expect(libera(10)).toBe('');
+        expect(libera(14)).not.toBe('');
 
         // 16 min depois o início de Ivo está a 29 min: a janela abriu; o card não foi recriado.
         const card = lista().querySelector('[data-id="14"]');
         vi.advanceTimersByTime(16 * 60_000);
         expect(lista().querySelector('[data-id="14"]')).toBe(card);
         expect(botao(14).disabled).toBe(false);
+        expect(libera(14)).toBe('');
     });
 
     it('o timer passa o alerta de nenhum para Atrasado e de Atrasado para Expirado', () => {

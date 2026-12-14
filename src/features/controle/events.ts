@@ -10,7 +10,8 @@ import {
     abrirNovoRegistro,
     abrirEdicaoRegistro,
     abrirResolverRegistro,
-    popularSelectModelos
+    popularSelectModelos,
+    aoEscolherModelo
 } from './render.js';
 import type { ControleEls, ControleEstado } from './render.js';
 import { adicionarRegistro, editarRegistro, removerRegistro, resolverRegistro } from './service.js';
@@ -27,6 +28,8 @@ import { abrirDocumentacao } from '../sobre/index.js';
 import { attachLimpezaErros, validarModal } from './validacao.js';
 import { sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
 import { aoTrocarSessao } from '../../core/state/sessionChange.js';
+import { EVENTO_REGISTRAR_OCORRENCIA } from './registrarOcorrencia.js';
+import type { RegistrarOcorrenciaDetalhe } from './registrarOcorrencia.js';
 
 const SELETOR_ITEM_MENU = '[role="menuitem"]:not(:disabled)';
 
@@ -164,8 +167,15 @@ export function attachControleEvents(els: ControleEls, estado: ControleEstado): 
     if (els.campoCategoria) {
         els.campoCategoria.addEventListener('change', () => {
             popularSelectModelos(els, els.campoCategoria.value);
+            aoEscolherModelo(els);
         });
     }
+    els.campoModelo?.addEventListener('change', () => aoEscolherModelo(els));
+
+    document.addEventListener(EVENTO_REGISTRAR_OCORRENCIA, (e) => {
+        const { tipo, equipamentoId } = (e as CustomEvent<RegistrarOcorrenciaDetalhe>).detail;
+        abrirNovoRegistro(els, estado, tipo, equipamentoId);
+    });
 
     els.registrosContainer.addEventListener('click', (e) => {
         const target = e.target as HTMLElement;

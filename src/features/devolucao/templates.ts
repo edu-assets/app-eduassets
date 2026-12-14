@@ -113,6 +113,7 @@ export function renderAgendamentoCard(loan: LoanUI, referencia: Date): string {
                 <button type="button" class="btn btn-primary btn-sm confirmar-retirada-btn" data-id="${loan.id}" title="${t('devolucao.confirmar_retirada')}" data-requires-auth${raw(estado.podeConfirmar ? '' : ' disabled')}>
                     <span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span><span class="devolucao-acao-rotulo">${t('devolucao.confirmar_retirada')}</span>
                 </button>
+                <span class="agendamento-libera">${textoLiberacaoAgendamento(estado, referencia)}</span>
                 <span class="registros-row-menu-wrap">
                     <button type="button" class="registros-row-menu-btn devolucao-menu-btn" aria-label="${t('controle.mais_opcoes')}" aria-haspopup="menu" aria-expanded="false">
                         <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>

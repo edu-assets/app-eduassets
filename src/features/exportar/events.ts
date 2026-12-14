@@ -5,7 +5,6 @@ import {
     definirEstadoCarregando,
     selecionarTipo,
     selecionarFormato,
-    habilitarPeriodo,
     atualizarResumo,
     atualizarContagemEquipamentos
 } from './render.js';
@@ -21,14 +20,6 @@ export function attachExportarEvents(els: ExportarEls): void {
     els.formatoBtns.forEach((btn) => {
         btn.addEventListener('click', () => selecionarFormato(els, btn.dataset.formato ?? ''));
     });
-
-    if (els.periodoWrap) {
-        els.periodoWrap.addEventListener('click', () => {
-            if (els.periodoWrap.classList.contains('exportar-periodo-disabled')) {
-                habilitarPeriodo(els);
-            }
-        });
-    }
 
     els.dataInicialInput.addEventListener('change', () => atualizarResumo(els));
     els.dataFinalInput.addEventListener('change', () => atualizarResumo(els));
