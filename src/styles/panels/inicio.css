@@ -134,6 +134,49 @@
     display: none;
 }
 
+/* PREVIEW Início 60-30-10: the welcome card is this screen's band (the 30), like the header band of the other
+   screens. Same content and layout; only the ground changes, so the text, logo and secondary button go to the
+   band's colors. */
+.inicio-hero-card {
+    border-color: transparent;
+    background-color: var(--band);
+    color: var(--band-text);
+}
+
+.inicio-hero-card .inicio-tag {
+    color: var(--band-accent);
+}
+
+.inicio-hero-card .inicio-descricao {
+    color: var(--band-muted);
+}
+
+/* On the band the white wordmark reads in both themes. */
+#panel-inicio .inicio-hero-card .logo-tema-claro {
+    display: none;
+}
+
+#panel-inicio .inicio-hero-card .logo-tema-escuro {
+    display: block;
+    opacity: 1;
+}
+
+.inicio-hero-card .btn-neutral {
+    border-color: var(--band-line);
+    background-color: transparent;
+    color: var(--band-text);
+}
+
+.inicio-hero-card .btn-neutral:hover {
+    border-color: var(--band-muted);
+    background-color: var(--band-raised);
+    color: var(--band-text);
+}
+
+.inicio-hero-card .inicio-hero-img-placeholder {
+    border-color: var(--band-line);
+}
+
 /* ===== Ações rápidas ===== */
 .inicio-acoes-titulo {
     margin-bottom: 12px;
