@@ -138,7 +138,8 @@
         right: auto;
         left: 50%;
         transform: translateX(-50%);
-        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        /* Above the phone bottom bar (F27). */
+        bottom: calc(16px + var(--barra-inferior-h, 0px) + env(safe-area-inset-bottom, 0px));
         width: calc(100% - 32px);
         align-items: center;
     }

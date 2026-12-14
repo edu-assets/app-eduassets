@@ -557,12 +557,18 @@ html[data-theme="dark"] .login-gate-preferences .theme-toggle__sun {
         margin: auto;
     }
 
+    /* F6: on a phone the sign-in form is the first thing; the side panel shrinks to the brand and "Voltar ao site". */
     .login-gate-aside {
-        padding: 20px 22px 18px;
+        padding: 14px 22px;
+    }
+
+    .login-gate-aside .login-gate-intro,
+    .login-gate-aside .login-gate-architecture {
+        display: none;
     }
 
     .login-gate-brand img {
-        width: 145px;
+        width: 128px;
     }
 
     .login-gate-intro {

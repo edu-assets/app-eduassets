@@ -179,14 +179,13 @@
                                     alt="" aria-hidden="true" width="1806" height="256">
 
                                 <p class="inicio-descricao">
-                                    Utilize o menu lateral para registrar empréstimos, realizar devoluções ou consultar
-                                    equipamentos.
+                                    Registre empréstimos, confirme devoluções e acompanhe o estoque da escola em um só lugar.
                                 </p>
 
                                 <div class="inicio-botoes">
                                     <a href="#" class="btn btn-primary inicio-cta nav-link"
                                         data-i18n-key="shell.comecar" data-panel="panel-emprestimo">
-                                        <span class="material-symbols-outlined">open_in_new</span> Começar
+                                        <span class="material-symbols-outlined">open_in_new</span> Novo empréstimo
                                     </a>
 
                                     <button type="button" class="btn btn-primary inicio-cta" id="btn-abrir-login-hero"
@@ -2141,6 +2140,26 @@
 
             </main>
         </div>
+
+        <!-- F27: on a phone the four daily screens sit under the thumb; the hamburger keeps the rest. -->
+        <nav class="barra-inferior" aria-label="Navegação rápida">
+            <a href="#" class="nav-link barra-inferior-item active" data-panel="panel-inicio">
+                <span class="material-symbols-outlined" aria-hidden="true">home</span>
+                <span>Início</span>
+            </a>
+            <a href="#" class="nav-link barra-inferior-item" data-panel="panel-emprestimo">
+                <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                <span data-i18n-key="inicio.acao_emprestimo_curto">Empréstimo</span>
+            </a>
+            <a href="#" class="nav-link barra-inferior-item" data-panel="panel-devolucao">
+                <span class="material-symbols-outlined" aria-hidden="true">assignment_return</span>
+                <span>Devoluções</span>
+            </a>
+            <a href="#" class="nav-link barra-inferior-item" data-panel="panel-dashboard">
+                <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+                <span>Dashboard</span>
+            </a>
+        </nav>
     </div>
 
     <!-- Entry gate: the application remains behind this screen until sign-in or Guest Mode is selected. -->
@@ -2161,16 +2180,6 @@
                 <div class="login-gate-intro">
                     <h2 data-i18n-key="auth.gestao_materiais">Gestão de ativos escolares</h2>
                     <p data-i18n-key="auth.gestao_descricao">Aplicação para registrar equipamentos, acompanhar empréstimos e devoluções, documentar ocorrências e consultar o histórico do inventário.</p>
-                </div>
-                <div class="login-gate-scope">
-                    <span class="login-gate-scope-label" data-i18n-key="auth.escopo_funcional">MÓDULOS</span>
-                    <div class="login-gate-features" aria-label="Módulos do sistema" data-i18n-aria-label="auth.modulos_sistema">
-                        <span data-i18n-key="auth.recurso_inventario">Inventário</span>
-                        <span data-i18n-key="auth.recurso_emprestimos">Empréstimos</span>
-                        <span data-i18n-key="auth.recurso_devolucoes">Devoluções</span>
-                        <span data-i18n-key="auth.recurso_ocorrencias">Ocorrências</span>
-                        <span data-i18n-key="auth.recurso_relatorios">Relatórios</span>
-                    </div>
                 </div>
                 <p class="login-gate-architecture" data-i18n-key="auth.arquitetura_resumo">Acesso por perfil · histórico completo · relatórios em CSV, Excel e PDF</p>
             </section>
@@ -2219,7 +2228,7 @@
                 </header>
                 <form id="login-form" class="login-gate-form">
                     <div class="form-group">
-                        <label for="login-email" data-i18n-key="cadastros.campo_email_login">E-mail / Login</label>
+                        <label for="login-email" data-i18n-key="cadastros.campo_email_login">E-mail ou usuário</label>
                         <input type="text" id="login-email" name="username" autocomplete="username" required>
                     </div>
                     <div class="form-group">

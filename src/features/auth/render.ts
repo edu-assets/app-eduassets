@@ -29,6 +29,9 @@ export function renderAuthStatus(els: AuthEls, autenticado: boolean, usuario: Au
 export function renderHeroButton(els: AuthEls, autenticado: boolean): void {
     if (!els.btnHeroLogin) return;
 
+    // F7: signed in, the hero keeps only "Novo empréstimo"; "Sair" lives in the account menu and in Minha conta.
+    els.btnHeroLogin.hidden = autenticado;
+
     els.btnHeroLogin.classList.toggle('btn-primary', !autenticado);
     els.btnHeroLogin.classList.toggle('btn-neutral', autenticado);
 

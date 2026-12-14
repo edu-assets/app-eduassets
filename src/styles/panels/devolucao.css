@@ -1463,3 +1463,25 @@
         content: none;
     }
 }
+
+/* F55: with the detail panel open below 1440px, "Registrado por" leaves the rows (the open panel shows it),
+   so names and equipment keep their room. */
+@media (min-width: 1025px) and (max-width: 1439px) {
+    .devolucao-layout:has(.devolucao-detalhe-painel:not(.is-vazio)) .devolucao-item .autoria-bloco {
+        display: none;
+    }
+}
+
+/* F56: a guest cannot return anything, so the rows drop the faded "Devolver" instead of showing it disabled
+   with no reason (the read-only banner says why; the detail panel still explains on tap). */
+body.guest-mode .devolucao-col-acao .devolver-btn,
+body.guest-mode .devolucao-col-acao .confirmar-retirada-btn,
+body.guest-mode .devolucao-tabela-header > span:last-child {
+    visibility: hidden;
+}
+
+@media (max-width: 1024px) {
+    body.guest-mode .devolucao-col-acao {
+        display: none !important;
+    }
+}

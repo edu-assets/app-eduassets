@@ -74,6 +74,10 @@
     gap: 12px;
 }
 
+.inicio-cta[hidden] {
+    display: none;
+}
+
 .inicio-cta {
     width: fit-content;
     gap: 8px;
@@ -653,4 +657,11 @@
     .inicio-dica-bar p { grid-area: texto; margin: 0; }
     .inicio-info-buttons { grid-area: botao; }
     .inicio-info-buttons .btn { white-space: nowrap; }
+}
+
+/* On a phone the bottom bar already holds the four daily screens, so "Ações rápidas" would only repeat it. */
+@media (max-width: 720px) {
+    .inicio-acoes {
+        display: none;
+    }
 }

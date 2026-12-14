@@ -24,7 +24,7 @@ export type { PainelAtivadoDetalhe };
 
 const NOME_APP = 'eduAssets';
 /** Main navigation (sidebar, also used as the mobile drawer, and the user menu inside it). */
-const SELETOR_NAV_PRINCIPAL = '#sidebar .nav-link';
+const SELETOR_NAV_PRINCIPAL = '#sidebar .nav-link, .barra-inferior .nav-link';
 
 export interface OpcoesNavegacao {
     /** Inner tab, e.g. "historico" for the dashboard. */

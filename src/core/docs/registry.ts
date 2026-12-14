@@ -25,7 +25,7 @@ interface DocumentoRegistrado extends Omit<DocRegistryItem, 'title' | 'file'> {
 const DOCS_REGISTRY: DocumentoRegistrado[] = [
     {
         id: 'manual-usuario',
-        title: { pt: 'Manual do Usuário', en: 'User Manual' },
+        title: { pt: 'Manual do usuário', en: 'User manual' },
         icon: 'auto_stories',
         file: { pt: '/docs/MANUAL_USUARIO.md', en: '/docs/USER_MANUAL.md' },
         category: 'geral',
@@ -37,7 +37,7 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         title: { pt: 'README', en: 'README' },
         icon: 'article',
         file: { pt: '/docs/LEIAME.md', en: '/docs/README.md' },
-        category: 'geral',
+        category: 'tecnico',
         version: '1.0.1',
         updatedAt: '2026-10-28'
     },
@@ -61,7 +61,7 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
     },
     {
         id: 'database-model',
-        title: { pt: 'Modelo de Dados', en: 'Data Model' },
+        title: { pt: 'Modelo de dados', en: 'Data model' },
         icon: 'schema',
         file: { pt: '/docs/MODELO_DE_DADOS.md', en: '/docs/DATA_MODEL.md' },
         category: 'tecnico',
@@ -70,7 +70,7 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
     },
     {
         id: 'roadmap',
-        title: { pt: 'Roadmap', en: 'Roadmap' },
+        title: { pt: 'Próximas versões', en: 'Roadmap' },
         icon: 'route',
         file: { pt: '/docs/ROADMAP.md', en: '/docs/ROADMAP_EN.md' },
         category: 'geral',
@@ -79,7 +79,7 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
     },
     {
         id: 'changelog',
-        title: { pt: 'Changelog', en: 'Changelog' },
+        title: { pt: 'Novidades da versão', en: 'Release notes' },
         icon: 'history',
         file: { pt: '/docs/CHANGELOG.md', en: '/docs/CHANGELOG_EN.md' },
         category: 'geral',
@@ -88,7 +88,7 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
     },
     {
         id: 'api-reference',
-        title: { pt: 'Referência da API', en: 'API Reference' },
+        title: { pt: 'Referência da API', en: 'API reference' },
         icon: 'api',
         file: { pt: '/docs/REFERENCIA_API.md', en: '/docs/API_REFERENCE.md' },
         category: 'tecnico',
@@ -106,7 +106,7 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
     },
     {
         id: 'deployment',
-        title: { pt: 'Guia de Implantação', en: 'Deployment Guide' },
+        title: { pt: 'Guia de implantação', en: 'Deployment guide' },
         icon: 'rocket_launch',
         file: { pt: '/docs/GUIA_IMPLANTACAO.md', en: '/docs/DEPLOYMENT.md' },
         category: 'tecnico',
@@ -115,7 +115,7 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
     },
     {
         id: 'operations-recovery',
-        title: { pt: 'Operação e Recuperação', en: 'Operations and Recovery' },
+        title: { pt: 'Operação e recuperação', en: 'Operations and recovery' },
         icon: 'health_and_safety',
         file: { pt: '/docs/OPERACAO_E_RECUPERACAO.md', en: '/docs/OPERATIONS_AND_RECOVERY.md' },
         category: 'tecnico',
