@@ -238,7 +238,7 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
         m.confirmarRetirada.mockRejectedValue(new Error('feedback.erro_confirmar_retirada'));
         lista().querySelector<HTMLElement>('[data-id="10"] .confirmar-retirada-btn')!.click();
         await esperar();
-        expect(m.showToast).toHaveBeenCalledWith('Erro ao confirmar a retirada.', 'error');
+        expect(m.showToast).toHaveBeenCalledWith('Não foi possível confirmar a retirada. Nada foi salvo; tente de novo.', 'error');
     });
 
     it('excluir agendamento: variante de erro, exclusão e toast', async () => {
@@ -265,7 +265,7 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
         m.excluirAgendamento.mockRejectedValue(new Error('feedback.erro_excluir_agendamento'));
         lista().querySelector<HTMLElement>('[data-id="10"] .excluir-agendamento-btn')!.click();
         await esperar();
-        expect(m.showToast).toHaveBeenCalledWith('Erro ao excluir o agendamento.', 'error');
+        expect(m.showToast).toHaveBeenCalledWith('Não foi possível excluir o agendamento. Nada foi salvo; tente de novo.', 'error');
     });
 
     it('detalhes do agendamento no painel: título, janela e ações de agendamento', () => {

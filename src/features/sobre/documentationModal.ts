@@ -99,7 +99,7 @@ function attachEvents(e: DocumentationEls): void {
     }
 }
 
-async function abrirDocumento(id: string): Promise<void> {
+async function abrirDocumento(id: string, secao?: number): Promise<void> {
     const e = getEls();
     if (!e) return;
 
@@ -116,7 +116,7 @@ async function abrirDocumento(id: string): Promise<void> {
         doc = await loadDocument(id);
     } catch (erro) {
         e.conteudo.innerHTML = `<div class="doc-error">${t('docs.nao_foi_possivel_carregar')}</div>`;
-        showToast(erro instanceof Error ? erro.message : 'Erro ao carregar documento.', 'error');
+        showToast(erro instanceof Error ? erro.message : t('sobre.erro_carregar_documento'), 'error');
         return;
     }
 
@@ -130,15 +130,38 @@ async function abrirDocumento(id: string): Promise<void> {
 
     if (pararScrollSpy) pararScrollSpy();
     pararScrollSpy = iniciarScrollSpy(e.conteudo, e.toc, doc.headings);
+
+    // Sections are numbered the same in both languages ("5. Devoluções" / "5. Returns").
+    const alvo = secao ? doc.headings.find((h) => h.nivel === 2 && h.texto.trim().startsWith(`${secao}.`)) : undefined;
+    if (alvo) scrollParaSecao(e.conteudo, alvo.id);
 }
 
-export function abrirDocumentacao(docId: string = 'manual-usuario'): void {
+/** Manual section for each screen; screens without one open the manual from the top. */
+const SECAO_DO_MANUAL: Record<string, number> = {
+    'panel-inicio': 3,
+    'panel-emprestimo': 4,
+    'panel-devolucao': 5,
+    'panel-dashboard': 6,
+    'panel-controle': 7,
+    'panel-cadastros': 8,
+    'panel-exportar': 9,
+    'panel-config': 10,
+    'panel-conta': 11
+};
+
+/** Opens the user manual at the section of the screen in use. */
+export function abrirAjudaDaTela(): void {
+    const painel = document.querySelector<HTMLElement>('main .panel.active');
+    abrirDocumentacao('manual-usuario', painel ? SECAO_DO_MANUAL[painel.id] : undefined);
+}
+
+export function abrirDocumentacao(docId: string = 'manual-usuario', secao?: number): void {
     const e = getEls();
     if (!e) return;
 
     preloadAllDocuments();
     openModal(MODAL_ID);
-    abrirDocumento(docId);
+    abrirDocumento(docId, secao);
 }
 
 export function initDocumentation(): void {
@@ -160,6 +183,12 @@ export function initDocumentation(): void {
 
     document.addEventListener(EVENTO_PAINEL_ATIVADO, (e) => {
         if ((e as CustomEvent<PainelAtivadoDetalhe>).detail?.painelId === 'panel-sobre') acionarPreload();
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!(e.target as HTMLElement).closest('[data-ajuda-tela]')) return;
+        e.preventDefault();
+        abrirAjudaDaTela();
     });
 
     painelSobre.addEventListener('click', (e) => {

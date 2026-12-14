@@ -27,6 +27,24 @@ export function renderAboutDocTiles(docs: DocRegistryItem[]): string {
         const itens = docs.filter((doc) => doc.category === id);
         if (!itens.length) return '';
 
+        // F24: the school staff sees the everyday docs; the technical guides stay one click away, folded.
+        if (id === 'tecnico') {
+            return `
+            <details class="sobre-doc-grupo sobre-doc-grupo--tecnico">
+                <summary class="sobre-doc-grupo-titulo">${escapeHtml(titulo)}</summary>
+                <div class="sobre-doc-grupo-grid">
+                    ${itens.map((doc) => `
+                            <button type="button" class="sobre-doc-tile" data-abrir-doc="${escapeHtml(doc.id)}">
+                                <span class="sobre-doc-tile-icon sobre-doc-tile-icon-secondary" aria-hidden="true">
+                                    <span class="material-symbols-outlined">${escapeHtml(doc.icon)}</span>
+                                </span>
+                                <span class="sobre-doc-tile-nome">${escapeHtml(doc.title)}</span>
+                            </button>`).join('')}
+                </div>
+            </details>
+        `;
+        }
+
         return `
             <section class="sobre-doc-grupo" aria-labelledby="sobre-doc-grupo-${id}">
                 <h5 id="sobre-doc-grupo-${id}" class="sobre-doc-grupo-titulo">${escapeHtml(titulo)}</h5>

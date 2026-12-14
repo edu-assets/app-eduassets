@@ -94,10 +94,17 @@ function formatarDetalhesValidacao(detalhes: ValidationErrorDetail[] | null | un
     return mensagem || null;
 }
 
+/** Without a message from the server, the status says the cause; each text also says what to do next. */
+function mensagemPorStatus(status: number): string {
+    if (status === 403) return t('feedback.erro_sem_permissao');
+    if (status === 404) return t('feedback.erro_nao_encontrado');
+    if (status === 429) return t('feedback.erro_muitas_tentativas');
+    if (status >= 500) return t('feedback.erro_servidor');
+    return t('feedback.erro_api_generico');
+}
+
 function formatarMensagemErro(payload: ApiErrorPayload | null, status: number): string {
-    const mensagemBase = payload?.erro
-        ? t(payload.erro)
-        : t('feedback.erro_api_generico').replace('{status}', String(status));
+    const mensagemBase = payload?.erro ? t(payload.erro) : mensagemPorStatus(status);
     const detalhes = formatarDetalhesValidacao(payload?.detalhes);
 
     return detalhes ? `${mensagemBase}\n${detalhes}` : mensagemBase;
@@ -162,7 +169,7 @@ async function request<T>(path: string, { method = 'GET', body, authMode, passiv
 
     if (respostaInvalida) {
         throw new ApiError(
-            `Resposta inválida da API em "${path}". Verifique se VITE_API_BASE_URL aponta para o backend correto.`,
+            t('feedback.erro_resposta_invalida'),
             response.status,
             null
         );

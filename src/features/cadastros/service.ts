@@ -141,7 +141,7 @@ export async function listarRegistros(tipo: string | null): Promise<unknown[]> {
     try {
         return await config.listar();
     } catch (erro) {
-        throw new Error(erro instanceof ApiError ? erro.message : 'Erro ao carregar registros.');
+        throw new Error(erro instanceof ApiError ? erro.message : t('cadastros.erro_carregar_registros'));
     }
 }
 
@@ -152,7 +152,7 @@ export async function criarRegistro(tipo: string | null, valores: Record<string,
     try {
         await config.criar(valores);
     } catch (erro) {
-        throw new Error(erro instanceof ApiError ? erro.message : 'Erro ao salvar registro.');
+        throw new Error(erro instanceof ApiError ? erro.message : t('cadastros.erro_salvar'));
     }
 }
 
@@ -177,7 +177,7 @@ export async function gerarCartaoRfid(usuarioId: number): Promise<{ token: strin
     try {
         return await usuariosApi.gerarTokenRfid(usuarioId);
     } catch (erro) {
-        throw new Error(erro instanceof ApiError ? erro.message : 'Erro ao gerar token do cartão.');
+        throw new Error(erro instanceof ApiError ? erro.message : t('feedback.erro_gerar_token'));
     }
 }
 
@@ -185,7 +185,7 @@ export async function revogarCartaoRfid(usuarioId: number): Promise<void> {
     try {
         await usuariosApi.revogarTokenRfid(usuarioId);
     } catch (erro) {
-        throw new Error(erro instanceof ApiError ? erro.message : 'Erro ao revogar cartão.');
+        throw new Error(erro instanceof ApiError ? erro.message : t('feedback.erro_revogar_cartao'));
     }
 }
 /* ===== Redefinição administrativa de senha ===== */

@@ -37,7 +37,7 @@ export function attachAuthEvents(els: AuthEls, onInitialAccess: () => void = () 
             return;
         }
 
-        if (target.closest('.user-menu-item.nav-link')) {
+        if (target.closest('.user-menu-item.nav-link, #btn-user-menu-ajuda')) {
             fecharDropdown();
         }
     });

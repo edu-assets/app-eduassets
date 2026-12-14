@@ -46,18 +46,6 @@
     font-family: var(--font-heading);
 }
 
-.sobre-textos h3.sobre-titulo-destaque {
-    color: var(--primary-color);
-}
-
-.sobre-divider {
-    width: 52px;
-    height: 3px;
-    border-radius: var(--radius-sm);
-    background-color: var(--primary-color);
-    margin: 4px 0 8px;
-}
-
 .sobre-textos p {
     font-size: 0.95rem;
     line-height: 1.75;
@@ -293,7 +281,8 @@
     display: inline-flex;
     align-items: center;
     padding: 0;
-    color: var(--state-ok);
+    font-family: var(--font-mono);
+    color: var(--ink);
     font-size: var(--text-xs);
     font-weight: 700;
     flex-shrink: 0;
@@ -335,13 +324,13 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    opacity: 0.7;
     padding: 9px 16px;
-    border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
     font-size: 0.85rem;
     font-weight: 500;
-    color: var(--text-secondary);
+    color: var(--ink);
     text-decoration: none;
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
@@ -383,9 +372,6 @@
     .sobre-textos p {
         font-size: 0.85rem;
         line-height: 1.5;
-    }
-    .sobre-divider {
-        margin: 2px 0 6px;
     }
     .sobre-secoes {
         gap: 12px;
@@ -460,10 +446,6 @@
 
     .sobre-textos p {
         max-width: 100%;
-    }
-
-    .sobre-divider {
-        margin: 4px auto 8px auto;
     }
 
     .sobre-img {
@@ -549,4 +531,63 @@
         grid-template-columns: repeat(2, 1fr);
         gap: 10px;
     }
+}
+
+/* F24: technical material folds away behind a plain disclosure; the school staff sees the everyday docs. */
+.sobre-doc-grupo--tecnico > summary,
+.sobre-tecnologias > summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 6px 0;
+    cursor: pointer;
+    list-style: none;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    transition: color var(--dur-ui) var(--ease-soft);
+}
+
+.sobre-doc-grupo--tecnico > summary::-webkit-details-marker,
+.sobre-tecnologias > summary::-webkit-details-marker {
+    display: none;
+}
+
+.sobre-doc-grupo--tecnico > summary::before,
+.sobre-tecnologias > summary::before {
+    content: "chevron_right";
+    font-family: "Material Symbols Outlined";
+    font-size: 18px;
+    line-height: 1;
+    transition: transform var(--dur-ui) var(--ease-soft);
+}
+
+.sobre-doc-grupo--tecnico[open] > summary::before,
+.sobre-tecnologias[open] > summary::before {
+    transform: rotate(90deg);
+}
+
+.sobre-doc-grupo--tecnico > summary:hover,
+.sobre-tecnologias > summary:hover {
+    color: var(--ink);
+}
+
+.sobre-doc-grupo--tecnico > summary:focus-visible,
+.sobre-tecnologias > summary:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+.sobre-tecnologias {
+    margin-top: 16px;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+}
+
+.sobre-tecnologias .sobre-tech-row {
+    margin-top: 8px;
+    border-top: 0;
+    padding-top: 8px;
 }

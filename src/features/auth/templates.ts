@@ -23,6 +23,12 @@ export function renderUserMenuAutenticado(usuario: AuthUser): string {
                 </span>
                 ${t('conta.titulo')}
             </a>
+            <button type="button" class="user-menu-item" id="btn-user-menu-ajuda" data-ajuda-tela>
+                <span class="icon-badge icon-badge--sm icon-badge--neutral">
+                    <span class="material-symbols-outlined">help</span>
+                </span>
+                ${t('conta.ajuda_desta_tela')}
+            </button>
             <button type="button" class="user-menu-item user-menu-item-danger" id="btn-user-menu-sair">
                 <span class="icon-badge icon-badge--sm icon-badge--error">
                     <span class="material-symbols-outlined">logout</span>
