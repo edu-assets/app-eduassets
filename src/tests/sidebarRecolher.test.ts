@@ -43,7 +43,8 @@ describe('sidebar recolhível (desktop)', () => {
         expect(btn.textContent).toContain('left_panel_open');
         expect(localStorage.getItem('eduassets_sidebar_oculta')).toBe('1');
         // Rail shows icons only: the page name becomes the tooltip.
-        expect(sidebar.querySelector('.nav-link')!.getAttribute('title')).toBe('Início');
+        expect(sidebar.querySelector<HTMLElement>('.nav-link')!.dataset.legenda).toBe('Início');
+        expect(sidebar.querySelector('.nav-link')!.hasAttribute('title')).toBe(false);
 
         const novo = montar();
         initSidebarRecolher();
@@ -52,7 +53,7 @@ describe('sidebar recolhível (desktop)', () => {
         novo.btn.click();
         expect(novo.sidebar.classList.contains('is-recolhida')).toBe(false);
         expect(localStorage.getItem('eduassets_sidebar_oculta')).toBeNull();
-        expect(novo.sidebar.querySelector('.nav-link')!.hasAttribute('title')).toBe(false);
+        expect(novo.sidebar.querySelector('.nav-link')!.hasAttribute('data-legenda')).toBe(false);
     });
 
     it('funciona com o armazenamento bloqueado', () => {
