@@ -1,7 +1,6 @@
 {
-  "convidado.banner": "Guest mode — read-only",
   "convidado.aviso": "Sign in to save changes.",
-  "convidado.dispensar": "Dismiss notice",
+  "convidado.somente_leitura": "Read-only",
   "auth.modo_convidado": "Guest",
   "auth.dado_restrito": "Not visible",
   "auth.informacao_restrita": "Information restricted in guest mode",

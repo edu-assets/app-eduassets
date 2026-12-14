@@ -3,7 +3,6 @@ import { t, traduzirTexto } from '../state/i18nStore.js';
 
 export const GUEST_MESSAGE = 'Faça login para registrar alterações.';
 const msg = (): string => t('convidado.aviso');
-const DISMISS_KEY = 'guest-banner-dismissed';
 const GATED = '[data-requires-auth], [data-requires-admin]';
 const PREV_TITLE = 'guestPrevTitle';
 const PREV_TAB = 'guestPrevTabindex';
@@ -16,15 +15,7 @@ function openLogin(): void {
     document.dispatchEvent(new CustomEvent(EVENTO_ABRIR_LOGIN));
 }
 
-function isDismissed(): boolean {
-    try {
-        return sessionStorage.getItem(DISMISS_KEY) === '1';
-    } catch {
-        return false;
-    }
-}
-
-function buildBanner(id: string, className: string, textKey: string, dismissible: boolean): HTMLElement {
+function buildBanner(id: string, className: string, textKey: string): HTMLElement {
     const el = document.createElement('div');
     el.id = id;
     el.className = className;
@@ -32,52 +23,40 @@ function buildBanner(id: string, className: string, textKey: string, dismissible
     el.innerHTML =
         `<span class="material-symbols-outlined" aria-hidden="true">visibility</span>` +
         `<span class="guest-banner__text"></span>` +
-        `<button type="button" class="btn btn-primary guest-banner__login" data-i18n-key="shell.entrar">${t('shell.entrar')}</button>` +
-        (dismissible
-            ? `<button type="button" class="guest-banner__close" aria-label="${t('convidado.dispensar')}">` +
-              `<span class="material-symbols-outlined" aria-hidden="true">close</span></button>`
-            : '');
+        `<button type="button" class="btn btn-primary guest-banner__login" data-i18n-key="shell.entrar">${t('shell.entrar')}</button>`;
     const textEl = el.querySelector('.guest-banner__text') as HTMLElement;
     textEl.dataset.i18nKey = textKey;
     textEl.textContent = t(textKey);
     el.querySelector('.guest-banner__login')!.addEventListener('click', openLogin);
-    el.querySelector('.guest-banner__close')?.addEventListener('click', () => {
-        try {
-            sessionStorage.setItem(DISMISS_KEY, '1');
-        } catch {
-            /* ignore */
-        }
-        el.remove();
-        syncBanners(document.body.classList.contains('guest-mode'));
-    });
     return el;
 }
 
 /**
- * Exactly one guest notice on screen, never two: the app-wide banner while it is up; once it is dismissed,
- * only the inline notice on Novo empréstimo (the screen where a guest tries to write) remains.
+ * Guest notices stay out of the screens' layout: the sidebar footer says "Convidado · Somente leitura" next to
+ * Entrar, phones get Entrar in the top bar (the sidebar is hidden there), and only Novo empréstimo (the screen
+ * where a guest tries to write) carries an inline notice.
  */
 function syncBanners(guest: boolean): void {
-    const main = document.querySelector('.main-content');
-    const banner = document.getElementById('guest-banner');
+    document.getElementById('guest-banner')?.remove();
+    const entrarCelular = document.getElementById('btn-mobile-entrar');
+    if (entrarCelular) {
+        entrarCelular.hidden = !guest;
+        if (!entrarCelular.dataset.ligado) {
+            entrarCelular.dataset.ligado = '1';
+            entrarCelular.addEventListener('click', openLogin);
+        }
+    }
     const notice = document.getElementById('guest-loan-notice');
     if (!guest) {
-        banner?.remove();
         notice?.remove();
         return;
     }
-    if (!isDismissed() && main) {
-        notice?.remove();
-        if (!banner) main.prepend(buildBanner('guest-banner', 'guest-banner', 'convidado.banner', true));
-        return;
-    }
-    banner?.remove();
     const panel = document.getElementById('panel-emprestimo');
     if (panel && !notice) {
         const sub = panel.querySelector('.panel-subtitle');
-        const notice = buildBanner('guest-loan-notice', 'guest-banner guest-banner--inline', 'convidado.aviso', false);
-        if (sub) sub.after(notice);
-        else panel.prepend(notice);
+        const aviso = buildBanner('guest-loan-notice', 'guest-banner guest-banner--inline', 'convidado.aviso');
+        if (sub) sub.after(aviso);
+        else panel.prepend(aviso);
     }
 }
 

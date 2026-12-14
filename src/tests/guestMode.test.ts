@@ -19,27 +19,17 @@ describe('guestMode', () => {
         vi.clearAllMocks();
     });
 
-    it('shows one guest notice at a time: the banner, then the loan notice once it is dismissed', () => {
+    it('keeps notices out of the screens: only the loan notice, plus Entrar in the phone top bar', () => {
+        document.body.insertAdjacentHTML('afterbegin', '<button id="btn-mobile-entrar" hidden>Entrar</button>');
         applyGuestMode(true);
         applyGuestMode(true);
-        expect(document.getElementById('guest-banner')?.getAttribute('role')).toBe('status');
+        expect(document.getElementById('guest-banner')).toBeNull();
         expect(document.querySelectorAll('.guest-banner')).toHaveLength(1);
-        (document.querySelector('.guest-banner__close') as HTMLElement).click();
-        expect(document.getElementById('guest-loan-notice')).not.toBeNull();
-        expect(document.querySelectorAll('.guest-banner')).toHaveLength(1);
-        applyGuestMode(true);
-        expect(document.querySelectorAll('.guest-banner')).toHaveLength(1);
+        expect(document.getElementById('guest-loan-notice')?.getAttribute('role')).toBe('status');
+        expect(document.getElementById('btn-mobile-entrar')!.hidden).toBe(false);
         applyGuestMode(false);
-        expect(document.getElementById('guest-banner')).toBeNull();
         expect(document.getElementById('guest-loan-notice')).toBeNull();
-    });
-
-    it('dismiss persists in sessionStorage', () => {
-        applyGuestMode(true);
-        (document.querySelector('.guest-banner__close') as HTMLElement).click();
-        expect(document.getElementById('guest-banner')).toBeNull();
-        applyGuestMode(true);
-        expect(document.getElementById('guest-banner')).toBeNull();
+        expect(document.getElementById('btn-mobile-entrar')!.hidden).toBe(true);
     });
 
     it('applies and restores aria-disabled and title', () => {
@@ -66,8 +56,6 @@ describe('guestMode', () => {
     it('translates banner, notice and titles when switching to English', () => {
         applyGuestMode(true);
         definirIdioma('en');
-        expect(document.querySelector('#guest-banner .guest-banner__text')?.textContent).toBe('Guest mode — read-only');
-        (document.querySelector('.guest-banner__close') as HTMLElement).click();
         expect(document.querySelector('#guest-loan-notice .guest-banner__text')?.textContent).toBe('Sign in to save changes.');
         expect(document.querySelector('.guest-banner__login')?.textContent).toBe('Sign in');
         expect(document.getElementById('b')!.title).toBe('Sign in to save changes.');

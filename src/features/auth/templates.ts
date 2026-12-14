@@ -44,9 +44,10 @@ export function renderUserMenuConvidado(): string {
         <img src="${AVATAR_CONVIDADO}" alt="" class="user-menu-avatar user-menu-avatar--img" width="40" height="40">
         <span class="user-menu-info">
             <span class="user-menu-name">${t('auth.modo_convidado')}</span>
+            <span class="user-menu-role">${t('convidado.somente_leitura')}</span>
         </span>
         <button type="button" class="auth-status-action" id="btn-auth-toggle">
-            <span class="material-symbols-outlined">login</span> ${t('auth.login')}
+            <span class="material-symbols-outlined">login</span> ${t('shell.entrar')}
         </button>
     `;
 }

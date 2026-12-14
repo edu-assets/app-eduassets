@@ -1,7 +1,6 @@
 {
-  "convidado.banner": "Modo convidado — somente leitura",
   "convidado.aviso": "Faça login para registrar alterações.",
-  "convidado.dispensar": "Dispensar aviso",
+  "convidado.somente_leitura": "Somente leitura",
   "auth.modo_convidado": "Convidado",
   "auth.dado_restrito": "Não visível",
   "auth.informacao_restrita": "Informação restrita no modo convidado",
