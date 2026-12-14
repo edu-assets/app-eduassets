@@ -219,3 +219,35 @@ describe('datepicker: limites do agendamento', () => {
         expect(aoMudar).toHaveBeenCalledTimes(1);
     });
 });
+
+describe('datepicker: language switch with the page open', () => {
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(2026, 5, 10, 22, 19, 47, 321));
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+    });
+
+    it('date-and-time fields change format and calendar language in place, keeping the chosen date', async () => {
+        const { criarDataHoraPicker, aplicarIdiomaAosPickers } = await carregar('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120');
+        const i18n = await import('../core/state/i18nStore.js');
+        i18n.definirIdioma('pt');
+        const { input } = montarForm();
+        const picker = await criarDataHoraPicker(input, { defaultDate: new Date(2026, 5, 11, 14, 30) });
+        expect(input.value).toBe('11/06/2026, 14:30');
+
+        i18n.definirIdioma('en');
+        await aplicarIdiomaAosPickers();
+        expect(input.value).toBe('06/11/2026, 2:30 PM');
+        expect(picker.selectedDates[0].getHours()).toBe(14);
+        expect(picker.l10n.months.longhand[0]).toBe('January');
+
+        i18n.definirIdioma('pt');
+        await aplicarIdiomaAosPickers();
+        expect(input.value).toBe('11/06/2026, 14:30');
+        expect(picker.l10n.months.longhand[0]).toBe('Janeiro');
+    });
+});

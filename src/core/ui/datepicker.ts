@@ -1,5 +1,5 @@
 import type Flatpickr from 'flatpickr';
-import { getIdioma } from '../state/i18nStore.js';
+import { getIdioma, subscribe as subscribeI18n } from '../state/i18nStore.js';
 import { agora } from '../time/serverClock.js';
 
 export type FlatpickrInstance = Flatpickr.Instance;
@@ -66,6 +66,7 @@ export async function criarDataAutoPicker(input: HTMLElement, opcoes: OpcoesData
 
     sincronizarMobileInput(instance);
     registrarPicker(instance);
+    acompanharIdioma(instance);
     return instance;
 }
 
@@ -105,7 +106,41 @@ export async function criarDataHoraPicker(input: HTMLElement, opcoes: OpcoesData
     });
 
     sincronizarMobileInput(instance);
+    acompanharIdioma(instance);
     return instance;
+}
+
+/**
+ * Date-and-time pickers follow a language switch made with the page open: calendar names, 24 h or AM/PM and
+ * the visible format change in place, the chosen date stays. In place (not rebuilt) because the screens keep
+ * these instances. Date-only fields (criarDataPicker) are rebuilt by their screen instead (exportar/datas.ts).
+ */
+const pickersComIdioma = new Set<FlatpickrInstance>();
+let ouvindoIdioma = false;
+
+function acompanharIdioma(picker: FlatpickrInstance): void {
+    pickersComIdioma.add(picker);
+    if (ouvindoIdioma) return;
+    ouvindoIdioma = true;
+    subscribeI18n(() => { void aplicarIdiomaAosPickers(); });
+}
+
+export async function aplicarIdiomaAosPickers(): Promise<void> {
+    const idioma = getIdioma() as Idioma;
+    const { locale } = await carregarFlatpickr(idioma);
+    // A newer switch arrived while the locale loaded: that one applies.
+    if (getIdioma() !== idioma) return;
+    pickersComIdioma.forEach((picker) => {
+        // Destroyed (a closed scheduling window): flatpickr drops its link from the input.
+        if ((picker.input as InputComPicker)._flatpickr !== picker) {
+            pickersComIdioma.delete(picker);
+            return;
+        }
+        const datas = [...picker.selectedDates];
+        picker.set({ locale: locale ?? 'default', time_24hr: idioma === 'pt', dateFormat: DATE_FORMATS[idioma] });
+        picker.setDate(datas, false);
+        sincronizarMobileInput(picker);
+    });
 }
 
 const DATA_FORMATS_VISIVEIS: Record<Idioma, string> = {
