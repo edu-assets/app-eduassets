@@ -4,6 +4,7 @@ import { getOcorrencias, subscribe as subscribeOcorrencias } from '../../core/st
 import { agora } from '../../core/time/serverClock.js';
 import { getLoadStatus, subscribeLoadStatus, type ChaveCarga } from '../../core/state/loadStatus.js';
 import { getLocale, subscribe as subscribeI18n, t } from '../../core/state/i18nStore.js';
+import { formatarQuandoRelativo } from '../../core/utils/quandoRelativo.js';
 import { statusEstoqueEquipamento } from '../dashboard/templates.js';
 import type { Equipamento, LoanUI, OcorrenciaUI } from '../../types/index.js';
 
@@ -124,7 +125,7 @@ export function textosIndicadores(r: ResumoOperacoes): Record<'abertos' | 'dispo
             linhas: abertos.total > 0 || abertos.agendadosHoje > 0
                 ? [
                     ...(abertos.total > 0 && abertos.maisAntigo
-                        ? [{ rotulo: t('inicio.linha_mais_antigo'), valor: formatarHoraCurta(abertos.maisAntigo) }] : []),
+                        ? [{ rotulo: t('inicio.linha_mais_antigo'), valor: formatarQuandoRelativo(abertos.maisAntigo) }] : []),
                     { rotulo: t('inicio.linha_agendados_hoje'), valor: String(abertos.agendadosHoje) }
                 ]
                 : [],

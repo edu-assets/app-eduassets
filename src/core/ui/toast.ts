@@ -44,6 +44,8 @@ function getRegion(type: ToastType): HTMLDivElement {
 
 export interface ToastOptions {
     duration?: number;
+    /** One action next to the message (e.g. "Desfazer"); clicking it closes the toast and runs aoClicar. */
+    acao?: { rotulo: string; aoClicar: () => void };
 }
 
 export function showToast(message: string, type: ToastType = 'success', options: ToastOptions | number = {}): void {
@@ -79,7 +81,15 @@ export function showToast(message: string, type: ToastType = 'success', options:
     closeIcon.textContent = 'close';
     close.appendChild(closeIcon);
 
-    toast.append(icon, text, close);
+    let acao: HTMLButtonElement | null = null;
+    if (opts.acao) {
+        acao = document.createElement('button');
+        acao.type = 'button';
+        acao.className = 'toast-acao';
+        acao.textContent = traduzirTexto(opts.acao.rotulo);
+    }
+
+    toast.append(icon, text, ...(acao ? [acao] : []), close);
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     let pauseTimer: ReturnType<typeof setTimeout> | undefined;
@@ -131,6 +141,7 @@ export function showToast(message: string, type: ToastType = 'success', options:
     };
 
     close.addEventListener('click', (e) => { e.stopPropagation(); dismiss(); });
+    acao?.addEventListener('click', (e) => { e.stopPropagation(); dismiss(); opts.acao?.aoClicar(); });
     toast.addEventListener('mouseenter', pause);
     toast.addEventListener('mouseleave', () => start());
     toast.addEventListener('focusin', pause);

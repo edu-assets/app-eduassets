@@ -23,9 +23,11 @@ import { calcularResumoOperacoes, renderResumoOperacoes, textosIndicadores } fro
 
 const eq = (id: number, modelo: string, total: number, disponivel: number): Equipamento =>
     ({ id, modelo, categoriaId: 1, quantidadeTotal: total, quantidadeDisponivel: disponivel, quantidadeQuebrada: 0, createdAt: '', updatedAt: '' });
+// Loans of today, so the "Mais antigo" line reads "Hoje 08:10".
+const hoje = (hora: string) => { const d = new Date(); const [h, m] = hora.split(':').map(Number); d.setHours(h, m, 0, 0); return d; };
 const loan = (id: number, hora: string, itens: Array<[number, number]>): LoanUI =>
     ({ id, numero: id, aluno: 'A', responsavel: 'R', responsavelId: 1, status: 'aberto', data: '', dataDevolucao: null, observacao: '',
-        createdAt: new Date(`2026-11-18T${hora}:00`), itens: itens.map(([i, quantidade]) => ({ id: i, quantidade })) } as unknown as LoanUI);
+        createdAt: hoje(hora), itens: itens.map(([i, quantidade]) => ({ id: i, quantidade })) } as unknown as LoanUI);
 const oc = (id: number, tipo: string, status: 'aberto' | 'resolvidos' = 'aberto'): OcorrenciaUI =>
     ({ id, tipo, status, equipamentoId: 1 } as unknown as OcorrenciaUI);
 
@@ -76,7 +78,7 @@ describe('resumo de operações do Início', () => {
         renderResumoOperacoes();
         expect(texto('abertos', '[data-resumo-numero]')).toBe('2');
         expect(texto('abertos', '[data-resumo-unidade]')).toBe('empréstimos');
-        expect(linhas('abertos')).toEqual(['Mais antigo=08:10', 'Agendados hoje=0']);
+        expect(linhas('abertos')).toEqual(['Mais antigo=Hoje 08:10', 'Agendados hoje=0']);
         expect(texto('disponiveis', '[data-resumo-unidade]')).toBe('de 40 unidades');
         expect(linhas('disponiveis')).toEqual(['Emprestadas agora=6']);
         expect(linhas('ocorrencias')).toEqual(['Quebrados=1!', 'Em manutenção=2?']);
@@ -145,7 +147,7 @@ describe('resumo de operações do Início', () => {
             dados.agendados = [agendado(10, new Date())];
             renderResumoOperacoes();
             expect(texto('abertos', '[data-resumo-numero]')).toBe('2');
-            expect(linhas('abertos')).toEqual(['Mais antigo=08:10', 'Agendados hoje=1']);
+            expect(linhas('abertos')).toEqual(['Mais antigo=Hoje 08:10', 'Agendados hoje=1']);
         });
     });
 

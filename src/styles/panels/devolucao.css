@@ -601,7 +601,26 @@
     padding-top: 12px;
 }
 
-/* Excluir empréstimo: a full button with red ink and red outline (btn-neutral--danger), like Excluir agendamento. */
+/* Excluir empréstimo: red text action at the foot of the panel, well apart from "Confirmar devolução", so a slip at
+   a busy counter does not hit it. Still red (delete is always red); the confirmation dialog follows. */
+.devolucao-detalhe-acoes .detalhe-excluir-link {
+    order: 99;
+    align-self: center;
+    width: auto;
+    min-height: 36px;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-color: transparent;
+    background-color: transparent;
+    font-size: var(--text-sm);
+    box-shadow: none;
+}
+
+.devolucao-detalhe-acoes .detalhe-excluir-link:hover:not(:disabled) {
+    border-color: transparent;
+    background-color: color-mix(in srgb, var(--state-bad) 6%, var(--surface));
+}
+
 .detalhe-excluir-link .material-symbols-outlined {
     font-size: 18px;
 }

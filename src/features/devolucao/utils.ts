@@ -1,12 +1,11 @@
 export { gerarIniciais } from '../../core/utils/iniciais.js';
-import { formatarDataHoraCurta, getLocale } from '../../core/state/i18nStore.js';
+import { formatarDataHoraCurta } from '../../core/state/i18nStore.js';
+import { formatarQuandoRelativo } from '../../core/utils/quandoRelativo.js';
 
 
+/** "Hoje 07:40", "Ontem 16:10" or "12/12 09:00": the day is always said. */
 export function formatarHora(date: Date): string {
-    const hoje = new Date();
-    const mesmoDia = date.toDateString() === hoje.toDateString();
-    if (!mesmoDia) return formatarDataHoraCurta(date);
-    return date.toLocaleTimeString(getLocale(), { hour: '2-digit', minute: '2-digit' });
+    return formatarQuandoRelativo(date);
 }
 
 export function formatarDataCard(date: Date): string {

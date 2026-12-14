@@ -87,4 +87,20 @@ describe('toast', () => {
         expect(els.length).toBe(3);
         expect(els[0].textContent).toContain('m4');
     });
+
+    it('shows one action button that closes the toast and runs the callback', () => {
+        const aoClicar = vi.fn();
+        showToast('Devolução registrada', 'success', { acao: { rotulo: 'Ação de teste', aoClicar } });
+        const botao = document.querySelector<HTMLButtonElement>('.toast-success .toast-acao')!;
+        expect(botao.textContent).toBe('Ação de teste');
+        expect(botao.nextElementSibling?.classList.contains('toast-close')).toBe(true);
+        botao.click();
+        expect(aoClicar).toHaveBeenCalledTimes(1);
+        expect(document.querySelector('.toast-success')!.classList.contains('toast-leaving')).toBe(true);
+    });
+
+    it('has no action button unless asked', () => {
+        showToast('ok', 'success');
+        expect(document.querySelector('.toast-acao')).toBeNull();
+    });
 });

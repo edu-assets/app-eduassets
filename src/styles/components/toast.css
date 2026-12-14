@@ -107,6 +107,31 @@
 
 .toast-close .material-symbols-outlined { color: inherit; font-size: 18px; width: 18px; height: 18px; }
 
+/* One action in the toast ("Desfazer"): a quiet text button in the brand ink, before the close button. */
+.toast-acao {
+    margin-left: auto;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--brand-ink);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color var(--dur-ui) var(--ease-soft);
+}
+
+.toast-acao:hover { background-color: var(--soft); }
+
+.toast-acao:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+}
+
+.toast-acao + .toast-close { margin-left: 0; }
+
 @media (max-width: 600px) {
     .toast-container {
         top: auto;

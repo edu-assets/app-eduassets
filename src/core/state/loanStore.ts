@@ -7,6 +7,7 @@ import {
     devolverEmprestimo,
     confirmarRetiradaEmprestimo,
     excluirEmprestimo as excluirEmprestimoApi,
+    reabrirEmprestimo as reabrirEmprestimoApi,
     LIMITE_PAGINA_PADRAO,
     LIMITE_PAGINA_MAXIMO,
     MAX_PAGINAS
@@ -355,6 +356,12 @@ export async function returnLoan(id: number, dataDevolucao?: string): Promise<Em
     const devolvido = await devolverEmprestimo(id, dataDevolucao);
     await recarregarAposMutacao();
     return devolvido;
+}
+
+/** Desfaz uma devolução feita por engano: o empréstimo volta para as listas ativas. */
+export async function reopenLoan(id: number): Promise<void> {
+    await reabrirEmprestimoApi(id);
+    await recarregarAposMutacao();
 }
 
 export async function updateLoan(id: number, updates: LoanUpdate): Promise<void> {

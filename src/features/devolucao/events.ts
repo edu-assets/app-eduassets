@@ -19,6 +19,7 @@ import {
     adicionarItemDetalheComValidacao,
     atualizarQuantidadeComValidacao,
     confirmarDevolucao,
+    desfazerDevolucao,
     salvarItensEmprestimo
 } from './service.js';
 import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
@@ -28,6 +29,20 @@ import type { LoanItemUI } from '../../types/index.js';
 import type { FlatpickrInstance } from '../../core/ui/datepicker.js';
 import { setButtonLoading } from '../../shared/dom/buttonLoading.js';
 import { limparErroCampo, sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
+
+/** How long the "Desfazer" stays on the return toast (paused while hovered or focused). */
+export const DURACAO_DESFAZER_MS = 10_000;
+
+/** Undo of a return: the loan goes back to the open list; a refused undo says why (time window, stock). */
+async function desfazer(id: number): Promise<void> {
+    try {
+        await desfazerDevolucao(id);
+        showToast(t('feedback.devolucao_desfeita'), 'success');
+    } catch (erro) {
+        showToast(traduzirErro(erro, 'feedback.erro_desfazer_devolucao'), 'error');
+        void atualizarAgora();
+    }
+}
 
 interface DevolucaoEstado {
     idPendente: string | number | null;
@@ -161,7 +176,11 @@ export function attachDevolucaoEvents(els: DevolucaoEls, estado: DevolucaoEstado
             const dataExibida = gravada
                 ? els.devolucaoPicker.formatDate(gravada, els.devolucaoPicker.config.dateFormat)
                 : els.devolucaoDataInput.value;
-            showToast(t('feedback.devolucao_registrada').replace('{data}', dataExibida), 'success');
+            const idDevolvido = Number(estado.idPendente);
+            showToast(t('feedback.devolucao_registrada').replace('{data}', dataExibida), 'success', {
+                duration: DURACAO_DESFAZER_MS,
+                acao: { rotulo: t('feedback.desfazer'), aoClicar: () => { void desfazer(idDevolvido); } },
+            });
             closeModal('modal-confirmar-devolucao');
             estado.idPendente = null;
         } catch (erro) {

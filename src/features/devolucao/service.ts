@@ -1,4 +1,4 @@
-import { returnLoan, updateLoan } from '../../core/state/loanStore.js';
+import { reopenLoan, returnLoan, updateLoan } from '../../core/state/loanStore.js';
 import { getEquipamentos } from '../../core/state/equipamentoStore.js';
 import { calcularDisponivelEfetivo } from '../../core/utils/estoque.js';
 import { adicionarOuIncrementarItem, removerItemPorId, atualizarQuantidadeItem } from '../../core/utils/listaItens.js';
@@ -66,6 +66,11 @@ export async function confirmarDevolucao(id: number, dataDevolucao?: string): Pr
     const devolvido = await returnLoan(id, dataDevolucao);
     const gravada = devolvido?.dataDevolucao ? new Date(devolvido.dataDevolucao) : null;
     return gravada && !Number.isNaN(gravada.getTime()) ? gravada : null;
+}
+
+/** Desfaz a devolução que acabou de ser registrada (botão "Desfazer" do aviso). */
+export async function desfazerDevolucao(id: number): Promise<void> {
+    await reopenLoan(id);
 }
 
 export async function salvarItensEmprestimo(id: number, itens: LoanItemUI[]): Promise<void> {
