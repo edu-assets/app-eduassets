@@ -19,7 +19,7 @@ const CHAVES_DE_BOTOES: Record<string, string> = {
     '#controle-modal-salvar': 'shell.salvar',
     '#controle-resolver-cancelar': 'shell.cancelar',
     '#controle-resolver-confirmar': 'shell.confirmar_resolucao',
-    '#btn-novo-registro': 'shell.novo',
+    '#btn-novo-registro': 'controle.registrar_ocorrencia',
     '#btn-resolver-registro': 'controle.resolver',
     '#btn-editar-registro': 'controle.editar',
     '#btn-deletar-registro': 'shell.deletar',

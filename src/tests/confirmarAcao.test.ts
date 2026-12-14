@@ -18,7 +18,7 @@ const MODAL = `
     </div>
     <div class="modal-footer">
       <button class="btn btn-neutral" id="confirmar-exclusao-cancelar" type="button">Cancelar</button>
-      <button class="btn btn-danger" id="confirmar-exclusao-btn" type="button"><span class="material-symbols-outlined">delete</span> Excluir registro</button>
+      <button class="btn btn-danger" id="confirmar-exclusao-btn" type="button"><span class="material-symbols-outlined">delete</span> Excluir ocorrência</button>
     </div>
   </div>
 </div>`;
@@ -35,12 +35,12 @@ beforeEach(() => {
 
 describe('confirmarExclusao (atalho)', () => {
     it('abre com a variante de erro, resolve true ao confirmar e fecha', async () => {
-        const promessa = confirmarExclusao({ titulo: 'Excluir registro', mensagem: 'Esta ação não pode ser desfeita.', detalhesHtml: '<b id="d">x</b>', textoAtencao: 'Cuidado' });
+        const promessa = confirmarExclusao({ titulo: 'Excluir ocorrência', mensagem: 'Esta ação não pode ser desfeita.', detalhesHtml: '<b id="d">x</b>', textoAtencao: 'Cuidado' });
         expect(aberto()).toBe(true);
-        expect($('confirmar-exclusao-titulo').textContent).toBe('Excluir registro');
+        expect($('confirmar-exclusao-titulo').textContent).toBe('Excluir ocorrência');
         expect($('confirmar-exclusao-icone').classList.contains('modal-header-icon-error')).toBe(true);
         expect($('confirmar-exclusao-btn').classList.contains('btn-danger')).toBe(true);
-        expect($('confirmar-exclusao-btn').textContent).toContain('Excluir registro');
+        expect($('confirmar-exclusao-btn').textContent).toContain('Excluir ocorrência');
         expect($('confirmar-exclusao-detalhes').style.display).toBe('block');
         expect($('confirmar-exclusao-callout').style.display).toBe('flex');
         $('confirmar-exclusao-btn').click();

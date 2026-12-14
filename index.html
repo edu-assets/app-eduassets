@@ -110,7 +110,7 @@
                             <li>
                                 <a href="#" class="nav-link" data-panel="panel-controle">
                                     <span class="material-symbols-outlined">inventory</span>
-                                    <span>Controle</span>
+                                    <span>Ocorrências</span>
                                 </a>
                             </li>
                             <li>
@@ -246,8 +246,8 @@
                                     <span class="material-symbols-outlined">inventory</span>
                                 </span>
                                 <div class="inicio-acao-texto">
-                                    <span class="inicio-acao-titulo">Controle</span>
-                                    <span class="inicio-acao-desc">Gerenciar ocorrências e manutenções</span>
+                                    <span class="inicio-acao-titulo">Ocorrências</span>
+                                    <span class="inicio-acao-desc">Quebras, manutenções e observações</span>
                                 </div>
                                 <span class="material-symbols-outlined inicio-acao-chevron">chevron_right</span>
                             </a>
@@ -341,7 +341,7 @@
                         <span class="icon-badge icon-badge--lg icon-badge--primary">
                             <span class="material-symbols-outlined">open_in_new</span>
                         </span>
-                        Registrar Empréstimo
+                        Novo empréstimo
                     </h2>
                     <p class="panel-subtitle">Defina o solicitante, adicione os itens e confirme o empréstimo.</p>
 
@@ -349,7 +349,7 @@
                     <div class="modal-overlay" id="modal-itens-emprestimo">
                         <div class="modal-box">
                             <div class="modal-header">
-                                <h3>Itens do Empréstimo</h3>
+                                <h3>Itens do empréstimo</h3>
                             </div>
                             <div class="modal-body">
                                 <div class="itens-emprestimo-list" id="modal-itens-emprestimo-lista"></div>
@@ -364,7 +364,7 @@
 
                                 <div class="form-section">
                                     <p class="form-label"><span class="form-label-number" aria-hidden="true">01</span> <span
-                                            data-i18n-key="emprestimo.dados_do_emprestimo">Dados do Empréstimo</span>
+                                            data-i18n-key="emprestimo.dados_do_emprestimo">Dados do empréstimo</span>
                                     </p>
                                     <span class="form-label-description"
                                         data-i18n-key="shell.informe_quem_esta_solicitando_e_os_detal">Escolha o solicitante,
@@ -382,8 +382,7 @@
                                         </div>
 
                                         <div class="form-group col-md">
-                                            <label for="data-emprestimo"><span data-i18n-key="shell.data_e_hora">Data e
-                                                    Hora</span> <span class="form-label-optional"
+                                            <label for="data-emprestimo"><span data-i18n-key="shell.data_e_hora">Data e hora</span> <span class="form-label-optional"
                                                     data-i18n-key="shell.clique_para_alterar">(Clique para
                                                     alterar)</span></label>
                                             <input type="text" id="data-emprestimo" autocomplete="off" name="data-emprestimo"
@@ -393,7 +392,7 @@
                                 </div>
 
                                 <div class="form-section">
-                                    <p class="form-label"><span class="form-label-number" aria-hidden="true">02</span> Itens do Empréstimo</p>
+                                    <p class="form-label"><span class="form-label-number" aria-hidden="true">02</span> Itens do empréstimo</p>
                                     <span class="form-label-description">Adicione os equipamentos e suas quantidades.</span>
                                     <div class="form-row">
                                         <div class="form-group">
@@ -469,7 +468,7 @@
                                     </dl>
                                     <button class="btn btn-primary registrar-emprestimo exportar-resumo-btn" type="submit"
                                         data-i18n-key="emprestimo.registrar_emprestimo" data-requires-auth>
-                                        <span class="material-symbols-outlined">check</span>Registrar Empréstimo
+                                        <span class="material-symbols-outlined">check</span>Registrar empréstimo
                                     </button>
                                 </aside>
                             </form>
@@ -495,7 +494,7 @@
                                     <span class="material-symbols-outlined">assignment_turned_in</span>
                                 </span>
                                 <div class="modal-header-titles">
-                                    <h3>Confirmar Devolução</h3>
+                                    <h3>Confirmar devolução</h3>
                                     <p class="modal-subtitle">Revise as informações antes de confirmar.</p>
                                 </div>
                             </div>
@@ -525,7 +524,7 @@
 
                                     <div class="modal-form-col modal-confirmar-devolucao-form">
                                         <div class="form-group">
-                                            <label for="modal-devolucao-data">Data e Hora da Devolução</label>
+                                            <label for="modal-devolucao-data">Data e hora da devolução</label>
                                             <input type="text" id="modal-devolucao-data" name="modal-devolucao-data" autocomplete="off" class="input-auto">
                                             <span class="form-hint">Preenchido automaticamente — clique para
                                                 alterar</span>
@@ -553,7 +552,7 @@
                                     data-i18n-key="shell.cancelar" type="button">Cancelar</button>
                                 <button class="btn btn-success" id="btn-confirmar-devolucao" data-requires-auth
                                     data-i18n-key="shell.confirmar_devolucao">
-                                    <span class="material-symbols-outlined">check</span> Confirmar Devolução
+                                    <span class="material-symbols-outlined">check</span> Confirmar devolução
                                 </button>
                             </div>
                         </div>
@@ -590,7 +589,7 @@
                             <div class="devolucao-detalhe-conteudo is-hidden" id="devolucao-detalhe-conteudo">
 
                                 <div class="devolucao-detalhe-header">
-                                    <h3 id="devolucao-detalhe-titulo" data-i18n-exclude>Detalhes do Empréstimo</h3>
+                                    <h3 id="devolucao-detalhe-titulo" data-i18n-exclude>Detalhes do empréstimo</h3>
                                     <button type="button" class="devolucao-detalhe-fechar" id="btn-detalhe-fechar"
                                         aria-label="Fechar">
                                         <span class="material-symbols-outlined">close</span>
@@ -659,11 +658,11 @@
                                 <div class="devolucao-detalhe-acoes">
                                     <button class="btn btn-success btn-block is-hidden" id="btn-detalhe-salvar" data-requires-auth
                                         data-i18n-key="shell.salvar_alteracoes">
-                                        Salvar Alterações
+                                        Salvar alterações
                                     </button>
                                     <button class="btn btn-primary btn-block" id="btn-confirmar-devolucao-painel"
                                         data-i18n-key="shell.confirmar_devolucao" data-requires-auth>
-                                        <span class="material-symbols-outlined">check</span> Confirmar Devolução
+                                        <span class="material-symbols-outlined">check</span> Confirmar devolução
                                     </button>
                                     <button type="button" class="btn btn-neutral btn-neutral--danger btn-block detalhe-excluir-link is-hidden" id="btn-detalhe-excluir-emprestimo"
                                         data-requires-auth data-i18n-key="devolucao.excluir_emprestimo">
@@ -743,7 +742,7 @@
                                 <span class="dashboard-resumo-icon"><span
                                         class="material-symbols-outlined">build</span></span>
                                 <div class="dashboard-resumo-texto">
-                                    <span class="dashboard-resumo-titulo">Em Manutenção</span>
+                                    <span class="dashboard-resumo-titulo">Em manutenção</span>
                                     <span class="dashboard-resumo-numero" id="resumo-manutencao">—</span>
                                 </div>
                             </div>
@@ -849,9 +848,9 @@
                         <span class="icon-badge icon-badge--lg icon-badge--primary">
                             <span class="material-symbols-outlined">inventory</span>
                         </span>
-                        Controle
+                        Ocorrências
                     </h2>
-                    <p class="panel-subtitle">Gerenciamento e registro de aparelhos eletrônicos.</p>
+                    <p class="panel-subtitle">Quebras, manutenções e observações dos equipamentos.</p>
 
                     <div class="modal-overlay" id="modal-controle-novo">
                         <div class="modal-box">
@@ -990,19 +989,13 @@
                         <!-- PREVIEW 4b item 4: counts moved into the tabs; no summary cards. -->
                         <div class="controle-registros-container">
                             <div class="controle-registros-header-row">
-                                <div>
-                                    <h4>Registros</h4>
-                                    <p class="controle-registros-desc">Acompanhe e gerencie todos os registros de
-                                        controle.
-                                    </p>
-                                </div>
-
                                 <div class="controle-registros-toolbar">
                                     <div class="novo-registro-dropdown">
                                         <button class="btn btn-primary btn-sm" id="btn-novo-registro" data-requires-auth
                                             type="button" aria-haspopup="menu" aria-expanded="false"
                                             aria-controls="novo-registro-menu">
-                                            <span class="material-symbols-outlined">add</span> Novo
+                                            <span class="material-symbols-outlined">add</span> Registrar ocorrência
+                                            <span class="material-symbols-outlined novo-registro-seta" aria-hidden="true">expand_more</span>
                                         </button>
                                         <div class="novo-registro-menu" id="novo-registro-menu" role="menu">
                                             <button type="button" role="menuitem" class="novo-registro-opcao" data-tipo="observacao">Observação</button>
@@ -1011,18 +1004,6 @@
                                         </div>
                                     </div>
 
-                                    <button class="btn btn-neutral btn-sm" id="btn-resolver-registro" data-requires-auth
-                                        disabled>
-                                        <span class="material-symbols-outlined">task_alt</span> Resolver
-                                    </button>
-                                    <button class="btn btn-neutral btn-sm" id="btn-editar-registro" data-requires-auth
-                                        disabled>
-                                        <span class="material-symbols-outlined">edit</span> Editar
-                                    </button>
-                                    <button class="btn btn-neutral btn-neutral--danger btn-sm" id="btn-deletar-registro" data-requires-admin
-                                        disabled>
-                                        <span class="material-symbols-outlined">delete</span> Excluir
-                                    </button>
                                 </div>
                             </div>
 
@@ -1483,7 +1464,7 @@
                                     </div>
                                 </dl>
                                 <button class="btn btn-primary exportar-resumo-btn" type="submit">
-                                    <span class="material-symbols-outlined">download</span> Exportar Dados
+                                    <span class="material-symbols-outlined">download</span> Exportar dados
                                 </button>
                             </aside>
 
@@ -2277,9 +2258,9 @@
                         <span class="material-symbols-outlined" aria-hidden="true">gavel</span>
                         <span>
                             <span data-i18n-key="auth.ao_continuar">Ao continuar, você concorda com os</span>
-                            <a href="#termos" data-open-terms data-i18n-key="auth.termos_de_uso">Termos de Uso</a>
+                            <a href="#termos" data-open-terms data-i18n-key="auth.termos_de_uso">Termos de uso</a>
                             <span data-i18n-key="auth.e_ciencia_da">e declara ciência da</span>
-                            <a href="#privacidade" data-open-privacy data-i18n-key="auth.politica_de_privacidade">Política de Privacidade</a>.
+                            <a href="#privacidade" data-open-privacy data-i18n-key="auth.politica_de_privacidade">Política de privacidade</a>.
                         </span>
                     </p>
                     <p class="login-gate-footnote login-gate-contact">
@@ -2337,7 +2318,7 @@
             <header class="terms-screen__header">
                 <div>
                     <p class="terms-screen__overline" data-i18n-key="terms.overline">INFORMAÇÕES LEGAIS</p>
-                    <h1 id="terms-title" data-i18n-key="terms.title">Termos de Uso</h1>
+                    <h1 id="terms-title" data-i18n-key="terms.title">Termos de uso</h1>
                     <p class="terms-screen__intro" data-i18n-key="terms.intro">Leia as regras essenciais para utilizar o eduAssets com segurança e responsabilidade.</p>
                 </div>
                 <button class="terms-screen__close" type="button" data-terms-close aria-label="Fechar" data-i18n-aria-label="terms.close" title="Fechar" data-i18n-title="terms.close">
@@ -2414,7 +2395,7 @@
             <header class="terms-screen__header">
                 <div>
                     <p class="terms-screen__overline" data-i18n-key="privacy.overline">INFORMAÇÕES LEGAIS</p>
-                    <h1 id="privacy-title" data-i18n-key="privacy.title">Política de Privacidade</h1>
+                    <h1 id="privacy-title" data-i18n-key="privacy.title">Política de privacidade</h1>
                     <p class="terms-screen__intro" data-i18n-key="privacy.intro">Como o eduAssets trata dados pessoais em app.eduassets.tech, com base na Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).</p>
                 </div>
                 <button class="terms-screen__close" type="button" data-privacy-close aria-label="Fechar política de privacidade" data-i18n-aria-label="privacy.close" title="Fechar política de privacidade" data-i18n-title="privacy.close">
@@ -2524,7 +2505,7 @@
             <p class="cookie-consent__title" id="cookie-consent-title" data-i18n-key="consent.title">Cookies de estatísticas</p>
             <p>
                 <span data-i18n-key="consent.text">Usamos cookies essenciais para a sessão e as preferências. Com o seu aceite, também usamos o Google Analytics para entender o uso do eduAssets de forma agregada.</span>
-                <a href="#privacidade" data-open-privacy data-i18n-key="consent.policy_link">Política de Privacidade</a>
+                <a href="#privacidade" data-open-privacy data-i18n-key="consent.policy_link">Política de privacidade</a>
             </p>
         </div>
         <div class="cookie-consent__actions">
@@ -2608,7 +2589,7 @@
         <div class="modal-box modal-box--lg">
             <div class="doc-header">
                 <div class="modal-header-titles">
-                    <h3>Central de Documentação</h3>
+                    <h3>Central de documentação</h3>
                 </div>
                 <button type="button" class="modal-close-btn" id="doc-fechar" aria-label="Fechar">
                     <span class="material-symbols-outlined">close</span>

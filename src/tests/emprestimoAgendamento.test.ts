@@ -70,7 +70,7 @@ afterEach(() => {
 
 describe('botão de envio: Agendar', () => {
     function montar() {
-        document.body.innerHTML = `<form><input id="data" class="input-auto"><button class="registrar-emprestimo" data-i18n-key="emprestimo.registrar_emprestimo"><span class="material-symbols-outlined">check</span>Registrar Empréstimo</button></form>`;
+        document.body.innerHTML = `<form><input id="data" class="input-auto"><button class="registrar-emprestimo" data-i18n-key="emprestimo.registrar_emprestimo"><span class="material-symbols-outlined">check</span>Registrar empréstimo</button></form>`;
         const dataInput = document.getElementById('data') as HTMLInputElement;
         const btnSubmit = document.querySelector('button') as HTMLButtonElement;
         const picker = { selectedDates: [] as Date[] };
@@ -81,12 +81,12 @@ describe('botão de envio: Agendar', () => {
     it('retirada automática ou até 5 min à frente: rótulo normal', () => {
         const els = montar();
         atualizarRotuloSubmit(els);
-        expect(els.btnSubmit.textContent).toContain('Registrar Empréstimo');
+        expect(els.btnSubmit.textContent).toContain('Registrar empréstimo');
 
         els.dataInput.classList.remove('input-auto');
         els.picker.selectedDates = [new Date(AGORA.getTime() + 5 * 60_000)];
         atualizarRotuloSubmit(els);
-        expect(els.btnSubmit.textContent).toContain('Registrar Empréstimo');
+        expect(els.btnSubmit.textContent).toContain('Registrar empréstimo');
         expect(els.btnSubmit.dataset.agendar).toBe('false');
     });
 
@@ -102,13 +102,13 @@ describe('botão de envio: Agendar', () => {
 
         els.picker.selectedDates = [AGORA];
         atualizarRotuloSubmit(els);
-        expect(els.btnSubmit.textContent).toContain('Registrar Empréstimo');
+        expect(els.btnSubmit.textContent).toContain('Registrar empréstimo');
         expect(els.btnSubmit.querySelector('.material-symbols-outlined')?.textContent).toBe('check');
     });
 
     it('funciona com o botão em estado de carregamento (rótulo dentro de .btn-label)', () => {
         const els = montar();
-        els.btnSubmit.innerHTML = '<span class="btn-label" data-i18n-key="emprestimo.registrar_emprestimo"><span class="material-symbols-outlined">check</span>Registrar Empréstimo</span><span class="btn-spinner"></span>';
+        els.btnSubmit.innerHTML = '<span class="btn-label" data-i18n-key="emprestimo.registrar_emprestimo"><span class="material-symbols-outlined">check</span>Registrar empréstimo</span><span class="btn-spinner"></span>';
         els.dataInput.classList.remove('input-auto');
         els.picker.selectedDates = [em(24)];
         atualizarRotuloSubmit(els);
@@ -186,7 +186,7 @@ describe('formulário sem "Devolução prevista"', () => {
         document.body.innerHTML = `<form id="f"><input id="data" class="input-auto"><select id="eq"><option value="1" selected>Notebook</option></select>
             <input id="qtd" value="1"><button type="button" id="add"></button><div id="lista"></div><div id="lista-modal"></div>
             <select id="resp"><option value="1" selected>R</option></select><input id="sol" value="Ana"><textarea id="obs"></textarea>
-            <button class="registrar-emprestimo" type="submit"><span class="material-symbols-outlined">check</span>Registrar Empréstimo</button></form>`;
+            <button class="registrar-emprestimo" type="submit"><span class="material-symbols-outlined">check</span>Registrar empréstimo</button></form>`;
         const g = (id: string) => document.getElementById(id) as HTMLElement;
         mocks.addLoan.mockResolvedValue({});
         const estado = { itens: [{ id: '1', nome: 'Notebook', quantidade: 2 }] };

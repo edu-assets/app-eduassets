@@ -273,7 +273,7 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
         lista().querySelector<HTMLElement>('[data-id="10"] .devolucao-col-resp')!.click();
         const painel = document.querySelector('.devolucao-detalhe-painel')!;
         expect(painel.classList.contains('is-agendamento')).toBe(true);
-        expect(document.getElementById('devolucao-detalhe-titulo')!.textContent).toBe('Detalhes do Agendamento');
+        expect(document.getElementById('devolucao-detalhe-titulo')!.textContent).toBe('Detalhes do agendamento');
         expect(document.getElementById('detalhe-emprestimo-data')!.textContent).toMatch(/^Agendado para /);
         expect(document.querySelector('#detalhe-emprestimo-lista .detalhe-item-status')).toBeNull();
         expect((document.getElementById('btn-detalhe-confirmar-retirada') as HTMLButtonElement).disabled).toBe(false);

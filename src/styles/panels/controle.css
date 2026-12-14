@@ -369,11 +369,11 @@
 }
 
 /* The row icon carries the record type in the alert colours (as the KPI cards above): note blue,
-   maintenance warn, broken red, resolved green. */
+   maintenance warn, broken red; resolved ones are done, so they recede (muted). */
 .registros-row .registros-row-icon .icon-badge { color: var(--brand-ink); }
 .registros-row[data-tipo="manutencao"] .registros-row-icon .icon-badge { color: var(--state-warn); }
 .registros-row[data-tipo="quebrado"] .registros-row-icon .icon-badge { color: var(--state-bad); }
-.registros-row[data-tipo="resolvidos"] .registros-row-icon .icon-badge { color: var(--state-ok); }
+.registros-row[data-tipo="resolvidos"] .registros-row-icon .icon-badge { color: var(--muted); }
 
 /* No column headings over an empty list: the empty state speaks alone. */
 .controle-tab-content:has(.controle-empty-state) .registros-header {
@@ -478,11 +478,11 @@
     color: var(--muted);
 }
 
-/* Who registered (or resolved) it leads the cell in the theme blue; the date recedes under the name. */
+/* Who registered (or resolved) it leads the cell in ink (not link blue: it is not a link); the date recedes under the name. */
 .registros-autor {
     font-size: var(--text-sm);
     font-weight: 600;
-    color: var(--brand-ink);
+    color: var(--ink);
 }
 
 .registros-data .autoria-bloco--linha {

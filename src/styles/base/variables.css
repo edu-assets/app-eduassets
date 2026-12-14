@@ -91,9 +91,9 @@
   --success-hover: #256628;
   --success-bg: #e8f5e9;
 
-  --warning-color: #d84315;
-  --warning-hover: #b8380f;
-  --warning-bg: #fbe9e7;
+  --warning-color: #b45309;
+  --warning-hover: #a3500a;
+  --warning-bg: #fef3c7;
 
   --error-color: #c62828;
   --error-hover: #a82121;
@@ -161,9 +161,9 @@ html[data-theme="dark"] {
   --success-hover: #81c784;
   --success-bg: color-mix(in srgb, #2e7d32 28%, var(--slate-900));
 
-  --warning-color: #ffa270;
-  --warning-hover: #ffb691;
-  --warning-bg: color-mix(in srgb, #d84315 26%, var(--slate-900));
+  --warning-color: #fbbf24;
+  --warning-hover: #fcd34d;
+  --warning-bg: color-mix(in srgb, #b45309 26%, var(--slate-900));
 
   --error-color: #ef5350;
   --error-hover: #e57373;

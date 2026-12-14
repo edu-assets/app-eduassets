@@ -204,15 +204,10 @@ export function attachControleEvents(els: ControleEls, estado: ControleEstado): 
             return;
         }
 
+        // One action path (F15): clicking a row opens its own menu (Resolver / Editar / Excluir).
         const row = target.closest<HTMLElement>('.registros-row');
-        if (!row) return;
-
-        if (estado.linhaSelecionada === row) {
-            limparSelecao(els, estado);
-            return;
-        }
-
-        selecionarLinha(els, estado, row);
+        const botaoMenu = row?.querySelector<HTMLElement>('.registros-row-menu-btn');
+        if (botaoMenu && !target.closest('a, button, input, select, textarea')) botaoMenu.click();
     });
 
     if (els.btnEditar) {
@@ -340,10 +335,10 @@ async function excluirRegistro(els: ControleEls, estado: ControleEstado, row: HT
         });
 
         const confirmado = await confirmarExclusao({
-            titulo: 'Excluir registro',
+            titulo: 'Excluir ocorrência',
             mensagem: 'Esta ação não pode ser desfeita.',
             detalhesHtml,
-            textoAtencao: 'Ao excluir este registro, todas as informações relacionadas serão removidas permanentemente do sistema.'
+            textoAtencao: 'Ao excluir esta ocorrência, todas as informações relacionadas serão removidas permanentemente do sistema.'
         });
 
         if (!confirmado) return;
@@ -353,7 +348,7 @@ async function excluirRegistro(els: ControleEls, estado: ControleEstado, row: HT
         setButtonLoading(els.btnDeletar, true);
         try {
             await removerRegistro(row.dataset.id ?? '');
-            showToast('Registro excluído com sucesso', 'success');
+            showToast('Ocorrência excluída.', 'success');
         } catch (erro) {
             showToast(traduzirErro(erro, 'feedback.erro_excluir_registro'), 'error');
         } finally {

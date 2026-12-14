@@ -109,6 +109,15 @@ export async function initDevolucao(): Promise<void> {
                 : t('devolucao.aba_em_andamento_n').replace('{n}', String(abertos));
         });
         sincronizarAbasAria(abas);
+        // F11: the subtitle follows the tab (the i18n key goes with it, so a language switch keeps it right).
+        const subtitulo = document.querySelector<HTMLElement>('#panel-devolucao .panel-subtitle');
+        if (subtitulo) {
+            const chave = abaAtual === 'agendamentos' ? 'devolucao.subtitulo_agendamentos' : 'shell.emprestimos_em_aberto_aguardando_devoluc';
+            if (subtitulo.dataset.i18nKey !== chave) {
+                subtitulo.dataset.i18nKey = chave;
+                subtitulo.textContent = t(chave);
+            }
+        }
         els.lista.setAttribute('role', 'tabpanel');
         els.lista.setAttribute('aria-labelledby', abas.find((aba) => aba.classList.contains('active'))?.id ?? '');
     };
