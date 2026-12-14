@@ -24,6 +24,7 @@ import { initResumoOperacoes } from './features/inicio/resumo.js';
 import { initAnalyticsConsent } from './core/analytics/analyticsConsent.js';
 import { initNotificacoes } from './core/notifications/index.js';
 import { APP_VERSION } from './core/version.js';
+import { initAtalhos } from './core/ui/atalhos.js';
 import { initBannerNotificacoes } from './features/notificacoes/banner.js';
 import { capturarPainelDaUrlInicial } from './core/notifications/notificationRouting.js';
 
@@ -69,6 +70,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         initBannerNotificacoes,
         initFaixaCabecalho,
         initSidebarRecolher,
+        initAtalhos,
         initNavigation
     ];
 

@@ -132,10 +132,29 @@ function sincronizarDisponibilidade(els: EmprestimoEventosEls, estado: Emprestim
 export function attachEmprestimoEvents(els: EmprestimoEventosEls, estado: EmprestimoEventosEstado): void {
     if (els.ganchos) els.ganchos.retiradaMudou = () => atualizarRotuloSubmit(els);
 
-    els.equipamentoSelect.addEventListener('change', () => atualizarLimiteQuantidade(els, estado));
+    // F34: "Adicionar" only works with an equipment chosen; choosing one moves on to the quantity.
+    const sincronizarBotaoAdicionar = () => { els.btnAdicionar.disabled = !els.equipamentoSelect.value; };
+    sincronizarBotaoAdicionar();
+    els.equipamentoSelect.addEventListener('change', () => {
+        atualizarLimiteQuantidade(els, estado);
+        sincronizarBotaoAdicionar();
+        if (els.equipamentoSelect.value) {
+            els.quantidadeInput.focus();
+            els.quantidadeInput.select();
+        }
+    });
+    // F12: Enter on the equipment or the quantity adds the item instead of submitting the whole loan.
+    [els.equipamentoSelect, els.quantidadeInput].forEach((campo) => campo.addEventListener('keydown', (e) => {
+        if ((e as KeyboardEvent).key !== 'Enter' || (e as KeyboardEvent).ctrlKey || (e as KeyboardEvent).metaKey) return;
+        e.preventDefault();
+        if (els.equipamentoSelect.value) els.btnAdicionar.click();
+    }));
+    // F13: "Aluno" comes filled in; focusing the field selects it, so typing a name replaces it.
+    els.solicitanteInput?.addEventListener('focus', () => els.solicitanteInput?.select());
     els.quantidadeInput.addEventListener('input', () => atualizarLimiteQuantidade(els, estado));
     els.observacaoInput.addEventListener('input', () => atualizarContador(els));
     els.form.addEventListener('reset', () => setTimeout(() => {
+        sincronizarBotaoAdicionar();
         atualizarContador(els);
         sincronizarDisponibilidade(els, estado);
         atualizarRotuloSubmit(els);
@@ -167,6 +186,8 @@ export function attachEmprestimoEvents(els: EmprestimoEventosEls, estado: Empres
         limparErroCampo(els.equipamentoSelect);
         els.equipamentoSelect.value = '';
         els.quantidadeInput.value = '1';
+        sincronizarBotaoAdicionar();
+        els.equipamentoSelect.focus();
         sincronizarDisponibilidade(els, estado);
     });
 

@@ -356,7 +356,7 @@
                                         <div class="form-group">
                                             <label for="solicitante">Solicitante</label>
                                             <input id="solicitante" autocomplete="off" name="solicitante" list="solicitantes-sugestoes"
-                                                placeholder="Solicitante do empréstimo" required>
+                                                value="Aluno" placeholder="Solicitante do empréstimo" required>
                                             <datalist id="solicitantes-sugestoes"></datalist>
                                         </div>
                                         <div class="form-group">
@@ -365,11 +365,12 @@
                                         </div>
 
                                         <div class="form-group col-md">
-                                            <label for="data-emprestimo"><span data-i18n-key="shell.data_e_hora">Data e hora</span> <span class="form-label-optional"
-                                                    data-i18n-key="shell.clique_para_alterar">(Clique para
-                                                    alterar)</span></label>
-                                            <input type="text" id="data-emprestimo" autocomplete="off" name="data-emprestimo"
-                                                class="input-auto" required>
+                                            <label for="data-emprestimo"><span data-i18n-key="shell.data_e_hora">Data e hora</span></label>
+                                            <span class="campo-data">
+                                                <input type="text" id="data-emprestimo" autocomplete="off" name="data-emprestimo"
+                                                    class="input-auto" required>
+                                                <span class="material-symbols-outlined campo-data-icone" aria-hidden="true">calendar_month</span>
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
@@ -395,7 +396,7 @@
                                         <div class="form-group form-group-align-btn">
                                             <label class="invisible-label">Ação</label>
                                             <button type="button" class="btn btn-neutral" id="btn-adicionar-item"
-                                                data-i18n-key="shell.adicionar">
+                                                data-i18n-key="shell.adicionar" disabled>
                                                 <span class="material-symbols-outlined">add</span> Adicionar
                                             </button>
                                         </div>
@@ -449,7 +450,7 @@
                                             <dd id="emprestimo-resumo-data">—</dd>
                                         </div>
                                     </dl>
-                                    <button class="btn btn-primary registrar-emprestimo exportar-resumo-btn" type="submit"
+                                    <button class="btn btn-primary registrar-emprestimo exportar-resumo-btn" type="submit" aria-keyshortcuts="Control+Enter"
                                         data-i18n-key="emprestimo.registrar_emprestimo" data-requires-auth>
                                         <span class="material-symbols-outlined">check</span>Registrar empréstimo
                                     </button>
@@ -508,9 +509,11 @@
                                     <div class="modal-form-col modal-confirmar-devolucao-form">
                                         <div class="form-group">
                                             <label for="modal-devolucao-data">Data e hora da devolução</label>
-                                            <input type="text" id="modal-devolucao-data" name="modal-devolucao-data" autocomplete="off" class="input-auto">
-                                            <span class="form-hint">Preenchido automaticamente — clique para
-                                                alterar</span>
+                                            <span class="campo-data">
+                                                <input type="text" id="modal-devolucao-data" name="modal-devolucao-data" autocomplete="off" class="input-auto">
+                                                <span class="material-symbols-outlined campo-data-icone" aria-hidden="true">calendar_month</span>
+                                            </span>
+                                            <span class="form-hint">Preenchido automaticamente</span>
                                         </div>
 
                                         <div class="form-group devolucao-qtd-grupo">

@@ -166,3 +166,29 @@ section .form-label-description {
 .form-group--flush {
     margin-bottom: 0;
 }
+
+/* F35: a date field filled in automatically shows a calendar icon instead of a "click to change" instruction. */
+.campo-data {
+    position: relative;
+    display: block;
+}
+
+.form-group .campo-data input.input-auto {
+    padding-right: 40px;
+}
+
+.campo-data-icone {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: var(--muted);
+    pointer-events: none;
+    transition: color var(--dur-ui) var(--ease-soft);
+}
+
+.campo-data:hover .campo-data-icone,
+.campo-data:focus-within .campo-data-icone {
+    color: var(--brand);
+}
