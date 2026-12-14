@@ -337,6 +337,17 @@
     color: var(--state-warn);
 }
 
+/* F21: "no valid e-mail" is information about the account, not an error: a quiet line, not a bold warning. */
+.cadastro-badge--info {
+    color: var(--muted);
+    font-weight: 400;
+    white-space: normal;
+}
+
+.cadastro-badge--info .material-symbols-outlined {
+    color: var(--brand-ink);
+}
+
 .cadastro-usuario-row--inativo .cadastro-usuario-nome,
 .cadastro-usuario-row--inativo .cadastro-usuario-avatar {
     opacity: 0.6;

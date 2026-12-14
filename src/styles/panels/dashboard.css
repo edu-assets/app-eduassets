@@ -339,8 +339,9 @@
 }
 
 .historico-data {
-    font-size: 0.78rem;
-    color: var(--text-secondary);
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
     line-height: 1.3;
     display: flex;
     flex-direction: column;
@@ -1136,11 +1137,12 @@
     gap: 6px;
 }
 
+/* F37: sentence-case label. */
 .historico-filtro-rotulo {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-label);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    text-transform: none;
+    letter-spacing: normal;
     font-weight: 500;
     color: var(--muted);
     margin-right: 2px;
@@ -1305,5 +1307,58 @@
     #panel-dashboard:has(.dashboard-detalhe-drawer.open) .historico-header span:nth-child(4),
     #panel-dashboard:has(.dashboard-detalhe-drawer.open) .historico-row [data-col="devolucao"] {
         display: none;
+    }
+}
+
+/* Crítica F18/F40: o modelo aparece no chip (1º item + "+N"), não só ícone e quantidade;
+   datas legíveis em tinta e o responsável lidera a linha. */
+@media (min-width: 641px) {
+    .historico-row [data-col="responsavel"] {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .historico-row [data-col="itens"] {
+        flex-wrap: nowrap;
+        overflow: hidden;
+    }
+
+    .historico-row .historico-item-chip {
+        min-width: 0;
+        flex: 0 1 auto;
+    }
+
+    .historico-row .historico-item-chip .icon-badge {
+        display: none;
+    }
+
+    .historico-row .historico-item-qtd {
+        flex-shrink: 0;
+        font-weight: 700;
+    }
+
+    .historico-row .historico-item-qtd::after {
+        content: "\0000d7";
+        margin-left: 1px;
+    }
+
+    .historico-row .historico-item-nome {
+        display: block;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .historico-row .historico-item-chip-mais {
+        flex-shrink: 0;
+    }
+
+    .historico-row .historico-item-chip:not(:first-child):not(.historico-item-mais-compacto) {
+        display: none;
+    }
+
+    .historico-row .historico-item-mais-compacto {
+        display: inline-flex;
     }
 }

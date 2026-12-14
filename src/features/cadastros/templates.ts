@@ -132,7 +132,7 @@ export function renderItemRegistroUsuario(usuario: Usuario, opcoes: OpcoesItemUs
     const badgeInativo = ativo ? '' : html`<span class="cadastro-badge cadastro-badge--inativo">${t('cadastros.inativo')}</span>`;
     const badgeEmail = loginPareceEmail(usuario.login)
         ? ''
-        : html`<span class="cadastro-badge cadastro-badge--aviso"><span class="material-symbols-outlined" aria-hidden="true">warning</span>${t('cadastros.sem_email_valido')}</span>`;
+        : html`<span class="cadastro-badge cadastro-badge--info"><span class="material-symbols-outlined" aria-hidden="true">info</span>${t('cadastros.sem_email_valido')}</span>`;
     const papel = usuario.nivelAcesso === 'ADMINISTRADOR' ? 'admin' : 'editor';
     const badgePapel = html`<span class="cadastro-badge cadastro-badge--${papel}">${t(NIVEL_LABEL[usuario.nivelAcesso] ?? usuario.nivelAcesso)}</span>`;
 
@@ -157,10 +157,7 @@ export function renderItemRegistroUsuario(usuario: Usuario, opcoes: OpcoesItemUs
             <div class="cadastro-registro-acoes cadastro-usuario-acoes">
                 ${raw(renderBotaoAcaoTexto('data-editar-usuario-id', usuario.id, 'edit', t('cadastros.editar')))}
                 ${raw(botaoStatus)}
-                <button type="button" class="cadastro-usuario-acao" data-reset-senha-usuario-id="${usuario.id}"
-                    title="${t('cadastros.redefinir_senha')}" aria-label="${t('cadastros.redefinir_senha')}">
-                    <span class="material-symbols-outlined" aria-hidden="true">lock_reset</span>
-                </button>
+                ${raw(renderBotaoAcaoTexto('data-reset-senha-usuario-id', usuario.id, 'lock_reset', t('cadastros.redefinir_senha')))}
                 ${raw(chip)}
             </div>
         </div>

@@ -517,12 +517,13 @@
     flex: 1;
 }
 
+/* F36: sentence-case muted labels, not mono caps eyebrows. */
 .devolucao-detalhe-rotulo {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
+    font-family: inherit;
+    font-size: var(--text-sm);
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-label);
+    text-transform: none;
+    letter-spacing: normal;
     color: var(--muted);
 }
 
@@ -550,12 +551,12 @@
     align-items: center;
     gap: 8px;
     margin-bottom: 4px;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-label);
-    color: var(--muted);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: normal;
+    color: var(--ink);
 }
 
 .devolucao-detalhe-contagem {
@@ -675,12 +676,12 @@
 
 .detalhe-emprestimo-obs-label {
     display: block;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-label);
-    font-weight: 500;
-    color: var(--muted);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 600;
+    color: var(--ink);
     margin-bottom: 4px;
 }
 
@@ -1484,4 +1485,9 @@ body.guest-mode .devolucao-tabela-header > span:last-child {
     body.guest-mode .devolucao-col-acao {
         display: none !important;
     }
+}
+
+/* F36: the responsável card leads with the name; no decorative icon tile beside it. */
+.devolucao-papel-icon {
+    display: none;
 }

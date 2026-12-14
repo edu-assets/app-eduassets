@@ -165,7 +165,7 @@ describe('renderItemRegistroUsuario', () => {
     it('shows inactive and invalid-login badges', () => {
         const html = renderItemRegistroUsuario({ ...base, login: 'admin', ativo: false }, { usuarioAtualId: 2 });
         expect(html).toContain('cadastro-badge--inativo');
-        expect(html).toContain('cadastro-badge--aviso');
+        expect(html).toContain('cadastro-badge--info');
         expect(html).toContain('data-reativar-usuario-id="1"');
     });
 });

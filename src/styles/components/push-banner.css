@@ -70,3 +70,8 @@
         justify-content: flex-end;
     }
 }
+
+/* F23: on Configurações the notifications card already explains the state; the global banner would repeat it. */
+.main-content:has(#panel-config.active) #push-banner {
+    display: none;
+}

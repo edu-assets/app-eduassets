@@ -41,8 +41,9 @@
     margin-top: 8px;
 }
 
+/* F50/F58: one solid headline colour. */
 .notfound-title-destaque {
-    color: var(--primary-color);
+    color: inherit;
 }
 
 .notfound-desc {

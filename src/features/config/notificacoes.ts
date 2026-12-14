@@ -105,10 +105,10 @@ export function initNotificacoesConfig(): void {
         btnAtivar!.classList.toggle('btn-primary', !ativo);
         btnAtivar!.classList.toggle('btn-neutral', ativo);
 
-        // A switch only reads "on" while push is active here; a blocked browser says so instead of a stale "On".
-        const rotuloInativo = estado.suporte === 'bloqueado' ? 'notif.switch_bloqueado' : undefined;
+        // A switch only reads "on" while push is active here. A blocked browser is explained once, in the status
+        // line above (F23), so the switches are just disabled.
         switchesPush.forEach(({ chave, elemento }) =>
-            definirSwitch(elemento, ativo && preferencias[chave], ativo && !ocupado, ativo ? undefined : rotuloInativo));
+            definirSwitch(elemento, ativo && preferencias[chave], ativo && !ocupado));
         btnTeste!.disabled = !(ativo && servidorDisponivel) || ocupado;
         definirSwitch(switchSom!, isSomAtivo(), true);
     }

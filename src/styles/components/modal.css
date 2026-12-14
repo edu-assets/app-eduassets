@@ -228,12 +228,13 @@
     box-sizing: border-box;
 }
 
+/* F36: sentence-case muted labels, not mono caps eyebrows. */
 .modal-summary-label {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
+    font-family: inherit;
+    font-size: var(--text-sm);
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-label);
+    text-transform: none;
+    letter-spacing: normal;
     color: var(--muted);
 }
 
