@@ -940,3 +940,8 @@ img.cadastro-registro-midia.cadastro-item-icone {
 .modal-overlay--inline .cadastro-detalhe-footer {
     bottom: calc(-1 * var(--rolagem-pad-b, 0px));
 }
+
+/* Placeholder at the forms' contrast (critique D3). */
+.cadastro-modal-busca::placeholder {
+    color: var(--muted);
+}

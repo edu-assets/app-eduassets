@@ -60,17 +60,19 @@
     /* ===== 3. Arrivals ===== */
 
     /* Changing screen: the new page settles in from the top down (title, subtitle, content 40 ms apart).
-       Nothing waits: the page is there at once and only its pieces ease into place. */
+       Nothing waits: the page is there at once and only its pieces ease into place. "backwards", not
+       "both": a transform kept after the animation would make each piece the containing block of any
+       position:fixed child (the Dashboard inspector docked mid-screen, critique F1). */
     .panel.active > :is(.panel-title, .dashboard-header-row, .inicio-hero-card, .notfound-container) {
-        animation: motion-rise 260ms var(--ease-soft) both;
+        animation: motion-rise 260ms var(--ease-soft) backwards;
     }
 
     .panel.active > :is(.panel-subtitle, .inicio-acoes) {
-        animation: motion-rise 260ms var(--ease-soft) 40ms both;
+        animation: motion-rise 260ms var(--ease-soft) 40ms backwards;
     }
 
     .panel.active > :not(.panel-title, .panel-subtitle, .modal-overlay, .dashboard-header-row, .inicio-hero-card, .notfound-container, .inicio-acoes, .visually-hidden) {
-        animation: motion-rise 300ms var(--ease-soft) 80ms both;
+        animation: motion-rise 300ms var(--ease-soft) 80ms backwards;
     }
 
     /* Switching tab: only the content fades, the tab bar stays put. */

@@ -378,7 +378,8 @@
 
 .historico-item-chip-mais {
     font-weight: 700;
-    color: var(--primary-color);
+    /* brand-ink, not primary: the chip sits on a tinted fill (contrast 4.5:1+, critique D2). */
+    color: var(--brand-ink);
 }
 
 .historico-header span:nth-child(6),
@@ -1172,8 +1173,9 @@
 
 .historico-filtro-chip.active,
 .historico-filtro-chip[aria-pressed="true"] {
-    background-color: var(--primary-color);
-    border-color: var(--primary-color);
+    /* Same fill as the active tabs: white text stays above 4.5:1 in both themes (critique D4). */
+    background-color: var(--brand);
+    border-color: var(--brand);
     color: var(--text-on-primary);
 }
 
