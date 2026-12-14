@@ -88,8 +88,10 @@
     color: var(--text-on-primary);
 }
 
-.login-gate-site:hover .material-symbols-outlined {
-    transform: translateX(-2px);
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .login-gate-site:hover .material-symbols-outlined {
+        transform: translateX(-2px);
+    }
 }
 
 .login-gate-brand {

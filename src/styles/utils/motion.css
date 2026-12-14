@@ -76,7 +76,7 @@
     /* Switching tab: only the content fades, the tab bar stays put. */
     .controle-tab-content.active,
     .dashboard-tab-content.active {
-        animation: motion-fade 160ms var(--ease-soft);
+        animation: motion-fade var(--dur-ui) var(--ease-soft);
     }
 
     /* Devoluções: the detail panel slides in from the list's side. */
@@ -92,7 +92,7 @@
     /* Dialogs: the dim fades, the box rises and grows from 96 %. */
     .modal-overlay.active,
     .dashboard-detalhe-backdrop.active {
-        animation: motion-fade 160ms var(--ease-soft);
+        animation: motion-fade var(--dur-ui) var(--ease-soft);
     }
 
     .modal-overlay.active .modal-box {
