@@ -82,6 +82,8 @@ export function criarSheetCadastro(overlay: HTMLElement): SheetCadastro | null {
     if (!boxEncontrado) return null;
     const box: HTMLElement = boxEncontrado;
     box.classList.add('cadastro-sheet');
+    // Inline (Cadastros page): the page scrolls, not the box.
+    const rolagem = (): HTMLElement => (overlay.classList.contains('modal-overlay--inline') ? box.closest<HTMLElement>('.main-content') : null) ?? box;
 
     let detalhe = box.querySelector<HTMLElement>('.cadastro-detalhe');
     if (!detalhe) {
@@ -143,7 +145,7 @@ export function criarSheetCadastro(overlay: HTMLElement): SheetCadastro | null {
             // Switching detail → detail keeps the list's scroll position and original trigger.
             sair();
         } else {
-            scrollLista = box.scrollTop;
+            scrollLista = rolagem().scrollTop;
             gatilho = opcoes.gatilho ?? null;
             labelledbyLista = box.getAttribute('aria-labelledby');
         }
@@ -167,7 +169,14 @@ export function criarSheetCadastro(overlay: HTMLElement): SheetCadastro | null {
         secao.hidden = false;
         box.classList.add('cadastro-sheet--detalhe');
         box.setAttribute('aria-labelledby', 'cadastro-detalhe-titulo');
-        box.scrollTop = 0;
+        const pagina = rolagem();
+        if (pagina !== box) {
+            // Sticky header/footer stop at the page's padding edge: let them reach the visible edge.
+            const estilo = getComputedStyle(pagina);
+            box.style.setProperty('--rolagem-pad-t', estilo.paddingTop);
+            box.style.setProperty('--rolagem-pad-b', estilo.paddingBottom);
+        }
+        pagina.scrollTop = 0;
         aberto = true;
 
         const alvo = opcoes.focar ? secao.querySelector<HTMLElement>(opcoes.focar) : null;
@@ -184,7 +193,7 @@ export function criarSheetCadastro(overlay: HTMLElement): SheetCadastro | null {
         ocultadas = [];
         box.classList.remove('cadastro-sheet--detalhe');
         if (labelledbyLista) box.setAttribute('aria-labelledby', labelledbyLista);
-        box.scrollTop = scrollLista;
+        rolagem().scrollTop = scrollLista;
 
         if (restaurarFoco) {
             const alvo = gatilho ? box.querySelector<HTMLElement>(gatilho) : null;

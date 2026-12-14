@@ -52,8 +52,8 @@ import { criarSheetCadastro, manterCampoVisivel } from '../features/cadastros/sh
 
 /** Real markup of the three Cadastros modals, straight from index.html. */
 function markupModais(): string {
-    const inicio = indexHtml.indexOf('<div class="modal-overlay" id="modal-cadastro">');
-    const fim = indexHtml.indexOf('<div class="cadastros-container">');
+    const inicio = indexHtml.indexOf('<div class="controle-tabs-row cadastros-abas-row">');
+    const fim = indexHtml.indexOf('<!-- PAINEL 6: Exportar -->');
     expect(inicio).toBeGreaterThan(-1);
     expect(fim).toBeGreaterThan(inicio);
     return indexHtml.slice(inicio, fim);
@@ -82,7 +82,7 @@ function el<T extends HTMLElement = HTMLElement>(seletor: string): T {
 }
 
 async function abrir(tipo: string): Promise<void> {
-    el(`.cadastro-card[data-cadastro="${tipo}"]`).click();
+    el(`.cadastro-aba[data-cadastro="${tipo}"]`).click();
     await flush();
 }
 
@@ -108,15 +108,12 @@ beforeEach(async () => {
 
     if (!iniciado) {
         document.body.innerHTML = `
-            ${markupModais()}
-            <a href="#" class="cadastro-card" data-cadastro="equipamentos"></a>
-            <a href="#" class="cadastro-card" data-cadastro="categorias"></a>
-            <a href="#" class="cadastro-card" data-cadastro="responsaveis"></a>
-            <a href="#" class="cadastro-card" data-cadastro="usuarios"></a>`;
+            ${markupModais()}`;
         initCadastros();
         iniciado = true;
     } else {
         closeModal('modal-cadastro');
+        el('#modal-cadastro').classList.add('active');
         await flush();
     }
 });
@@ -250,13 +247,28 @@ describe('Cadastros sheet: edit replaces the list (no nested modal, no inner scr
         expect(modaisAtivos()).toEqual(['modal-cadastro']);
     });
 
-    it('closing the modal while editing resets to the list view', async () => {
+    it('switching tabs while editing resets to the list view', async () => {
         await abrir('responsaveis');
         el('[data-editar-responsavel-id="5"]').click();
-        closeModal('modal-cadastro');
-        await flush();
+        expect(emDetalhe()).toBe(true);
+        await abrir('categorias');
         expect(emDetalhe()).toBe(false);
         expect(el('#cadastro-detalhe-body').innerHTML).toBe('');
+    });
+
+    it('F43/F20: tabs on the page; Usuários keep Editar visible and the rare actions in Mais opções', async () => {
+        await abrir('usuarios');
+        expect(el('.cadastro-aba[data-cadastro="usuarios"]').getAttribute('aria-selected')).toBe('true');
+        expect(el('#modal-cadastro').getAttribute('aria-labelledby')).toBe('cadastros-tab-usuarios');
+        const linha = el('#cadastro-modal-list .cadastro-usuario-row');
+        expect(linha.querySelector('.cadastro-registro-acoes > [data-editar-usuario-id]')).not.toBeNull();
+        expect(linha.querySelector('.registros-row-menu [data-reset-senha-usuario-id]')).not.toBeNull();
+        expect(linha.querySelector('.registros-row-menu [data-rfid-usuario-id]')).not.toBeNull();
+        const botaoMenu = linha.querySelector<HTMLElement>('.registros-row-menu-btn')!;
+        botaoMenu.click();
+        expect(botaoMenu.getAttribute('aria-expanded')).toBe('true');
+        botaoMenu.click();
+        expect(botaoMenu.getAttribute('aria-expanded')).toBe('false');
     });
 
     it('list rows no longer embed edit forms and the list has no inner scroll class', async () => {

@@ -1,4 +1,3 @@
-import { openModal } from '../../core/ui/index.js';
 import { renderAvatarUsuario } from '../../shared/components/kitVisual.js';
 import { aprimorarCampoSenha } from '../../shared/components/passwordField.js';
 import {
@@ -85,8 +84,6 @@ export function abrirModalCadastro(
 
     const senhaNovoUsuario = document.getElementById('cad-senha-usuario');
     if (senhaNovoUsuario instanceof HTMLInputElement) aprimorarCampoSenha(senhaNovoUsuario, { checklist: true });
-
-    openModal('modal-cadastro');
 }
 
 export function exibirListaCarregando(els: CadastroListaEls): void {

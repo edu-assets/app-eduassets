@@ -1,102 +1,3 @@
-.cadastros-container {
-    width: 100%;
-    max-width: var(--page-w-read);
-    margin: var(--space-section) 0 0;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-}
-
-/* Modules as one list, not a grid of look-alike cards: icon, name and what it holds, chevron. */
-.cadastros-grid {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    background-color: var(--surface);
-    overflow: hidden;
-}
-
-.cadastro-card {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-        "icon title chev"
-        "icon desc chev";
-    align-items: center;
-    column-gap: 16px;
-    row-gap: 2px;
-    padding: 16px 20px;
-    text-decoration: none;
-    color: inherit;
-    cursor: pointer;
-    transition: background-color var(--dur-ui) var(--ease-soft);
-}
-
-.cadastro-card + .cadastro-card {
-    border-top: 1px solid var(--line);
-}
-
-.cadastro-card:hover {
-    background-color: color-mix(in srgb, var(--ink) 3%, var(--surface));
-}
-
-.cadastro-card:focus-visible {
-    outline: 2px solid var(--brand);
-    outline-offset: -2px;
-}
-
-.cadastro-card-top {
-    display: contents;
-}
-
-.cadastro-card-icon {
-    grid-area: icon;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.cadastro-card-icon .material-symbols-outlined {
-    font-size: 24px;
-    width: 24px;
-    height: 24px;
-}
-
-.cadastro-card-icon-primary,
-.cadastro-card-icon-success,
-.cadastro-card-icon-secondary,
-.cadastro-card-icon-info { color: var(--brand-ink); }
-
-.cadastro-card-chevron {
-    grid-area: chev;
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
-    color: var(--muted);
-    transition: color var(--dur-ui) var(--ease-soft);
-}
-
-.cadastro-card:hover .cadastro-card-chevron {
-    color: var(--brand-ink);
-}
-
-.cadastro-card-title {
-    grid-area: title;
-    font-size: var(--text-base);
-    font-weight: 600;
-    color: var(--ink);
-    font-family: var(--font-heading);
-}
-
-.cadastro-card-desc {
-    grid-area: desc;
-    font-size: var(--text-sm);
-    color: var(--muted);
-    line-height: 1.45;
-}
-
 .cadastro-modal-list-wrap {
     margin-top: 0;
     display: flex;
@@ -510,19 +411,7 @@
 
 /*RESPONSIVINESS*/
 
-@media (min-width: 1024px) and (max-height: 650px) {
-    .cadastros-container {
-        margin-top: 12px;
-        gap: 16px;
-    }
-}
-
 @media (max-width: 640px) {
-    .cadastros-container {
-        margin-top: 16px;
-        gap: 16px;
-    }
-
     /* Avatar + info on the first line, actions wrap on a full-width line below (no overflow:
        the old `flex-basis:100%` + `margin-left:46px` made the row 46px wider than the screen). */
     .cadastro-usuario-row {
@@ -785,8 +674,7 @@
    Registros das listas de Cadastros (usuários, equipamentos, categorias,
    responsáveis): mesma estrutura em todos —
    [avatar/ícone] | título + selos / linha secundária / autoria | ações.
-   Usuários (4 ações) levam as ações para a linha de baixo: o e-mail usa a
-   largura toda e nunca quebra. Fica no fim do arquivo para prevalecer sobre
+   Ações iguais nos quatro: Editar + Desativar à vista, o raro em "Mais opções". Fica no fim do arquivo para prevalecer sobre
    as regras antigas de .cadastro-usuario-row / .cadastro-modal-item.
    ===================================================================== */
 .cadastro-modal-list .cadastro-registro {
@@ -801,11 +689,6 @@
 
 .cadastro-modal-list .cadastro-registro:last-child {
     border-bottom: none;
-}
-
-.cadastro-modal-list .cadastro-registro--acoes-abaixo {
-    grid-template-columns: 40px minmax(0, 1fr);
-    align-items: start;
 }
 
 .cadastro-registro-midia {
@@ -884,11 +767,6 @@ img.cadastro-registro-midia.cadastro-item-icone {
     padding-left: 0;
 }
 
-.cadastro-modal-list .cadastro-registro--acoes-abaixo .cadastro-registro-acoes {
-    grid-column: 2;
-    justify-content: flex-start;
-}
-
 .cadastro-badge--admin {
     color: var(--brand-ink);
 }
@@ -922,8 +800,7 @@ img.cadastro-registro-midia.cadastro-item-icone {
 }
 
 @media (max-width: 640px) {
-    .cadastro-modal-list .cadastro-registro,
-    .cadastro-modal-list .cadastro-registro--acoes-abaixo {
+    .cadastro-modal-list .cadastro-registro {
         grid-template-columns: 36px minmax(0, 1fr);
         align-items: start;
         gap: 10px 12px;
@@ -944,4 +821,122 @@ img.cadastro-registro-midia.cadastro-item-icone {
 /* The create form and its buttons wait hidden until "Novo ..." hosts them in the detail view. */
 .cadastro-novo-origem[hidden] {
     display: none;
+}
+
+
+/* =====================================================================
+   Cadastros on the page (F43/F20): the four modules are tabs and the sheet
+   renders inline below them (.modal-overlay--inline): no backdrop, no fixed
+   position, no inner scroll. The page scrolls; the detail view keeps its
+   sticky header and footer against the page scroll.
+   ===================================================================== */
+.cadastros-abas-row {
+    max-width: var(--page-w-read);
+    margin-top: var(--space-section);
+}
+
+.modal-overlay--inline,
+.modal-overlay--inline.active {
+    position: static;
+    display: block;
+    inset: auto;
+    z-index: auto;
+    max-width: var(--page-w-read);
+    background: none;
+}
+
+.modal-overlay--inline .modal-box--md.cadastro-sheet {
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    border: 1px solid var(--line);
+    box-shadow: none;
+}
+
+/* The active tab already names the module: no repeated title over the list. */
+.modal-overlay--inline .cadastro-sheet > .modal-header {
+    display: none;
+}
+
+.modal-overlay--inline .cadastro-detalhe-header {
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+
+.modal-overlay--inline .cadastro-detalhe-footer {
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+}
+
+.cadastro-lista-ferramentas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.cadastro-lista-ferramentas .cadastro-modal-busca {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+@media (max-width: 640px) {
+    #modal-cadastro.modal-overlay--inline {
+        top: auto;
+        height: auto;
+    }
+
+    .modal-overlay--inline .modal-box--md.cadastro-sheet {
+        height: auto;
+        border-radius: var(--radius-xl);
+    }
+
+    .cadastro-lista-ferramentas .btn {
+        flex: 1 1 100%;
+        min-height: 44px;
+        justify-content: center;
+    }
+}
+
+/* List view: the list is the card (no frame around a frame); the detail view keeps the card. */
+.modal-overlay--inline .modal-box--md.cadastro-sheet:not(.cadastro-sheet--detalhe) {
+    background: none;
+    border-color: transparent;
+}
+
+.modal-overlay--inline .cadastro-sheet:not(.cadastro-sheet--detalhe) > .modal-body {
+    padding: 0;
+}
+
+.modal-overlay--inline .cadastro-modal-list {
+    background-color: var(--surface);
+}
+
+/* "Mais opções" has the same size and frame as the row's other actions. */
+.cadastro-registro-acoes .registros-row-menu-btn {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+    .cadastro-registro-acoes .registros-row-menu-btn {
+        width: 36px;
+        height: 36px;
+    }
+
+    .cadastro-badge {
+        flex-shrink: 1;
+        white-space: normal;
+    }
+}
+
+/* Sticky edges of the detail view reach past the page padding to the visible edge (sheet.ts sets the vars). */
+.modal-overlay--inline .cadastro-detalhe-header {
+    top: calc(-1 * var(--rolagem-pad-t, 0px));
+}
+
+.modal-overlay--inline .cadastro-detalhe-footer {
+    bottom: calc(-1 * var(--rolagem-pad-b, 0px));
 }

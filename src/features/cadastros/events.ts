@@ -69,6 +69,10 @@ import { traduzirErro, t } from '../../core/state/i18nStore.js';
 import { getEquipamentos, carregarEquipamentos } from '../../core/state/equipamentoStore.js';
 import { carregarResponsaveis } from '../../core/state/responsavelStore.js';
 import { setButtonLoading } from '../../shared/dom/buttonLoading.js';
+import { attachTablistKeyboard, sincronizarAbasAria } from '../../shared/dom/tabs.js';
+import { EVENTO_PAINEL_ATIVADO } from '../../core/layout/appRoutes.js';
+import type { PainelAtivadoDetalhe } from '../../core/layout/appRoutes.js';
+import { fecharTodosMenus } from '../controle/render.js';
 
 export interface CadastrosEls {
     cards: NodeListOf<HTMLElement>;
@@ -132,13 +136,47 @@ export function attachCadastrosEvents(els: CadastrosEls, estado: CadastrosEstado
     els.camposWrap.addEventListener('input', limparErroAoDigitar);
     els.sheet.detalhe.addEventListener('input', limparErroAoDigitar);
 
-    els.cards.forEach((card) => {
-        card.addEventListener('click', (e) => {
-            e.preventDefault();
-            if (bloquearSeNaoAdmin('Cadastros disponível apenas para administradores.')) return;
-            const descricao = card.querySelector('.cadastro-card-desc')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-            abrirCadastro(els, estado, card.dataset.cadastro ?? null, descricao);
-        });
+    // F43: the modules are tabs on the page (the URL keeps the tab: "#app/cadastros/usuarios").
+    let abertoAgora = false;
+    const abrirAba = (aba: HTMLElement): void => {
+        if (bloquearSeNaoAdmin('Cadastros disponível apenas para administradores.')) return;
+        els.cards.forEach((outra) => outra.classList.toggle('active', outra === aba));
+        sincronizarAbasAria(els.cards);
+        els.sheet.box.closest('.modal-overlay')?.setAttribute('aria-labelledby', aba.id);
+        // The router clicks the tab and then announces the panel in the same task: load once.
+        abertoAgora = true;
+        setTimeout(() => { abertoAgora = false; });
+        void abrirCadastro(els, estado, aba.dataset.cadastro ?? null);
+    };
+    els.cards.forEach((aba) => aba.addEventListener('click', () => abrirAba(aba)));
+    const tablist = els.cards[0]?.closest<HTMLElement>('[role="tablist"]');
+    if (tablist) attachTablistKeyboard(tablist, '.cadastro-aba');
+
+    // Entering the screen loads the active tab the first time and refreshes it afterwards.
+    document.addEventListener(EVENTO_PAINEL_ATIVADO, (e) => {
+        if ((e as CustomEvent<PainelAtivadoDetalhe>).detail.slug !== 'cadastros' || abertoAgora) return;
+        const ativa = Array.from(els.cards).find((aba) => aba.classList.contains('active')) ?? els.cards[0];
+        if (!estado.tipoAtual) { if (ativa) abrirAba(ativa); return; }
+        if (!els.sheet.emDetalhe()) void recarregarLista(els, estado, true);
+    });
+    aoTrocarSessao(() => { estado.tipoAtual = null; });
+
+    // Rare actions (Redefinir senha, Cartão RFID) live in the row's "Mais opções" menu.
+    els.listaWrap.addEventListener('click', (e) => {
+        const menuBtn = (e.target as HTMLElement).closest<HTMLElement>('.registros-row-menu-btn');
+        if (!menuBtn) {
+            if ((e.target as HTMLElement).closest('.registros-row-menu-opcao')) fecharTodosMenus();
+            return;
+        }
+        e.stopPropagation();
+        const menu = menuBtn.nextElementSibling as HTMLElement | null;
+        if (!menu) return;
+        const jaAberto = menu.classList.contains('active');
+        fecharTodosMenus();
+        if (jaAberto) return;
+        menu.classList.add('active');
+        menuBtn.setAttribute('aria-expanded', 'true');
+        menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
     });
 
     els.btnNovo?.addEventListener('click', () => abrirNovo(els, estado));
@@ -337,7 +375,7 @@ function abrirResetSenha(els: CadastrosEls, usuario: Usuario): void {
         subtitulo: t('cadastros.reset_senha_subtitulo'),
         hospedarCorpo: [modal.form],
         hospedarRodape: [modal.btnCancelar, modal.btnSalvar],
-        gatilho: `[data-reset-senha-usuario-id="${usuario.id}"]`,
+        gatilho: `[data-menu-usuario-id="${usuario.id}"]`,
         focar: '#reset-senha-nova',
         aoSair: () => {
             usuarioResetSenhaAtual = null;
@@ -356,7 +394,7 @@ function abrirPainelRfid(els: CadastrosEls, usuario: Usuario): void {
         titulo: t('shell.cartao_rfid'),
         subtitulo: rfidModal.overlay.querySelector('.modal-subtitle')?.textContent?.trim() ?? '',
         hospedarCorpo: [corpo],
-        gatilho: `[data-rfid-usuario-id="${usuario.id}"]`,
+        gatilho: `[data-menu-usuario-id="${usuario.id}"]`,
         aoSair: () => { usuarioRfidAtual = null; }
     });
 }

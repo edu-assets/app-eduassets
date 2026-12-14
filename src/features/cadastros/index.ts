@@ -4,7 +4,7 @@ import { aprimorarCampoSenha } from '../../shared/components/passwordField.js';
 import type { CadastrosEls, CadastrosEstado } from './events.js';
 
 export function initCadastros(): void {
-    const cards = document.querySelectorAll<HTMLElement>('.cadastro-card');
+    const cards = document.querySelectorAll<HTMLElement>('.cadastro-aba');
     const modal = document.getElementById('modal-cadastro');
     if (!cards.length || !modal) return;
     const sheet = criarSheetCadastro(modal);

@@ -191,7 +191,7 @@ function atualizarLinks(): void {
     });
 }
 
-/** Keeps the dashboard tab in the URL ("#app/dashboard/historico") without adding history entries. */
+/** Keeps a panel tab in the URL ("#app/dashboard/historico", "#app/cadastros/usuarios") without adding history entries. */
 function sincronizarAbaNaUrl(tab: HTMLElement): void {
     if (!rotaAtual || !ehHashApp(window.location.hash)) return;
     const definicao = getDefinicaoRota(rotaAtual.slug);
@@ -222,7 +222,7 @@ function aoClicar(event: MouseEvent): void {
         if (painel) focarTitulo(painel);
         return;
     }
-    const tab = target.closest<HTMLElement>('.dashboard-tab-link');
+    const tab = target.closest<HTMLElement>('.dashboard-tab-link, .cadastro-aba');
     if (tab) {
         sincronizarAbaNaUrl(tab);
         return;

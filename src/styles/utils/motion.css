@@ -12,7 +12,7 @@
     .seguranca-toggle-btn, .icon-btn, .devolucao-ordem-opcao, .novo-registro-opcao, .detalhe-excluir-link,
     .devolucao-detalhe-editar-btn, .cadastro-detalhe-voltar, .cadastro-usuario-acao, .cadastro-rfid-chip,
     .itens-emprestimo-mais, .mobile-menu-btn, .sidebar-close-btn, .doc-sidebar-item, .doc-toc-item,
-    .devolucao-item, .historico-row, .estoque-row, .registros-row, .cadastro-card, .inicio-acao-card,
+    .devolucao-item, .historico-row, .estoque-row, .registros-row, .inicio-acao-card,
     .inicio-resumo-card, .exportar-tipo-card, .exportar-equip-item, .sobre-doc-tile, .notfound-acao-item,
     .doc-search-result
 ) {
@@ -51,7 +51,7 @@
     }
 
     :where(
-        .devolucao-item, .cadastro-card, .inicio-acao-card, .exportar-tipo-card, .exportar-equip-item,
+        .devolucao-item, .inicio-acao-card, .exportar-tipo-card, .exportar-equip-item,
         .sobre-doc-tile, .notfound-acao-item, .novo-registro-opcao
     ):active {
         transform: scale(0.985);
@@ -140,12 +140,12 @@
     }
 
     /* Cards that open something lift a little, with the shadow that says "this floats now". */
-    :where(.inicio-acao-card, .cadastro-card, .exportar-tipo-card, .sobre-doc-tile, .notfound-acao-item):hover {
+    :where(.inicio-acao-card, .exportar-tipo-card, .sobre-doc-tile, .notfound-acao-item):hover {
         transform: translateY(-2px);
         box-shadow: var(--shadow-md);
     }
 
-    :where(.inicio-acao-card, .cadastro-card, .exportar-tipo-card, .sobre-doc-tile, .notfound-acao-item):active {
+    :where(.inicio-acao-card, .exportar-tipo-card, .sobre-doc-tile, .notfound-acao-item):active {
         transform: scale(0.985);
         box-shadow: none;
     }

@@ -64,12 +64,6 @@
     }
 
     /* ===== Cards ===== */
-    .cadastro-card:hover {
-        transform: none;
-        border-color: var(--border-color);
-        box-shadow: var(--shadow-sm);
-    }
-
     .controle-resumo-card:hover {
         transform: none;
         box-shadow: var(--shadow-sm);

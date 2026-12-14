@@ -121,13 +121,20 @@ export function renderItemRegistroUsuario(usuario: Usuario, opcoes: OpcoesItemUs
     const ehProprio = usuario.id === opcoes.usuarioAtualId;
     const ativo = usuarioAtivo(usuario);
 
-    const chip = usuario.possuiCartaoRfid
-        ? html`<button type="button" class="cadastro-rfid-chip cadastro-rfid-chip--vinculado" data-rfid-usuario-id="${usuario.id}">
-                <span class="material-symbols-outlined">contactless</span>${t('cadastros.cartao_vinculado')}
-            </button>`
-        : html`<button type="button" class="cadastro-rfid-chip" data-rfid-usuario-id="${usuario.id}">
-                <span class="material-symbols-outlined">add_card</span>${t('cadastros.vincular_cartao')}
-            </button>`;
+    // A linked card stays visible as a badge; the card tools and password reset are rare: "Mais opções".
+    const badgeCartao = usuario.possuiCartaoRfid
+        ? html`<span class="cadastro-badge cadastro-badge--info"><span class="material-symbols-outlined" aria-hidden="true">contactless</span>${t('cadastros.cartao_vinculado')}</span>`
+        : '';
+    const menu = html`
+        <span class="registros-row-menu-wrap">
+            <button type="button" class="registros-row-menu-btn" data-menu-usuario-id="${usuario.id}" aria-label="${t('controle.mais_opcoes')}" aria-haspopup="menu" aria-expanded="false">
+                <span class="material-symbols-outlined" aria-hidden="true">more_horiz</span>
+            </button>
+            <div class="registros-row-menu" role="menu">
+                <button type="button" role="menuitem" class="registros-row-menu-opcao" data-reset-senha-usuario-id="${usuario.id}">${t('cadastros.redefinir_senha')}</button>
+                <button type="button" role="menuitem" class="registros-row-menu-opcao" data-rfid-usuario-id="${usuario.id}">${t('shell.cartao_rfid')}</button>
+            </div>
+        </span>`;
 
     const badgeInativo = ativo ? '' : html`<span class="cadastro-badge cadastro-badge--inativo">${t('cadastros.inativo')}</span>`;
     const badgeEmail = loginPareceEmail(usuario.login)
@@ -144,12 +151,12 @@ export function renderItemRegistroUsuario(usuario: Usuario, opcoes: OpcoesItemUs
 
     // E-mail numa linha só (title com o texto inteiro); ações numa linha própria, abaixo do texto.
     return html`
-        <div class="cadastro-registro cadastro-registro--acoes-abaixo cadastro-usuario-row${raw(ativo ? '' : ' cadastro-usuario-row--inativo')}">
+        <div class="cadastro-registro cadastro-usuario-row${raw(ativo ? '' : ' cadastro-usuario-row--inativo')}">
             ${raw(renderAvatarUsuario(usuario.id, 'cadastro-registro-midia cadastro-usuario-avatar'))}
             <div class="cadastro-registro-info cadastro-usuario-info">
                 <span class="cadastro-registro-titulo-linha">
                     <span class="cadastro-registro-titulo cadastro-usuario-nome">${usuario.nome}</span>
-                    ${raw(badgePapel)}${raw(badgeInativo)}${raw(badgeEmail)}
+                    ${raw(badgePapel)}${raw(badgeInativo)}${raw(badgeCartao)}${raw(badgeEmail)}
                 </span>
                 <span class="cadastro-registro-sub cadastro-registro-email" title="${usuario.login}">${usuario.login}</span>
                 ${raw(renderAutoria(usuario, 'cadastros.criado_por', 'autoria.atualizado_por'))}
@@ -157,8 +164,7 @@ export function renderItemRegistroUsuario(usuario: Usuario, opcoes: OpcoesItemUs
             <div class="cadastro-registro-acoes cadastro-usuario-acoes">
                 ${raw(renderBotaoAcaoTexto('data-editar-usuario-id', usuario.id, 'edit', t('cadastros.editar')))}
                 ${raw(botaoStatus)}
-                ${raw(renderBotaoAcaoTexto('data-reset-senha-usuario-id', usuario.id, 'lock_reset', t('cadastros.redefinir_senha')))}
-                ${raw(chip)}
+                ${raw(menu)}
             </div>
         </div>
     `;

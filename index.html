@@ -1084,7 +1084,26 @@
                     </h2>
                     <p class="panel-subtitle">Selecione um módulo para visualizar, adicionar ou editar informações.</p>
 
-                    <div class="modal-overlay" id="modal-cadastro">
+                    <!-- F43/F20: the four modules are tabs on the page; the list (the "sheet") renders inline below them -->
+                    <div class="controle-tabs-row cadastros-abas-row">
+                        <div class="controle-tabs" id="cadastros-abas" role="tablist" aria-label="Cadastros">
+                            <button type="button" role="tab" class="controle-tab-link cadastro-aba active" id="cadastros-tab-equipamentos"
+                                aria-selected="true" aria-controls="modal-cadastro" tabindex="0"
+                                data-tab="equipamentos" data-cadastro="equipamentos" data-requires-admin>Equipamentos</button>
+                            <button type="button" role="tab" class="controle-tab-link cadastro-aba" id="cadastros-tab-responsaveis"
+                                aria-selected="false" aria-controls="modal-cadastro" tabindex="-1"
+                                data-tab="responsaveis" data-cadastro="responsaveis" data-requires-admin>Responsáveis</button>
+                            <button type="button" role="tab" class="controle-tab-link cadastro-aba" id="cadastros-tab-usuarios"
+                                aria-selected="false" aria-controls="modal-cadastro" tabindex="-1"
+                                data-tab="usuarios" data-cadastro="usuarios" data-requires-admin>Usuários</button>
+                            <button type="button" role="tab" class="controle-tab-link cadastro-aba" id="cadastros-tab-categorias"
+                                aria-selected="false" aria-controls="modal-cadastro" tabindex="-1"
+                                data-tab="categorias" data-cadastro="categorias" data-requires-admin>Categorias</button>
+                        </div>
+                    </div>
+
+                    <div class="modal-overlay modal-overlay--inline active" id="modal-cadastro" role="tabpanel"
+                        aria-labelledby="cadastros-tab-equipamentos">
                         <div class="modal-box modal-box--md">
                             <div class="modal-header">
                                 <span class="modal-header-icon modal-header-icon-primary" id="cadastro-modal-icon">
@@ -1100,24 +1119,22 @@
                                 <!-- the create form opens in its own view ("Novo ..."); it waits here, hidden -->
                                 <div class="cadastro-novo-origem" hidden>
                                     <div id="cadastro-modal-fields" class="modal-fields"></div>
-                                </div>
-
-                                <div class="cadastro-modal-list-wrap">
-                                    <input type="search" id="cadastro-modal-busca" name="cadastro-modal-busca" class="cadastro-modal-busca"
-                                        placeholder="Buscar nos cadastrados" aria-label="Buscar nos cadastrados"
-                                        autocomplete="off">
-                                    <div class="cadastro-modal-list" id="cadastro-modal-list"></div>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button class="btn btn-primary" id="cadastro-modal-novo" type="button" data-i18n-exclude>
-                                    <span class="material-symbols-outlined" aria-hidden="true">add</span>
-                                    <span id="cadastro-modal-novo-texto">Novo</span></button>
-                                <div class="cadastro-novo-origem" hidden>
                                     <button class="btn btn-neutral" id="cadastro-modal-cancelar"
                                         type="button">Cancelar</button>
                                     <button class="btn btn-success" id="cadastro-modal-salvar" type="button">
                                         <span class="material-symbols-outlined">save</span> Salvar</button>
+                                </div>
+
+                                <div class="cadastro-modal-list-wrap">
+                                    <div class="cadastro-lista-ferramentas">
+                                        <input type="search" id="cadastro-modal-busca" name="cadastro-modal-busca" class="cadastro-modal-busca"
+                                            placeholder="Buscar nos cadastrados" aria-label="Buscar nos cadastrados"
+                                            autocomplete="off">
+                                        <button class="btn btn-primary" id="cadastro-modal-novo" type="button" data-i18n-exclude>
+                                            <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                                            <span id="cadastro-modal-novo-texto">Novo</span></button>
+                                    </div>
+                                    <div class="cadastro-modal-list" id="cadastro-modal-list"></div>
                                 </div>
                             </div>
                         </div>
@@ -1254,61 +1271,6 @@
                                     data-requires-admin>
                                     <span class="material-symbols-outlined">lock_reset</span> Redefinir senha</button>
                             </div>
-                        </div>
-                    </div>
-
-                    <div class="cadastros-container">
-
-                        <div class="cadastros-grid">
-                            <a href="#" class="cadastro-card" data-cadastro="equipamentos" data-requires-admin>
-                                <div class="cadastro-card-top">
-                                    <span class="cadastro-card-icon cadastro-card-icon-primary">
-                                        <span class="material-symbols-outlined">devices</span>
-                                    </span>
-                                    <span class="material-symbols-outlined cadastro-card-chevron">chevron_right</span>
-                                </div>
-                                <h3 class="cadastro-card-title">Equipamentos</h3>
-                                <p class="cadastro-card-desc">Cadastre e gerencie os equipamentos eletrônicos
-                                    disponíveis
-                                    para empréstimo.</p>
-                            </a>
-
-                            <a href="#" class="cadastro-card" data-cadastro="responsaveis" data-requires-admin>
-                                <div class="cadastro-card-top">
-                                    <span class="cadastro-card-icon cadastro-card-icon-success">
-                                        <span class="material-symbols-outlined">badge</span>
-                                    </span>
-                                    <span class="material-symbols-outlined cadastro-card-chevron">chevron_right</span>
-                                </div>
-                                <h3 class="cadastro-card-title">Responsáveis</h3>
-                                <p class="cadastro-card-desc">Professores e funcionários autorizados a realizar
-                                    empréstimos.
-                                </p>
-                            </a>
-
-                            <a href="#" class="cadastro-card" data-cadastro="usuarios" data-requires-admin>
-                                <div class="cadastro-card-top">
-                                    <span class="cadastro-card-icon cadastro-card-icon-secondary">
-                                        <span class="material-symbols-outlined">admin_panel_settings</span>
-                                    </span>
-                                    <span class="material-symbols-outlined cadastro-card-chevron">chevron_right</span>
-                                </div>
-                                <h3 class="cadastro-card-title">Usuários</h3>
-                                <p class="cadastro-card-desc">Administradores e pessoas autorizadas a acessar e alterar
-                                    o
-                                    sistema.</p>
-                            </a>
-
-                            <a href="#" class="cadastro-card" data-cadastro="categorias" data-requires-admin>
-                                <div class="cadastro-card-top">
-                                    <span class="cadastro-card-icon cadastro-card-icon-info">
-                                        <span class="material-symbols-outlined">category</span>
-                                    </span>
-                                    <span class="material-symbols-outlined cadastro-card-chevron">chevron_right</span>
-                                </div>
-                                <h3 class="cadastro-card-title">Categorias</h3>
-                                <p class="cadastro-card-desc">Organize os equipamentos por categorias e tipos.</p>
-                            </a>
                         </div>
                     </div>
                 </section>

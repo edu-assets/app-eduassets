@@ -26,7 +26,9 @@ function trapFocus(overlay: HTMLElement, e: KeyboardEvent): void {
 }
 
 export function initModals(): void {
-    document.querySelectorAll<HTMLElement>('.modal-overlay').forEach((overlay) => {
+    // Inline overlays (the Cadastros sheet on its page) are part of the page: no dialog role, focus trap,
+    // close button, Escape or click-outside.
+    document.querySelectorAll<HTMLElement>('.modal-overlay:not(.modal-overlay--inline)').forEach((overlay) => {
         const box = overlay.querySelector<HTMLElement>('.modal-box');
 
         if (box) {
@@ -73,7 +75,7 @@ export function initModals(): void {
         if (e.key !== 'Escape') return;
         if (e.defaultPrevented) return;
         // Topmost open modal (later in the DOM = stacked above), e.g. a confirm dialog over the Cadastros sheet.
-        const abertos = document.querySelectorAll<HTMLElement>('.modal-overlay.active');
+        const abertos = document.querySelectorAll<HTMLElement>('.modal-overlay.active:not(.modal-overlay--inline)');
         const activeModal = abertos[abertos.length - 1];
         if (activeModal && activeModal.dataset.closeOnOverlay !== 'false') closeModal(activeModal.id);
     });
