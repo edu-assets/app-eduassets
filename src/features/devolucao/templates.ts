@@ -1,7 +1,7 @@
 import { html, raw } from '../../core/utils/html.js';
 import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
 import { gerarIniciais, formatarHora } from './utils.js';
-import { linhaDevolvidos, textoQuantidade } from './quantidades.js';
+import { linhaDevolvidos, resumoParcial, textoQuantidade } from './quantidades.js';
 import { unidadesPendentes } from '../../core/utils/estoque.js';
 import { estadoAgendamento, formatarInstante, partesQuando } from './agendamento.js';
 import type { EstadoAgendamento } from './agendamento.js';
@@ -149,8 +149,18 @@ export function renderDevolucaoCard(loan: LoanUI): string {
         </span>
     ` : '';
 
+    const parcial = resumoParcial(loan.itens);
+    const faixaParcial = parcial ? html`
+        <div class="devolucao-parcial-faixa">
+            <span class="material-symbols-outlined" aria-hidden="true">pending_actions</span>
+            <strong>${t('devolucao.parcial_titulo')}</strong>
+            <span class="devolucao-parcial-faltam">${t('devolucao.parcial_faltam').replace('{n}', String(parcial.faltam)).replace('{total}', String(parcial.total))}</span>
+        </div>
+    ` : '';
+
     return html`
-        <div class="devolucao-item" data-id="${loan.id}" tabindex="0">
+        <div class="devolucao-item${parcial ? ' devolucao-item--parcial' : ''}" data-id="${loan.id}" tabindex="0">
+            ${raw(faixaParcial)}
             ${raw(renderColResp(loan))}
             <div class="devolucao-col-equip">
                 <div class="devolucao-itens-icons">${raw(renderItensIcons(loan.itens))}</div>

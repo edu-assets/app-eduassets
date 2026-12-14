@@ -8,10 +8,11 @@ vi.mock('../core/state/equipamentoStore.js', () => ({
 }));
 
 const {
-    atualizarAvisoDevolucao, lerEscolha, linhaDevolvidos, pendentesPorEquipamento, renderizarQuantidades, textoQuantidade
+    atualizarAvisoDevolucao, lerEscolha, resumoParcial, linhaDevolvidos, pendentesPorEquipamento, renderizarQuantidades, textoQuantidade
 } = await import('../features/devolucao/quantidades.js');
 const { contarEmprestadoPorEquipamento, intervalosOcupados, unidadesPendentes } = await import('../core/utils/estoque.js');
 const { atualizarQuantidadeComValidacao } = await import('../features/devolucao/service.js');
+const { renderDevolucaoCard } = await import('../features/devolucao/templates.js');
 
 function loan(itens: LoanUI['itens']): LoanUI {
     return {
@@ -107,5 +108,23 @@ describe('devolução parcial: editar itens', () => {
         const abaixo = atualizarQuantidadeComValidacao(itens, itens, 2, 3);
         expect(abaixo.ok).toBe(true);
         expect(abaixo.itens[0]?.quantidade).toBe(10);
+    });
+});
+
+describe('devolução parcial: destaque', () => {
+    it('sums what came back and what is still out, only once part is back', () => {
+        expect(resumoParcial([tablets, carregadores])).toEqual({ devolvidas: 10, faltam: 22, total: 32 });
+        expect(resumoParcial([carregadores])).toBeNull();
+        expect(resumoParcial([{ ...carregadores, devolvida: 4 }])).toBeNull();
+    });
+
+    it('marks the card of a partly returned loan with the strip, and leaves the others plain', () => {
+        const parcial = renderDevolucaoCard(loan([tablets, carregadores]));
+        expect(parcial).toContain('devolucao-item--parcial');
+        expect(parcial).toContain('devolucao-parcial-faixa');
+        expect(parcial).toMatch(/22 \S+ 32/);
+        const normal = renderDevolucaoCard(loan([carregadores]));
+        expect(normal).not.toContain('devolucao-item--parcial');
+        expect(normal).not.toContain('devolucao-parcial-faixa');
     });
 });

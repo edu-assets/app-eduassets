@@ -2,7 +2,7 @@ import { openModal } from '../../core/ui/index.js';
 import { animarLista, animarTroca } from '../../core/ui/motion.js';
 import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
 import { formatarDataCard, gerarIniciais } from './utils.js';
-import { atualizarAvisoDevolucao, pendente, renderizarQuantidades } from './quantidades.js';
+import { atualizarAvisoDevolucao, pendente, renderizarQuantidades, resumoParcial } from './quantidades.js';
 import { estadoAgendamento, formatarJanela } from './agendamento.js';
 import {
     renderDevolucaoTabelaHeader,
@@ -48,6 +48,8 @@ interface ListaEls {
 interface DetalheItensEls {
     detalheItensContagem: HTMLElement;
     detalheLista: HTMLElement;
+    /** Note shown while part of the loan is already back. */
+    detalheParcial?: HTMLElement | null;
 }
 
 interface ObservacaoEls {
@@ -187,6 +189,15 @@ function atualizarAcoesDetalheAgendamento(
 export function renderDetalheItens(els: DetalheItensEls, itens: LoanItemUI[], editMode: boolean): void {
     els.detalheItensContagem.textContent = `(${itens.length})`;
     els.detalheLista.innerHTML = editMode ? renderDetalheItensEdit(itens) : renderDetalheItensView(itens);
+    if (!els.detalheParcial) return;
+    const parcial = resumoParcial(itens);
+    els.detalheParcial.classList.toggle('is-hidden', !parcial);
+    const texto = els.detalheParcial.querySelector('[data-parcial-texto]');
+    if (texto) {
+        texto.textContent = parcial
+            ? t('devolucao.parcial_detalhe').replace('{devolvidas}', String(parcial.devolvidas)).replace('{total}', String(parcial.total)).replace('{n}', String(parcial.faltam))
+            : '';
+    }
 }
 
 export function renderObservacao(els: ObservacaoEls, observacao: string | null | undefined): void {

@@ -24,6 +24,14 @@ export function linhaDevolvidos(item: LoanItemUI): string {
     return `<span class="detalhe-item-devolvidos">${t('devolucao.devolvidos_de').replace('{n}', String(devolvida)).replace('{total}', String(item.quantidade))}</span>`;
 }
 
+/** Totals of a loan that came back in part; null while nothing has come back yet. */
+export function resumoParcial(itens: LoanItemUI[]): { devolvidas: number; faltam: number; total: number } | null {
+    const total = itens.reduce((soma, item) => soma + item.quantidade, 0);
+    const faltam = itens.reduce((soma, item) => soma + pendente(item), 0);
+    const devolvidas = total - faltam;
+    return devolvidas > 0 && faltam > 0 ? { devolvidas, faltam, total } : null;
+}
+
 export function pendentesPorEquipamento(loan: LoanUI): Array<{ equipamentoId: number; nome: string; pendente: number; total: number }> {
     const mapa = new Map<number, { equipamentoId: number; nome: string; pendente: number; total: number }>();
     for (const item of loan.itens) {

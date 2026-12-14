@@ -40,6 +40,7 @@ export async function initDevolucao(): Promise<void> {
         detalheObs: document.getElementById('detalhe-emprestimo-obs') as HTMLElement,
         detalheLista: document.getElementById('detalhe-emprestimo-lista') as HTMLElement,
         detalheItensContagem: document.getElementById('detalhe-itens-contagem') as HTMLElement,
+        detalheParcial: document.getElementById('detalhe-parcial-aviso'),
         detalheEditWrap: document.getElementById('detalhe-emprestimo-edit') as HTMLElement,
         detalheEquipamentoSelect,
         detalheQuantidadeInput: document.getElementById('detalhe-quantidade') as HTMLInputElement,

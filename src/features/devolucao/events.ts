@@ -67,6 +67,7 @@ interface DevolucaoEls {
     detalheObs: HTMLElement;
     detalheLista: HTMLElement;
     detalheItensContagem: HTMLElement;
+    detalheParcial?: HTMLElement | null;
     detalheEditWrap: HTMLElement;
     detalheEquipamentoSelect: HTMLSelectElement;
     detalheQuantidadeInput: HTMLInputElement;
