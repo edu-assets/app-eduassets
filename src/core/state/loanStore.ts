@@ -13,7 +13,7 @@ import {
     MAX_PAGINAS
 } from '../api/emprestimos.js';
 import type { FiltrosEmprestimos } from '../api/emprestimos.js';
-import type { Emprestimo, LoanUI, LoanDraft, LoanUpdate } from '../../types/index.js';
+import type { Emprestimo, ItemEmprestimoPayload, LoanUI, LoanDraft, LoanUpdate } from '../../types/index.js';
 import type { OpcoesLeitura } from '../api/apiClient.js';
 import { iniciarCarga, concluirCarga, falharCarga, reiniciarCarga, registrarCarregador } from './loadStatus.js';
 import { getSessionDataVersion } from './sessionDataVersion.js';
@@ -352,15 +352,15 @@ export const excluirAgendamento = excluirEmprestimo;
 
 /** Sem `dataDevolucao` o servidor registra a devolução com o próprio horário. */
 /** Retorna o empréstimo devolvido (com a data gravada pelo servidor). */
-export async function returnLoan(id: number, dataDevolucao?: string): Promise<Emprestimo> {
-    const devolvido = await devolverEmprestimo(id, dataDevolucao);
+export async function returnLoan(id: number, dataDevolucao?: string, itens?: ItemEmprestimoPayload[]): Promise<Emprestimo> {
+    const devolvido = await devolverEmprestimo(id, dataDevolucao, itens);
     await recarregarAposMutacao();
     return devolvido;
 }
 
-/** Desfaz uma devolução feita por engano: o empréstimo volta para as listas ativas. */
-export async function reopenLoan(id: number): Promise<void> {
-    await reabrirEmprestimoApi(id);
+/** Desfaz uma devolução feita por engano (só `itens`, quando informados): o empréstimo volta para as listas ativas. */
+export async function reopenLoan(id: number, itens?: ItemEmprestimoPayload[]): Promise<void> {
+    await reabrirEmprestimoApi(id, itens);
     await recarregarAposMutacao();
 }
 

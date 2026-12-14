@@ -7,6 +7,7 @@ import { t, formatarDataHoraCurta, getLocale } from '../../core/state/i18nStore.
 import { renderAutoriaEmprestimo, envolverAutoria } from '../../shared/components/autoria.js';
 import { renderEmptyState, renderEmptyStateSemResultados } from '../../shared/components/emptyState.js';
 import { caminhoIlustracao, renderIconeEquipamento } from '../../shared/components/kitVisual.js';
+import { linhaDevolvidos, textoQuantidade } from '../devolucao/quantidades.js';
 import type { Equipamento, LoanUI, LoanItemUI, CategoriaResumoDados } from '../../types/index.js';
 
 const LIMITE_CHIPS_HISTORICO_PADRAO = 2;
@@ -99,7 +100,7 @@ export function renderDashboardAndamentoContent(loans: LoanUI[]): string {
     if (!loans.length) return '';
 
     return loans.map((loan) => {
-        const itensTexto = loan.itens.map((item) => `${item.quantidade}x ${escapeHtml(item.nome)}`).join(', ');
+        const itensTexto = loan.itens.map((item) => escapeHtml(textoQuantidade(item))).join(', ');
         return html`
             <div class="dashboard-andamento-item">
                 <span class="dashboard-andamento-resp">${raw(renderPessoaProtegida(loan.responsavel))}</span>
@@ -185,6 +186,7 @@ export function renderDashboardHistoricoDetalheBody(loan: LoanUI): string {
                 <span class="material-symbols-outlined">${getEquipamentoIcon(item.id)}</span>
             </span>
             <span class="detalhe-item-nome"><span class="detalhe-item-qtd-num">${item.quantidade}x</span> ${item.nome}</span>
+            ${raw(linhaDevolvidos(item))}
         </li>
     `).join('');
 

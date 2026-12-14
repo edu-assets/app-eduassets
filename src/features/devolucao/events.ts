@@ -25,7 +25,8 @@ import {
 import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
 import { dataDevolucaoParaEnvio } from './utils.js';
 import { atualizarAgora } from '../../core/state/liveSync.js';
-import type { LoanItemUI } from '../../types/index.js';
+import type { ItemEmprestimoPayload, LoanItemUI } from '../../types/index.js';
+import { lerEscolha } from './quantidades.js';
 import type { FlatpickrInstance } from '../../core/ui/datepicker.js';
 import { setButtonLoading } from '../../shared/dom/buttonLoading.js';
 import { limparErroCampo, sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
@@ -34,10 +35,10 @@ import { limparErroCampo, sinalizarErroCampo } from '../../shared/forms/fieldErr
 export const DURACAO_DESFAZER_MS = 10_000;
 
 /** Undo of a return: the loan goes back to the open list; a refused undo says why (time window, stock). */
-async function desfazer(id: number): Promise<void> {
+async function desfazer(id: number, itens: ItemEmprestimoPayload[], parcial = false): Promise<void> {
     try {
-        await desfazerDevolucao(id);
-        showToast(t('feedback.devolucao_desfeita'), 'success');
+        await desfazerDevolucao(id, itens);
+        showToast(t(parcial ? 'feedback.devolucao_parcial_desfeita' : 'feedback.devolucao_desfeita'), 'success');
     } catch (erro) {
         showToast(traduzirErro(erro, 'feedback.erro_desfazer_devolucao'), 'error');
         void atualizarAgora();
@@ -167,20 +168,34 @@ export function attachDevolucaoEvents(els: DevolucaoEls, estado: DevolucaoEstado
             return;
         }
 
+        // Quantities: all of it (full return) or only some units (partial return, the loan stays open).
+        const listaQtd = document.getElementById('modal-devolucao-itens');
+        const escolha = listaQtd ? lerEscolha(listaQtd) : { itens: undefined, faltam: 0, vazio: false };
+        if (escolha.vazio) {
+            const primeiro = listaQtd?.querySelector<HTMLInputElement>('.devolucao-qtd-input');
+            if (primeiro) sinalizarErroCampo(primeiro, t('devolucao.erro_nenhuma_unidade'));
+            return;
+        }
+
         setButtonLoading(els.btnConfirmarDevolucao, true);
-        // The returned card leaves the list in green (the list re-renders while the request settles).
-        marcarConcluido(estado.idPendente);
+        // The returned card leaves the list in green (the list re-renders while the request settles); a partial
+        // return keeps it in the list.
+        if (escolha.faltam === 0) marcarConcluido(estado.idPendente);
         try {
-            const gravada = await confirmarDevolucao(Number(estado.idPendente), dataDevolucaoParaEnvio(dataAutomatica, selecionada));
-            // Mostra o horário que o servidor gravou (no modo automático pode diferir do exibido no campo).
-            const dataExibida = gravada
-                ? els.devolucaoPicker.formatDate(gravada, els.devolucaoPicker.config.dateFormat)
-                : els.devolucaoDataInput.value;
+            const resultado = await confirmarDevolucao(Number(estado.idPendente), dataDevolucaoParaEnvio(dataAutomatica, selecionada), escolha.itens);
             const idDevolvido = Number(estado.idPendente);
-            showToast(t('feedback.devolucao_registrada').replace('{data}', dataExibida), 'success', {
-                duration: DURACAO_DESFAZER_MS,
-                acao: { rotulo: t('feedback.desfazer'), aoClicar: () => { void desfazer(idDevolvido); } },
-            });
+            const desfazerAcao = { rotulo: t('feedback.desfazer'), aoClicar: () => { void desfazer(idDevolvido, resultado.devolvidosAgora, resultado.faltam > 0); } };
+            if (resultado.faltam > 0) {
+                showToast(t('feedback.devolucao_parcial_registrada').replace('{n}', String(resultado.faltam)), 'success',
+                    { duration: DURACAO_DESFAZER_MS, acao: desfazerAcao });
+            } else {
+                // Mostra o horário que o servidor gravou (no modo automático pode diferir do exibido no campo).
+                const dataExibida = resultado.gravada
+                    ? els.devolucaoPicker.formatDate(resultado.gravada, els.devolucaoPicker.config.dateFormat)
+                    : els.devolucaoDataInput.value;
+                showToast(t('feedback.devolucao_registrada').replace('{data}', dataExibida), 'success',
+                    { duration: DURACAO_DESFAZER_MS, acao: desfazerAcao });
+            }
             closeModal('modal-confirmar-devolucao');
             estado.idPendente = null;
         } catch (erro) {

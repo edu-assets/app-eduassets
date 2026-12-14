@@ -26,7 +26,8 @@ export function mapEmprestimo(loan: Emprestimo): LoanUI {
         itens: (loan.itens ?? []).map((item) => ({
             id: item.equipamentoId,
             nome: item.equipamento?.modelo ?? '',
-            quantidade: item.quantidade
+            quantidade: item.quantidade,
+            devolvida: Math.min(item.quantidade, item.quantidadeDevolvida ?? 0)
         }))
     };
 }

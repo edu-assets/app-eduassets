@@ -55,14 +55,14 @@ describe('operations that change stock also reload the equipment store', () => {
 
     it('returnLoan reloads loans and equipment', async () => {
         await returnLoan(5, '2026-11-12T12:00:00.000Z');
-        expect(mocks.devolverEmprestimo).toHaveBeenCalledWith(5, '2026-11-12T12:00:00.000Z');
+        expect(mocks.devolverEmprestimo).toHaveBeenCalledWith(5, '2026-11-12T12:00:00.000Z', undefined);
         expect(mocks.listarEmprestimos).toHaveBeenCalledTimes(1);
         expect(mocks.listarEquipamentos).toHaveBeenCalledTimes(1);
     });
 
     it('returnLoan without a date (automatic field) sends no date at all', async () => {
         await returnLoan(5);
-        expect(mocks.devolverEmprestimo).toHaveBeenCalledWith(5, undefined);
+        expect(mocks.devolverEmprestimo).toHaveBeenCalledWith(5, undefined, undefined);
     });
 
     it('updateLoan reloads loans and equipment', async () => {

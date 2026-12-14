@@ -1,6 +1,8 @@
 import { html, raw } from '../../core/utils/html.js';
 import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
 import { gerarIniciais, formatarHora } from './utils.js';
+import { linhaDevolvidos, textoQuantidade } from './quantidades.js';
+import { unidadesPendentes } from '../../core/utils/estoque.js';
 import { estadoAgendamento, formatarInstante, partesQuando } from './agendamento.js';
 import type { EstadoAgendamento } from './agendamento.js';
 import { renderEmptyState, renderEmptyStateSemResultados } from '../../shared/components/emptyState.js';
@@ -169,7 +171,10 @@ export function renderDevolucaoCard(loan: LoanUI): string {
     `;
 }
 
-export function renderItensIcons(itens: LoanItemUI[]): string {
+// Items already back in full leave the card: the list is about what is still out.
+export function renderItensIcons(todos: LoanItemUI[]): string {
+    const pendentes = todos.filter((item) => unidadesPendentes(item) > 0);
+    const itens = pendentes.length ? pendentes : todos;
     if (itens.length <= LIMITE_ICONES_CARD) {
         return itens.map(renderItemIconPill).join('');
     }
@@ -181,13 +186,15 @@ export function renderItensIcons(itens: LoanItemUI[]): string {
         `<div class="devolucao-item-icon-pill devolucao-item-icon-mais" title="+${restantes} ${restantes > 1 ? t('devolucao.itens') : t('devolucao.item')}">+${restantes}</div>`;
 }
 
+/** "28x Tablet", or "1 de 28x Tablet" once part of it came back (partial return): the chip shows what is still out. */
 export function renderItemIconPill(item: LoanItemUI): string {
+    const texto = textoQuantidade(item);
     return html`
-        <div class="devolucao-item-icon-pill" data-eq="${item.id}" title="${item.quantidade}x ${item.nome}">
+        <div class="devolucao-item-icon-pill" data-eq="${item.id}" title="${texto}">
             <span class="icon-badge icon-badge--sm icon-badge--primary">
                 <span class="material-symbols-outlined">${getEquipamentoIcon(item.id)}</span>
             </span>
-            <span class="devolucao-item-icon-pill-texto">${item.quantidade}x ${item.nome}</span>
+            <span class="devolucao-item-icon-pill-texto">${texto}</span>
         </div>
     `;
 }
@@ -200,6 +207,7 @@ export function renderDetalheItensView(itens: LoanItemUI[]): string {
                 <span class="material-symbols-outlined">${getEquipamentoIcon(item.id)}</span>
             </span>
             <span class="detalhe-item-nome" title="${item.quantidade}x ${item.nome}"><span class="detalhe-item-qtd-num">${item.quantidade}x</span> ${item.nome}</span>
+            ${raw(linhaDevolvidos(item))}
         </li>
     `).join('');
 }
@@ -207,7 +215,7 @@ export function renderDetalheItensView(itens: LoanItemUI[]): string {
 export function renderDetalheItensEdit(itens: LoanItemUI[]): string {
     return itens.map((item) => html`
         <li class="detalhe-emprestimo-item-edit">
-            <input type="number" min="1" class="detalhe-item-qtd" value="${item.quantidade}" data-id="${item.id}">
+            <input type="number" min="${Math.max(1, item.devolvida ?? 0)}" class="detalhe-item-qtd" value="${item.quantidade}" data-id="${item.id}">
             <span class="detalhe-item-nome" title="${item.nome}">${item.nome}</span>
             <button type="button" class="item-emprestimo-remover detalhe-item-remover" data-id="${item.id}" aria-label="${t('devolucao.remover')}: ${item.nome}" title="${t('devolucao.remover')}">
                 <span class="material-symbols-outlined">close</span>

@@ -2,6 +2,7 @@ import { openModal } from '../../core/ui/index.js';
 import { animarLista, animarTroca } from '../../core/ui/motion.js';
 import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
 import { formatarDataCard, gerarIniciais } from './utils.js';
+import { atualizarAvisoDevolucao, pendente, renderizarQuantidades } from './quantidades.js';
 import { estadoAgendamento, formatarJanela } from './agendamento.js';
 import {
     renderDevolucaoTabelaHeader,
@@ -108,7 +109,7 @@ export type AbaDevolucao = 'andamento' | 'agendamentos';
  * `aba` escolhe o layout (Em andamento por padrão) e `referencia` é o "agora" usado nos badges dos agendamentos.
  */
 export function renderLista(
-    els: ListaEls & FecharDetalheEls,
+    els: ListaEls & FecharDetalheEls & DetalheItensEls,
     estado: DevolucaoEstado,
     loans: LoanUI[],
     consulta?: { termo: string; totalBase: number; aba?: AbaDevolucao; referencia?: Date }
@@ -135,8 +136,19 @@ export function renderLista(
     });
 
     if (estado.idDetalheAberto) {
-        const aindaExiste = loans.some((loan) => loan.id === estado.idDetalheAberto);
-        aindaExiste ? marcarLinhaSelecionada(els, estado.idDetalheAberto) : fecharDetalhe(els, estado);
+        const aberto = loans.find((loan) => loan.id === estado.idDetalheAberto);
+        if (!aberto) {
+            fecharDetalhe(els, estado);
+            return;
+        }
+        marcarLinhaSelecionada(els, aberto.id);
+        // A partial return (or another device) changed the open loan: the panel shows the new counts, unless the
+        // items are being edited right now.
+        if (!estado.modoEdicaoAtivo) {
+            estado.itensEditando = aberto.itens.map((item) => ({ ...item }));
+            estado.itensOriginais = aberto.itens.map((item) => ({ ...item }));
+            renderDetalheItens(els, estado.itensEditando, false);
+        }
     }
 }
 
@@ -305,7 +317,11 @@ function preencherResumoConfirmacao(els: ModalConfirmacaoEls, loan: LoanUI | und
 
             const texto = document.createElement('span');
             texto.className = 'modal-summary-item-text';
-            texto.textContent = `${item.quantidade}x ${item.nome}`;
+            // Partly returned: the chip shows what is still out ("1 de 28x").
+            const falta = pendente(item);
+            texto.textContent = falta < item.quantidade
+                ? t('devolucao.pendente_de').replace('{n}', String(falta)).replace('{total}', String(item.quantidade)).replace('{nome}', item.nome)
+                : `${item.quantidade}x ${item.nome}`;
 
             chip.append(icon, texto);
             itensLista.appendChild(chip);
@@ -318,6 +334,13 @@ export function abrirModalConfirmacao(els: ModalConfirmacaoEls, estado: Devoluca
 
     const loan = getLoansAbertos().find((l) => String(l.id) === String(id));
     preencherResumoConfirmacao(els, loan);
+    const lista = document.getElementById('modal-devolucao-itens');
+    if (lista && loan) {
+        const atualizar = () => atualizarAvisoDevolucao(lista, document.getElementById('modal-devolucao-aviso-total'),
+            document.getElementById('modal-devolucao-aviso-parcial'));
+        renderizarQuantidades(lista, loan, atualizar);
+        atualizar();
+    }
 
     definirAgora(els.devolucaoPicker);
     els.devolucaoDataInput.classList.add('input-auto');

@@ -5,6 +5,14 @@ export interface EquipamentoComDisponivel {
 export interface LoanItemMinimo {
     id: string | number;
     quantidade: number;
+    /** Unidades que já voltaram (devolução parcial). */
+    devolvida?: number;
+}
+
+/** Unidades que o item ainda segura fora da prateleira. */
+export function unidadesPendentes(item: { quantidade: number; devolvida?: number }): number {
+    const total = Number(item.quantidade) || 0;
+    return Math.max(0, total - Math.min(total, Number(item.devolvida) || 0));
 }
 
 export interface LoanAbertoMinimo {
@@ -27,7 +35,7 @@ export function contarEmprestadoPorEquipamento(loansAbertos: LoanAbertoMinimo[])
     loansAbertos.forEach((loan) => {
         loan.itens.forEach((item) => {
             const id = String(item.id);
-            mapa.set(id, (mapa.get(id) ?? 0) + item.quantidade);
+            mapa.set(id, (mapa.get(id) ?? 0) + unidadesPendentes(item));
         });
     });
     return mapa;
@@ -148,7 +156,7 @@ export function intervalosOcupados(
         if (loan.id === excluirLoanId || loan.status === 'devolvido') return;
         const quantidade = loan.itens
             .filter((item) => String(item.id) === String(equipamentoId))
-            .reduce((soma, item) => soma + (Number(item.quantidade) || 0), 0);
+            .reduce((soma, item) => soma + unidadesPendentes(item), 0);
         if (quantidade <= 0) return;
         const prevista = instanteIso(loan.dataPrevistaDevolucao);
         if (loan.status === 'agendado') {

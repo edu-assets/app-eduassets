@@ -531,11 +531,19 @@
                                                 alterar</span>
                                         </div>
 
+                                        <div class="form-group devolucao-qtd-grupo">
+                                            <span class="devolucao-qtd-rotulo" id="modal-devolucao-itens-rotulo"
+                                                data-i18n-key="devolucao.itens_devolvidos">Itens devolvidos</span>
+                                            <div class="devolucao-qtd-lista" id="modal-devolucao-itens" role="group"
+                                                aria-labelledby="modal-devolucao-itens-rotulo" data-i18n-exclude></div>
+                                        </div>
+
                                         <div class="modal-callout modal-callout-info">
                                             <span class="icon-badge icon-badge--sm icon-badge--info">
                                                 <span class="material-symbols-outlined">info</span>
                                             </span>
-                                            <span>Os itens ficarão disponíveis novamente após a confirmação.</span>
+                                            <span id="modal-devolucao-aviso-total">Os itens ficarão disponíveis novamente após a confirmação.</span>
+                                            <span id="modal-devolucao-aviso-parcial" class="is-hidden" aria-live="polite" data-i18n-exclude></span>
                                         </div>
                                     </div>
                                 </div>

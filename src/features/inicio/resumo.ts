@@ -5,6 +5,7 @@ import { agora } from '../../core/time/serverClock.js';
 import { getLoadStatus, subscribeLoadStatus, type ChaveCarga } from '../../core/state/loadStatus.js';
 import { getLocale, subscribe as subscribeI18n, t } from '../../core/state/i18nStore.js';
 import { formatarQuandoRelativo } from '../../core/utils/quandoRelativo.js';
+import { unidadesPendentes } from '../../core/utils/estoque.js';
 import { statusEstoqueEquipamento } from '../dashboard/templates.js';
 import type { Equipamento, LoanUI, OcorrenciaUI } from '../../types/index.js';
 
@@ -40,7 +41,7 @@ export function calcularResumoOperacoes(
     loansAbertos.forEach((loan) => {
         const criado = loan.createdAt instanceof Date ? loan.createdAt : new Date(loan.createdAt);
         if (!Number.isNaN(criado.getTime()) && (!maisAntigo || criado < maisAntigo)) maisAntigo = criado;
-        loan.itens.forEach((item) => { emprestado += Number(item.quantidade) || 0; });
+        loan.itens.forEach((item) => { emprestado += unidadesPendentes(item); });
     });
 
     const abertas = ocorrencias.filter((o) => o.status === 'aberto');

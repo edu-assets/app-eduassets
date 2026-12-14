@@ -283,11 +283,18 @@ export function excluirEmprestimo(id: number): Promise<void> {
  * Desfaz uma devolução (volta a ABERTO, as unidades saem da prateleira de novo). Erros: 403 `desfazer_fora_do_prazo`
  * (EDITOR: só a própria devolução, em até 10 min), 409 `nao_devolvido`, e os de estoque quando as unidades já saíram.
  */
-export function reabrirEmprestimo(id: number): Promise<Emprestimo> {
-    return http.patch<Emprestimo>(`/emprestimos/${id}/reabrir`);
+export function reabrirEmprestimo(id: number, itens?: ItemEmprestimoPayload[]): Promise<Emprestimo> {
+    return http.patch<Emprestimo>(`/emprestimos/${id}/reabrir`, itens?.length ? { itens } : {});
 }
 
-/** Sem `dataDevolucao` o servidor usa o próprio horário. */
-export function devolverEmprestimo(id: number, dataDevolucao?: string): Promise<Emprestimo> {
-    return http.patch<Emprestimo>(`/emprestimos/${id}/devolver`, dataDevolucao ? { dataDevolucao } : {});
+/**
+ * Sem `dataDevolucao` o servidor usa o próprio horário. Sem `itens` volta tudo o que está pendente; com `itens`
+ * só essas unidades (devolução parcial: o empréstimo continua ABERTO até não faltar nada). A resposta traz
+ * `devolvidosAgora`, o que voltou nesta chamada (para o Desfazer).
+ */
+export function devolverEmprestimo(id: number, dataDevolucao?: string, itens?: ItemEmprestimoPayload[]): Promise<Emprestimo> {
+    return http.patch<Emprestimo>(`/emprestimos/${id}/devolver`, {
+        ...(dataDevolucao ? { dataDevolucao } : {}),
+        ...(itens?.length ? { itens } : {}),
+    });
 }

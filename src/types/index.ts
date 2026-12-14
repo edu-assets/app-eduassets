@@ -71,10 +71,14 @@ export interface ItemEmprestimo {
     emprestimoId: number;
     equipamentoId: number;
     quantidade: number;
+    /** Units already back on the shelf (partial return); the loan closes when it reaches quantidade. */
+    quantidadeDevolvida?: number;
     equipamento?: Equipamento;
 }
 
 export interface Emprestimo extends AutoriaCampos {
+    /** Only in the response of PATCH /devolver: what came back in that call (per equipment). */
+    devolvidosAgora?: ItemEmprestimoPayload[];
     devolvidoPor?: Autor | null;
     atualizadoEm?: string | null;
     id: number;
@@ -193,6 +197,8 @@ export type LoanItemUI = {
     id: string | number;
     nome: string;
     quantidade: number;
+    /** Units already returned (partial return). Absent or 0: none yet. */
+    devolvida?: number;
 };
 
 export type StatusLoanUI = 'aberto' | 'devolvido' | 'agendado';
