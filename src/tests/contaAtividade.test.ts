@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
 import { calcularAtividade, renderRecentes } from '../features/perfil/atividade.js';
+import { t } from '../core/state/i18nStore.js';
 import type { AuthUser, LoanUI, OcorrenciaUI } from '../types/index.js';
 
 const eu = { id: 1, nome: 'Admin Demo', login: 'admin.demo', nivelAcesso: 'ADMINISTRADOR' } as AuthUser;
@@ -31,5 +32,11 @@ describe('Minha conta: Sua atividade', () => {
     it('lists who has the loan and what, and says so when there is nothing open', () => {
         expect(renderRecentes([loan(1, 1, 'aberto', '2026-12-11T10:00:00Z')])).toContain('2x Positivo · +1 item<');
         expect(renderRecentes([])).toContain('conta-recentes-vazio');
+    });
+
+    it('says how many open loans are left out of the short list (F9)', () => {
+        const quatro = [1, 2, 3, 4].map((id) => loan(id, 1, 'aberto', `2026-12-1${id}T10:00:00Z`));
+        expect(renderRecentes(quatro)).toContain(t('conta.mais_emprestimo'));
+        expect(renderRecentes(quatro.slice(0, 3))).not.toContain('conta-recentes-vazio');
     });
 });

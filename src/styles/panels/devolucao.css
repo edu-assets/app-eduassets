@@ -1166,6 +1166,22 @@
     color: var(--state-bad);
 }
 
+/* Expired = pending until a person resolves it: warn colour plus an icon, never colour alone. */
+.agendamento-alerta--expirado {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--state-warn);
+}
+
+.agendamento-alerta--expirado::before {
+    content: 'pending_actions' / '';
+    font-family: 'Material Symbols Outlined';
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1;
+}
+
 /* A schedule that cannot be picked up yet (or expired) shows no button at all. */
 /* Crítica F10: sem ação ainda, a linha diz quando a retirada abre, em texto discreto. */
 .agendamento-libera {
@@ -1503,4 +1519,14 @@ body.guest-mode .devolucao-tabela-header > span:last-child {
 /* F36: the responsável card leads with the name; no decorative icon tile beside it. */
 .devolucao-papel-icon {
     display: none;
+}
+
+/* Resolver agendamento expirado: as duas saídas empilhadas, na largura do resumo. */
+.resolver-expirado-opcoes {
+    display: grid;
+    gap: 8px;
+}
+
+.resolver-expirado-opcoes .exportar-tipo-card {
+    width: 100%;
 }

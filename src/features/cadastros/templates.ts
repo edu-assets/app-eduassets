@@ -179,9 +179,16 @@ export function textoEquipamento(eq: Equipamento): string {
     return `${eq.categoria?.nome ?? '—'} — ${eq.modelo} (${eq.quantidadeDisponivel}/${eq.quantidadeTotal})`;
 }
 
+/** Editar equipamento: name and total. A rename reaches old records too, so a replaced model gets its own entry. */
 export function renderFormAjusteTotal(eq: Equipamento): string {
     return html`
         <form class="cadastro-edicao-form" id="${ID_FORM_EDICAO}" data-ajustar-total-form="${eq.id}" novalidate>
+            <div class="form-group">
+                <label for="edit-equipamento-modelo">${t('cadastros.campo_modelo')}</label>
+                <input type="text" id="edit-equipamento-modelo" value="${eq.modelo}" maxlength="150" autocomplete="off" aria-describedby="edit-equipamento-modelo-erro edit-equipamento-modelo-dica">
+                <span class="form-hint" id="edit-equipamento-modelo-dica">${t('cadastros.dica_renomear_equipamento')}</span>
+                <span class="form-error" id="edit-equipamento-modelo-erro" role="alert" hidden></span>
+            </div>
             <div class="form-group">
                 <label for="ajuste-total-valor">${t('cadastros.novo_total')}</label>
                 <input type="number" id="ajuste-total-valor" min="1" step="1" inputmode="numeric" value="${eq.quantidadeTotal}" aria-describedby="ajuste-total-valor-erro">
@@ -191,20 +198,35 @@ export function renderFormAjusteTotal(eq: Equipamento): string {
     `;
 }
 
+/** Desativar/Reativar for equipment and categories (same text buttons as Responsáveis). */
+function renderBotaoAtivo(tipo: 'equipamento' | 'categoria', id: number, ativo: boolean): string {
+    return ativo
+        ? renderBotaoAcaoTexto(`data-desativar-${tipo}-id`, id, 'block', t('cadastros.desativar'))
+        : renderBotaoAcaoTexto(`data-reativar-${tipo}-id`, id, 'check_circle', t('cadastros.reativar'));
+}
+
+function renderBadgeDesativado(ativo: boolean): string {
+    return ativo ? '' : html`<span class="cadastro-badge cadastro-badge--inativo">${t('cadastros.desativado')}</span>`;
+}
+
 export function renderItemRegistroEquipamento(eq: Equipamento): string {
+    const ativo = eq.ativo !== false;
     const icone = renderIconeEquipamento(eq.categoria?.nome, 'cadastro-registro-midia cadastro-item-icone') || renderMidiaIcone('devices_other');
     const disponiveis = t('cadastros.disponiveis_de_total')
         .replace('{disp}', String(eq.quantidadeDisponivel)).replace('{total}', String(eq.quantidadeTotal));
     const sub = eq.categoria?.nome ? `${eq.categoria.nome} · ${disponiveis}` : disponiveis;
     return html`
-        <div class="cadastro-registro cadastro-modal-item cadastro-modal-item--acao">
+        <div class="cadastro-registro cadastro-modal-item cadastro-modal-item--acao${raw(ativo ? '' : ' cadastro-usuario-row--inativo')}">
             ${raw(icone)}
             <div class="cadastro-registro-info cadastro-item-texto">
-                <span class="cadastro-registro-titulo">${eq.modelo}</span>
+                <span class="cadastro-registro-titulo-linha"><span class="cadastro-registro-titulo">${eq.modelo}</span>${raw(renderBadgeDesativado(ativo))}</span>
                 <span class="cadastro-registro-sub">${sub}</span>
                 ${raw(renderAutoria(eq, 'autoria.cadastrado_por', 'autoria.atualizado_por'))}
             </div>
-            <span class="cadastro-registro-acoes cadastro-item-acoes">${raw(renderBotaoAcaoTexto('data-ajustar-total-id', eq.id, 'tune', t('cadastros.ajustar_total')))}</span>
+            <span class="cadastro-registro-acoes cadastro-item-acoes">
+                ${raw(renderBotaoAcaoTexto('data-ajustar-total-id', eq.id, 'edit', t('cadastros.editar')))}
+                ${raw(renderBotaoAtivo('equipamento', eq.id, ativo))}
+            </span>
         </div>
     `;
 }
@@ -236,14 +258,18 @@ export function renderFormRenomearCategoria(c: Categoria): string {
 }
 
 export function renderItemRegistroCategoria(c: Categoria): string {
+    const ativo = c.ativo !== false;
     return html`
-        <div class="cadastro-registro cadastro-modal-item cadastro-modal-item--acao">
+        <div class="cadastro-registro cadastro-modal-item cadastro-modal-item--acao${raw(ativo ? '' : ' cadastro-usuario-row--inativo')}">
             ${raw(renderMidiaIcone('category'))}
             <div class="cadastro-registro-info cadastro-item-texto">
-                <span class="cadastro-registro-titulo">${c.nome}</span>
+                <span class="cadastro-registro-titulo-linha"><span class="cadastro-registro-titulo">${c.nome}</span>${raw(renderBadgeDesativado(ativo))}</span>
                 ${raw(renderAutoria(c, 'autoria.cadastrado_por'))}
             </div>
-            <span class="cadastro-registro-acoes cadastro-item-acoes">${raw(renderBotaoAcaoTexto('data-renomear-categoria-id', c.id, 'edit', t('cadastros.renomear')))}</span>
+            <span class="cadastro-registro-acoes cadastro-item-acoes">
+                ${raw(renderBotaoAcaoTexto('data-renomear-categoria-id', c.id, 'edit', t('cadastros.editar')))}
+                ${raw(renderBotaoAtivo('categoria', c.id, ativo))}
+            </span>
         </div>
     `;
 }

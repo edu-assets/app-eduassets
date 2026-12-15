@@ -4,7 +4,9 @@ import { EVENTO_REGISTRAR_OCORRENCIA } from '../controle/registrarOcorrencia.js'
 import type { RegistrarOcorrenciaDetalhe } from '../controle/registrarOcorrencia.js';
 import { showToast, closeModal } from '../../core/ui/index.js';
 import { getLoansAbertos, getLoansAtivos, getAgendamentos } from '../../core/state/loanStore.js';
-import { confirmarRetiradaAgendamento, excluirAgendamentoComConfirmacao, excluirEmprestimoComConfirmacao } from './agendamentoAcoes.js';
+import { confirmarRetiradaAgendamento, excluirAgendamentoComConfirmacao, excluirEmprestimoComConfirmacao, resolverAgendamentoExpirado } from './agendamentoAcoes.js';
+import { estadoAgendamento } from './agendamento.js';
+import type { LoanUI } from '../../types/index.js';
 import { ehLayoutEmpilhado } from '../../core/utils/viewport.js';
 import { LAYOUT_EMPILHADO_BREAKPOINT } from '../../core/constants/breakpoints.js';
 import { formatarErroEstoque } from '../../core/utils/erroEstoque.js';
@@ -134,7 +136,7 @@ export function attachDevolucaoEvents(els: DevolucaoEls, estado: DevolucaoEstado
         const btnRetirada = target.closest<HTMLElement>('.confirmar-retirada-btn');
         if (btnRetirada) {
             const alvo = getAgendamentos().find((l) => String(l.id) === String(btnRetirada.dataset.id));
-            if (alvo) void confirmarRetiradaAgendamento(alvo);
+            if (alvo) void acaoPrincipalAgendamento(alvo);
             return;
         }
 
@@ -221,7 +223,7 @@ export function attachDevolucaoEvents(els: DevolucaoEls, estado: DevolucaoEstado
     const agendamentoAberto = () => getAgendamentos().find((l) => l.id === estado.idDetalheAberto);
     els.btnDetalheConfirmarRetirada?.addEventListener('click', () => {
         const alvo = agendamentoAberto();
-        if (alvo) void confirmarRetiradaAgendamento(alvo);
+        if (alvo) void acaoPrincipalAgendamento(alvo);
     });
     els.btnDetalheExcluirAgendamento?.addEventListener('click', () => {
         const alvo = agendamentoAberto();
@@ -352,4 +354,9 @@ export function attachDevolucaoEvents(els: DevolucaoEls, estado: DevolucaoEstado
             setButtonLoading(els.btnDetalheSalvar, false);
         }
     });
+}
+
+/** The schedule's primary button: confirm the pickup, or resolve it once the window has expired. */
+function acaoPrincipalAgendamento(loan: LoanUI): Promise<boolean> {
+    return estadoAgendamento(loan).situacao === 'expirado' ? resolverAgendamentoExpirado(loan) : confirmarRetiradaAgendamento(loan);
 }

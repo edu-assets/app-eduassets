@@ -26,6 +26,8 @@
   --band-text: var(--slate-50);
   --band-muted: var(--slate-300);
   --band-line: color-mix(in srgb, var(--slate-50) 14%, transparent);
+  /* Pending/missing on the ink band: the light amber keeps the warn hue readable on navy (both themes). */
+  --band-warn: #fcd34d;
   --band-accent: var(--primary-300);
 
   /* Status inks: text and icons that name a state. Color is never the only signal (icon shape + label). */

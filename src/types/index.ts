@@ -1,7 +1,7 @@
 /* ===== Enums ===== */
 
 export type NivelAcesso = 'ADMINISTRADOR' | 'EDITOR';
-export type StatusEmprestimo = 'AGENDADO' | 'ABERTO' | 'DEVOLVIDO';
+export type StatusEmprestimo = 'AGENDADO' | 'ABERTO' | 'DEVOLVIDO' | 'NAO_RETIRADO';
 export type TipoOcorrencia = 'OBSERVACAO' | 'MANUTENCAO' | 'QUEBRADO';
 export type StatusOcorrencia = 'ABERTO' | 'RESOLVIDO';
 
@@ -22,6 +22,8 @@ export interface AutoriaCampos {
 export interface Categoria {
     id: number;
     nome: string;
+    /** false = desativada (some do campo Categoria); ausente em APIs antigas = ativa. */
+    ativo?: boolean;
     criadoPor?: Autor | null;
 }
 
@@ -32,6 +34,8 @@ export interface Equipamento extends AutoriaCampos {
     quantidadeTotal: number;
     quantidadeDisponivel: number;
     quantidadeQuebrada: number;
+    /** false = desativado (fora de Novo empréstimo, agendamento e totais); ausente em APIs antigas = ativo. */
+    ativo?: boolean;
     createdAt: string;
     updatedAt: string;
     categoria?: Categoria;
@@ -93,6 +97,8 @@ export interface Emprestimo extends AutoriaCampos {
     dataPrevistaDevolucao?: string | null;
     dataDevolucao: string | null;
     observacao: string | null;
+    /** Nota de quem resolveu um agendamento expirado (Não retirado / Retirado sem confirmação). */
+    notaResolucao?: string | null;
     createdAt: string;
     responsavel?: Responsavel;
     itens: ItemEmprestimo[];
@@ -138,6 +144,8 @@ export interface EquipamentoCreatePayload {
 }
 
 export interface EquipamentoUpdatePayload {
+    modelo?: string;
+    ativo?: boolean;
     quantidadeTotal?: number;
     quantidadeDisponivel?: number;
     quantidadeQuebrada?: number;
@@ -201,7 +209,7 @@ export type LoanItemUI = {
     devolvida?: number;
 };
 
-export type StatusLoanUI = 'aberto' | 'devolvido' | 'agendado';
+export type StatusLoanUI = 'aberto' | 'devolvido' | 'agendado' | 'nao_retirado';
 
 export interface LoanUI extends AutoriaCampos {
     devolvidoPor?: Autor | null;
@@ -219,6 +227,8 @@ export interface LoanUI extends AutoriaCampos {
     dataPrevistaDevolucao: string | null;
     dataDevolucao: string | null;
     observacao: string;
+    /** Nota da resolução de um agendamento expirado ('' quando não houve). */
+    notaResolucao?: string;
     createdAt: Date;
     itens: LoanItemUI[];
 }

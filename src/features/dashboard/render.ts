@@ -4,6 +4,7 @@ import {
     renderDashboardEstoqueContent,
     renderDashboardHistoricoContent,
     renderDashboardHistoricoDetalheBody,
+    renderStatusEmprestimo,
     statusEstoqueEquipamento
 } from './templates.js';
 import { abrirPainelOverlay, fecharPainelOverlay } from '../../shared/dom/overlayPanel.js';
@@ -180,7 +181,7 @@ export function exibirDetalheEstoque(els: DashboardEls, equipamento: Equipamento
 
 export function abrirDetalheHistorico(els: DashboardEls, loan: LoanUI): void {
     els.detalheTitulo.textContent = t('devolucao.emprestimo');
-    if (els.detalheEstado) els.detalheEstado.innerHTML = renderStatusBadge(loan.status);
+    if (els.detalheEstado) els.detalheEstado.innerHTML = renderStatusEmprestimo(loan);
     els.detalheBody.innerHTML = renderDashboardHistoricoDetalheBody(loan);
     definirAlvoInspecao(els, { tipo: 'historico', id: String(loan.id) });
     abrirDetalhe(els);

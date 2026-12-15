@@ -18,6 +18,8 @@ export function calcularResumo(equipamentos: Equipamento[]): ResumoDashboard {
     let manutGeral = 0;
 
     equipamentos.forEach((equipamento) => {
+        // Rule 3 (14/12): inactive equipment leaves the totals.
+        if (equipamento.ativo === false) return;
         const id = String(equipamento.id);
         totalGeral += Number(equipamento.quantidadeTotal) || 0;
         dispGeral += Number(equipamento.quantidadeDisponivel) || 0;

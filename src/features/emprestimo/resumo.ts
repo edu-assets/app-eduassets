@@ -7,27 +7,42 @@ function texto(el: Element | null): string {
     return el?.textContent?.trim() ?? '';
 }
 
+function marcar(el: HTMLElement, valor: string, chaveFalta: string): void {
+    el.classList.toggle('is-falta', !valor);
+    if (valor) {
+        el.textContent = valor;
+        return;
+    }
+    const icone = document.createElement('span');
+    icone.className = 'material-symbols-outlined';
+    icone.setAttribute('aria-hidden', 'true');
+    icone.textContent = 'error';
+    el.replaceChildren(icone, t(chaveFalta));
+}
+
 export function atualizarResumoEmprestimo(form: HTMLFormElement): void {
-    const definir = (id: string, valor: string) => {
+    // F11: an empty required field reads as missing (amber + icon), so Registrar never looks ready too early.
+    const definir = (id: string, valor: string, chaveFalta: string) => {
         const el = document.getElementById(id);
-        if (el) el.textContent = valor || '—';
+        if (el) marcar(el, valor, chaveFalta);
     };
     const responsavel = form.querySelector<HTMLSelectElement>('#responsavel');
     const escolhido = responsavel && responsavel.value ? texto(responsavel.selectedOptions[0] ?? null) : '';
-    definir('emprestimo-resumo-responsavel', escolhido);
-    definir('emprestimo-resumo-solicitante', form.querySelector<HTMLInputElement>('#solicitante')?.value.trim() ?? '');
-    definir('emprestimo-resumo-data', form.querySelector<HTMLInputElement>('#data-emprestimo')?.value ?? '');
+    definir('emprestimo-resumo-responsavel', escolhido, 'emprestimo.resumo_falta_escolher');
+    definir('emprestimo-resumo-solicitante', form.querySelector<HTMLInputElement>('#solicitante')?.value.trim() ?? '', 'emprestimo.resumo_falta_preencher');
+    definir('emprestimo-resumo-data', form.querySelector<HTMLInputElement>('#data-emprestimo')?.value ?? '', 'emprestimo.resumo_falta_preencher');
 
     const destino = document.getElementById('emprestimo-resumo-itens');
     if (!destino) return;
     const linhas = [...form.querySelectorAll('#itens-emprestimo-list .item-emprestimo-row')].map(
         (row) => `${texto(row.querySelector('.item-emprestimo-qtd'))} ${texto(row.querySelector('.item-emprestimo-nome'))}`.trim()
     );
-    destino.replaceChildren();
     if (!linhas.length) {
-        destino.textContent = '—';
+        marcar(destino, '', 'emprestimo.resumo_falta_itens');
         return;
     }
+    destino.classList.remove('is-falta');
+    destino.replaceChildren();
     // Past the limit the list ends in "…": a toggle that opens every item (and closes them again).
     const excede = linhas.length > LIMITE_LINHAS;
     if (!excede) delete destino.dataset.expandido;

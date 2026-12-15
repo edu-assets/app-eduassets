@@ -57,7 +57,8 @@ function cabecalhoEmprestimos(): string[] {
 const STATUS_EXPORT: Record<string, string> = {
     agendado: 'shared.statusBadge.agendado',
     aberto: 'shared.statusBadge.aberto',
-    devolvido: 'shared.statusBadge.devolvido'
+    devolvido: 'shared.statusBadge.devolvido',
+    nao_retirado: 'shared.statusBadge.nao_retirado'
 };
 
 function textoStatus(status: string): string {

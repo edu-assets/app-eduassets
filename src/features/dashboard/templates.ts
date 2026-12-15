@@ -1,7 +1,8 @@
 import { html, raw } from '../../core/utils/html.js';
 import { escapeHtml } from '../../core/utils/sanitize.js';
 import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
-import { renderStatusBadge } from '../../shared/components/statusBadge.js';
+import { renderStatusBadge, renderStatusIndicator } from '../../shared/components/statusBadge.js';
+import { estadoAgendamento } from '../devolucao/agendamento.js';
 import { renderPessoaProtegida } from '../../shared/components/restrictedPerson.js';
 import { t, formatarDataHoraCurta, getLocale } from '../../core/state/i18nStore.js';
 import { renderAutoriaEmprestimo, envolverAutoria } from '../../shared/components/autoria.js';
@@ -9,6 +10,14 @@ import { renderEmptyState, renderEmptyStateSemResultados } from '../../shared/co
 import { caminhoIlustracao, renderIconeEquipamento } from '../../shared/components/kitVisual.js';
 import { linhaDevolvidos, textoQuantidade } from '../devolucao/quantidades.js';
 import type { Equipamento, LoanUI, LoanItemUI, CategoriaResumoDados } from '../../types/index.js';
+
+/** Loan status for Histórico and its inspector. A booking whose window has ended reads "Expirado", as in Devoluções (F6). */
+export function renderStatusEmprestimo(loan: LoanUI): string {
+    if (loan.status === 'agendado' && estadoAgendamento(loan).situacao === 'expirado') {
+        return renderStatusIndicator('expirado', t('devolucao.badge_expirado'));
+    }
+    return renderStatusBadge(loan.status);
+}
 
 const LIMITE_CHIPS_HISTORICO_PADRAO = 2;
 
@@ -36,7 +45,9 @@ export function renderDashboardCategoriaForm(dados: CategoriaResumoDados): strin
 }
 
 /** Status de estoque exibido na linha: 'esgotado' (disponível 0), 'estoque-baixo' (≤10% do total) ou null. */
-export function statusEstoqueEquipamento(equipamento: Equipamento): 'esgotado' | 'estoque-baixo' | null {
+export function statusEstoqueEquipamento(equipamento: Equipamento): 'esgotado' | 'estoque-baixo' | 'desativado' | null {
+    // Inactive equipment stays listed for reference, marked as such and out of the totals (rule 3).
+    if (equipamento.ativo === false) return 'desativado';
     const total = equipamento.quantidadeTotal;
     const disponivel = equipamento.quantidadeDisponivel;
     if (!(total > 0)) return null;
@@ -49,13 +60,13 @@ function renderDashboardEstoqueLinha(equipamento: Equipamento): string {
     const status = statusEstoqueEquipamento(equipamento);
     // One mark per cell: "Esgotado" replaces the 0 it would repeat; low stock tints the number and names it on hover
     // and for screen readers, instead of a number plus a seal side by side.
-    const celulaDisponivel = status === 'esgotado'
+    const celulaDisponivel = status === 'esgotado' || status === 'desativado'
         ? renderStatusBadge(status)
         : status === 'estoque-baixo'
             ? html`<span class="estoque-qtd--baixo" title="${t('dashboard.estoque_baixo')}"><span class="material-symbols-outlined" aria-hidden="true">warning</span>${equipamento.quantidadeDisponivel}<span class="visually-hidden">${t('dashboard.estoque_baixo')}</span></span>`
             : String(equipamento.quantidadeDisponivel);
     return html`
-        <div class="estoque-row" data-id="${equipamento.id}" data-equipamento-id="${equipamento.id}"
+        <div class="estoque-row${raw(status === 'desativado' ? ' is-desativado' : '')}" data-id="${equipamento.id}" data-equipamento-id="${equipamento.id}"
             role="button" tabindex="0">
             <span data-col="categoria">
                 ${raw(renderIconeEquipamento(equipamento.categoria?.nome, 'estoque-icone'))}
@@ -153,7 +164,7 @@ export function renderDashboardHistoricoContent(loans: LoanUI[], limiteChips: nu
             <span class="historico-data" data-col="retirada" data-label="${t('shell.retirada')}">${formatarDataHoraCurta(loan.data)}</span>
             <span class="historico-data" data-col="devolucao" data-label="${t('shell.devolucao')}">${formatarDataHoraCurta(loan.dataDevolucao) || '—'}</span>
             <div class="historico-itens" data-col="itens" data-label="Itens">${raw(renderDashboardChipsItens(loan.itens, limiteChips))}</div>
-            <span data-col="status" data-label="${t('shell.status')}">${raw(renderStatusBadge(loan.status))}</span>
+            <span data-col="status" data-label="${t('shell.status')}">${raw(renderStatusEmprestimo(loan))}</span>
         </div>
     `).join('');
 }
@@ -163,6 +174,8 @@ export function renderDashboardHistoricoContent(loans: LoanUI[], limiteChips: nu
  * os demais (inclusive o agendamento ainda pendente) mostram a data de retirada.
  */
 export function textoRetiradaDetalhe(loan: LoanUI): string {
+    // Never picked up: only the scheduled start is true.
+    if (loan.status === 'nao_retirado') return `${t('devolucao.agendado_para')} ${formatarDataHoraCurta(loan.dataAgendada ?? loan.data)}`;
     if (loan.dataAgendada && loan.status !== 'agendado') {
         const retirada = new Date(loan.data);
         const hora = Number.isNaN(retirada.getTime())
@@ -196,6 +209,13 @@ export function renderDashboardHistoricoDetalheBody(loan: LoanUI): string {
             <p>${loan.observacao}</p>
         </div>
     ` : '';
+    // Note left by whoever resolved an expired schedule (Não retirado / Retirado sem confirmação).
+    const notaHtml = loan.notaResolucao ? html`
+        <div class="devolucao-detalhe-secao devolucao-detalhe-obs">
+            <span class="detalhe-emprestimo-obs-label">${t('dashboard.nota_resolucao')}</span>
+            <p>${loan.notaResolucao}</p>
+        </div>
+    ` : '';
 
     return html`
         <div class="devolucao-detalhe-pessoa">
@@ -226,6 +246,7 @@ export function renderDashboardHistoricoDetalheBody(loan: LoanUI): string {
         </div>
 
         ${raw(obsHtml)}
+        ${raw(notaHtml)}
 
         ${raw(envolverAutoria(renderAutoriaEmprestimo(loan)))}
     `;

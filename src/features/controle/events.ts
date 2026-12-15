@@ -217,7 +217,11 @@ export function attachControleEvents(els: ControleEls, estado: ControleEstado): 
         // One action path (F15): clicking a row opens its own menu (Resolver / Editar / Excluir).
         const row = target.closest<HTMLElement>('.registros-row');
         const botaoMenu = row?.querySelector<HTMLElement>('.registros-row-menu-btn');
-        if (botaoMenu && !target.closest('a, button, input, select, textarea')) botaoMenu.click();
+        if (botaoMenu && !target.closest('a, button, input, select, textarea')) {
+            // F4: stop the original click too, or the document "click outside" closes the menu at once.
+            e.stopPropagation();
+            botaoMenu.click();
+        }
     });
 
     if (els.btnEditar) {

@@ -10,6 +10,8 @@ const STATUS_MAP: Record<string, StatusInfo> = {
     agendado: { texto: 'shared.statusBadge.agendado', modificador: 'agendado' },
     aberto: { texto: 'shared.statusBadge.aberto', modificador: 'aberto' },
     devolvido: { texto: 'shared.statusBadge.devolvido', modificador: 'devolvido' },
+    nao_retirado: { texto: 'shared.statusBadge.nao_retirado', modificador: 'nao-retirado' },
+    desativado: { texto: 'shared.statusBadge.desativado', modificador: 'desativado' },
     esgotado: { texto: 'dashboard.estoque_esgotado', modificador: 'esgotado' },
     'estoque-baixo': { texto: 'dashboard.estoque_baixo', modificador: 'estoque-baixo' }
 };

@@ -206,11 +206,11 @@ describe('Cadastros sheet: edit replaces the list (no nested modal, no inner scr
         expect(el('#modal-cadastro-rfid #btn-rfid-revogar')).toBeTruthy();
     });
 
-    it('Equipamentos: Ajustar total opens its own view; unchanged value just goes back', async () => {
+    it('Equipamentos: Editar (total) opens its own view; unchanged value just goes back', async () => {
         await abrir('equipamentos');
         el('[data-ajustar-total-id="7"]').click();
         expect(emDetalhe()).toBe(true);
-        expect(el('#cadastro-detalhe-titulo').textContent).toBe(t('cadastros.ajustar_total'));
+        expect(el('#cadastro-detalhe-titulo').textContent).toBe(t('cadastros.editar_equipamento'));
         expect(el('#cadastro-detalhe-subtitulo').textContent).toContain('Dell');
         const campo = el<HTMLInputElement>('#ajuste-total-valor');
         campo.value = '1';
@@ -230,7 +230,7 @@ describe('Cadastros sheet: edit replaces the list (no nested modal, no inner scr
         await abrir('categorias');
         mocks.renomearCategoria.mockRejectedValueOnce(new Error('Já existe uma categoria com esse nome.'));
         el('[data-renomear-categoria-id="3"]').click();
-        expect(el('#cadastro-detalhe-titulo').textContent).toBe(t('cadastros.renomear_categoria'));
+        expect(el('#cadastro-detalhe-titulo').textContent).toBe(t('cadastros.editar_categoria'));
         el<HTMLInputElement>('#edit-categoria-nome').value = 'Projetor';
         el<HTMLFormElement>('#cadastro-edicao-form').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
         await flush();

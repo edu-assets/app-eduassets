@@ -1,3 +1,4 @@
+import { estadoAgendamento } from '../devolucao/agendamento.js';
 import { getEquipamentos, subscribe as subscribeEquipamentos } from '../../core/state/equipamentoStore.js';
 import { getLoansAbertos, getAgendamentos, subscribe as subscribeEmprestimos } from '../../core/state/loanStore.js';
 import { getOcorrencias, subscribe as subscribeOcorrencias } from '../../core/state/ocorrenciasStore.js';
@@ -19,7 +20,7 @@ export type EstadoIndicador = 'neutro' | 'info' | 'ok' | 'alerta' | 'erro';
 
 export interface ResumoOperacoes {
     /** `agendadosHoje`: agendamentos (AGENDADO) cujo início cai no dia local de hoje; não entram em `total`. */
-    abertos: { total: number; maisAntigo: Date | null; agendadosHoje: number };
+    abertos: { total: number; maisAntigo: Date | null; agendadosHoje: number; expirados: number };
     estoque: { disponivel: number; total: number; emprestado: number };
     ocorrencias: { abertas: number; manutencao: number; quebrado: number; observacao: number };
     alertas: { esgotados: Equipamento[]; baixos: Equipamento[] };
@@ -32,9 +33,13 @@ export function calcularResumoOperacoes(
     agendamentos: LoanUI[] = [],
     referencia: Date = agora()
 ): ResumoOperacoes {
+    // Expired schedules wait for a person to resolve them (Devoluções › Agendamentos): a pending item here,
+    // counted on their own line and not again under "Agendados hoje".
+    const expirou = (loan: LoanUI) => estadoAgendamento(loan, referencia).situacao === 'expirado';
+    const expirados = agendamentos.filter(expirou).length;
     const agendadosHoje = agendamentos.filter((loan) => {
         const inicio = new Date(loan.dataAgendada ?? loan.data);
-        return !Number.isNaN(inicio.getTime()) && inicio.toDateString() === referencia.toDateString();
+        return !Number.isNaN(inicio.getTime()) && inicio.toDateString() === referencia.toDateString() && !expirou(loan);
     }).length;
     let maisAntigo: Date | null = null;
     let emprestado = 0;
@@ -52,6 +57,8 @@ export function calcularResumoOperacoes(
     let disponivel = 0;
     let total = 0;
     equipamentos.forEach((eq) => {
+        // Rule 3 (14/12): inactive equipment stays in history but leaves every total and alert.
+        if (eq.ativo === false) return;
         disponivel += Number(eq.quantidadeDisponivel) || 0;
         total += Number(eq.quantidadeTotal) || 0;
         const status = statusEstoqueEquipamento(eq);
@@ -60,7 +67,7 @@ export function calcularResumoOperacoes(
     });
 
     return {
-        abertos: { total: loansAbertos.length, maisAntigo, agendadosHoje },
+        abertos: { total: loansAbertos.length, maisAntigo, agendadosHoje, expirados },
         estoque: { disponivel, total, emprestado },
         ocorrencias: {
             abertas: abertas.length,
@@ -123,11 +130,13 @@ export function textosIndicadores(r: ResumoOperacoes): Record<'abertos' | 'dispo
         abertos: {
             numero: String(abertos.total),
             unidade: plural(abertos.total, 'inicio.resumo_emprestimo', 'inicio.resumo_emprestimos'),
-            linhas: abertos.total > 0 || abertos.agendadosHoje > 0
+            linhas: abertos.total > 0 || abertos.agendadosHoje > 0 || abertos.expirados > 0
                 ? [
                     ...(abertos.total > 0 && abertos.maisAntigo
                         ? [{ rotulo: t('inicio.linha_mais_antigo'), valor: formatarQuandoRelativo(abertos.maisAntigo) }] : []),
-                    { rotulo: t('inicio.linha_agendados_hoje'), valor: String(abertos.agendadosHoje) }
+                    { rotulo: t('inicio.linha_agendados_hoje'), valor: String(abertos.agendadosHoje) },
+                    ...(abertos.expirados > 0
+                        ? [{ rotulo: t('inicio.linha_expirados'), valor: String(abertos.expirados), estado: 'alerta' as const }] : [])
                 ]
                 : [],
             vazio: t('inicio.resumo_nenhum_aberto'),

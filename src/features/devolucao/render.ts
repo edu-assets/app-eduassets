@@ -3,7 +3,8 @@ import { animarLista, animarTroca } from '../../core/ui/motion.js';
 import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
 import { formatarDataCard, gerarIniciais } from './utils.js';
 import { atualizarAvisoDevolucao, pendente, renderizarQuantidades, resumoParcial } from './quantidades.js';
-import { estadoAgendamento, formatarJanela } from './agendamento.js';
+import { estadoAgendamento, formatarJanela, type EstadoAgendamento } from './agendamento.js';
+import { definirRotuloConfirmar } from '../../core/ui/confirm.js';
 import {
     renderDevolucaoTabelaHeader,
     renderDevolucaoCard,
@@ -12,6 +13,7 @@ import {
     renderAgendamentoColData,
     renderAgendamentosEmptyState,
     textoLiberacaoAgendamento,
+    papelAcaoAgendamento,
     renderDevolucaoEmptyState,
     renderDevolucaoSemResultados,
     renderDetalheItensView,
@@ -171,12 +173,29 @@ export function atualizarTemposAgendamentos(
         if (colData) colData.innerHTML = renderAgendamentoColData(loan, referencia);
         const botao = card.querySelector<HTMLButtonElement>('.confirmar-retirada-btn');
         const estado = estadoAgendamento(loan, referencia);
-        if (botao) botao.disabled = !estado.podeConfirmar;
+        if (botao) aplicarPapelAcao(botao, estado);
         const libera = card.querySelector<HTMLElement>('.agendamento-libera');
         if (libera) libera.textContent = textoLiberacaoAgendamento(estado, referencia);
     });
     const aberto = idDetalheAberto == null ? undefined : loans.find((l) => l.id === idDetalheAberto);
     if (aberto?.status === 'agendado') atualizarAcoesDetalheAgendamento(els, aberto, referencia);
+}
+
+/** Switches a schedule's primary button between Confirmar retirada and Resolver (expired), label and colour included. */
+function aplicarPapelAcao(botao: HTMLButtonElement, estado: EstadoAgendamento): void {
+    const papel = papelAcaoAgendamento(estado);
+    botao.disabled = !papel.habilitado;
+    botao.classList.toggle('btn-primary', papel.classe === 'btn-primary');
+    botao.classList.toggle('btn-warning', papel.classe === 'btn-warning');
+    botao.title = t(papel.titulo);
+    const rotulo = botao.querySelector<HTMLElement>('.devolucao-acao-rotulo');
+    if (rotulo) {
+        rotulo.textContent = t(papel.chave);
+        const icone = botao.querySelector<HTMLElement>('.material-symbols-outlined');
+        if (icone) icone.textContent = papel.icone;
+    } else {
+        definirRotuloConfirmar(botao, papel.chave, papel.icone);
+    }
 }
 
 function atualizarAcoesDetalheAgendamento(
@@ -185,7 +204,7 @@ function atualizarAcoesDetalheAgendamento(
     referencia: Date
 ): void {
     const estado = estadoAgendamento(loan, referencia);
-    if (els.btnDetalheConfirmarRetirada) els.btnDetalheConfirmarRetirada.disabled = !estado.podeConfirmar;
+    if (els.btnDetalheConfirmarRetirada) aplicarPapelAcao(els.btnDetalheConfirmarRetirada, estado);
     if (els.detalheAgendamentoHint) els.detalheAgendamentoHint.textContent = textoLiberacaoAgendamento(estado, referencia);
 }
 
@@ -243,7 +262,9 @@ export function abrirDetalhe(els: AbrirDetalheEls, estado: DevolucaoEstado, loan
 }
 
 export function popularSelectDetalheEquipamento(select: HTMLSelectElement, equipamentos: Equipamento[]): void {
-    const opcoes = equipamentos.map((eq) => ({ id: eq.id, label: `${eq.modelo} — ${eq.categoria?.nome ?? ''}` }));
+    // Adding to an open loan follows the same rule as a new loan: no inactive equipment.
+    const opcoes = equipamentos.filter((eq) => eq.ativo !== false)
+        .map((eq) => ({ id: eq.id, label: `${eq.modelo} — ${eq.categoria?.nome ?? ''}` }));
     fillSelect(select, renderPlaceholderOption(t('shell.selecionar_equipamento')), renderOpcoesSelect(opcoes));
 }
 

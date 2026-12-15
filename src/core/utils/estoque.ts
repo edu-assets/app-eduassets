@@ -85,7 +85,7 @@ export interface EquipamentoCapacidadeMinimo {
 
 export interface LoanOcupacaoMinimo {
     id: number;
-    status: 'aberto' | 'devolvido' | 'agendado';
+    status: 'aberto' | 'devolvido' | 'agendado' | 'nao_retirado';
     /** Retirada (agendada enquanto AGENDADO; real depois de confirmada). */
     data: string;
     dataAgendada?: string | null;
@@ -153,7 +153,7 @@ export function intervalosOcupados(
     const agoraMs = ms(agora);
     const resultado: IntervaloOcupado[] = [];
     loans.forEach((loan) => {
-        if (loan.id === excluirLoanId || loan.status === 'devolvido') return;
+        if (loan.id === excluirLoanId || loan.status === 'devolvido' || loan.status === 'nao_retirado') return;
         const quantidade = loan.itens
             .filter((item) => String(item.id) === String(equipamentoId))
             .reduce((soma, item) => soma + unidadesPendentes(item), 0);

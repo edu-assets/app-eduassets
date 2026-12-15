@@ -4,7 +4,8 @@ import { extrairAutoria } from '../utils/autoria.js';
 const STATUS_UI: Record<Emprestimo['status'], StatusLoanUI> = {
     AGENDADO: 'agendado',
     ABERTO: 'aberto',
-    DEVOLVIDO: 'devolvido'
+    DEVOLVIDO: 'devolvido',
+    NAO_RETIRADO: 'nao_retirado'
 };
 
 /** Converte o empréstimo da API no formato usado pelas telas (e pela exportação). */
@@ -21,6 +22,7 @@ export function mapEmprestimo(loan: Emprestimo): LoanUI {
         dataPrevistaDevolucao: loan.dataPrevistaDevolucao ?? null,
         dataDevolucao: loan.dataDevolucao ?? null,
         observacao: loan.observacao ?? '',
+        notaResolucao: loan.notaResolucao ?? '',
         createdAt: new Date(loan.createdAt),
         ...extrairAutoria(loan),
         itens: (loan.itens ?? []).map((item) => ({

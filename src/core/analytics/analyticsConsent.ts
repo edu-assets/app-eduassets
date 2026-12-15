@@ -134,27 +134,6 @@ function updateBanner(forceOpen = false): void {
     if (!el) return;
     const open = forceOpen || readConsent() === null;
     el.hidden = !open;
-    document.documentElement.classList.toggle('has-cookie-consent', open);
-    acompanharAltura(el, open);
-}
-
-let observadorAltura: ResizeObserver | null = null;
-
-/** While open, the notice docks as a bottom strip; its height (--consent-h) shrinks the app above it (consent.css). */
-function acompanharAltura(el: HTMLElement, open: boolean): void {
-    const raiz = document.documentElement;
-    if (!open) {
-        observadorAltura?.disconnect();
-        observadorAltura = null;
-        raiz.style.removeProperty('--consent-h');
-        return;
-    }
-    const medir = (): void => raiz.style.setProperty('--consent-h', `${el.offsetHeight}px`);
-    medir();
-    if (!observadorAltura && typeof ResizeObserver === 'function') {
-        observadorAltura = new ResizeObserver(medir);
-        observadorAltura.observe(el);
-    }
 }
 
 /** Reopens the consent banner (e.g. from the privacy policy) so the choice can be changed. */

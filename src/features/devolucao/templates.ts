@@ -11,6 +11,7 @@ import { renderPessoaProtegida, renderIniciaisProtegidas } from '../../shared/co
 import { renderStatusIndicator } from '../../shared/components/statusBadge.js';
 import { t } from '../../core/state/i18nStore.js';
 import { isAcessoConvidadoAutorizado } from '../../core/state/authStore.js';
+import { isAdmin } from '../../core/auth/permissions.js';
 import { renderAutoriaCriador, envolverAutoria } from '../../shared/components/autoria.js';
 import type { LoanItemUI, LoanUI } from '../../types/index.js';
 
@@ -76,7 +77,7 @@ export function renderAgendamentoTabelaHeader(): string {
     `;
 }
 
-/** Só o que pede atenção ganha palavra: "Atrasado" e "Expirado" (vermelho). "Hoje" já está no dia. */
+/** Só o que pede atenção ganha palavra: "Atrasado" (vermelho) e "Expirado" (laranja, pendente de resolução). "Hoje" já está no dia. */
 const ALERTA_SITUACAO: Partial<Record<EstadoAgendamento['situacao'], string>> = {
     atrasado: 'devolucao.badge_atrasado',
     expirado: 'devolucao.badge_expirado'
@@ -93,15 +94,32 @@ export function renderAgendamentoColData(loan: LoanUI, referencia: Date): string
     const estado = estadoAgendamento(loan, referencia);
     const { dia, janela } = partesQuando(estado.inicio, estado.fim, referencia);
     const chave = ALERTA_SITUACAO[estado.situacao];
-    const alerta = chave ? html`<span class="agendamento-alerta">${t(chave)}</span>` : '';
+    const alerta = chave ? html`<span class="agendamento-alerta agendamento-alerta--${estado.situacao}">${t(chave)}</span>` : '';
     return html`
         <span class="agendamento-quando"><span class="agendamento-dia">${dia}</span><span class="agendamento-janela">${janela}</span></span>
         ${raw(alerta)}
     `;
 }
 
+/**
+ * Primary action of a schedule: "Confirmar retirada", or "Resolver" (warning) once the window has expired.
+ * Only administrators resolve an expired schedule (14/12); others see the button disabled with the reason as title.
+ */
+export function papelAcaoAgendamento(estado: EstadoAgendamento, admin: boolean = isAdmin()): {
+    chave: string; titulo: string; icone: string; classe: string; habilitado: boolean;
+} {
+    if (estado.situacao === 'expirado') {
+        return {
+            chave: 'devolucao.resolver', titulo: admin ? 'devolucao.resolver' : 'devolucao.resolver_so_admin',
+            icone: 'pending_actions', classe: 'btn-warning', habilitado: admin,
+        };
+    }
+    return { chave: 'devolucao.confirmar_retirada', titulo: 'devolucao.confirmar_retirada', icone: 'how_to_reg', classe: 'btn-primary', habilitado: estado.podeConfirmar };
+}
+
 export function renderAgendamentoCard(loan: LoanUI, referencia: Date): string {
     const estado = estadoAgendamento(loan, referencia);
+    const papel = papelAcaoAgendamento(estado);
     return html`
         <div class="devolucao-item devolucao-item--agendamento" data-id="${loan.id}" data-agendamento="1" tabindex="0">
             ${raw(renderColResp(loan))}
@@ -110,8 +128,8 @@ export function renderAgendamentoCard(loan: LoanUI, referencia: Date): string {
             </div>
             <div class="devolucao-col-data">${raw(renderAgendamentoColData(loan, referencia))}</div>
             <div class="devolucao-col-acao">
-                <button type="button" class="btn btn-primary btn-sm confirmar-retirada-btn" data-id="${loan.id}" title="${t('devolucao.confirmar_retirada')}" data-requires-auth${raw(estado.podeConfirmar ? '' : ' disabled')}>
-                    <span class="material-symbols-outlined" aria-hidden="true">how_to_reg</span><span class="devolucao-acao-rotulo">${t('devolucao.confirmar_retirada')}</span>
+                <button type="button" class="btn ${papel.classe} btn-sm confirmar-retirada-btn" data-id="${loan.id}" title="${t(papel.titulo)}" data-requires-auth${raw(papel.habilitado ? '' : ' disabled')}>
+                    <span class="material-symbols-outlined" aria-hidden="true">${papel.icone}</span><span class="devolucao-acao-rotulo">${t(papel.chave)}</span>
                 </button>
                 <span class="agendamento-libera">${textoLiberacaoAgendamento(estado, referencia)}</span>
                 <span class="registros-row-menu-wrap">

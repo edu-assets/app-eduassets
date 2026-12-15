@@ -1,21 +1,17 @@
 /* Cookie consent banner (Google Analytics only loads after "Aceitar"). */
 .cookie-consent {
+    /* Same compact card as the landing page notice (site CookieConsent.tsx). */
     position: fixed;
-    right: 16px;
-    bottom: 16px;
-    left: 16px;
+    right: 20px;
+    bottom: 20px;
     z-index: var(--z-consent);
-    display: flex;
-    align-items: center;
-    gap: 16px 24px;
-    max-width: 880px;
-    margin: 0 auto;
-    padding: 16px 20px;
+    width: min(28rem, calc(100% - 40px));
+    padding: 16px;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--shadow-lg);
-    color: var(--muted);
+    color: var(--ink);
     font-size: var(--text-sm);
     line-height: 1.5;
 }
@@ -24,50 +20,50 @@
     display: none;
 }
 
-.cookie-consent__text {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
 .cookie-consent__text p {
     margin: 0;
 }
 
+.cookie-consent__text p:not(.cookie-consent__title) {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: var(--text-xs);
+}
+
 .cookie-consent__title {
-    margin-bottom: 4px !important;
     color: var(--ink);
-    font-family: var(--font-heading);
     font-weight: 600;
 }
 
 .cookie-consent__text a {
     color: var(--brand-ink);
-    font-weight: 600;
+    text-decoration: underline;
     text-underline-offset: 2px;
 }
 
 .cookie-consent__actions {
     display: flex;
-    flex: 0 0 auto;
     gap: 8px;
+    margin-top: 12px;
 }
 
 .cookie-consent__btn {
-    min-height: 36px;
-    padding: 8px 16px;
+    flex: 1 1 0;
+    height: 36px;
+    padding: 0 12px;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-md);
     background: var(--surface);
     color: var(--ink);
     cursor: pointer;
     font: inherit;
-    font-weight: 500;
+    font-weight: 600;
     white-space: nowrap;
     transition: background-color var(--dur-ui) var(--ease-soft), border-color var(--dur-ui) var(--ease-soft);
 }
 
 .cookie-consent__btn:hover {
-    background: color-mix(in srgb, var(--ink) 5%, var(--surface));
+    border-color: var(--ink);
 }
 
 .cookie-consent__btn--primary {
@@ -96,16 +92,10 @@
 
 @media (max-width: 720px) {
     .cookie-consent {
-        right: 8px;
-        bottom: 8px;
-        left: 8px;
-        flex-direction: column;
-        align-items: stretch;
-        padding: 14px 16px;
-    }
-
-    .cookie-consent__btn {
-        flex: 1 1 0;
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        width: auto;
+        left: 12px;
     }
 
     .terms-screen__footer-actions {
@@ -123,48 +113,3 @@
     }
 }
 
-
-/* Critique F2: while the notice is open it docks as a full-width bottom strip and the app (and any
-   dialog, the sign-in gate included) ends above it, so it never covers an action, a pinned footer or
-   the phone's bottom bar. --consent-h comes from analyticsConsent.ts. */
-html.has-cookie-consent .cookie-consent {
-    right: 0;
-    bottom: 0;
-    left: 0;
-    max-width: none;
-    padding: 14px max(20px, calc((100% - 880px) / 2)) calc(14px + env(safe-area-inset-bottom, 0px));
-    border-width: 1px 0 0;
-    border-radius: 0;
-    box-shadow: none;
-}
-
-html.has-cookie-consent .app-container {
-    height: calc(100dvh - var(--consent-h, 0px));
-}
-
-html.has-cookie-consent .modal-overlay:not(.modal-overlay--inline) {
-    bottom: var(--consent-h, 0px);
-}
-
-@media (max-width: 720px) {
-    html.has-cookie-consent .cookie-consent {
-        padding-right: 16px;
-        padding-left: 16px;
-    }
-}
-
-/* Fixed sheets and drawers also end above the strip. */
-html.has-cookie-consent .dashboard-detalhe-drawer,
-html.has-cookie-consent .sidebar {
-    height: calc(100dvh - var(--consent-h, 0px));
-    max-height: calc(100dvh - var(--consent-h, 0px));
-}
-
-html.has-cookie-consent .devolucao-detalhe-painel.mobile-aberto {
-    top: calc((100dvh - var(--consent-h, 0px)) / 2);
-    max-height: calc(100dvh - var(--consent-h, 0px) - 32px);
-}
-
-html.has-cookie-consent :is(.dashboard-detalhe-backdrop, .devolucao-detalhe-backdrop, .sidebar-backdrop) {
-    bottom: var(--consent-h, 0px);
-}

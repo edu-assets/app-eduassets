@@ -51,5 +51,12 @@
 .status-badge--esgotado { --state: var(--state-bad); }
 .status-badge--esgotado::before { content: 'block' / ''; }
 
-.status-badge--expirado { --state: var(--state-neutral); }
-.status-badge--expirado::before { content: 'history' / ''; }
+/* Expired schedule = pending until someone resolves it: warn colour + icon (owner decision 14/12). */
+.status-badge--expirado { --state: var(--state-warn); }
+.status-badge--expirado::before { content: 'pending_actions' / ''; }
+
+.status-badge--nao-retirado { --state: var(--state-neutral); }
+.status-badge--nao-retirado::before { content: 'event_busy' / ''; }
+
+.status-badge--desativado { --state: var(--state-neutral); }
+.status-badge--desativado::before { content: 'block' / ''; }

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { atualizarResumoEmprestimo } from '../features/emprestimo/resumo.js';
+import { t } from '../core/state/i18nStore.js';
 
 function montar(qtd: number): HTMLFormElement {
     const itens = Array.from({ length: qtd }, (_, i) =>
@@ -14,6 +15,18 @@ const botao = () => document.querySelector<HTMLButtonElement>('.emprestimo-resum
 
 describe('Resumo do empréstimo: itens', () => {
     beforeEach(() => { document.body.innerHTML = ''; });
+
+    it('no items yet: the summary flags it as missing (F11)', () => {
+        const form = montar(0);
+        atualizarResumoEmprestimo(form);
+        const dd = document.getElementById('emprestimo-resumo-itens')!;
+        expect(dd.classList.contains('is-falta')).toBe(true);
+        expect(dd.textContent).toContain(t('emprestimo.resumo_falta_itens'));
+        form.querySelector('#itens-emprestimo-list')!.insertAdjacentHTML('beforeend',
+            '<li class="item-emprestimo-row"><span class="item-emprestimo-qtd">1x</span><span class="item-emprestimo-nome">Novo</span></li>');
+        atualizarResumoEmprestimo(form);
+        expect(dd.classList.contains('is-falta')).toBe(false);
+    });
 
     it('up to three kinds of item: every one listed, no toggle', () => {
         atualizarResumoEmprestimo(montar(3));

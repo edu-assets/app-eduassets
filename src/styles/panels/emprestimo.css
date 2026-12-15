@@ -21,6 +21,18 @@
     align-items: start;
 }
 
+.emprestimo-resumo dd.is-falta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-sm);
+    color: var(--band-warn);
+}
+
+.emprestimo-resumo dd.is-falta .material-symbols-outlined {
+    font-size: 18px;
+}
+
 .emprestimo-resumo #emprestimo-resumo-data {
     font-family: var(--font-mono);
     font-size: var(--text-sm);
@@ -762,4 +774,21 @@
 #panel-emprestimo .form-row:has(#solicitante) > .form-group {
     flex: 1 1 220px;
     min-width: 0;
+}
+
+/* F14: on phones the form is ~1700 px tall; Registrar stays docked above the bottom bar instead of only at the end. */
+@media (max-width: 720px) {
+    #form-emprestimo {
+        padding-bottom: 72px;
+    }
+
+    #panel-emprestimo .emprestimo-resumo .registrar-emprestimo {
+        position: fixed;
+        right: 16px;
+        bottom: calc(12px + var(--barra-inferior-h, 0px) + env(safe-area-inset-bottom, 0px));
+        left: 16px;
+        z-index: var(--z-sticky);
+        width: auto;
+        box-shadow: var(--shadow-lg);
+    }
 }

@@ -6,13 +6,14 @@ import {
     atualizarItensEmprestimo,
     devolverEmprestimo,
     confirmarRetiradaEmprestimo,
+    resolverExpiradoEmprestimo,
     excluirEmprestimo as excluirEmprestimoApi,
     reabrirEmprestimo as reabrirEmprestimoApi,
     LIMITE_PAGINA_PADRAO,
     LIMITE_PAGINA_MAXIMO,
     MAX_PAGINAS
 } from '../api/emprestimos.js';
-import type { FiltrosEmprestimos } from '../api/emprestimos.js';
+import type { FiltrosEmprestimos, ResolucaoExpirado } from '../api/emprestimos.js';
 import type { Emprestimo, ItemEmprestimoPayload, LoanUI, LoanDraft, LoanUpdate } from '../../types/index.js';
 import type { OpcoesLeitura } from '../api/apiClient.js';
 import { iniciarCarga, concluirCarga, falharCarga, reiniciarCarga, registrarCarregador } from './loadStatus.js';
@@ -332,6 +333,26 @@ export async function confirmarRetirada(id: number): Promise<Emprestimo> {
     }
     await recarregarAposMutacao();
     return confirmado;
+}
+
+/**
+ * Resolve um agendamento expirado: "não retirado" sai das listas ativas (fica no histórico); "retirado" vira empréstimo
+ * em andamento. Depois recarrega tudo (no "retirado" as unidades saem da prateleira).
+ */
+export async function resolverExpirado(
+    id: number,
+    dados: { resolucao: ResolucaoExpirado; nota: string; dataRetirada?: string }
+): Promise<Emprestimo> {
+    const resolvido = await resolverExpiradoEmprestimo(id, dados);
+    const atualizado = mapEmprestimo(resolvido);
+    definirAtivos(atualizado.status === 'nao_retirado'
+        ? ativos.filter((loan) => loan.id !== id)
+        : ativos.map((loan) => (loan.id === id ? atualizado : loan)));
+    if (historico.items.some((loan) => loan.id === id)) {
+        definirHistorico({ items: historico.items.map((loan) => (loan.id === id ? atualizado : loan)) });
+    }
+    await recarregarAposMutacao();
+    return resolvido;
 }
 
 /**

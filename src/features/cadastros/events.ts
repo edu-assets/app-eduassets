@@ -12,7 +12,8 @@ import {
     validarNovaSenha,
     redefinirSenhaUsuario,
     atualizarUsuario,
-    ajustarTotalEquipamento,
+    editarEquipamento,
+    atualizarCategoria,
     textoBuscaUsuario,
     renomearCategoria,
     atualizarResponsavel
@@ -67,6 +68,7 @@ import {
 } from './templates.js';
 import { traduzirErro, t } from '../../core/state/i18nStore.js';
 import { getEquipamentos, carregarEquipamentos } from '../../core/state/equipamentoStore.js';
+import { ApiError } from '../../core/api/apiClient.js';
 import { carregarResponsaveis } from '../../core/state/responsavelStore.js';
 import { setButtonLoading } from '../../shared/dom/buttonLoading.js';
 import { attachTablistKeyboard, sincronizarAbasAria } from '../../shared/dom/tabs.js';
@@ -583,7 +585,7 @@ function tratarCliqueAcaoLista(els: CadastrosEls, estado: CadastrosEstado, targe
         if (bloquearSeNaoAdmin()) return true;
         const categoria = (itensCache as Categoria[]).find((c) => String(c.id) === renomear.dataset.renomearCategoriaId);
         if (categoria) {
-            abrirEdicao(els, t('cadastros.renomear_categoria'), categoria.nome, renderFormRenomearCategoria(categoria),
+            abrirEdicao(els, t('cadastros.editar_categoria'), categoria.nome, renderFormRenomearCategoria(categoria),
                 `[data-renomear-categoria-id="${categoria.id}"]`, '#edit-categoria-nome');
         }
         return true;
@@ -616,12 +618,61 @@ function tratarCliqueAcaoLista(els: CadastrosEls, estado: CadastrosEstado, targe
         const id = Number(ajustar.dataset.ajustarTotalId);
         const equipamento = (itensCache as Equipamento[]).find((e) => e.id === id);
         if (equipamento) {
-            abrirEdicao(els, t('cadastros.ajustar_total'), textoEquipamento(equipamento), renderFormAjusteTotal(equipamento),
-                `[data-ajustar-total-id="${equipamento.id}"]`, '#ajuste-total-valor');
+            abrirEdicao(els, t('cadastros.editar_equipamento'), textoEquipamento(equipamento), renderFormAjusteTotal(equipamento),
+                `[data-ajustar-total-id="${equipamento.id}"]`, '#edit-equipamento-modelo');
         }
         return true;
     }
+
+    // Equipment and categories are deactivated, never deleted (the API enforces the rules and says why it refuses).
+    const alternar = target.closest<HTMLButtonElement>('[data-desativar-equipamento-id], [data-reativar-equipamento-id], [data-desativar-categoria-id], [data-reativar-categoria-id]');
+    if (alternar) {
+        if (bloquearSeNaoAdmin()) return true;
+        const ds = alternar.dataset;
+        const ativar = Boolean(ds.reativarEquipamentoId ?? ds.reativarCategoriaId);
+        const ehEquipamento = Boolean(ds.desativarEquipamentoId ?? ds.reativarEquipamentoId);
+        const id = Number(ds.desativarEquipamentoId ?? ds.reativarEquipamentoId ?? ds.desativarCategoriaId ?? ds.reativarCategoriaId);
+        const item = (itensCache as Array<Equipamento | Categoria>).find((i) => i.id === id);
+        if (item) void alternarAtivoCatalogo(els, estado, ehEquipamento ? 'equipamento' : 'categoria', item, alternar, ativar);
+        return true;
+    }
     return false;
+}
+
+async function alternarAtivoCatalogo(
+    els: CadastrosEls,
+    estado: CadastrosEstado,
+    tipo: 'equipamento' | 'categoria',
+    item: Equipamento | Categoria,
+    botao: HTMLButtonElement,
+    ativar: boolean
+): Promise<void> {
+    const nome = 'modelo' in item ? item.modelo : item.nome;
+    const acao = ativar ? 'reativar' : 'desativar';
+    await executarUnico(`ativo-${tipo}-${item.id}`, async () => {
+        const confirmado = await confirmarExclusao({
+            titulo: t(`cadastros.${acao}_${tipo}_titulo`),
+            mensagem: t(`cadastros.${acao}_${tipo}_mensagem`).replace('{nome}', nome),
+            textoAtencao: ativar ? undefined : t(`cadastros.desativar_${tipo}_aviso`),
+            chaveConfirmar: ativar ? 'cadastros.reativar' : 'cadastros.desativar',
+            iconeConfirmar: ativar ? 'check_circle' : 'block'
+        });
+        if (!confirmado) return;
+
+        setButtonLoading(botao, true);
+        try {
+            if (tipo === 'equipamento') await editarEquipamento(item.id, { ativo: ativar });
+            else await atualizarCategoria(item.id, { ativo: ativar });
+            // The loan form and the Dashboard read the shared equipment store.
+            await carregarEquipamentos().catch(() => undefined);
+            showToast(t(`feedback.${tipo}_${ativar ? 'reativado' : 'desativado'}`).replace('{nome}', nome), 'success');
+            await recarregarLista(els, estado, true);
+        } catch (erro) {
+            showToast(traduzirErro(erro, 'feedback.erro_ajustar_total'), 'error');
+        } finally {
+            setButtonLoading(botao, false);
+        }
+    });
 }
 
 async function alternarAtivoUsuario(
@@ -694,6 +745,16 @@ async function salvarAjusteTotal(els: CadastrosEls, estado: CadastrosEstado, for
     const equipamento = (itensCache as Equipamento[]).find((e) => e.id === id) ?? getEquipamentos().find((e) => e.id === id);
     if (!equipamento) return;
 
+    const campoModelo = 'edit-equipamento-modelo';
+    const modeloDigitado = (document.getElementById(campoModelo) as HTMLInputElement | null)?.value ?? equipamento.modelo;
+    const erroModelo = validarRenomearCategoria(equipamento.modelo, modeloDigitado);
+    mostrarErroCampo(campoModelo, erroModelo);
+    if (erroModelo) {
+        document.getElementById(campoModelo)?.focus();
+        return;
+    }
+    const novoModelo = nomeCategoriaAlterado(equipamento.modelo, modeloDigitado.replace(/\s+/g, ' '));
+
     const campo = 'ajuste-total-valor';
     const entrada = (document.getElementById(campo) as HTMLInputElement | null)?.value.trim() ?? '';
     const resultado = montarPayloadAjusteTotal(equipamento, /^\d+$/.test(entrada) ? Number(entrada) : NaN);
@@ -707,7 +768,11 @@ async function salvarAjusteTotal(els: CadastrosEls, estado: CadastrosEstado, for
         return;
     }
     mostrarErroCampo(campo, null);
-    if (resultado.payload.quantidadeTotal === equipamento.quantidadeTotal) {
+    const payload = {
+        ...(novoModelo ? { modelo: novoModelo } : {}),
+        ...(resultado.payload.quantidadeTotal !== equipamento.quantidadeTotal ? resultado.payload : {})
+    };
+    if (!Object.keys(payload).length) {
         concluirEdicao(els, form);
         return;
     }
@@ -716,12 +781,18 @@ async function salvarAjusteTotal(els: CadastrosEls, estado: CadastrosEstado, for
         const botao = botaoSubmit(form);
         setButtonLoading(botao, true);
         try {
-            await ajustarTotalEquipamento(id, resultado.payload);
+            await editarEquipamento(id, payload);
             concluirEdicao(els, form);
-            showToast(t('feedback.total_ajustado'), 'success');
+            await carregarEquipamentos().catch(() => undefined);
+            showToast(t(payload.modelo ? 'feedback.equipamento_atualizado' : 'feedback.total_ajustado'), 'success');
             await recarregarLista(els, estado, true);
         } catch (erro) {
-            showToast(traduzirErro(erro, 'feedback.erro_ajustar_total'), 'error');
+            // A duplicate name is the admin's to fix in place, under the field.
+            if (erro instanceof ApiError && erro.payload?.erro === 'backend.equipamentos.modelo_duplicado') {
+                mostrarErroCampoTexto(campoModelo, traduzirErro(erro, 'feedback.erro_ajustar_total'));
+            } else {
+                showToast(traduzirErro(erro, 'feedback.erro_ajustar_total'), 'error');
+            }
         } finally {
             setButtonLoading(botao, false);
         }

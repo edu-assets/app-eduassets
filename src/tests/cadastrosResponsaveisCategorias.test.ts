@@ -37,7 +37,7 @@ describe('API de categorias e responsáveis', () => {
     it('PATCH /categorias/:id envia só o nome', async () => {
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ id: 3, nome: 'Novo' }), { status: 200 }));
         const { atualizarCategoria } = await import('../core/api/categorias.js');
-        await atualizarCategoria(3, 'Novo');
+        await atualizarCategoria(3, { nome: 'Novo' });
         const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
         expect(url).toBe('https://api.example.invalid/categorias/3');
         expect(init.method).toBe('PATCH');
@@ -71,7 +71,7 @@ describe('API de categorias e responsáveis', () => {
     ])('mapeia %s para a mensagem traduzida', async (chave, status) => {
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ erro: chave }), { status }));
         const { atualizarCategoria } = await import('../core/api/categorias.js');
-        await expect(atualizarCategoria(1, 'x')).rejects.toMatchObject({ status, message: t(chave) });
+        await expect(atualizarCategoria(1, { nome: 'x' })).rejects.toMatchObject({ status, message: t(chave) });
     });
 
     it('mapeia responsável inativo no empréstimo', async () => {

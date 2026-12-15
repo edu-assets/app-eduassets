@@ -49,7 +49,8 @@ export function popularSelectEquipamentos(
     equipamentos: Equipamento[],
     itens: LoanItemUI[] = []
 ): void {
-    const opcoes = equipamentos.map((eq) => {
+    // Inactive equipment cannot be lent or scheduled (the API refuses it too).
+    const opcoes = equipamentos.filter((eq) => eq.ativo !== false).map((eq) => {
         const restante = disponivelRestante(eq, itens);
         const sufixo = t(restante === 1 ? 'emprestimo.disponivel_singular' : 'emprestimo.disponivel_plural').replace('{n}', String(restante));
         return {

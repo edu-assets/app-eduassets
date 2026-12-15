@@ -3,8 +3,8 @@
  * and two views that replace each other inside it:
  *
  *  - list view   → the existing header / body (create fields + search + list) / footer;
- *  - detail view → a dedicated screen for editing one record (Editar usuário, Ajustar total,
- *                  Renomear categoria, Editar responsável) or for the per-user tools that used to
+ *  - detail view → a dedicated screen for editing one record (Editar usuário, Editar equipamento,
+ *                  Editar categoria, Editar responsável) or for the per-user tools that used to
  *                  open a second modal on top (Redefinir senha, Cartão RFID).
  *
  * Opening a detail view hides the list parts, scrolls the sheet to the top and moves focus into

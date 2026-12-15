@@ -1364,3 +1364,10 @@
         display: inline-flex;
     }
 }
+
+/* Inactive equipment: still listed for reference, visibly set aside (its badge names the state). */
+.estoque-row.is-desativado .estoque-modelo,
+.estoque-row.is-desativado .estoque-categoria,
+.estoque-row.is-desativado [data-col]:not([data-col="disponivel"]) {
+    color: var(--muted);
+}

@@ -157,7 +157,14 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
         const botao = (id: number) => lista().querySelector<HTMLButtonElement>(`[data-id="${id}"] .confirmar-retirada-btn`)!;
         expect(botao(10).disabled).toBe(false);
         expect(botao(14).disabled).toBe(true);
+        // Expired: the same button becomes "Resolver" (decision 14/12). Only administrators resolve: an editor sees it disabled.
+        expect(botao(15).textContent).toContain('Resolver');
         expect(botao(15).disabled).toBe(true);
+        expect(botao(15).title).toBe('Só administradores resolvem agendamentos expirados.');
+        m.usuario = { nivelAcesso: 'ADMINISTRADOR' };
+        notificar();
+        expect(botao(15).disabled).toBe(false);
+        expect(botao(15).title).toBe('Resolver');
         // Crítica F10: sem ação ainda, a linha diz quando a retirada abre.
         const libera = (id: number) => lista().querySelector<HTMLElement>(`[data-id="${id}"] .agendamento-libera`)!.textContent ?? '';
         expect(libera(10)).toBe('');
@@ -172,6 +179,7 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
     });
 
     it('o timer passa o alerta de nenhum para Atrasado e de Atrasado para Expirado', () => {
+        m.usuario = { nivelAcesso: 'ADMINISTRADOR' };
         m.agendados = [agendado(10, 'Eva', 5, 30)];
         aba('agendamentos').click();
         const alerta = () => lista().querySelector('[data-id="10"] .agendamento-alerta')?.textContent ?? null;
@@ -180,7 +188,10 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
         expect(alerta()).toBe('Atrasado');
         vi.advanceTimersByTime(30 * 60_000);
         expect(alerta()).toBe('Expirado');
-        expect(lista().querySelector<HTMLButtonElement>('[data-id="10"] .confirmar-retirada-btn')!.disabled).toBe(true);
+        const botao = lista().querySelector<HTMLButtonElement>('[data-id="10"] .confirmar-retirada-btn')!;
+        expect(botao.disabled).toBe(false);
+        expect(botao.textContent).toContain('Resolver');
+        expect(botao.classList.contains('btn-warning')).toBe(true);
     });
 
     it('o timer só roda com a aba Agendamentos aberta e some ao esvaziar a lista', () => {

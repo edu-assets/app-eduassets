@@ -68,7 +68,7 @@ export function limiteDiaLocal(valor: string, fimDoDia: boolean): string {
     return `${valor}T${fimDoDia ? '23:59:59.999' : '00:00:00.000'}${fuso}`;
 }
 
-const STATUS_FILTRAVEIS: string[] = ['ABERTO', 'DEVOLVIDO', 'AGENDADO', 'ATIVO'];
+const STATUS_FILTRAVEIS: string[] = ['ABERTO', 'DEVOLVIDO', 'AGENDADO', 'NAO_RETIRADO', 'ATIVO'];
 
 /** Normaliza os filtros: remove vazios, apara e limita `q`. */
 export function normalizarFiltros(filtros: FiltrosEmprestimos = {}): FiltrosEmprestimos {
@@ -269,6 +269,19 @@ export function atualizarItensEmprestimo(id: number, itens: ItemEmprestimoPayloa
  */
 export function confirmarRetiradaEmprestimo(id: number): Promise<Emprestimo> {
     return http.patch<Emprestimo>(`/emprestimos/${id}/confirmar-retirada`);
+}
+
+export type ResolucaoExpirado = 'NAO_RETIRADO' | 'RETIRADO';
+
+/**
+ * Resolve um agendamento expirado (janela encerrada sem retirada confirmada). `nota` é obrigatória; RETIRADO exige
+ * `dataRetirada` (horário real). Erros: 409 `nao_expirado`, 409 `unidades_nao_devolvidas`, 400 `retirada_fora_do_periodo`.
+ */
+export function resolverExpiradoEmprestimo(
+    id: number,
+    dados: { resolucao: ResolucaoExpirado; nota: string; dataRetirada?: string }
+): Promise<Emprestimo> {
+    return http.patch<Emprestimo>(`/emprestimos/${id}/resolver-expirado`, dados);
 }
 
 /**

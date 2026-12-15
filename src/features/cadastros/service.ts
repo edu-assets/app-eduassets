@@ -61,7 +61,8 @@ const CADASTRO_CONFIG: Record<TipoCadastro, CadastroConfig<any>> = {
                 label: 'cadastros.campo_categoria',
                 type: 'select',
                 carregarOpcoes: () => categoriasApi.listarCategorias()
-                    .then((categorias) => categorias.map((c) => ({ value: c.id, label: c.nome }))) // dado real, não traduzir
+                    // Inactive categories take no new equipment; dado real, não traduzir.
+                    .then((categorias) => categorias.filter((c) => c.ativo !== false).map((c) => ({ value: c.id, label: c.nome })))
             },
             { id: 'cad-modelo', label: 'cadastros.campo_modelo', type: 'text', placeholder: 'cadastros.placeholder_modelo' },
             { id: 'cad-quantidade', label: 'cadastros.campo_quantidade', type: 'number', placeholder: '1' }
@@ -215,15 +216,16 @@ export async function atualizarUsuario(usuarioId: number, dados: UsuarioUpdatePa
     }
 }
 
-/** Sends only the new total; the API adjusts the available quantity atomically. */
-export async function ajustarTotalEquipamento(
+/** Sends only what changed (name and/or total); the API adjusts the available quantity atomically. */
+export async function editarEquipamento(
     equipamentoId: number,
-    payload: { quantidadeTotal: number }
+    payload: { modelo?: string; quantidadeTotal?: number; ativo?: boolean }
 ): Promise<void> {
     try {
         await atualizarEquipamentoPorId(equipamentoId, payload);
     } catch (erro) {
-        throw new Error(erro instanceof ApiError ? erro.message : 'feedback.erro_ajustar_total');
+        // Kept as ApiError so the caller can place a duplicate-name error under the field.
+        throw erro instanceof ApiError ? erro : new Error('feedback.erro_ajustar_total');
     }
 }
 
@@ -235,8 +237,12 @@ export function textoBuscaUsuario(usuario: Usuario): string {
 /* ===== Categorias e responsáveis: edição ===== */
 
 export async function renomearCategoria(categoriaId: number, nome: string): Promise<Categoria> {
+    return atualizarCategoria(categoriaId, { nome });
+}
+
+export async function atualizarCategoria(categoriaId: number, dados: { nome?: string; ativo?: boolean }): Promise<Categoria> {
     try {
-        return await categoriasApi.atualizarCategoria(categoriaId, nome);
+        return await categoriasApi.atualizarCategoria(categoriaId, dados);
     } catch (erro) {
         throw new Error(erro instanceof ApiError ? erro.message : 'feedback.erro_renomear_categoria');
     }
