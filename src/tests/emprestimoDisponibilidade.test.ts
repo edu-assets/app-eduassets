@@ -110,6 +110,20 @@ describe('disponibilidade no empréstimo', () => {
         expect((document.getElementById('quantidade-aviso') as HTMLElement).textContent).toBe('Nenhuma disponível agora');
     });
 
+    it('limpa o aviso quando nenhum modelo está escolhido (após Adicionar a linha volta ao início)', () => {
+        popularSelectEquipamentos(select, eqs, []);
+        select.value = '2';
+        const els = { equipamentoSelect: select, quantidadeInput: qtd };
+        atualizarLimiteQuantidade(els, { itens: [] });
+        const aviso = document.getElementById('quantidade-aviso') as HTMLElement;
+        expect(aviso.hidden).toBe(false);
+        select.value = '';
+        qtd.value = '1';
+        atualizarLimiteQuantidade(els, { itens: [] });
+        expect(aviso.hidden).toBe(true);
+        expect(aviso.textContent).toBe('');
+    });
+
     it('contador da observação acompanha a digitação', () => {
         const form = document.getElementById('f') as HTMLFormElement;
         const obs = document.getElementById('observacao') as HTMLTextAreaElement;

@@ -259,9 +259,11 @@ export function renderFormRenomearCategoria(c: Categoria): string {
 
 export function renderItemRegistroCategoria(c: Categoria): string {
     const ativo = c.ativo !== false;
+    // Same picture the category's equipment gets (Equipamentos tab, loans); unknown names keep the generic icon.
+    const icone = renderIconeEquipamento(c.nome, 'cadastro-registro-midia cadastro-item-icone') || renderMidiaIcone('category');
     return html`
         <div class="cadastro-registro cadastro-modal-item cadastro-modal-item--acao${raw(ativo ? '' : ' cadastro-usuario-row--inativo')}">
-            ${raw(renderMidiaIcone('category'))}
+            ${raw(icone)}
             <div class="cadastro-registro-info cadastro-item-texto">
                 <span class="cadastro-registro-titulo-linha"><span class="cadastro-registro-titulo">${c.nome}</span>${raw(renderBadgeDesativado(ativo))}</span>
                 ${raw(renderAutoria(c, 'autoria.cadastrado_por'))}

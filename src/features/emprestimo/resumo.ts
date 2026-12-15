@@ -1,6 +1,8 @@
 import { subscribe as subscribeI18n, t } from '../../core/state/i18nStore.js';
 
 /** Keeps the band summary next to the form in step with what is filled in. */
+// The <dd> fields carry data-i18n-exclude: this module writes them already translated (and again on language change);
+// the page translator would otherwise stamp the "Falta escolher" key on them and overwrite the chosen name.
 const LIMITE_LINHAS = 3;
 
 function texto(el: Element | null): string {

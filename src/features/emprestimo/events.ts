@@ -96,8 +96,10 @@ export function atualizarLimiteQuantidade(
     const erro = document.getElementById('quantidade-erro');
     const equipamento = getEquipamentos().find((eq) => String(eq.id) === els.equipamentoSelect.value);
     if (!equipamento) {
+        // No model chosen (e.g. right after Adicionar resets the row): nothing to warn about.
         els.quantidadeInput.removeAttribute('max');
         limparErroQuantidade(els.quantidadeInput, erro);
+        definirAviso(document.getElementById('quantidade-aviso'), '');
         return;
     }
 

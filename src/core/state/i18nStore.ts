@@ -12,6 +12,16 @@ const ATRIBUTOS_TRADUZIVEIS = ['placeholder', 'title', 'aria-label', 'alt'] as c
 const CHAVE_POR_TEXTO_PT = new Map(
     Object.entries(pt).map(([chave, texto]) => [normalizarEspacos(texto), chave])
 );
+/**
+ * Texts this translator wrote into each element. When the element now holds something else, the app rewrote it
+ * (a summary field going from "Falta escolher" to the chosen name, a button going from "Confirmar retirada" to
+ * "Resolver"): the key stamped earlier no longer applies and must not drag the old text back.
+ */
+const TEXTOS_ESCRITOS = new WeakMap<HTMLElement, Set<string>>();
+
+function textoDaChave(chave: string, texto: string): boolean {
+    return Object.values(DICIONARIOS).some((dic) => dic[chave] !== undefined && normalizarEspacos(dic[chave]) === texto);
+}
 const CHAVES_DE_BOTOES: Record<string, string> = {
     '#modal-categoria-fechar': 'dashboard.fechar',
     '#btn-dashboard-exportar': 'shell.exportar',
@@ -150,11 +160,24 @@ function traduzirElemento(raiz: Node | null): void {
     while (walker.nextNode()) textos.push(walker.currentNode as Text);
 
     textos.forEach((no) => {
+        const pai = no.parentElement;
+        if (!pai) return;
         const textoNormalizado = normalizarEspacos(no.textContent ?? '');
-        const chave = no.parentElement?.dataset.i18nKey ?? CHAVE_POR_TEXTO_PT.get(textoNormalizado);
-        if (!chave || !no.parentElement) return;
-        no.parentElement.dataset.i18nKey = chave;
-        no.textContent = preservarEspacos(no.textContent ?? '', t(chave));
+        const armazenada = pai.dataset.i18nKey;
+        const escritos = TEXTOS_ESCRITOS.get(pai);
+        const reescritoPeloApp = armazenada !== undefined && escritos !== undefined
+            && !escritos.has(textoNormalizado) && !textoDaChave(armazenada, textoNormalizado);
+        const chave = reescritoPeloApp
+            ? CHAVE_POR_TEXTO_PT.get(textoNormalizado)
+            : armazenada ?? CHAVE_POR_TEXTO_PT.get(textoNormalizado);
+        if (!chave) {
+            if (reescritoPeloApp) delete pai.dataset.i18nKey;
+            return;
+        }
+        pai.dataset.i18nKey = chave;
+        const traduzido = preservarEspacos(no.textContent ?? '', t(chave));
+        no.textContent = traduzido;
+        TEXTOS_ESCRITOS.set(pai, (escritos ?? new Set<string>()).add(normalizarEspacos(traduzido)));
     });
 
     const elementos: HTMLElement[] = raiz instanceof HTMLElement

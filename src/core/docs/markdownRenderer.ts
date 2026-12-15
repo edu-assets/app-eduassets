@@ -112,6 +112,10 @@ function extrairHeadingsEInjetarIds(html: string): { html: string; headings: Hea
 
     template.content.querySelectorAll('img').forEach((img) => {
         img.classList.add('doc-image');
+        // Guides link pictures relative to public/docs (e.g. manual/pt/02-inicio.png), which works on GitHub and
+        // docs.eduassets.tech; in the app the page is not under /docs/, so point them at the bundled copy there.
+        const src = img.getAttribute('src') ?? '';
+        if (src && !/^([a-z][a-z0-9+.-]*:|\/|#)/i.test(src)) img.setAttribute('src', `/docs/${src.replace(/^\.\//, '')}`);
     });
 
     return { html: template.innerHTML, headings };

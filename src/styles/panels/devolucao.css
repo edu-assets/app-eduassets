@@ -1187,7 +1187,14 @@
 .agendamento-libera {
     font-size: var(--text-xs);
     color: var(--text-secondary);
-    white-space: nowrap;
+}
+
+/* In the narrow action column the hint wraps (English is longer) instead of running over the "Quando" column. */
+.devolucao-item--agendamento .devolucao-col-acao .agendamento-libera {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: right;
+    text-wrap: balance;
 }
 
 .agendamento-libera:empty {
@@ -1529,4 +1536,10 @@ body.guest-mode .devolucao-tabela-header > span:last-child {
 
 .resolver-expirado-opcoes .exportar-tipo-card {
     width: 100%;
+}
+
+/* .form-group is display:flex, which beats the hidden attribute: keep "Horário real" and the error line hidden until used. */
+.resolver-expirado-hora[hidden],
+.resolver-expirado-erro-opcao[hidden] {
+    display: none;
 }
