@@ -248,6 +248,12 @@
     color: var(--primary-color);
 }
 
+/* F31: on the dark theme the primary tile is a dark brand tint like its neighbours, not a near-white glare. */
+html[data-theme="dark"] .inicio-acao-icon-primary {
+    background-color: color-mix(in srgb, var(--brand) 22%, var(--surface));
+    color: var(--brand-ink);
+}
+
 .inicio-acao-icon-success {
     background-color: var(--success-bg);
     color: var(--success-color);
@@ -663,5 +669,12 @@
 @media (max-width: 720px) {
     .inicio-acoes {
         display: none;
+    }
+}
+
+/* F35: on narrow phones the Operações agora cards take the full width, so labels and model names are not cut. */
+@media (max-width: 440px) {
+    .inicio-resumo-grid {
+        grid-template-columns: minmax(0, 1fr);
     }
 }

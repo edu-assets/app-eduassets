@@ -2,7 +2,8 @@ import { html, raw } from '../../core/utils/html.js';
 import { renderEmptyState, renderEmptyStateSemResultados } from '../../shared/components/emptyState.js';
 import { renderAvatarUsuario, renderIconeEquipamento } from '../../shared/components/kitVisual.js';
 import { t } from '../../core/state/i18nStore.js';
-import { loginPareceEmail, partesAutoria } from './logic.js';
+import { gerarIniciais } from '../../core/utils/iniciais.js';
+import { cargoVisivel, loginPareceEmail, partesAutoria } from './logic.js';
 import type { ItemComAutoria } from './logic.js';
 import type { CampoCadastro, CampoOpcao } from './service.js';
 import type { Categoria, Equipamento, Responsavel, Usuario } from '../../types/index.js';
@@ -83,10 +84,9 @@ function renderBotaoAcaoTexto(atributo: string, id: number, icone: string, texto
 /** Id of the edit form hosted in the Cadastros sheet's detail view; the pinned footer submit targets it via `form=`. */
 export const ID_FORM_EDICAO = 'cadastro-edicao-form';
 
-/** Footer of the detail view: Cancelar (back to the list) + primary Salvar, submitting `ID_FORM_EDICAO`. */
+/** Footer of the detail view: only Salvar, submitting `ID_FORM_EDICAO`; the header's Voltar is the one exit (F28). */
 export function renderRodapeEdicao(): string {
     return html`
-        <button type="button" class="btn btn-neutral" data-edicao-voltar>${t('shell.cancelar')}</button>
         <button type="submit" class="btn btn-success" form="${ID_FORM_EDICAO}" data-edicao-salvar>
             <span class="material-symbols-outlined" aria-hidden="true">save</span>${t('shell.salvar')}
         </button>
@@ -111,7 +111,8 @@ export function renderFormEdicaoUsuario(usuario: Usuario, ehProprio: boolean): s
             </div>
             <div class="form-group">
                 <label for="edit-usuario-nivel">${t('cadastros.campo_nivel_acesso')}</label>
-                <select id="edit-usuario-nivel"${raw(ehProprio ? ' disabled' : '')}>${raw(opcoes)}</select>
+                <select id="edit-usuario-nivel"${raw(ehProprio ? ' disabled aria-describedby="edit-usuario-nivel-dica"' : '')}>${raw(opcoes)}</select>
+                ${raw(ehProprio ? html`<span class="form-hint" id="edit-usuario-nivel-dica">${t('cadastros.nivel_proprio')}</span>` : '')}
             </div>
         </form>
     `;
@@ -139,7 +140,7 @@ export function renderItemRegistroUsuario(usuario: Usuario, opcoes: OpcoesItemUs
     const badgeInativo = ativo ? '' : html`<span class="cadastro-badge cadastro-badge--inativo">${t('cadastros.inativo')}</span>`;
     const badgeEmail = loginPareceEmail(usuario.login)
         ? ''
-        : html`<span class="cadastro-badge cadastro-badge--info"><span class="material-symbols-outlined" aria-hidden="true">info</span>${t('cadastros.sem_email_valido')}</span>`;
+        : html`<span class="cadastro-badge cadastro-badge--aviso" title="${t('cadastros.sem_email_valido')}"><span class="material-symbols-outlined" aria-hidden="true">warning</span>${t('cadastros.sem_email')}<span class="visually-hidden">: ${t('cadastros.sem_email_valido')}</span></span>`;
     const papel = usuario.nivelAcesso === 'ADMINISTRADOR' ? 'admin' : 'editor';
     const badgePapel = html`<span class="cadastro-badge cadastro-badge--${papel}">${t(NIVEL_LABEL[usuario.nivelAcesso] ?? usuario.nivelAcesso)}</span>`;
 
@@ -242,7 +243,8 @@ export function textoCategoria(c: Categoria): string {
 }
 
 export function textoResponsavel(r: Responsavel): string {
-    return `${r.nome} — ${r.cargo}${responsavelAtivo(r) ? '' : ` ${t('cadastros.inativo')}`}`;
+    const cargo = cargoVisivel(r);
+    return `${r.nome}${cargo ? ` — ${cargo}` : ''}${responsavelAtivo(r) ? '' : ` ${t('cadastros.inativo')}`}`;
 }
 
 export function renderFormRenomearCategoria(c: Categoria): string {
@@ -301,10 +303,10 @@ export function renderItemRegistroResponsavel(r: Responsavel): string {
         : renderBotaoAcaoTexto('data-reativar-responsavel-id', r.id, 'person_check', t('cadastros.reativar'));
     return html`
         <div class="cadastro-registro cadastro-modal-item cadastro-modal-item--acao${raw(ativo ? '' : ' cadastro-usuario-row--inativo')}">
-            ${raw(renderMidiaIcone('badge'))}
+            <span class="cadastro-registro-midia icon-badge icon-badge--md icon-badge--neutral cadastro-iniciais" aria-hidden="true">${gerarIniciais(r.nome)}</span>
             <div class="cadastro-registro-info cadastro-item-texto">
                 <span class="cadastro-registro-titulo-linha"><span class="cadastro-registro-titulo">${r.nome}</span>${raw(badge)}</span>
-                <span class="cadastro-registro-sub">${r.cargo}</span>
+                ${raw(cargoVisivel(r) ? html`<span class="cadastro-registro-sub">${cargoVisivel(r)}</span>` : '')}
                 ${raw(renderAutoria(r, 'autoria.cadastrado_por', 'autoria.atualizado_por'))}
             </div>
             <span class="cadastro-registro-acoes cadastro-item-acoes">

@@ -194,6 +194,12 @@
     color: var(--primary-color);
 }
 
+/* F47: the open tab's type, offered first. */
+.novo-registro-opcao.is-sugerida {
+    background-color: var(--soft);
+    font-weight: 600;
+}
+
 /* ===== Tabs + busca/filtros ===== */
 .controle-tabs-row {
     display: flex;
@@ -490,7 +496,7 @@
 }
 
 .registros-data-valor {
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums; /* F19: dates in the body font everywhere */
     white-space: nowrap;
 }
 

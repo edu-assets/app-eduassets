@@ -81,6 +81,22 @@ export async function resolveOcorrencia(id: number, medidasTomadas: string): Pro
     await recarregarAposMutacao();
 }
 
+/** F42: resolve several records with the same measures; one failure does not stop the others; one reload at the end. */
+export async function resolveOcorrencias(ids: number[], medidasTomadas: string): Promise<{ resolvidas: number[]; falhas: number[] }> {
+    const resolvidas: number[] = [];
+    const falhas: number[] = [];
+    for (const id of ids) {
+        try {
+            await resolverOcorrencia(id, medidasTomadas);
+            resolvidas.push(id);
+        } catch {
+            falhas.push(id);
+        }
+    }
+    await recarregarAposMutacao();
+    return { resolvidas, falhas };
+}
+
 export async function deleteOcorrencia(id: number): Promise<void> {
     await excluirOcorrencia(id);
     await recarregarAposMutacao();

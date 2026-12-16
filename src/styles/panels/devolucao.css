@@ -169,7 +169,7 @@
     align-items: center;
     gap: 6px;
     max-width: 100%;
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums; /* F19: dates in the body font everywhere */
     font-size: var(--text-sm);
     font-variant-numeric: tabular-nums;
     color: var(--ink);
@@ -1154,7 +1154,7 @@
 }
 
 .agendamento-janela {
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums; /* F19: dates in the body font everywhere */
     font-size: var(--text-sm);
     color: var(--ink);
     white-space: nowrap;
@@ -1391,23 +1391,14 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* Devolução parcial é um alerta (cor de atenção, não o azul do tema): faixa sólida no topo do card e barra lateral.
-   O texto usa --surface: claro sobre o laranja escuro no tema claro, escuro sobre o laranja claro no tema escuro.
+/* Devolução parcial é um alerta (cor de atenção, não o azul do tema): borda e faixa no topo do card na cor de atenção.
+   F30: a faixa é um tom claro do mesmo laranja nos dois temas, com texto e ícone no laranja (sem barra lateral).
    --parcial-pad-* repete o padding do card em cada breakpoint para a faixa encostar nas bordas. */
 .devolucao-item--parcial {
     --parcial-pad-y: 14px;
     --parcial-pad-x: 18px;
     position: relative;
     border-color: var(--state-warn);
-}
-
-.devolucao-item--parcial::before {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 4px;
-    background-color: var(--state-warn);
-    pointer-events: none;
 }
 
 .devolucao-parcial-faixa {
@@ -1418,8 +1409,9 @@
     gap: 2px 8px;
     margin: calc(-1 * var(--parcial-pad-y)) calc(-1 * var(--parcial-pad-x)) 0;
     padding: 9px var(--parcial-pad-x);
-    background-color: var(--state-warn);
-    color: var(--surface);
+    background-color: color-mix(in srgb, var(--state-warn) 12%, var(--surface));
+    border-bottom: 1px solid color-mix(in srgb, var(--state-warn) 35%, transparent);
+    color: var(--state-warn);
     font-size: var(--text-sm);
     line-height: 1.3;
 }
@@ -1444,9 +1436,8 @@
 
 .modal-callout.devolucao-parcial-aviso {
     margin-bottom: 16px;
-    background-color: var(--warning-bg);
+    background-color: color-mix(in srgb, var(--state-warn) 12%, var(--surface));
     border: 1px solid var(--state-warn);
-    box-shadow: inset 4px 0 0 var(--state-warn);
 }
 
 .devolucao-parcial-aviso > .material-symbols-outlined {
@@ -1542,4 +1533,21 @@ body.guest-mode .devolucao-tabela-header > span:last-child {
 .resolver-expirado-hora[hidden],
 .resolver-expirado-erro-opcao[hidden] {
     display: none;
+}
+
+/* F42: the selection box sits just before Devolver. */
+.devolucao-col-acao .lote-selecionar {
+    margin-right: 6px;
+}
+
+.devolucao-col-acao:has(.lote-selecionar) {
+    flex-direction: row;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+@media (max-width: 640px) {
+    .devolucao-col-acao:has(.lote-selecionar) .devolver-btn {
+        flex: 1 1 auto;
+    }
 }

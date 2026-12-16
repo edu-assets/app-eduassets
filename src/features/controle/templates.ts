@@ -30,7 +30,7 @@ export const ICONE_POR_TIPO: Record<string, string> = {
     resolvidos: 'task_alt'
 };
 
-export function renderControleMenuAcoes(tipo: string): string {
+export function renderControleMenuAcoes(tipo: string, id?: string | number): string {
     const opcaoEditar = tipo !== 'resolvidos'
         ? html`<button type="button" role="menuitem" class="registros-row-menu-opcao" data-acao="editar" data-requires-auth>${t('controle.editar')}</button>`
         : '';
@@ -38,8 +38,13 @@ export function renderControleMenuAcoes(tipo: string): string {
         ? html`<button type="button" role="menuitem" class="registros-row-menu-opcao" data-acao="resolver" data-requires-auth>${t('controle.resolver')}</button>`
         : '';
 
+    // F42: open maintenance/broken records can be picked for a bulk Resolver.
+    const selecao = id !== undefined && (tipo === 'manutencao' || tipo === 'quebrado')
+        ? html`<label class="lote-selecionar" title="${t('lote.selecionar')}"><input type="checkbox" class="lote-checkbox" data-lote-id="${id}" aria-label="${t('lote.selecionar')}"></label>`
+        : '';
     return html`
         <span class="registros-row-menu-wrap">
+            ${raw(selecao)}
             <button type="button" class="registros-row-menu-btn" aria-label="${t('controle.mais_opcoes')}" aria-haspopup="menu" aria-expanded="false">
                 <span class="material-symbols-outlined">more_vert</span>
             </button>
@@ -98,7 +103,7 @@ export function renderControleLinha(tipo: string, dados: OcorrenciaUI): string {
         <span data-col="descricao">${dados.descricao}</span>
         <span class="registros-data" data-col="registrado-em">${raw(renderAutoriaResumo(dados, ehResolvido))}<time class="registros-data-valor" datetime="${dataReferencia}">${formatarDataHoraCurta(dataReferencia)}</time></span>
         ${raw(colunaMedidas)}
-        ${raw(renderControleMenuAcoes(tipo))}
+        ${raw(renderControleMenuAcoes(tipo, dados.id))}
         </div>
     `;
 }

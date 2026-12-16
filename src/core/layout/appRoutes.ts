@@ -64,8 +64,8 @@ export function getDefinicaoRota(slug: SlugRota): DefinicaoRota {
     return ROTA_POR_SLUG.get(slug)!;
 }
 
-/** Old links ("#app/perfil", "#app/seguranca") open the merged account page. */
-const ALIAS_SLUG: Readonly<Record<string, SlugRota>> = { perfil: 'conta', seguranca: 'conta' };
+/** Old links ("#app/perfil", "#app/seguranca") open the merged account page; "#app/ajuda" names Ajuda (F38). */
+const ALIAS_SLUG: Readonly<Record<string, SlugRota>> = { perfil: 'conta', seguranca: 'conta', ajuda: 'sobre' };
 
 export function rotaDoSlug(slug: string): DefinicaoRota | null {
     return ROTA_POR_SLUG.get(ALIAS_SLUG[slug] ?? slug) ?? null;

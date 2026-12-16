@@ -173,7 +173,8 @@ describe('Cadastros sheet: edit replaces the list (no nested modal, no inner scr
         el('[data-editar-usuario-id="2"]').click();
         const salvar = el<HTMLButtonElement>('#cadastro-detalhe-footer [data-edicao-salvar]');
         expect(salvar.form?.id).toBe('cadastro-edicao-form');
-        el('#cadastro-detalhe-footer [data-edicao-voltar]').click();
+        expect(document.querySelector('#cadastro-detalhe-footer [data-edicao-voltar]')).toBeNull();
+        el('.cadastro-detalhe-header [data-edicao-voltar]').click();
         expect(emDetalhe()).toBe(false);
     });
 

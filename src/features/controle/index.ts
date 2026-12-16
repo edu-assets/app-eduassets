@@ -1,4 +1,10 @@
-import { subscribe as subscribeOcorrencias } from '../../core/state/ocorrenciasStore.js';
+import { resolveOcorrencias, subscribe as subscribeOcorrencias } from '../../core/state/ocorrenciasStore.js';
+import { t } from '../../core/state/i18nStore.js';
+import { confirmarAcao, showToast } from '../../core/ui/index.js';
+import { criarSelecaoLote } from '../../shared/components/selecaoLote.js';
+import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
+import { limparErroCampo, sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
+import { html } from '../../core/utils/html.js';
 import { subscribe as subscribeI18n } from '../../core/state/i18nStore.js';
 import { attachControleEvents } from './events.js';
 import { subscribeLoadStatus } from '../../core/state/loadStatus.js';
@@ -50,6 +56,49 @@ export function initControle(): void {
     };
 
     attachControleEvents(els, estado);
+
+    // F42: resolve several maintenance/broken records at once, with the same measures.
+    const primeiraAba = document.getElementById('tab-observacao');
+    if (primeiraAba) {
+        const lote = criarSelecaoLote({
+            lista: registrosContainer,
+            ancora: primeiraAba,
+            rotuloAcao: 'lote.resolver',
+            icone: 'task_alt',
+            aoExecutar: async (ids) => {
+                if (bloquearSeConvidado()) return false;
+                const resultado = await confirmarAcao<{ medidas: string }>({
+                    titulo: t('lote.resolver_titulo').replace('{n}', String(ids.length)),
+                    mensagem: t('lote.resolver_mensagem'),
+                    rotuloConfirmar: 'lote.resolver',
+                    variante: 'info',
+                    icone: 'task_alt',
+                    conteudo: {
+                        html: html`
+                            <div class="form-group">
+                                <label for="lote-medidas">${t('shell.medidas_tomadas')}</label>
+                                <textarea id="lote-medidas" rows="4" maxlength="2000"></textarea>
+                            </div>`,
+                        validar: (container) => {
+                            const campo = container.querySelector<HTMLTextAreaElement>('#lote-medidas');
+                            if (!campo) return false;
+                            limparErroCampo(campo);
+                            if (campo.value.trim()) return true;
+                            sinalizarErroCampo(campo, t('feedback.descreva_medidas_confirmar'));
+                            return false;
+                        },
+                        coletar: (container) => ({ medidas: container.querySelector<HTMLTextAreaElement>('#lote-medidas')?.value.trim() ?? '' })
+                    }
+                });
+                if (!resultado) return false;
+                const { resolvidas, falhas } = await resolveOcorrencias(ids.map(Number), resultado.medidas);
+                if (resolvidas.length) showToast(t('lote.resolvidas').replace('{n}', String(resolvidas.length)), 'success');
+                if (falhas.length) showToast(t('lote.falhas_resolver').replace('{n}', String(falhas.length)), 'error');
+                return true;
+            }
+        });
+        estado.aoRenderizar = lote.sincronizar;
+    }
 
     renderControle(els, estado);
     subscribeOcorrencias(() => renderControle(els, estado));

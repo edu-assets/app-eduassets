@@ -194,6 +194,9 @@ export function renderDevolucaoCard(loan: LoanUI): string {
                 ${raw(temObservacao)}
             </div>
             <div class="devolucao-col-acao">
+                <label class="lote-selecionar" title="${t('lote.selecionar')}">
+                    <input type="checkbox" class="lote-checkbox" data-lote-id="${loan.id}" aria-label="${t('lote.selecionar')}: ${loan.responsavel}">
+                </label>
                 <button class="btn btn-primary btn-sm devolver-btn" data-id="${loan.id}" data-requires-auth>${t('devolucao.devolver')}</button>
             </div>
         </div>

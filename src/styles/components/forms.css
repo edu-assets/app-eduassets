@@ -173,7 +173,8 @@ section .form-label-description {
     display: block;
 }
 
-.form-group .campo-data input.input-auto {
+.form-group .campo-data input.input-auto,
+.form-group .campo-data input:not([type="hidden"]) {
     padding-right: 40px;
 }
 

@@ -71,6 +71,8 @@ export interface ControleEstado {
     linhaEditando: HTMLElement | null;
     idResolvendo: string | null;
     termoBusca: string;
+    /** Called after every render (F42: the bulk selection re-checks its rows). */
+    aoRenderizar?: () => void;
 }
 
 export function renderControle(els: ControleEls, estado: ControleEstado): void {
@@ -109,6 +111,7 @@ export function renderControle(els: ControleEls, estado: ControleEstado): void {
             limparSelecao(els, estado);
         }
     }
+    estado.aoRenderizar?.();
 }
 
 export function buscarLinhaPorId(id: string): HTMLElement | null {

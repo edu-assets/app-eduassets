@@ -379,6 +379,25 @@ export async function returnLoan(id: number, dataDevolucao?: string, itens?: Ite
     return devolvido;
 }
 
+/**
+ * F42: devolução em lote (tudo o que está pendente em cada empréstimo, horário do servidor). Um a um, para que
+ * a falha de um (ex.: já devolvido por outra pessoa) não impeça os outros; recarrega as listas uma vez no fim.
+ */
+export async function returnLoans(ids: number[]): Promise<{ devolvidos: number[]; falhas: number[] }> {
+    const devolvidos: number[] = [];
+    const falhas: number[] = [];
+    for (const id of ids) {
+        try {
+            await devolverEmprestimo(id);
+            devolvidos.push(id);
+        } catch {
+            falhas.push(id);
+        }
+    }
+    await recarregarAposMutacao();
+    return { devolvidos, falhas };
+}
+
 /** Desfaz uma devolução feita por engano (só `itens`, quando informados): o empréstimo volta para as listas ativas. */
 export async function reopenLoan(id: number, itens?: ItemEmprestimoPayload[]): Promise<void> {
     await reabrirEmprestimoApi(id, itens);

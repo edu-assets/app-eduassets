@@ -1,10 +1,14 @@
+import { html } from '../../core/utils/html.js';
 import { getEquipamentos, subscribe as subscribeEquipamentos } from '../../core/state/equipamentoStore.js';
-import { criarDataAutoPicker } from '../../core/ui/index.js';
+import { confirmarAcao, criarDataAutoPicker, showToast } from '../../core/ui/index.js';
+import { marcarConcluido } from '../../core/ui/motion.js';
+import { criarSelecaoLote } from '../../shared/components/selecaoLote.js';
+import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
 import { renderLista, popularSelectDetalheEquipamento, atualizarTemposAgendamentos } from './render.js';
 import type { AbaDevolucao } from './render.js';
 import { attachDevolucaoEvents } from './events.js';
 import { ligarAlturaDetalhe } from './alturaDetalhe.js';
-import { getLoansAbertos, getAgendamentos, subscribe } from '../../core/state/loanStore.js';
+import { getLoansAbertos, getAgendamentos, returnLoans, subscribe } from '../../core/state/loanStore.js';
 import { agora } from '../../core/time/serverClock.js';
 import { attachTablistKeyboard, sincronizarAbasAria } from '../../shared/dom/tabs.js';
 import { t } from '../../core/state/i18nStore.js';
@@ -12,7 +16,7 @@ import { aoTrocarSessao } from '../../core/state/sessionChange.js';
 import { subscribe as subscribeI18n } from '../../core/state/i18nStore.js';
 import { subscribeLoadStatus } from '../../core/state/loadStatus.js';
 import { ligarTentarNovamente } from '../../shared/components/loadState.js';
-import { criarFiltroDevolucoes, filtrarOrdenarDevolucoes, filtrarOrdenarAgendamentos, montarFerramentasDevolucoes } from './filtro.js';
+import { atualizarRotulosOrdem, criarFiltroDevolucoes, filtrarOrdenarDevolucoes, filtrarOrdenarAgendamentos, montarFerramentasDevolucoes } from './filtro.js';
 import type { LoanItemUI } from '../../types/index.js';
 
 /** Reavalia badges e botões dos agendamentos conforme o relógio avança. */
@@ -105,9 +109,12 @@ export async function initDevolucao(): Promise<void> {
         abas.forEach((aba) => {
             const ativa = aba.dataset.tab === abaAtual;
             aba.classList.toggle('active', ativa);
-            aba.textContent = aba.dataset.tab === 'agendamentos'
+            // F20: one tab spec on every screen, icon + name (+ count).
+            const agenda = aba.dataset.tab === 'agendamentos';
+            const rotulo = agenda
                 ? t('devolucao.aba_agendamentos_n').replace('{n}', String(agendados))
                 : t('devolucao.aba_em_andamento_n').replace('{n}', String(abertos));
+            aba.innerHTML = html`<span class="material-symbols-outlined" aria-hidden="true">${agenda ? 'event' : 'assignment_return'}</span>${rotulo}`;
         });
         sincronizarAbasAria(abas);
         // F11: the subtitle follows the tab (the i18n key goes with it, so a language switch keeps it right).
@@ -128,16 +135,46 @@ export async function initDevolucao(): Promise<void> {
         const base = agendamentos ? getAgendamentos() : getLoansAbertos();
         const filtrados = agendamentos ? filtrarOrdenarAgendamentos(base, filtro) : filtrarOrdenarDevolucoes(base, filtro);
         renderLista(els, estado, filtrados, { termo: filtro.termo, totalBase: base.length, aba: abaAtual, referencia: agora() });
+        lote.sincronizar();
         atualizarAbas();
         sincronizarTimer();
     };
     const ferramentas = montarFerramentasDevolucoes(els.lista, filtro, renderAtual);
+    // F42: several returns at once (e.g. the whole class at the bell), each one in full.
+    const lote = criarSelecaoLote({
+        lista: els.lista,
+        ancora: els.lista,
+        rotuloAcao: 'lote.devolver',
+        icone: 'assignment_return',
+        aoExecutar: async (ids) => {
+            if (bloquearSeConvidado()) return false;
+            const loans = getLoansAbertos().filter((l) => ids.includes(String(l.id)));
+            if (!loans.length) return true;
+            const nomes = loans.map((l) => html`<li>${l.responsavel} · ${l.aluno}</li>`).join('');
+            const ok = await confirmarAcao({
+                titulo: t('lote.devolver_titulo').replace('{n}', String(loans.length)),
+                mensagem: t('lote.devolver_mensagem'),
+                detalhesHtml: `<ul class="lote-resumo">${nomes}</ul>`,
+                rotuloConfirmar: 'lote.devolver',
+                variante: 'info',
+                icone: 'assignment_return'
+            });
+            if (!ok) return false;
+            loans.forEach((l) => marcarConcluido(l.id));
+            const { devolvidos, falhas } = await returnLoans(loans.map((l) => l.id));
+            if (devolvidos.length) showToast(t('lote.devolvidos').replace('{n}', String(devolvidos.length)), 'success');
+            if (falhas.length) showToast(t('lote.falhas').replace('{n}', String(falhas.length)), 'error');
+            return true;
+        }
+    });
 
     const tablist = document.getElementById('devolucao-abas');
     abas.forEach((aba) => aba.addEventListener('click', () => {
         const nova: AbaDevolucao = aba.dataset.tab === 'agendamentos' ? 'agendamentos' : 'andamento';
         if (nova === abaAtual) return;
         abaAtual = nova;
+        filtro.agendamentos = nova === 'agendamentos';
+        atualizarRotulosOrdem(filtro);
         renderAtual();
     }));
     if (tablist) attachTablistKeyboard(tablist, '[role="tab"]');
@@ -146,6 +183,8 @@ export async function initDevolucao(): Promise<void> {
     aoTrocarSessao(() => {
         filtro.termo = '';
         abaAtual = 'andamento';
+        filtro.agendamentos = false;
+        atualizarRotulosOrdem(filtro);
         pararTimer();
         const campo = document.getElementById('devolucao-busca') as HTMLInputElement | null;
         if (campo) campo.value = '';

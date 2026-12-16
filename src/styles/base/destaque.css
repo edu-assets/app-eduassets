@@ -58,6 +58,13 @@
     color: inherit;
 }
 
+/* F32: on the brand fill the format glyph and the check are white too, never brand on brand. */
+.exportar-formato-btn.active .material-symbols-outlined,
+.exportar-formato-btn.active::after,
+.exportar-tipo-card.active .exportar-tipo-check {
+    color: var(--text-on-primary);
+}
+
 /* Inspected row of the dashboard: the same selection as the Devoluções card. */
 .estoque-row.is-inspecionado,
 .historico-row.is-inspecionado,

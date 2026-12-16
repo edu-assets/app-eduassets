@@ -110,6 +110,13 @@ export function initNotificacoesConfig(): void {
         switchesPush.forEach(({ chave, elemento }) =>
             definirSwitch(elemento, ativo && preferencias[chave], ativo && !ocupado));
         btnTeste!.disabled = !(ativo && servidorDisponivel) || ocupado;
+        // F36: a disabled test button says why, in its description line.
+        const descTeste = document.getElementById('config-notif-teste-desc');
+        const chaveDesc = ativo ? 'notif.teste_desc' : 'notif.teste_desc_inativo';
+        if (descTeste && descTeste.dataset.i18nKey !== chaveDesc) {
+            descTeste.dataset.i18nKey = chaveDesc;
+            descTeste.textContent = t(chaveDesc);
+        }
         definirSwitch(switchSom!, isSomAtivo(), true);
     }
 

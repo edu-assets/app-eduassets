@@ -53,8 +53,7 @@ import {
     validarRenomearCategoria,
     nomeCategoriaAlterado,
     validarEdicaoResponsavel,
-    montarPayloadAtualizacaoResponsavel
-} from './logic.js';
+    montarPayloadAtualizacaoResponsavel, cargoVisivel } from './logic.js';
 import type { ItemComAutoria } from './logic.js';
 import {
     textoEquipamento,
@@ -596,7 +595,7 @@ function tratarCliqueAcaoLista(els: CadastrosEls, estado: CadastrosEstado, targe
         if (bloquearSeNaoAdmin()) return true;
         const responsavel = (itensCache as Responsavel[]).find((r) => String(r.id) === editarResp.dataset.editarResponsavelId);
         if (responsavel) {
-            abrirEdicao(els, t('cadastros.editar_responsavel'), `${responsavel.nome} — ${responsavel.cargo}`,
+            abrirEdicao(els, t('cadastros.editar_responsavel'), [responsavel.nome, cargoVisivel(responsavel)].filter(Boolean).join(' — '),
                 renderFormEdicaoResponsavel(responsavel), `[data-editar-responsavel-id="${responsavel.id}"]`, '#edit-responsavel-nome');
         }
         return true;

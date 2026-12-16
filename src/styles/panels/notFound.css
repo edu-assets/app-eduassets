@@ -33,20 +33,7 @@
     font-family: var(--font-heading);
 }
 
-.notfound-title {
-    font-size: 1.6rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    font-family: var(--font-heading);
-    margin-top: 8px;
-}
 
-.notfound-desc {
-    font-size: 0.95rem;
-    color: var(--text-secondary);
-    max-width: 460px;
-    line-height: 1.6;
-}
 
 .notfound-acoes-card {
     width: 100%;
@@ -173,14 +160,6 @@
     .notfound-code {
         font-size: 3.5rem;
     }
-    .notfound-title {
-        font-size: 1.25rem;
-        margin-top: 4px;
-    }
-    .notfound-desc {
-        font-size: 0.85rem;
-        line-height: 1.4;
-    }
     .notfound-acoes-card {
         padding: 16px 20px;
     }
@@ -208,7 +187,11 @@
 @media (max-width: 640px) {
     .notfound-container { margin-top: 16px; gap: 18px; }
     .notfound-code { font-size: 3.6rem; }
-    .notfound-title { font-size: 1.25rem; }
     .notfound-acoes-grid { grid-template-columns: 1fr; }
     .notfound-acoes-card { padding: 18px; }
+}
+
+/* F34: administrators are the people to contact, so the "contact the administrator" note is not for them. */
+body:not(.guest-mode):not(.editor-mode) .notfound-info-banner {
+    display: none;
 }

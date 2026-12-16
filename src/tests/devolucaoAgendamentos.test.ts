@@ -111,8 +111,8 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
     afterEach(() => vi.useRealTimers());
 
     it('divide as listas e mostra a contagem de cada aba', () => {
-        expect(aba('andamento').textContent).toBe('Em andamento (2)');
-        expect(aba('agendamentos').textContent).toBe('Agendamentos (2)');
+        expect(aba('andamento').textContent?.endsWith('Em andamento (2)')).toBe(true);
+        expect(aba('agendamentos').textContent?.endsWith('Agendamentos (2)')).toBe(true);
         expect(cards().map((c) => c.dataset.id)).toEqual(['1', '2']);
         expect(lista().querySelector('[data-agendamento]')).toBeNull();
 
@@ -391,7 +391,7 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
         aba('agendamentos').click();
         expect(cards()).toHaveLength(0);
         expect(lista().textContent).toContain('Nenhum agendamento');
-        expect(aba('agendamentos').textContent).toBe('Agendamentos (0)');
+        expect(aba('agendamentos').textContent?.endsWith('Agendamentos (0)')).toBe(true);
         m.abertos = [];
         aba('andamento').click();
         expect(lista().textContent).not.toContain('Nenhum agendamento');

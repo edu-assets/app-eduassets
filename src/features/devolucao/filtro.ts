@@ -8,6 +8,8 @@ export type OrdemDevolucoes = 'antigos' | 'recentes';
 export interface FiltroDevolucoes {
     termo: string;
     ordem: OrdemDevolucoes;
+    /** Agendamentos tab: future bookings sort by "nearest/farthest", not "oldest/newest" (F44). */
+    agendamentos?: boolean;
 }
 
 export function criarFiltroDevolucoes(): FiltroDevolucoes {
@@ -38,6 +40,17 @@ export function filtrarOrdenarAgendamentos(loans: LoanUI[], filtro: FiltroDevolu
     return [...filtrados].sort((a, b) => sinal * ((inicio(a) - inicio(b)) || (a.id - b.id)));
 }
 
+/** F44: only the two sort labels change with the tab; the search field (and what is typed in it) stays. */
+export function atualizarRotulosOrdem(filtro: FiltroDevolucoes): void {
+    const rotulos: Record<OrdemDevolucoes, string> = filtro.agendamentos
+        ? { antigos: 'devolucao.mais_proximos_primeiro', recentes: 'devolucao.mais_distantes_primeiro' }
+        : { antigos: 'devolucao.mais_antigos_primeiro', recentes: 'devolucao.mais_recentes_primeiro' };
+    document.querySelectorAll<HTMLElement>('#devolucao-ordem [data-ordem]').forEach((botao) => {
+        const texto = botao.querySelector('span:last-child');
+        if (texto) texto.textContent = t(rotulos[botao.dataset.ordem === 'recentes' ? 'recentes' : 'antigos']);
+    });
+}
+
 export function renderDevolucoesFerramentas(filtro: FiltroDevolucoes): string {
     const opcao = (valor: OrdemDevolucoes, chave: string, icone: string) => {
         const ativo = filtro.ordem === valor;
@@ -54,8 +67,8 @@ export function renderDevolucoesFerramentas(filtro: FiltroDevolucoes): string {
             <kbd class="atalho-dica" aria-hidden="true">/</kbd>
         </div>
         <div class="devolucao-ordem" id="devolucao-ordem" role="group" aria-label="${t('devolucao.ordenar')}">
-            ${raw(opcao('antigos', 'devolucao.mais_antigos_primeiro', 'arrow_upward'))}
-            ${raw(opcao('recentes', 'devolucao.mais_recentes_primeiro', 'arrow_downward'))}
+            ${raw(opcao('antigos', filtro.agendamentos ? 'devolucao.mais_proximos_primeiro' : 'devolucao.mais_antigos_primeiro', 'arrow_upward'))}
+            ${raw(opcao('recentes', filtro.agendamentos ? 'devolucao.mais_distantes_primeiro' : 'devolucao.mais_recentes_primeiro', 'arrow_downward'))}
         </div>
     `;
 }

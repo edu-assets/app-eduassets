@@ -41,6 +41,7 @@ describe('app routes', () => {
         expect(parseRota('#app')).toEqual({ slug: 'inicio', desconhecida: false });
         expect(parseRota('#app/')).toEqual({ slug: 'inicio', desconhecida: false });
         expect(parseRota('#app/nao-existe')).toEqual({ slug: 'inicio', desconhecida: true });
+        expect(parseRota('#app/ajuda')).toEqual({ slug: 'sobre', desconhecida: false });
         expect(parseRota('#app/dashboard/xyz')).toEqual({ slug: 'dashboard', desconhecida: true });
         expect(parseRota('#app/sobre/a/b')).toEqual({ slug: 'inicio', desconhecida: true });
     });

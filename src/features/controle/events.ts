@@ -133,7 +133,15 @@ export function attachControleEvents(els: ControleEls, estado: ControleEstado): 
                 return;
             }
             abrirMenu(btnNovo, menuNovo);
-            focarPrimeiroItem(menuNovo);
+            // F47: the open tab's type is the likely choice: it is marked and takes the focus.
+            let sugerida: HTMLElement | null = null;
+            menuNovo.querySelectorAll<HTMLElement>('.novo-registro-opcao').forEach((opcao) => {
+                const sim = opcao.dataset.tipo === estado.tipoAtual;
+                opcao.classList.toggle('is-sugerida', sim);
+                if (sim) sugerida = opcao;
+            });
+            if (sugerida) (sugerida as HTMLElement).focus();
+            else focarPrimeiroItem(menuNovo);
         });
 
         menuNovo.querySelectorAll<HTMLElement>('.novo-registro-opcao').forEach((opcao) => {
@@ -217,7 +225,7 @@ export function attachControleEvents(els: ControleEls, estado: ControleEstado): 
         // One action path (F15): clicking a row opens its own menu (Resolver / Editar / Excluir).
         const row = target.closest<HTMLElement>('.registros-row');
         const botaoMenu = row?.querySelector<HTMLElement>('.registros-row-menu-btn');
-        if (botaoMenu && !target.closest('a, button, input, select, textarea')) {
+        if (botaoMenu && !target.closest('a, button, input, select, textarea, label')) {
             // F4: stop the original click too, or the document "click outside" closes the menu at once.
             e.stopPropagation();
             botaoMenu.click();

@@ -1,0 +1,79 @@
+/* F42: bulk selection (Devoluções › Em andamento, Ocorrências › Manutenção/Quebrado). */
+.lote-selecionar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background-color var(--dur-ui) var(--ease-soft);
+}
+
+.lote-selecionar:hover {
+    background-color: var(--soft);
+}
+
+.lote-checkbox {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--brand);
+    cursor: pointer;
+}
+
+.lote-checkbox:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+.is-selecionado {
+    background-color: var(--soft);
+    border-color: var(--soft-line);
+}
+
+.lote-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border: 1px solid var(--soft-line);
+    border-radius: var(--radius-md);
+    background-color: var(--soft);
+    animation: lote-entra var(--dur-ui) var(--ease-soft);
+}
+
+.lote-barra[hidden] {
+    display: none;
+}
+
+.lote-contagem {
+    margin-right: auto;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+}
+
+.lote-resumo {
+    margin: 0;
+    padding-left: 18px;
+    max-height: 200px;
+    overflow-y: auto;
+    font-size: var(--text-sm);
+    line-height: 1.6;
+}
+
+body.guest-mode :is(.lote-selecionar, .lote-barra) {
+    display: none;
+}
+
+@keyframes lote-entra {
+    from { opacity: 0; transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lote-barra { animation: none; }
+}

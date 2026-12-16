@@ -630,3 +630,47 @@ html[data-theme="dark"] .login-gate-preferences .theme-toggle__sun {
 .login-gate-contact a {
     white-space: nowrap;
 }
+
+/* F40: the brand half of the entry screen is the ink band (the 30 of 60-30-10), like the sidebar and the
+   Início hero, instead of a pale tint that read as an empty half. */
+.login-gate-aside {
+    background-color: var(--band);
+    color: var(--band-text);
+}
+
+.login-gate .login-gate-aside .logo-tema-claro {
+    display: none;
+}
+
+.login-gate .login-gate-aside .logo-tema-escuro {
+    display: block;
+}
+
+.login-gate-aside .login-gate-intro h2 {
+    color: var(--band-text);
+}
+
+.login-gate-aside :is(.login-gate-intro p, .login-gate-architecture, .login-gate-scope-label) {
+    color: var(--band-muted);
+}
+
+.login-gate-aside .login-gate-features > span {
+    color: var(--band-text);
+}
+
+.login-gate-aside .login-gate-site {
+    border-color: var(--band-line);
+    color: var(--band-text);
+}
+
+.login-gate-aside .login-gate-site:hover,
+.login-gate-aside .login-gate-site:focus-visible {
+    border-color: var(--band-text);
+    background: color-mix(in srgb, var(--band-text) 12%, transparent);
+    color: var(--band-text);
+}
+
+/* D1: no orphan word under the sign-in heading. */
+#login-instruction {
+    text-wrap: pretty;
+}

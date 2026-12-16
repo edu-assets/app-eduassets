@@ -945,3 +945,46 @@ img.cadastro-registro-midia.cadastro-item-icone {
 .cadastro-modal-busca::placeholder {
     color: var(--muted);
 }
+/* F25: a responsible person is shown by initials, not a repeated decorative icon. */
+.cadastro-iniciais {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-secondary);
+}
+
+/* F21: the Cadastros search uses the shared search field (magnifier, "/" hint) and fills the row. */
+.cadastro-lista-ferramentas .cadastro-busca-wrap {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.cadastro-lista-ferramentas .cadastro-busca-wrap input {
+    width: 100%;
+    min-height: 38px;
+}
+
+.cadastro-lista-ferramentas .cadastro-busca-wrap input::-webkit-search-cancel-button {
+    display: none;
+}
+
+/* F22: "Novo ..." keeps one width and the search field's height on every tab. */
+.cadastro-lista-ferramentas #cadastro-modal-novo {
+    min-height: 38px;
+    padding-top: 0;
+    padding-bottom: 0;
+    min-width: 13.5rem;
+    justify-content: center;
+}
+
+@media (max-width: 640px) {
+    .cadastro-lista-ferramentas #cadastro-modal-novo {
+        min-width: 0;
+        flex: 1 1 100%;
+    }
+}
+
+/* F28: inside the detail view the header's Voltar is the one way out; the footers keep only their main action. */
+#cadastro-detalhe-footer :is(#cadastro-modal-cancelar, #reset-senha-cancelar, [id$="-cancelar"]) {
+    display: none;
+}

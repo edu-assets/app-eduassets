@@ -34,7 +34,7 @@
 }
 
 .emprestimo-resumo #emprestimo-resumo-data {
-    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums; /* F19: dates in the body font everywhere */
     font-size: var(--text-sm);
 }
 

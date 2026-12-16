@@ -125,6 +125,8 @@ export function attachDevolucaoEvents(els: DevolucaoEls, estado: DevolucaoEstado
             return;
         }
         if (target.closest('.registros-row-menu-opcao')) fecharMenusLista(els.lista);
+        // F42: the selection checkbox toggles itself; it never opens the detail panel.
+        if (target.closest('.lote-selecionar')) return;
 
         const btnDevolver = target.closest<HTMLElement>('.devolver-btn');
         if (btnDevolver) {

@@ -1,4 +1,4 @@
-import type { Autor, NivelAcesso, ResponsavelUpdatePayload, UsuarioUpdatePayload } from '../../types/index.js';
+import type { Autor, NivelAcesso, Responsavel, ResponsavelUpdatePayload, UsuarioUpdatePayload } from '../../types/index.js';
 import { senhaAtendeRegras } from '../../shared/components/passwordField.js';
 
 /** Same rule of thumb the API uses for `login` (a plain e-mail shape). */
@@ -157,4 +157,10 @@ export function partesAutoria(item: ItemComAutoria, chaveCriado: string, chaveAt
     if (item.criadoPor) partes.push({ chave: chaveCriado, nome: item.criadoPor.nome });
     if (chaveAtualizado && item.atualizadoPor) partes.push({ chave: chaveAtualizado, nome: item.atualizadoPor.nome });
     return partes;
+}
+
+/** Role worth showing: hidden when it only repeats the name (e.g. "Coordenação — Coordenação", F29). */
+export function cargoVisivel(r: Pick<Responsavel, 'nome' | 'cargo'>): string {
+    const cargo = (r.cargo ?? '').trim();
+    return cargo.localeCompare(r.nome.trim(), undefined, { sensitivity: 'base' }) === 0 ? '' : cargo;
 }

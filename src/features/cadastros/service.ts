@@ -8,6 +8,7 @@ import {
 import type { Categoria, Equipamento, Responsavel, ResponsavelUpdatePayload, Usuario, UsuarioUpdatePayload } from '../../types/index.js';
 import { atualizarEquipamentoPorId } from '../../core/state/equipamentoStore.js';
 import { t } from '../../core/state/i18nStore.js';
+import { cargoVisivel } from './logic.js';
 import { senhaAtendeRegras } from '../../shared/components/passwordField.js';
 
 export interface CampoOpcao {
@@ -80,7 +81,7 @@ const CADASTRO_CONFIG: Record<TipoCadastro, CadastroConfig<any>> = {
             nome: valores['cad-nome'],
             cargo: valores['cad-cargo']
         }),
-        formatarItem: (item: Responsavel) => `${item.nome} — ${item.cargo}${item.ativo === false ? ` — ${t('cadastros.inativo')}` : ''}`,
+        formatarItem: (item: Responsavel) => `${[item.nome, cargoVisivel(item)].filter(Boolean).join(' — ')}${item.ativo === false ? ` — ${t('cadastros.inativo')}` : ''}`,
         campos: [
             { id: 'cad-nome', label: 'cadastros.campo_nome', type: 'text', placeholder: 'cadastros.placeholder_nome_completo' },
             { id: 'cad-cargo', label: 'cadastros.campo_cargo', type: 'text', placeholder: 'cadastros.placeholder_cargo' }

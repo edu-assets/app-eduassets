@@ -769,8 +769,8 @@
                                     <div class="controle-tabs-ferramentas">
                                         <div class="controle-busca-wrap">
                                             <span class="material-symbols-outlined">search</span>
-                                            <input type="text" placeholder="Buscar por informações…"
-                                                aria-label="Buscar por informações…" id="dashboard-busca" name="dashboard-busca" autocomplete="off" aria-keyshortcuts="/">
+                                            <input type="text" placeholder="Buscar equipamento ou pessoa…"
+                                                aria-label="Buscar equipamento ou pessoa…" id="dashboard-busca" name="dashboard-busca" autocomplete="off" aria-keyshortcuts="/">
                                             <kbd class="atalho-dica" aria-hidden="true">/</kbd>
                                         </div>
                                     </div>
@@ -1088,23 +1088,23 @@
                         </span>
                         Cadastros
                     </h2>
-                    <p class="panel-subtitle">Selecione um módulo para visualizar, adicionar ou editar informações.</p>
+                    <p class="panel-subtitle">Cadastre e edite equipamentos, categorias, responsáveis e usuários.</p>
 
                     <!-- F43/F20: the four modules are tabs on the page; the list (the "sheet") renders inline below them -->
                     <div class="controle-tabs-row cadastros-abas-row">
                         <div class="controle-tabs" id="cadastros-abas" role="tablist" aria-label="Cadastros">
                             <button type="button" role="tab" class="controle-tab-link cadastro-aba active" id="cadastros-tab-equipamentos"
                                 aria-selected="true" aria-controls="modal-cadastro" tabindex="0"
-                                data-tab="equipamentos" data-cadastro="equipamentos" data-requires-admin>Equipamentos</button>
+                                data-tab="equipamentos" data-cadastro="equipamentos" data-requires-admin><span class="material-symbols-outlined" aria-hidden="true">devices</span>Equipamentos</button>
                             <button type="button" role="tab" class="controle-tab-link cadastro-aba" id="cadastros-tab-responsaveis"
                                 aria-selected="false" aria-controls="modal-cadastro" tabindex="-1"
-                                data-tab="responsaveis" data-cadastro="responsaveis" data-requires-admin>Responsáveis</button>
+                                data-tab="responsaveis" data-cadastro="responsaveis" data-requires-admin><span class="material-symbols-outlined" aria-hidden="true">badge</span>Responsáveis</button>
                             <button type="button" role="tab" class="controle-tab-link cadastro-aba" id="cadastros-tab-usuarios"
                                 aria-selected="false" aria-controls="modal-cadastro" tabindex="-1"
-                                data-tab="usuarios" data-cadastro="usuarios" data-requires-admin>Usuários</button>
+                                data-tab="usuarios" data-cadastro="usuarios" data-requires-admin><span class="material-symbols-outlined" aria-hidden="true">group</span>Usuários</button>
                             <button type="button" role="tab" class="controle-tab-link cadastro-aba" id="cadastros-tab-categorias"
                                 aria-selected="false" aria-controls="modal-cadastro" tabindex="-1"
-                                data-tab="categorias" data-cadastro="categorias" data-requires-admin>Categorias</button>
+                                data-tab="categorias" data-cadastro="categorias" data-requires-admin><span class="material-symbols-outlined" aria-hidden="true">category</span>Categorias</button>
                         </div>
                     </div>
 
@@ -1133,9 +1133,13 @@
 
                                 <div class="cadastro-modal-list-wrap">
                                     <div class="cadastro-lista-ferramentas">
-                                        <input type="search" id="cadastro-modal-busca" name="cadastro-modal-busca" class="cadastro-modal-busca"
-                                            placeholder="Buscar nos cadastrados" aria-label="Buscar nos cadastrados"
-                                            autocomplete="off">
+                                        <div class="controle-busca-wrap cadastro-busca-wrap">
+                                            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                                            <input type="search" id="cadastro-modal-busca" name="cadastro-modal-busca"
+                                                placeholder="Buscar nos cadastrados" aria-label="Buscar nos cadastrados"
+                                                autocomplete="off" aria-keyshortcuts="/">
+                                            <kbd class="atalho-dica" aria-hidden="true">/</kbd>
+                                        </div>
                                         <button class="btn btn-primary" id="cadastro-modal-novo" type="button" data-i18n-exclude>
                                             <span class="material-symbols-outlined" aria-hidden="true">add</span>
                                             <span id="cadastro-modal-novo-texto">Novo</span></button>
@@ -1153,7 +1157,7 @@
                                     <span class="material-symbols-outlined">contactless</span>
                                 </span>
                                 <div class="modal-header-titles">
-                                    <h3>Cartão RFID</h3>
+                                    <h3>Cartão de acesso</h3>
                                     <p class="modal-subtitle">Vincule um cartão físico para login rápido de
                                         administrador.</p>
                                 </div>
@@ -1353,11 +1357,17 @@
                                     <div class="form-row exportar-periodo-wrap" id="exportar-periodo-wrap">
                                         <div class="form-group">
                                             <label for="data-inicial">Data inicial</label>
-                                            <input type="date" id="data-inicial" autocomplete="off" name="data-inicial">
+                                            <span class="campo-data">
+                                                <input type="date" id="data-inicial" autocomplete="off" name="data-inicial">
+                                                <span class="material-symbols-outlined campo-data-icone" aria-hidden="true">calendar_month</span>
+                                            </span>
                                         </div>
                                         <div class="form-group">
                                             <label for="data-final">Data final</label>
-                                            <input type="date" id="data-final" autocomplete="off" name="data-final">
+                                            <span class="campo-data">
+                                                <input type="date" id="data-final" autocomplete="off" name="data-final">
+                                                <span class="material-symbols-outlined campo-data-icone" aria-hidden="true">calendar_month</span>
+                                            </span>
                                         </div>
                                     </div>
                                 </section>
@@ -1437,7 +1447,7 @@
                         </span>
                         Configurações
                     </h2>
-                    <p class="panel-subtitle">Gerencie suas preferências e personalize sua experiência no sistema.</p>
+                    <p class="panel-subtitle">Tema, idioma e notificações.</p>
 
                     <div class="config-container">
 
@@ -1669,7 +1679,7 @@
                                     </span>
                                     <div class="config-item-text">
                                         <span class="config-item-title" data-i18n-key="notif.teste_titulo">Notificação de teste</span>
-                                        <span class="config-item-desc" data-i18n-key="notif.teste_desc">Envia uma notificação aos seus dispositivos com as notificações ativas.</span>
+                                        <span class="config-item-desc" id="config-notif-teste-desc" data-i18n-key="notif.teste_desc">Envia uma notificação aos seus dispositivos com as notificações ativas.</span>
                                     </div>
                                 </div>
                                 <button type="button" class="btn btn-neutral btn-sm" id="config-notif-teste" disabled>
@@ -2056,17 +2066,20 @@
 
                 <!-- PAINEL 404: Não encontrada -->
                 <section class="panel" id="panel-404">
+                    <!-- F34: same header band as every screen; the hero keeps the picture and the code. -->
+                    <h2 class="panel-title">
+                        <span class="icon-badge icon-badge--lg icon-badge--primary">
+                            <span class="material-symbols-outlined">travel_explore</span>
+                        </span>
+                        <span data-i18n-key="shell.pagina_nao_encontrada">Página não encontrada</span>
+                    </h2>
+                    <p class="panel-subtitle">A página que você está procurando pode ter sido movida, excluída ou o endereço digitado está incorreto.</p>
                     <div class="notfound-container">
 
                         <div class="notfound-hero">
                             <img class="notfound-ilustracao" src="/assets/kit/ilustracoes/pagina-nao-encontrada.svg" alt=""
                                 width="240" height="180">
-                            <span class="notfound-code">404</span>
-                            <h2 class="notfound-title" data-i18n-key="shell.pagina_nao_encontrada">Página não encontrada</h2>
-                            <p class="notfound-desc">
-                                A página que você está procurando pode ter sido movida, excluída
-                                ou o endereço digitado está incorreto.
-                            </p>
+                            <span class="notfound-code" aria-hidden="true">404</span>
                         </div>
 
                         <div class="notfound-acoes-card">
@@ -2205,7 +2218,7 @@
                 </div>
                 <header class="login-gate-heading">
                     <h1 id="login-title" data-i18n-key="auth.entrar_eduassets">Acessar eduAssets</h1>
-                    <p id="login-instruction" data-i18n-key="auth.instrucao_login">Entre com suas credenciais para acessar as operações autorizadas.</p>
+                    <p id="login-instruction" data-i18n-key="auth.instrucao_login">Entre com o seu login e a sua senha.</p>
                 </header>
                 <form id="login-form" class="login-gate-form">
                     <div class="form-group">
