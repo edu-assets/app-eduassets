@@ -98,12 +98,8 @@
     height: 18px;
 }
 
-/* Alert colours are fixed by meaning: success is green, error is red, everything else is the theme blue.
-   Setting rows without an alert meaning stay muted. */
+/* Setting rows carry no alert meaning, so their icons stay muted: green/red here would read as a state (F23). */
 .config-item-icon-neutral { color: var(--muted); }
-.config-item-icon-success { color: var(--state-ok); }
-.config-item-icon-error { color: var(--state-bad); }
-.config-item-icon-info { color: var(--brand-ink); }
 
 .config-item-text {
     display: flex;
