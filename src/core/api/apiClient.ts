@@ -1,5 +1,6 @@
 import { API_BASE_URL } from './apiConfig.js';
 import { t } from '../state/i18nStore.js';
+import type { GradeHoraria } from '../utils/gradeHoraria.js';
 
 export interface ValidationErrorDetail {
     campo?: string;
@@ -31,6 +32,7 @@ export class ApiError extends Error {
 let cookieSessionSupport: boolean | null = null;
 let passwordRecoverySupport = false;
 let pushNotificationsSupport = false;
+let gradeHoraria: GradeHoraria | null = null;
 let cookieSessionSupportCheck: Promise<boolean> | null = null;
 
 export function supportsHttpOnlySession(): Promise<boolean> {
@@ -49,10 +51,11 @@ export function supportsHttpOnlySession(): Promise<boolean> {
                     return false;
                 }
                 if (!response.ok) return false;
-                const result = await response.json() as { cookieSession?: unknown; passwordRecovery?: unknown; pushNotifications?: unknown };
+                const result = await response.json() as { cookieSession?: unknown; passwordRecovery?: unknown; pushNotifications?: unknown; gradeHoraria?: GradeHoraria };
                 cookieSessionSupport = result.cookieSession === true;
                 passwordRecoverySupport = result.passwordRecovery === true;
                 pushNotificationsSupport = result.pushNotifications === true;
+                gradeHoraria = Array.isArray(result.gradeHoraria?.turnos) ? result.gradeHoraria : null;
                 return cookieSessionSupport;
             } catch {
                 return false;
@@ -68,6 +71,12 @@ export function supportsHttpOnlySession(): Promise<boolean> {
 export async function supportsPasswordRecovery(): Promise<boolean> {
     const cookieSession = await supportsHttpOnlySession();
     return cookieSession && passwordRecoverySupport;
+}
+
+/** School timetable for lesson-based return deadlines; null on an API without it. */
+export async function obterGradeHoraria(): Promise<GradeHoraria | null> {
+    await supportsHttpOnlySession();
+    return gradeHoraria;
 }
 
 /** True when the API has Web Push (VAPID keys) configured. */

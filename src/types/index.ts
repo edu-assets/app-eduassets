@@ -59,6 +59,9 @@ export interface Usuario {
     possuiCartaoRfid: boolean;
     /** Absent on older API versions: treat as active. */
     ativo?: boolean;
+    /** Teacher account: the responsible person this login lends as (null = operator). */
+    responsavelId?: number | null;
+    responsavel?: { id: number; nome: string } | null;
     criadoPor?: Autor | null;
     atualizadoPor?: Autor | null;
 }
@@ -68,6 +71,7 @@ export interface UsuarioUpdatePayload {
     login?: string;
     nivelAcesso?: NivelAcesso;
     ativo?: boolean;
+    responsavelId?: number | null;
 }
 
 export interface ItemEmprestimo {
@@ -87,7 +91,8 @@ export interface Emprestimo extends AutoriaCampos {
     atualizadoEm?: string | null;
     id: number;
     solicitanteNome: string;
-    responsavelId: number;
+    /** null in a masked loan (Guest Mode, or someone else's loan seen by a teacher account). */
+    responsavelId: number | null;
     status: StatusEmprestimo;
     /** Início da janela enquanto AGENDADO; depois de confirmada a retirada, é o horário real da retirada. */
     dataRetirada: string;
@@ -127,6 +132,8 @@ export interface AuthUser {
     nome: string;
     login: string;
     nivelAcesso: NivelAcesso;
+    /** Teacher account (EDITOR linked to a responsible person); null or absent for staff. */
+    responsavelId?: number | null;
     /** ISO timestamp of the last password change; absent or null when never recorded. */
     senhaAlteradaEm?: string | null;
 }
@@ -167,6 +174,7 @@ export interface UsuarioCreatePayload {
     login: string;
     senha: string;
     nivelAcesso: NivelAcesso;
+    responsavelId?: number | null;
 }
 
 export interface ItemEmprestimoPayload {
@@ -218,7 +226,9 @@ export interface LoanUI extends AutoriaCampos {
     numero: number;
     aluno: string;
     responsavel: string;
-    responsavelId: number;
+    responsavelId: number | null;
+    /** Masked by the API (no names, no note): shown with the restricted-data treatment and without actions. */
+    restrito?: boolean;
     status: StatusLoanUI;
     data: string;
     /** Início agendado (ISO) ou null. Com status 'agendado', `data` é o mesmo instante. */

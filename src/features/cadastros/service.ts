@@ -8,7 +8,7 @@ import {
 import type { Categoria, Equipamento, Responsavel, ResponsavelUpdatePayload, Usuario, UsuarioUpdatePayload } from '../../types/index.js';
 import { atualizarEquipamentoPorId } from '../../core/state/equipamentoStore.js';
 import { t } from '../../core/state/i18nStore.js';
-import { cargoVisivel } from './logic.js';
+import { cargoVisivel, opcoesProfessorVinculado } from './logic.js';
 import { senhaAtendeRegras } from '../../shared/components/passwordField.js';
 
 export interface CampoOpcao {
@@ -25,6 +25,8 @@ export interface CampoCadastro {
     hint?: string;
     options?: Array<CampoOpcao | string>;
     carregarOpcoes?: () => Promise<CampoOpcao[]>;
+    /** May stay empty; a select then starts on its first option instead of "Selecionar". */
+    opcional?: boolean;
 }
 
 export interface CadastroConfig<T = unknown> {
@@ -98,7 +100,8 @@ const CADASTRO_CONFIG: Record<TipoCadastro, CadastroConfig<any>> = {
             nome: valores['cad-nome-usuario'],
             login: valores['cad-login-usuario'],
             senha: valores['cad-senha-usuario'],
-            nivelAcesso: valores['cad-nivel-acesso'] as Usuario['nivelAcesso']
+            nivelAcesso: valores['cad-nivel-acesso'] as Usuario['nivelAcesso'],
+            ...(valores['cad-professor-usuario'] ? { responsavelId: Number(valores['cad-professor-usuario']) } : {})
         }),
         formatarItem: (item: Usuario) => `${item.nome} — ${item.login} · ${item.nivelAcesso === 'ADMINISTRADOR' ? 'Administrador' : 'Editor'}`,
         campos: [
@@ -113,6 +116,17 @@ const CADASTRO_CONFIG: Record<TipoCadastro, CadastroConfig<any>> = {
                     { value: 'ADMINISTRADOR', label: 'cadastros.administrador' },
                     { value: 'EDITOR', label: 'cadastros.editor' }
                 ]
+            },
+            {
+                id: 'cad-professor-usuario',
+                label: 'cadastros.campo_professor_vinculado',
+                type: 'select',
+                hint: 'cadastros.dica_professor_vinculado',
+                opcional: true,
+                carregarOpcoes: async () => {
+                    const [usuarios, responsaveis] = await Promise.all([usuariosApi.listarUsuarios(), responsaveisApi.listarResponsaveis()]);
+                    return [{ value: '', label: t('cadastros.professor_nenhum') }, ...opcoesProfessorVinculado(usuarios, responsaveis)];
+                }
             }
         ]
     },

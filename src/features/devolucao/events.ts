@@ -28,6 +28,7 @@ import {
     salvarItensEmprestimo
 } from './service.js';
 import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
+import { estenderPrazoComModal } from './estenderPrazo.js';
 import { dataDevolucaoParaEnvio } from './utils.js';
 import { atualizarAgora } from '../../core/state/liveSync.js';
 import type { ItemEmprestimoPayload, LoanItemUI } from '../../types/index.js';
@@ -86,6 +87,7 @@ interface DevolucaoEls {
     btnDetalheExcluirAgendamento?: HTMLElement | null;
     btnDetalheExcluirEmprestimo?: HTMLElement | null;
     btnDetalheRegistrarProblema?: HTMLElement | null;
+    btnDetalheEstender?: HTMLElement | null;
     painel: HTMLElement | null;
     backdrop: HTMLElement | null;
     devolucaoPicker: FlatpickrInstance;
@@ -238,6 +240,16 @@ export function attachDevolucaoEvents(els: DevolucaoEls, estado: DevolucaoEstado
         const alvo = getLoansAbertos().find((l) => l.id === estado.idDetalheAberto);
         if (!alvo) return;
         if (await excluirEmprestimoComConfirmacao(alvo)) fecharDetalhe(els, estado);
+    });
+
+    els.btnDetalheEstender?.addEventListener('click', async () => {
+        if (estado.modoEdicaoAtivo) return;
+        const alvo = getLoansAbertos().find((l) => l.id === estado.idDetalheAberto);
+        if (!alvo) return;
+        if (await estenderPrazoComModal(alvo)) {
+            const atualizado = getLoansAbertos().find((l) => l.id === alvo.id);
+            if (atualizado) abrirDetalhe(els, estado, atualizado);
+        }
     });
 
     // Crítica F17: o problema achado na devolução vira ocorrência sem redigitar o modelo (quando o empréstimo tem um só).

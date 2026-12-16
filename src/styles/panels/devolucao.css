@@ -1305,7 +1305,9 @@
 .devolucao-detalhe-painel.is-agendamento #btn-confirmar-devolucao-painel,
 .devolucao-detalhe-painel.is-agendamento #btn-detalhe-excluir-emprestimo,
 .devolucao-detalhe-painel.is-agendamento #btn-detalhe-registrar-problema,
-.devolucao-detalhe-painel.is-editando #btn-detalhe-registrar-problema {
+.devolucao-detalhe-painel.is-agendamento #btn-detalhe-estender,
+.devolucao-detalhe-painel.is-editando #btn-detalhe-registrar-problema,
+.devolucao-detalhe-painel.is-editando #btn-detalhe-estender {
     display: none !important;
 }
 
@@ -1559,4 +1561,16 @@ body.guest-mode .devolucao-tabela-header > span:last-child {
     .devolucao-col-acao:has(.lote-selecionar) .devolver-btn {
         flex: 1 1 auto;
     }
+}
+
+/* Teacher accounts: another teacher's loan shows only its state (in use, reserved), never an action. */
+.devolucao-restrito-status {
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.devolucao-detalhe-painel.is-restrito .devolucao-detalhe-acoes,
+.devolucao-detalhe-painel.is-restrito #btn-detalhe-editar {
+    display: none !important;
 }

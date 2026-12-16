@@ -16,6 +16,7 @@ export function mapEmprestimo(loan: Emprestimo): LoanUI {
         aluno: loan.solicitanteNome,
         responsavel: loan.responsavel?.nome ?? '',
         responsavelId: loan.responsavelId,
+        restrito: loan.responsavelId == null,
         status: STATUS_UI[loan.status] ?? 'devolvido',
         data: loan.dataRetirada,
         dataAgendada: loan.dataAgendada ?? null,

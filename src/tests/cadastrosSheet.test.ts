@@ -43,7 +43,7 @@ vi.mock('../core/state/equipamentoStore.js', () => ({
     carregarEquipamentos: async () => undefined,
     atualizarEquipamentoPorId: () => undefined
 }));
-vi.mock('../core/state/responsavelStore.js', () => ({ carregarResponsaveis: async () => undefined }));
+vi.mock('../core/state/responsavelStore.js', () => ({ carregarResponsaveis: async () => undefined, getResponsaveis: () => [] }));
 
 import { initCadastros } from '../features/cadastros/index.js';
 import { closeModal } from '../core/ui/index.js';

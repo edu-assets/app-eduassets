@@ -4,7 +4,6 @@ import type { AuthUser } from '../../types/index.js';
 
 export interface AuthEls {
     sidebarFooter: HTMLElement;
-    btnHeroLogin: HTMLElement | null;
     form: HTMLFormElement;
     emailInput: HTMLInputElement;
     senhaInput: HTMLInputElement;
@@ -21,25 +20,11 @@ export function renderAuthStatus(els: AuthEls, autenticado: boolean, usuario: Au
 
     document.body.classList.toggle('guest-mode', !autenticado);
     document.body.classList.toggle('editor-mode', autenticado && usuario?.nivelAcesso === 'EDITOR');
+    // Teacher account: the loan form drops Responsável/Solicitante (the API fills them) and asks for the return.
+    document.body.classList.toggle('professor-mode', autenticado && usuario?.nivelAcesso === 'EDITOR' && usuario.responsavelId != null);
 
+    // Sign-in lives in the sidebar and, on phones, in the top bar: the Início hero has no login button.
     applyGuestMode(!autenticado);
-    renderHeroButton(els, autenticado);
-}
-
-export function renderHeroButton(els: AuthEls, autenticado: boolean): void {
-    if (!els.btnHeroLogin) return;
-
-    // F7: signed in, the hero keeps only "Novo empréstimo"; "Sair" lives in the account menu and in Minha conta.
-    els.btnHeroLogin.hidden = autenticado;
-
-    els.btnHeroLogin.classList.toggle('btn-primary', !autenticado);
-    els.btnHeroLogin.classList.toggle('btn-neutral', autenticado);
-
-    els.btnHeroLogin.dataset.i18nKey = autenticado ? 'auth.sair' : 'auth.login';
-
-    els.btnHeroLogin.innerHTML = autenticado
-        ? '<span class="material-symbols-outlined">logout</span> Sair'
-        : '<span class="material-symbols-outlined">login</span> Login';
 }
 
 export function mostrarErroLogin(els: AuthEls, mensagem: string): void {

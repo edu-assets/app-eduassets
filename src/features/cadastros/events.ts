@@ -53,7 +53,7 @@ import {
     validarRenomearCategoria,
     nomeCategoriaAlterado,
     validarEdicaoResponsavel,
-    montarPayloadAtualizacaoResponsavel, cargoVisivel } from './logic.js';
+    montarPayloadAtualizacaoResponsavel, cargoVisivel, opcoesProfessorVinculado, erroProfessorVinculado } from './logic.js';
 import type { ItemComAutoria } from './logic.js';
 import {
     textoEquipamento,
@@ -68,7 +68,7 @@ import {
 import { traduzirErro, t } from '../../core/state/i18nStore.js';
 import { getEquipamentos, carregarEquipamentos } from '../../core/state/equipamentoStore.js';
 import { ApiError } from '../../core/api/apiClient.js';
-import { carregarResponsaveis } from '../../core/state/responsavelStore.js';
+import { carregarResponsaveis, getResponsaveis } from '../../core/state/responsavelStore.js';
 import { setButtonLoading } from '../../shared/dom/buttonLoading.js';
 import { attachTablistKeyboard, sincronizarAbasAria } from '../../shared/dom/tabs.js';
 import { EVENTO_PAINEL_ATIVADO } from '../../core/layout/appRoutes.js';
@@ -115,7 +115,7 @@ async function executarUnico(chave: string, fn: () => Promise<void>): Promise<vo
     }
 }
 
-const CAMPOS_EDICAO_USUARIO = ['edit-usuario-nome', 'edit-usuario-login'];
+const CAMPOS_EDICAO_USUARIO = ['edit-usuario-nome', 'edit-usuario-login', 'edit-usuario-professor'];
 let usuarioRfidAtual: Usuario | null = null;
 let usuarioResetSenhaAtual: Usuario | null = null;
 
@@ -501,6 +501,10 @@ async function salvarRegistro(els: CadastrosEls, estado: CadastrosEstado): Promi
         const erroSenha = validarSenhaNovoUsuario(valores['cad-senha-usuario'] ?? '');
         if (erroSenha) erros['cad-senha-usuario'] = erroSenha;
     }
+    if (estado.tipoAtual === 'usuarios') {
+        const erroProfessor = erroProfessorVinculado(valores['cad-nivel-acesso'] ?? '', valores['cad-professor-usuario'] ?? '');
+        if (erroProfessor) erros['cad-professor-usuario'] = erroProfessor;
+    }
     aplicarErrosCampos(config.campos.map((campo) => campo.id), erros);
     if (Object.keys(erros).length) return;
 
@@ -562,7 +566,8 @@ function tratarCliqueAcaoLista(els: CadastrosEls, estado: CadastrosEstado, targe
         const usuario = usuariosCache.find((u) => String(u.id) === editar.dataset.editarUsuarioId);
         if (usuario) {
             const ehProprio = usuario.id === (getUsuario()?.id ?? null);
-            abrirEdicao(els, t('cadastros.editar_usuario'), usuario.nome, renderFormEdicaoUsuario(usuario, ehProprio),
+            const professores = opcoesProfessorVinculado(usuariosCache, getResponsaveis(), usuario.id);
+            abrirEdicao(els, t('cadastros.editar_usuario'), usuario.nome, renderFormEdicaoUsuario(usuario, ehProprio, professores),
                 `[data-editar-usuario-id="${usuario.id}"]`, '#edit-usuario-nome');
         }
         return true;
@@ -710,9 +715,16 @@ async function salvarEdicaoUsuario(els: CadastrosEls, estado: CadastrosEstado, f
     if (!usuario) return;
 
     const valor = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null)?.value ?? '';
-    const valores = { nome: valor('edit-usuario-nome'), login: valor('edit-usuario-login'), nivelAcesso: valor('edit-usuario-nivel') || usuario.nivelAcesso };
+    const valores = {
+        nome: valor('edit-usuario-nome'),
+        login: valor('edit-usuario-login'),
+        nivelAcesso: valor('edit-usuario-nivel') || usuario.nivelAcesso,
+        responsavelId: valor('edit-usuario-professor')
+    };
 
     const erros = validarEdicaoUsuario(usuario, valores);
+    const erroProfessor = erroProfessorVinculado(valores.nivelAcesso, valores.responsavelId);
+    if (erroProfessor) erros['edit-usuario-professor'] = erroProfessor;
     aplicarErrosCampos(CAMPOS_EDICAO_USUARIO, erros);
     if (Object.keys(erros).length) return;
 

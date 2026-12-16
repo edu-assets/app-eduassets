@@ -131,7 +131,8 @@ describe('disponibilidade no empréstimo', () => {
         const els: any = {
             form, equipamentoSelect: select, quantidadeInput: qtd, observacaoInput: obs,
             btnAdicionar: document.createElement('button'), itensList: document.createElement('div'),
-            modalItensLista: document.createElement('div'), itensCount: null
+            modalItensLista: document.createElement('div'), itensCount: null,
+            responsavelSelect: document.createElement('select'), solicitanteInput: document.createElement('input')
         };
         attachEmprestimoEvents(els, { itens: [] });
         obs.value = 'abc';

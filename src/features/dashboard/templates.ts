@@ -127,7 +127,7 @@ export function renderDashboardAndamentoContent(loans: LoanUI[]): string {
         const itensTexto = loan.itens.map((item) => escapeHtml(textoQuantidade(item))).join(', ');
         return html`
             <div class="dashboard-andamento-item">
-                <span class="dashboard-andamento-resp">${raw(renderPessoaProtegida(loan.responsavel))}</span>
+                <span class="dashboard-andamento-resp">${raw(renderPessoaProtegida(loan.responsavel, loan.restrito))}</span>
                 <span class="dashboard-andamento-itens">${raw(itensTexto)}</span>
             </div>
         `;
@@ -172,8 +172,8 @@ export function renderDashboardHistoricoContent(loans: LoanUI[], limiteChips: nu
 
     return loans.map((loan) => html`
         <div class="historico-row" data-id="${loan.id}" role="button" tabindex="0">
-            <span data-col="responsavel" data-label="${t('devolucao.responsavel')}">${raw(renderPessoaProtegida(loan.responsavel))}</span>
-            <span data-col="solicitante" data-label="${t('shell.solicitante')}">${raw(renderPessoaProtegida(loan.aluno))}</span>
+            <span data-col="responsavel" data-label="${t('devolucao.responsavel')}">${raw(renderPessoaProtegida(loan.responsavel, loan.restrito))}</span>
+            <span data-col="solicitante" data-label="${t('shell.solicitante')}">${raw(renderPessoaProtegida(loan.aluno, loan.restrito))}</span>
             <span class="historico-data" data-col="retirada" data-label="${t('shell.retirada')}">${formatarDataHoraCurta(loan.data)}</span>
             <span class="historico-data" data-col="devolucao" data-label="${t('shell.devolucao')}">${formatarDataHoraCurta(loan.dataDevolucao) || '—'}</span>
             <div class="historico-itens" data-col="itens" data-label="Itens">${raw(renderDashboardChipsItens(loan.itens, limiteChips))}</div>
@@ -238,12 +238,12 @@ export function renderDashboardHistoricoDetalheBody(loan: LoanUI): string {
                 </span>
                 <div class="devolucao-detalhe-pessoa-info">
                     <span class="devolucao-detalhe-rotulo">${t('devolucao.responsavel')}</span>
-                    <span class="info-resp">${raw(renderPessoaProtegida(loan.responsavel))}</span>
+                    <span class="info-resp">${raw(renderPessoaProtegida(loan.responsavel, loan.restrito))}</span>
                 </div>
             </div>
             <div class="devolucao-detalhe-solicitante">
                 <span class="devolucao-detalhe-rotulo">${t('shell.solicitante')}</span>
-                <span class="info-value">${raw(renderPessoaProtegida(loan.aluno))}</span>
+                <span class="info-value">${raw(renderPessoaProtegida(loan.aluno, loan.restrito))}</span>
             </div>
             <span class="devolucao-detalhe-pessoa-data">${textoRetiradaDetalhe(loan)}</span>
             ${raw(linhaPrevista)}

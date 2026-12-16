@@ -1,4 +1,4 @@
-import type { Autor, NivelAcesso, Responsavel, ResponsavelUpdatePayload, UsuarioUpdatePayload } from '../../types/index.js';
+import type { Autor, NivelAcesso, Responsavel, ResponsavelUpdatePayload, Usuario, UsuarioUpdatePayload } from '../../types/index.js';
 import { senhaAtendeRegras } from '../../shared/components/passwordField.js';
 
 /** Same rule of thumb the API uses for `login` (a plain e-mail shape). */
@@ -15,6 +15,8 @@ export { normalizarBusca, filtrarPorBusca } from '../../core/utils/busca.js';
 export interface CampoValidavel {
     id: string;
     type: string;
+    /** May stay empty (e.g. "Professor vinculado" = none). */
+    opcional?: boolean;
 }
 
 export type ErrosCampos = Record<string, string>;
@@ -23,6 +25,7 @@ export function validarCamposCadastro(campos: CampoValidavel[], valores: Record<
     const erros: ErrosCampos = {};
     for (const campo of campos) {
         const valor = (valores[campo.id] ?? '').trim();
+        if (!valor && campo.opcional) continue;
         if (!valor) {
             erros[campo.id] = 'validation.cadastros.campo_obrigatorio';
         } else if (campo.type === 'email' && !loginPareceEmail(valor)) {
@@ -40,12 +43,33 @@ export interface UsuarioEditavel {
     nome: string;
     login: string;
     nivelAcesso: NivelAcesso;
+    responsavelId?: number | null;
+}
+
+/**
+ * "Professor vinculado": none (staff account), or an active responsible person not yet linked to another account
+ * (the API keeps the link unique). `usuarioId` keeps that account's own link in the list.
+ */
+export function opcoesProfessorVinculado(
+    usuarios: Pick<Usuario, 'id' | 'responsavelId'>[],
+    responsaveis: Pick<Responsavel, 'id' | 'nome' | 'ativo'>[],
+    usuarioId?: number
+): Array<{ value: string; label: string }> {
+    const vinculados = new Set(usuarios.filter((u) => u.id !== usuarioId && u.responsavelId != null).map((u) => u.responsavelId));
+    return responsaveis
+        .filter((r) => r.ativo !== false && !vinculados.has(r.id))
+        .map((r) => ({ value: String(r.id), label: r.nome }));
+}
+
+/** A teacher account must be an Editor: an administrator already sees and does everything. */
+export function erroProfessorVinculado(nivelAcesso: string, responsavelId: string): string | null {
+    return responsavelId && nivelAcesso === 'ADMINISTRADOR' ? 'validation.cadastros.professor_so_editor' : null;
 }
 
 /** Only changed fields are sent; an unchanged legacy login is never re-validated by the API. */
 export function montarPayloadAtualizacaoUsuario(
     original: UsuarioEditavel,
-    valores: { nome: string; login: string; nivelAcesso: string }
+    valores: { nome: string; login: string; nivelAcesso: string; responsavelId?: string }
 ): UsuarioUpdatePayload {
     const payload: UsuarioUpdatePayload = {};
     const nome = valores.nome.trim();
@@ -53,6 +77,10 @@ export function montarPayloadAtualizacaoUsuario(
     if (nome !== original.nome) payload.nome = nome;
     if (login !== original.login) payload.login = login;
     if (valores.nivelAcesso !== original.nivelAcesso) payload.nivelAcesso = valores.nivelAcesso as NivelAcesso;
+    if (valores.responsavelId !== undefined) {
+        const vinculo = valores.responsavelId ? Number(valores.responsavelId) : null;
+        if (vinculo !== (original.responsavelId ?? null)) payload.responsavelId = vinculo;
+    }
     return payload;
 }
 

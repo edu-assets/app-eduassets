@@ -1,6 +1,19 @@
 # Changelog — eduAssets
 
-This changelog preserves dated development and deployment records. The current project version is **official 1.9.0**, released on December 16, 2026; earlier entries remain historical.
+This changelog preserves dated development and deployment records. The current project version is **official 1.10.0**, released on December 16, 2026; earlier entries remain historical.
+
+## v1.10.0 — Teacher accounts and lesson-based return times — December 16, 2026
+
+Feature release: the API gains teacher accounts (with a database migration), and the app gains the teacher view and mobile fixes.
+
+- **Teacher accounts:** in **Records > Users**, an **Editor** can be linked to a responsible person (**Linked teacher**). That account records loans only in its own name: the form shows only the date, equipment and note, and the server fills in the responsible person and requester.
+- **Return time in lessons:** on a teacher's loan, **Return by** offers **1 lesson**, **2 lessons** (default), **3 lessons** or **Other time**, counted on the school timetable from the pickup without crossing the shift. A loan taken now ends by the last lesson of the day at the latest; a reservation keeps the 15-day limit.
+- **Extend time:** new button in the details of a loan in progress. The new time is refused when the same units are reserved.
+- **Privacy:** teachers see what is in use and reserved, but other people's loans show no names, no actions and no overdue warning. They change, return and delete only their own loans; resolving occurrences and expired schedules stays with the administrator.
+- **Mobile:** no sideways scrolling and no automatic zoom when tapping fields; the **Sign in** button stays inside the top bar; Home no longer has a second sign-in button; the Quick guide table fits the screen.
+- **Fix:** Editors can confirm confirmation dialogs again (for example, deleting their own loan within the first 24 hours).
+- **API:** `Usuario.responsavelId` (unique, optional); `PATCH /emprestimos/:id/prazo`; `GET /auth/session-capabilities` now includes `gradeHoraria`. New errors `403` `backend.emprestimos.somente_proprios` and `backend.ocorrencias.somente_proprias`, `400` `backend.emprestimos.devolucao_prevista_alem_do_dia` and `409` `backend.emprestimos.prazo_conflita_reserva`.
+- **Documentation:** Roadmap; Changelog.
 
 ## v1.9.0 — New interface, complete records and quick guide — December 16, 2026
 

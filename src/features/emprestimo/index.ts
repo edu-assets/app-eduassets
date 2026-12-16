@@ -9,6 +9,7 @@ import { renderItens, popularSelectEquipamentos, popularSelectResponsaveis } fro
 import { subscribe as subscribeI18n } from '../../core/state/i18nStore.js';
 import type { LoanItemUI } from '../../types/index.js';
 import { ligarResumoEmprestimo } from './resumo.js';
+import { iniciarPrazoAulas } from './prazoAulas.js';
 
 export async function initEmprestimo(): Promise<void> {
     const form = document.querySelector<HTMLFormElement>('#panel-emprestimo form');
@@ -30,6 +31,11 @@ export async function initEmprestimo(): Promise<void> {
         maxDate: () => inicioMaximoAgendamento(agora()),
         aoMudar: () => ganchos.retiradaMudou?.()
     });
+    // Teacher accounts only (hidden otherwise): lessons count from the pickup, "now" while the field is automatic.
+    const raizPrazo = form.querySelector<HTMLElement>('.prazo-aulas');
+    const prazo = raizPrazo
+        ? await iniciarPrazoAulas(raizPrazo, () => (dataInput.classList.contains('input-auto') ? null : picker.selectedDates[0]) ?? agora())
+        : null;
 
     const els = {
         form,
@@ -45,7 +51,8 @@ export async function initEmprestimo(): Promise<void> {
         solicitanteInput: document.getElementById('solicitante') as HTMLInputElement,
         observacaoInput: document.getElementById('observacao') as HTMLTextAreaElement,
         btnSubmit: form.querySelector('.registrar-emprestimo') as HTMLButtonElement,
-        picker
+        picker,
+        prazo
     };
 
     const estado: { itens: LoanItemUI[] } = { itens: [] };
@@ -59,7 +66,7 @@ export async function initEmprestimo(): Promise<void> {
     subscribeResponsaveis((responsaveis) => popularSelectResponsaveis(els.responsavelSelect, responsaveis));
 
     attachEmprestimoEvents(els, estado);
-    ligarResumoEmprestimo(form);
+    ligarResumoEmprestimo(form, prazo ? () => prazo.fim() : undefined);
     atualizarRotuloSubmit(els);
     iniciarSugestoesSolicitante();
 
@@ -74,5 +81,8 @@ export async function initEmprestimo(): Promise<void> {
     });
 
     // O limite "mais de 5 min à frente" anda com o relógio: reavalia o rótulo sem exigir nova edição.
-    window.setInterval(() => atualizarRotuloSubmit(els), 30_000);
+    window.setInterval(() => {
+        atualizarRotuloSubmit(els);
+        prazo?.atualizar();
+    }, 30_000);
 }

@@ -32,6 +32,7 @@ import { agora } from '../../core/time/serverClock.js';
 import { t } from '../../core/state/i18nStore.js';
 import { renderAutoriaEmprestimo, envolverAutoria } from '../../shared/components/autoria.js';
 import { limparErroCampo } from '../../shared/forms/fieldErrors.js';
+import { renderPessoaProtegida } from '../../shared/components/restrictedPerson.js';
 import { getLoadStatus } from '../../core/state/loadStatus.js';
 import { aplicarEstadoCarga, renderSkeletonLinhas } from '../../shared/components/loadState.js';
 
@@ -237,14 +238,25 @@ export function abrirDetalhe(els: AbrirDetalheEls, estado: DevolucaoEstado, loan
     els.painel?.classList.toggle('is-agendamento', agendamento);
     if (els.detalheTitulo) els.detalheTitulo.textContent = t(agendamento ? 'devolucao.detalhes_agendamento' : 'shell.detalhes_do_emprestimo');
 
-    els.detalheResp.textContent = loan.responsavel;
-    els.detalheAluno.textContent = loan.aluno;
+    // Another teacher's loan (masked by the API): the lock instead of names, and no actions (CSS on is-restrito).
+    els.painel?.classList.toggle('is-restrito', Boolean(loan.restrito));
+    if (loan.restrito) {
+        els.detalheResp.innerHTML = renderPessoaProtegida(loan.responsavel, true);
+        els.detalheAluno.innerHTML = renderPessoaProtegida(loan.aluno, true);
+    } else {
+        els.detalheResp.textContent = loan.responsavel;
+        els.detalheAluno.textContent = loan.aluno;
+    }
     if (agendamento) {
         const estadoAg = estadoAgendamento(loan);
         els.detalheData.textContent = `${t('devolucao.agendado_para')} ${formatarJanela(estadoAg.inicio, estadoAg.fim)}`;
         atualizarAcoesDetalheAgendamento(els, loan, agora());
     } else {
-        els.detalheData.textContent = t('devolucao.emprestimo_realizado_em').replace('{data}', formatarDataCard(loan.createdAt));
+        const realizado = t('devolucao.emprestimo_realizado_em').replace('{data}', formatarDataCard(loan.createdAt));
+        const prevista = loan.dataPrevistaDevolucao
+            ? t('devolucao.devolver_ate').replace('{data}', formatarDataCard(new Date(loan.dataPrevistaDevolucao)))
+            : '';
+        els.detalheData.textContent = prevista ? `${realizado} · ${prevista}` : realizado;
     }
     atualizarAutoriaDetalhe(els.detalheData, loan);
 
@@ -274,7 +286,7 @@ export function fecharDetalhe(els: FecharDetalheEls, estado: DevolucaoEstado): v
     estado.itensOriginais = [];
     if (els.btnDetalheExcluirEmprestimo) els.btnDetalheExcluirEmprestimo.dataset.permitido = '0';
     setModoEdicao(els, estado, false);
-    els.painel?.classList.remove('is-agendamento');
+    els.painel?.classList.remove('is-agendamento', 'is-restrito');
     els.detalheConteudo.style.display = 'none';
     els.detalheEmpty.style.display = 'flex';
     els.detalheEmpty.closest('.devolucao-detalhe-painel')?.classList.add('is-vazio');

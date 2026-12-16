@@ -35,14 +35,19 @@ function renderCampoTexto(campo: CampoCadastro): string {
 
 function renderCampoSelect(campo: CampoCadastro, opcoes: CampoOpcao[]): string {
     const opcoesHtml = opcoes.map((op) => html`<option value="${op.value}">${op.label}</option>`).join('');
+    const dica = campo.hint ? html`<small class="form-hint" id="${campo.id}-dica">${t(campo.hint)}</small>` : '';
+    const descritoPor = campo.hint ? `${campo.id}-dica ${campo.id}-erro` : `${campo.id}-erro`;
+    // An optional select starts on its first real option ("Nenhum"), not on the "Selecionar" prompt.
+    const placeholder = campo.opcional ? '' : html`<option value="" disabled selected hidden>${t('cadastros.selecionar')}</option>`;
 
     return html`
         <div class="form-group">
             <label for="${campo.id}">${t(campo.label)}</label>
-            <select id="${campo.id}" aria-describedby="${campo.id}-erro">
-                <option value="" disabled selected hidden>${t('cadastros.selecionar')}</option>
+            <select id="${campo.id}" aria-describedby="${descritoPor}">
+                ${raw(placeholder)}
                 ${raw(opcoesHtml)}
             </select>
+            ${raw(dica)}
             ${raw(renderErroCampo(campo.id))}
         </div>
     `;
@@ -93,9 +98,13 @@ export function renderRodapeEdicao(): string {
     `;
 }
 
-export function renderFormEdicaoUsuario(usuario: Usuario, ehProprio: boolean): string {
+export function renderFormEdicaoUsuario(usuario: Usuario, ehProprio: boolean, professores: CampoOpcao[] = []): string {
     const opcoes = Object.entries(NIVEL_LABEL)
         .map(([valor, chave]) => html`<option value="${valor}"${raw(valor === usuario.nivelAcesso ? ' selected' : '')}>${t(chave)}</option>`)
+        .join('');
+    const vinculo = usuario.responsavelId == null ? '' : String(usuario.responsavelId);
+    const opcoesProfessor = [{ value: '', label: t('cadastros.professor_nenhum') }, ...professores]
+        .map((op) => html`<option value="${op.value}"${raw(String(op.value) === vinculo ? ' selected' : '')}>${op.label}</option>`)
         .join('');
     return html`
         <form class="cadastro-edicao-form" id="${ID_FORM_EDICAO}" data-editar-usuario-form="${usuario.id}" novalidate>
@@ -113,6 +122,12 @@ export function renderFormEdicaoUsuario(usuario: Usuario, ehProprio: boolean): s
                 <label for="edit-usuario-nivel">${t('cadastros.campo_nivel_acesso')}</label>
                 <select id="edit-usuario-nivel"${raw(ehProprio ? ' disabled aria-describedby="edit-usuario-nivel-dica"' : '')}>${raw(opcoes)}</select>
                 ${raw(ehProprio ? html`<span class="form-hint" id="edit-usuario-nivel-dica">${t('cadastros.nivel_proprio')}</span>` : '')}
+            </div>
+            <div class="form-group">
+                <label for="edit-usuario-professor">${t('cadastros.campo_professor_vinculado')}</label>
+                <select id="edit-usuario-professor" aria-describedby="edit-usuario-professor-dica edit-usuario-professor-erro">${raw(opcoesProfessor)}</select>
+                <span class="form-hint" id="edit-usuario-professor-dica">${t('cadastros.dica_professor_vinculado')}</span>
+                <span class="form-error" id="edit-usuario-professor-erro" role="alert" hidden></span>
             </div>
         </form>
     `;
@@ -142,7 +157,11 @@ export function renderItemRegistroUsuario(usuario: Usuario, opcoes: OpcoesItemUs
         ? ''
         : html`<span class="cadastro-badge cadastro-badge--aviso" title="${t('cadastros.sem_email_valido')}"><span class="material-symbols-outlined" aria-hidden="true">warning</span>${t('cadastros.sem_email')}<span class="visually-hidden">: ${t('cadastros.sem_email_valido')}</span></span>`;
     const papel = usuario.nivelAcesso === 'ADMINISTRADOR' ? 'admin' : 'editor';
-    const badgePapel = html`<span class="cadastro-badge cadastro-badge--${papel}">${t(NIVEL_LABEL[usuario.nivelAcesso] ?? usuario.nivelAcesso)}</span>`;
+    // A teacher account reads as "Professor", with the linked name as title when it differs from the account's.
+    const professor = usuario.nivelAcesso === 'EDITOR' && usuario.responsavelId != null;
+    const rotuloPapel = professor ? t('cadastros.professor') : t(NIVEL_LABEL[usuario.nivelAcesso] ?? usuario.nivelAcesso);
+    const tituloPapel = professor && usuario.responsavel?.nome ? html` title="${usuario.responsavel.nome}"` : '';
+    const badgePapel = html`<span class="cadastro-badge cadastro-badge--${papel}"${raw(tituloPapel)}>${rotuloPapel}</span>`;
 
     const botaoStatus = ehProprio
         ? ''

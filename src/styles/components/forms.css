@@ -193,3 +193,13 @@ section .form-label-description {
 .campo-data:focus-within .campo-data-icone {
     color: var(--brand);
 }
+
+/* iOS Safari zooms the page into any focused field under 16px. On touch screens every text field is at least 16px,
+   whatever the panel's own size, so typing never zooms (and the page never needs a pinch back). */
+@media (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea {
+        font-size: max(16px, 1em) !important;
+    }
+}

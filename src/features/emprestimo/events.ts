@@ -13,6 +13,9 @@ import { agora } from '../../core/time/serverClock.js';
 import { ehAgendamento } from '../../core/utils/estoque.js';
 import { setButtonLoading } from '../../shared/dom/buttonLoading.js';
 import { limparErroCampo, sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
+import { isProfessor } from '../../core/auth/permissions.js';
+import { getUsuario, subscribe as subscribeAuth } from '../../core/state/authStore.js';
+import type { PrazoAulas } from './prazoAulas.js';
 
 interface EmprestimoEventosEls {
     form: HTMLFormElement;
@@ -28,6 +31,8 @@ interface EmprestimoEventosEls {
     observacaoInput: HTMLTextAreaElement;
     btnSubmit: HTMLButtonElement;
     picker: FlatpickrInstance;
+    /** "Devolver até" das contas de professor (null se o bloco não existir no HTML). */
+    prazo?: PrazoAulas | null;
     /** Preenchido por `attachEmprestimoEvents`: o index liga o picker a esta função. */
     ganchos?: { retiradaMudou?: () => void };
 }
@@ -131,8 +136,20 @@ function sincronizarDisponibilidade(els: EmprestimoEventosEls, estado: Emprestim
     atualizarLimiteQuantidade(els, estado);
 }
 
+/** Teacher accounts never fill Responsável/Solicitante: hidden fields must not block the browser's validation. */
+function aplicarModoProfessor(els: Pick<EmprestimoEventosEls, 'responsavelSelect' | 'solicitanteInput'>): void {
+    const professor = isProfessor();
+    els.responsavelSelect.required = !professor;
+    els.solicitanteInput.required = !professor;
+}
+
 export function attachEmprestimoEvents(els: EmprestimoEventosEls, estado: EmprestimoEventosEstado): void {
-    if (els.ganchos) els.ganchos.retiradaMudou = () => atualizarRotuloSubmit(els);
+    aplicarModoProfessor(els);
+    subscribeAuth(() => aplicarModoProfessor(els));
+    if (els.ganchos) els.ganchos.retiradaMudou = () => {
+        atualizarRotuloSubmit(els);
+        els.prazo?.atualizar();
+    };
 
     // F34: "Adicionar" only works with an equipment chosen; choosing one moves on to the quantity.
     const sincronizarBotaoAdicionar = () => { els.btnAdicionar.disabled = !els.equipamentoSelect.value; };
@@ -160,6 +177,7 @@ export function attachEmprestimoEvents(els: EmprestimoEventosEls, estado: Empres
         atualizarContador(els);
         sincronizarDisponibilidade(els, estado);
         atualizarRotuloSubmit(els);
+        els.prazo?.reset();
     }, 0));
     atualizarContador(els);
 
@@ -224,6 +242,10 @@ export function attachEmprestimoEvents(els: EmprestimoEventosEls, estado: Empres
         e.preventDefault();
         if (bloquearSeConvidado()) return;
 
+        // Professor: o servidor grava o próprio nome como responsável e solicitante (campos ocultos, sem `required`).
+        const professor = isProfessor();
+        const usuario = getUsuario();
+
         if (!els.form.checkValidity()) {
             els.form.reportValidity();
             return;
@@ -239,13 +261,20 @@ export function attachEmprestimoEvents(els: EmprestimoEventosEls, estado: Empres
         const editada = retiradaEditada(els);
         const inicioFuturo = editada !== null && ehAgendamento(editada, referencia) ? editada : null;
 
+        // Professor: devolução pelo seletor de aulas (obrigatória); operador: fim do dia, como antes.
+        const prazoProfessor = professor ? els.prazo?.fim() ?? null : null;
+        if (professor && !prazoProfessor) {
+            showToast(t('emprestimo.prazo_obrigatorio'), 'warning');
+            return;
+        }
+
         // Retirada imediata leva só a devolução prevista (fim do dia): o servidor a usa na disponibilidade futura.
         const dados: LoanDraft = {
-            aluno: els.solicitanteInput.value,
-            responsavelId: els.responsavelSelect.value,
+            aluno: professor ? usuario?.nome ?? '' : els.solicitanteInput.value,
+            responsavelId: professor ? String(usuario?.responsavelId ?? '') : els.responsavelSelect.value,
             itens: estado.itens,
             dataRetiradaISO: editada ? editada.toISOString() : undefined,
-            dataPrevistaDevolucaoISO: devolucaoPrevistaImediata(referencia).toISOString(),
+            dataPrevistaDevolucaoISO: (prazoProfessor ?? devolucaoPrevistaImediata(referencia)).toISOString(),
             observacao: els.observacaoInput.value
         };
 
@@ -259,7 +288,8 @@ export function attachEmprestimoEvents(els: EmprestimoEventosEls, estado: Empres
             }
         };
 
-        const desfecho = await registrarComFluxo({ dados, inicioFuturo }, enviar);
+        const duracaoMs = prazoProfessor ? prazoProfessor.getTime() - (inicioFuturo ?? referencia).getTime() : undefined;
+        const desfecho = await registrarComFluxo({ dados, inicioFuturo, duracaoMs }, enviar);
 
         if (desfecho.tipo === 'cancelado') return;
         if (desfecho.tipo === 'erro') {

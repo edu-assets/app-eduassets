@@ -62,8 +62,13 @@ export function renderDevolucaoTabelaHeader(): string {
 }
 
 /** `title` com o texto completo quando a célula corta com reticências; omitido para convidados (dado restrito). */
-function tituloSeVisivel(valor: string): string {
-    return isAcessoConvidadoAutorizado() ? '' : html` title="${valor}"`;
+function tituloSeVisivel(valor: string, restrito = false): string {
+    return restrito || isAcessoConvidadoAutorizado() ? '' : html` title="${valor}"`;
+}
+
+/** Another teacher's loan seen from a teacher account: no actions, only whether the units are out or reserved. */
+function renderAcaoRestrita(chave: string): string {
+    return html`<span class="devolucao-restrito-status">${t(chave)}</span>`;
 }
 
 export function renderAgendamentoTabelaHeader(): string {
@@ -93,7 +98,8 @@ export function textoLiberacaoAgendamento(estado: EstadoAgendamento, referencia:
 export function renderAgendamentoColData(loan: LoanUI, referencia: Date): string {
     const estado = estadoAgendamento(loan, referencia);
     const { dia, janela } = partesQuando(estado.inicio, estado.fim, referencia);
-    const chave = ALERTA_SITUACAO[estado.situacao];
+    // Someone else's schedule never reads as late or expired to a teacher (only whether it is reserved).
+    const chave = loan.restrito ? undefined : ALERTA_SITUACAO[estado.situacao];
     const alerta = chave ? html`<span class="agendamento-alerta agendamento-alerta--${estado.situacao}">${t(chave)}</span>` : '';
     return html`
         <span class="agendamento-quando"><span class="agendamento-dia">${dia}</span><span class="agendamento-janela">${janela}</span></span>
@@ -127,7 +133,13 @@ export function renderAgendamentoCard(loan: LoanUI, referencia: Date): string {
                 <div class="devolucao-itens-icons">${raw(renderItensIcons(loan.itens))}</div>
             </div>
             <div class="devolucao-col-data">${raw(renderAgendamentoColData(loan, referencia))}</div>
-            <div class="devolucao-col-acao">
+            <div class="devolucao-col-acao">${raw(loan.restrito ? renderAcaoRestrita('devolucao.reservado') : renderAcoesAgendamento(loan, estado, papel, referencia))}</div>
+        </div>
+    `;
+}
+
+function renderAcoesAgendamento(loan: LoanUI, estado: EstadoAgendamento, papel: ReturnType<typeof papelAcaoAgendamento>, referencia: Date): string {
+    return html`
                 <button type="button" class="btn ${papel.classe} btn-sm confirmar-retirada-btn" data-id="${loan.id}" title="${t(papel.titulo)}" data-requires-auth${raw(papel.habilitado ? '' : ' disabled')}>
                     <span class="material-symbols-outlined" aria-hidden="true">${papel.icone}</span><span class="devolucao-acao-rotulo">${t(papel.chave)}</span>
                 </button>
@@ -140,18 +152,16 @@ export function renderAgendamentoCard(loan: LoanUI, referencia: Date): string {
                         <button type="button" role="menuitem" class="registros-row-menu-opcao registros-row-menu-opcao-danger excluir-agendamento-btn" data-id="${loan.id}" data-requires-auth>${t('devolucao.excluir_agendamento')}</button>
                     </div>
                 </span>
-            </div>
-        </div>
     `;
 }
 
 function renderColResp(loan: LoanUI): string {
     return html`
             <div class="devolucao-col-resp">
-                <div class="devolucao-avatar">${raw(renderIniciaisProtegidas(gerarIniciais(loan.responsavel)))}</div>
+                <div class="devolucao-avatar">${raw(renderIniciaisProtegidas(gerarIniciais(loan.responsavel), loan.restrito))}</div>
                 <div class="devolucao-textos-resp">
-                    <span class="info-resp-nome"${raw(tituloSeVisivel(loan.responsavel))}>${raw(renderPessoaProtegida(loan.responsavel))}</span>
-                    <span class="info-aluno-nome"${raw(tituloSeVisivel(loan.aluno))}>${raw(renderPessoaProtegida(loan.aluno))}</span>
+                    <span class="info-resp-nome"${raw(tituloSeVisivel(loan.responsavel, loan.restrito))}>${raw(renderPessoaProtegida(loan.responsavel, loan.restrito))}</span>
+                    ${raw(loan.restrito ? '' : html`<span class="info-aluno-nome"${raw(tituloSeVisivel(loan.aluno))}>${raw(renderPessoaProtegida(loan.aluno))}</span>`)}
                     ${raw(envolverAutoria(renderAutoriaCriador(loan, 'autoria.registrado_por')))}
                 </div>
             </div>
@@ -193,12 +203,11 @@ export function renderDevolucaoCard(loan: LoanUI): string {
                 </span>
                 ${raw(temObservacao)}
             </div>
-            <div class="devolucao-col-acao">
+            <div class="devolucao-col-acao">${raw(loan.restrito ? renderAcaoRestrita('devolucao.em_uso') : html`
                 <label class="lote-selecionar" title="${t('lote.selecionar')}">
                     <input type="checkbox" class="lote-checkbox" data-lote-id="${loan.id}" aria-label="${t('lote.selecionar')}: ${loan.responsavel}">
                 </label>
-                <button class="btn btn-primary btn-sm devolver-btn" data-id="${loan.id}" data-requires-auth>${t('devolucao.devolver')}</button>
-            </div>
+                <button class="btn btn-primary btn-sm devolver-btn" data-id="${loan.id}" data-requires-auth>${t('devolucao.devolver')}</button>`)}</div>
         </div>
     `;
 }

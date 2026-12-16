@@ -1,4 +1,6 @@
-import { subscribe as subscribeI18n, t } from '../../core/state/i18nStore.js';
+import { formatarDataHoraCurta, subscribe as subscribeI18n, t } from '../../core/state/i18nStore.js';
+import { isProfessor } from '../../core/auth/permissions.js';
+import { getUsuario, subscribe as subscribeAuth } from '../../core/state/authStore.js';
 
 /** Keeps the band summary next to the form in step with what is filled in. */
 // The <dd> fields carry data-i18n-exclude: this module writes them already translated (and again on language change);
@@ -22,17 +24,21 @@ function marcar(el: HTMLElement, valor: string, chaveFalta: string): void {
     el.replaceChildren(icone, t(chaveFalta));
 }
 
-export function atualizarResumoEmprestimo(form: HTMLFormElement): void {
+export function atualizarResumoEmprestimo(form: HTMLFormElement, prazo?: () => Date | null): void {
     // F11: an empty required field reads as missing (amber + icon), so Registrar never looks ready too early.
     const definir = (id: string, valor: string, chaveFalta: string) => {
         const el = document.getElementById(id);
         if (el) marcar(el, valor, chaveFalta);
     };
     const responsavel = form.querySelector<HTMLSelectElement>('#responsavel');
-    const escolhido = responsavel && responsavel.value ? texto(responsavel.selectedOptions[0] ?? null) : '';
+    // Teacher accounts lend in their own name (the server fills it): the select stays hidden and empty.
+    const escolhido = isProfessor()
+        ? getUsuario()?.nome ?? ''
+        : responsavel && responsavel.value ? texto(responsavel.selectedOptions[0] ?? null) : '';
     definir('emprestimo-resumo-responsavel', escolhido, 'emprestimo.resumo_falta_escolher');
     definir('emprestimo-resumo-solicitante', form.querySelector<HTMLInputElement>('#solicitante')?.value.trim() ?? '', 'emprestimo.resumo_falta_preencher');
     definir('emprestimo-resumo-data', form.querySelector<HTMLInputElement>('#data-emprestimo')?.value ?? '', 'emprestimo.resumo_falta_preencher');
+    if (prazo) definir('emprestimo-resumo-prazo', formatarDataHoraCurta(prazo()), 'emprestimo.resumo_falta_escolher');
 
     const destino = document.getElementById('emprestimo-resumo-itens');
     if (!destino) return;
@@ -73,18 +79,19 @@ export function atualizarResumoEmprestimo(form: HTMLFormElement): void {
         : '<span aria-hidden="true">…</span><span class="material-symbols-outlined" aria-hidden="true">expand_more</span>';
     botao.addEventListener('click', () => {
         destino.dataset.expandido = String(!expandido);
-        atualizarResumoEmprestimo(form);
+        atualizarResumoEmprestimo(form, prazo);
         destino.querySelector<HTMLButtonElement>('.emprestimo-resumo-mais')?.focus();
     });
     destino.append(botao);
 }
 
-export function ligarResumoEmprestimo(form: HTMLFormElement): void {
-    const atualizar = () => atualizarResumoEmprestimo(form);
+export function ligarResumoEmprestimo(form: HTMLFormElement, prazo?: () => Date | null): void {
+    const atualizar = () => atualizarResumoEmprestimo(form, prazo);
     form.addEventListener('input', atualizar);
     form.addEventListener('change', atualizar);
     const lista = form.querySelector('#itens-emprestimo-list');
     if (lista) new MutationObserver(atualizar).observe(lista, { childList: true, subtree: true });
     subscribeI18n(atualizar);
+    subscribeAuth(atualizar);
     atualizar();
 }

@@ -259,6 +259,14 @@ export function criarEmprestimo(dados: EmprestimoCreatePayload): Promise<Emprest
     return http.post<Emprestimo>('/emprestimos', dados);
 }
 
+/**
+ * Altera o prazo de um ABERTO ("Estender"). Erros: 409 `nao_editavel`, 409 `prazo_conflita_reserva` (unidades já
+ * reservadas no novo intervalo), 400 `devolucao_prevista_alem_do_dia` (professor: só até a última aula do dia).
+ */
+export function alterarPrazoEmprestimo(id: number, dataPrevistaDevolucao: string): Promise<Emprestimo> {
+    return http.patch<Emprestimo>(`/emprestimos/${id}/prazo`, { dataPrevistaDevolucao });
+}
+
 export function atualizarItensEmprestimo(id: number, itens: ItemEmprestimoPayload[]): Promise<Emprestimo> {
     return http.patch<Emprestimo>(`/emprestimos/${id}`, { itens });
 }

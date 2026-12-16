@@ -306,3 +306,9 @@ body.editor-mode [data-requires-admin] {
     font-size: 0.82rem;
     line-height: 1.45;
 }
+
+/* Teacher accounts: the server fills responsável and solicitante, so their fields give way to the lesson selector. */
+body:not(.professor-mode) [data-so-professor],
+body.professor-mode [data-oculto-professor] {
+    display: none !important;
+}

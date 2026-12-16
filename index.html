@@ -197,11 +197,6 @@
                                         <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
                                         <span data-i18n-key="inicio.guia_rapido">Guia rápido</span>
                                     </a>
-
-                                    <button type="button" class="btn btn-primary inicio-cta" id="btn-abrir-login-hero"
-                                        data-i18n-key="auth.login">
-                                        <span class="material-symbols-outlined">login</span> Login
-                                    </button>
                                 </div>
                             </div>
 
@@ -358,15 +353,16 @@
                                     <p class="form-label"><span class="form-label-number" aria-hidden="true">01</span> <span
                                             data-i18n-key="emprestimo.dados_do_emprestimo">Dados do empréstimo</span>
                                     </p>
-                                    <span class="form-label-description"
+                                    <span class="form-label-description" data-oculto-professor
                                         data-i18n-key="shell.informe_quem_esta_solicitando_e_os_detal">Escolha o responsável,
                                         o solicitante e a data.</span>
+                                    <span class="form-label-description" data-so-professor>Escolha quando retira e até quando vai usar.</span>
                                     <div class="form-row">
-                                        <div class="form-group">
+                                        <div class="form-group" data-oculto-professor>
                                             <label for="responsavel">Responsável</label>
                                             <select name="responsavel" id="responsavel" required data-msg-obrigatorio="validacao.responsavel"></select>
                                         </div>
-                                        <div class="form-group">
+                                        <div class="form-group" data-oculto-professor>
                                             <label for="solicitante">Solicitante</label>
                                             <input id="solicitante" autocomplete="off" name="solicitante" list="solicitantes-sugestoes"
                                                 value="Aluno" placeholder="Solicitante do empréstimo" required>
@@ -381,6 +377,37 @@
                                                 <span class="material-symbols-outlined campo-data-icone" aria-hidden="true">calendar_month</span>
                                             </span>
                                         </div>
+                                    </div>
+                                    <!-- Teacher accounts: return time counted in lessons from the pickup (filled by prazoAulas.ts). -->
+                                    <div class="form-group prazo-aulas" data-so-professor>
+                                        <label id="prazo-aulas-rotulo">Devolver até</label>
+                                        <div class="exportar-formato-opcoes prazo-aulas-opcoes" role="group" aria-labelledby="prazo-aulas-rotulo">
+                                            <button type="button" class="exportar-formato-btn" data-aulas="1" aria-pressed="false">
+                                                <span class="material-symbols-outlined">counter_1</span>
+                                                <span class="exportar-formato-nome">1 aula</span>
+                                                <span class="exportar-formato-ext" data-i18n-exclude data-prazo-fim>—</span>
+                                            </button>
+                                            <button type="button" class="exportar-formato-btn active" data-aulas="2" aria-pressed="true">
+                                                <span class="material-symbols-outlined">counter_2</span>
+                                                <span class="exportar-formato-nome">2 aulas</span>
+                                                <span class="exportar-formato-ext" data-i18n-exclude data-prazo-fim>—</span>
+                                            </button>
+                                            <button type="button" class="exportar-formato-btn" data-aulas="3" aria-pressed="false">
+                                                <span class="material-symbols-outlined">counter_3</span>
+                                                <span class="exportar-formato-nome">3 aulas</span>
+                                                <span class="exportar-formato-ext" data-i18n-exclude data-prazo-fim>—</span>
+                                            </button>
+                                            <button type="button" class="exportar-formato-btn" data-aulas="outro" aria-pressed="false">
+                                                <span class="material-symbols-outlined">schedule</span>
+                                                <span class="exportar-formato-nome">Outro horário</span>
+                                                <span class="exportar-formato-ext">Escolher</span>
+                                            </button>
+                                        </div>
+                                        <span class="campo-data prazo-aulas-outro" hidden>
+                                            <input type="text" id="prazo-outro" autocomplete="off" aria-labelledby="prazo-aulas-rotulo">
+                                            <span class="material-symbols-outlined campo-data-icone" aria-hidden="true">calendar_month</span>
+                                        </span>
+                                        <span class="form-hint prazo-aulas-dica" role="status" hidden></span>
                                     </div>
                                 </div>
 
@@ -446,7 +473,7 @@
                                             <dt>Responsável</dt>
                                             <dd id="emprestimo-resumo-responsavel" data-i18n-exclude>—</dd>
                                         </div>
-                                        <div class="exportar-resumo-item">
+                                        <div class="exportar-resumo-item" data-oculto-professor>
                                             <dt>Solicitante</dt>
                                             <dd id="emprestimo-resumo-solicitante" data-i18n-exclude>—</dd>
                                         </div>
@@ -457,6 +484,10 @@
                                         <div class="exportar-resumo-item">
                                             <dt>Data e hora</dt>
                                             <dd id="emprestimo-resumo-data" data-i18n-exclude>—</dd>
+                                        </div>
+                                        <div class="exportar-resumo-item" data-so-professor>
+                                            <dt>Devolver até</dt>
+                                            <dd id="emprestimo-resumo-prazo" data-i18n-exclude>—</dd>
                                         </div>
                                     </dl>
                                     <button class="btn btn-primary registrar-emprestimo exportar-resumo-btn" type="submit" aria-keyshortcuts="Control+Enter"
@@ -663,6 +694,10 @@
                                     <button type="button" class="btn btn-neutral btn-neutral--danger btn-block detalhe-excluir-link is-hidden" id="btn-detalhe-excluir-emprestimo"
                                         data-requires-auth data-i18n-key="devolucao.excluir_emprestimo">
                                         <span class="material-symbols-outlined">delete</span> Excluir empréstimo
+                                    </button>
+                                    <button type="button" class="btn btn-neutral btn-block" id="btn-detalhe-estender"
+                                        data-requires-auth data-i18n-key="devolucao.estender_prazo">
+                                        <span class="material-symbols-outlined">more_time</span> Estender prazo
                                     </button>
                                     <button type="button" class="btn btn-neutral btn-block" id="btn-detalhe-registrar-problema"
                                         data-requires-auth data-i18n-key="devolucao.registrar_problema">
@@ -2543,7 +2578,7 @@
             </div>
             <div class="modal-footer">
                 <button class="btn btn-neutral" id="confirmar-exclusao-cancelar" type="button">Cancelar</button>
-                <button class="btn btn-danger" id="confirmar-exclusao-btn" type="button" data-requires-admin>
+                <button class="btn btn-danger" id="confirmar-exclusao-btn" type="button">
                     <span class="material-symbols-outlined">delete</span> Excluir registro
                 </button>
             </div>

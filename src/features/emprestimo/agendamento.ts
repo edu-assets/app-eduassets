@@ -218,6 +218,8 @@ export interface EntradaRegistro {
     dados: LoanDraft;
     /** Retirada escolhida no formulário, mais de 5 min à frente; null para retirada imediata. */
     inicioFuturo: Date | null;
+    /** Duração já escolhida no formulário (professor: seletor de aulas); sem ela, 1 h. */
+    duracaoMs?: number;
 }
 
 const MAX_TENTATIVAS = 5;
@@ -248,12 +250,13 @@ export async function registrarComFluxo(
 ): Promise<DesfechoRegistro> {
     let { dados } = entrada;
     const { inicioFuturo } = entrada;
+    const duracao = entrada.duracaoMs ?? DURACAO_PADRAO_MS;
     const itens = dados.itens;
     let agendado = false;
     let inicio = inicioFuturo ?? agora();
 
     const verificacao = inicioFuturo
-        ? verificarDisponibilidade(itens, inicioFuturo, new Date(inicioFuturo.getTime() + DURACAO_PADRAO_MS), false)
+        ? verificarDisponibilidade(itens, inicioFuturo, new Date(inicioFuturo.getTime() + duracao), false)
         : verificarDisponibilidade(itens, agora(), dados.dataPrevistaDevolucaoISO ? new Date(dados.dataPrevistaDevolucaoISO) : new Date(agora().getTime() + DURACAO_PADRAO_MS), true);
     if (verificacao.situacao === 'alem_capacidade') {
         return { tipo: 'erro', mensagem: formatarItensEstoqueInsuficiente(verificacao.itensFaltantes) };
@@ -263,8 +266,9 @@ export async function registrarComFluxo(
         const faltaEstoque = verificacao.situacao === 'insuficiente';
         const janela = await solicitarAgendamento(
             faltaEstoque ? 'indisponivel' : 'futuro',
-            faltaEstoque ? sugerirInicio(itens, DURACAO_PADRAO_MS) : inicioFuturo,
-            itens
+            faltaEstoque ? sugerirInicio(itens, duracao) : inicioFuturo,
+            itens,
+            duracao
         );
         if (!janela) return { tipo: 'cancelado' };
         dados = aplicarJanela(dados, janela);
@@ -280,7 +284,7 @@ export async function registrarComFluxo(
             const payload = erro instanceof ApiError ? (erro.payload as Partial<PayloadEstoqueInsuficiente> | null) : null;
             if (!(payload?.agendavel === true)) return { tipo: 'erro', mensagem: mensagemDoErro(erro) };
 
-            const janela = await solicitarAgendamento('indisponivel', interpretarSugestao(payload.proximoHorarioLivre), itens);
+            const janela = await solicitarAgendamento('indisponivel', interpretarSugestao(payload.proximoHorarioLivre), itens, duracao);
             if (!janela) return { tipo: 'cancelado' };
             dados = aplicarJanela(dados, janela);
             inicio = janela.inicio;

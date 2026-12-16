@@ -4,6 +4,7 @@ import {
     normalizarFiltros,
     criarEmprestimo,
     atualizarItensEmprestimo,
+    alterarPrazoEmprestimo,
     devolverEmprestimo,
     confirmarRetiradaEmprestimo,
     resolverExpiradoEmprestimo,
@@ -402,6 +403,13 @@ export async function returnLoans(ids: number[]): Promise<{ devolvidos: number[]
 export async function reopenLoan(id: number, itens?: ItemEmprestimoPayload[]): Promise<void> {
     await reabrirEmprestimoApi(id, itens);
     await recarregarAposMutacao();
+}
+
+/** "Estender": novo horário previsto de devolução de um empréstimo em andamento. */
+export async function estenderPrazo(id: number, dataPrevistaDevolucao: string): Promise<Emprestimo> {
+    const atualizado = await alterarPrazoEmprestimo(id, dataPrevistaDevolucao);
+    await recarregarAposMutacao();
+    return atualizado;
 }
 
 export async function updateLoan(id: number, updates: LoanUpdate): Promise<void> {

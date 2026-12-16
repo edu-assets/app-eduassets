@@ -1,6 +1,19 @@
 # Changelog — eduAssets
 
-Este changelog preserva registros datados de desenvolvimento e implantação. A versão atual do projeto é a **1.9.0 oficial**, publicada em 16/12/2026; entradas anteriores permanecem como histórico.
+Este changelog preserva registros datados de desenvolvimento e implantação. A versão atual do projeto é a **1.10.0 oficial**, publicada em 16/12/2026; entradas anteriores permanecem como histórico.
+
+## v1.10.0 — Contas de professor e prazo por aulas — 16 de dezembro de 2026
+
+Versão de funcionalidade: a API ganha contas de professor (com migration de banco), o app ganha a visão do professor e correções de celular.
+
+- **Contas de professor:** em **Cadastros > Usuários**, um usuário **Editor** pode ser vinculado a um responsável (**Professor vinculado**). Essa conta registra empréstimos só no próprio nome: o formulário mostra apenas data, equipamentos e observação, e o servidor grava o responsável e o solicitante.
+- **Prazo por aulas:** no empréstimo do professor, **Devolver até** oferece **1 aula**, **2 aulas** (padrão), **3 aulas** ou **Outro horário**, contados pela grade de horários da escola a partir da retirada, sem atravessar o turno. Um empréstimo imediato vai no máximo até a última aula do dia; uma reserva segue o limite de 15 dias.
+- **Estender prazo:** novo botão nos detalhes de um empréstimo em andamento. O novo horário é recusado se houver reserva para as mesmas unidades.
+- **Privacidade:** o professor vê o que está em uso e reservado, mas os empréstimos de outras pessoas aparecem sem nomes, sem ações e sem aviso de atraso. Ele altera, devolve e exclui só os próprios empréstimos; resolver ocorrências e agendamentos expirados continua com o administrador.
+- **Celular:** sem rolagem lateral e sem zoom automático ao tocar em campos; o botão **Entrar** fica dentro da barra superior; o Início não tem mais um segundo botão de entrar; a tabela do Guia rápido cabe na tela.
+- **Correção:** o Editor volta a conseguir confirmar as janelas de confirmação (por exemplo, excluir o próprio empréstimo nas primeiras 24 horas).
+- **API:** `Usuario.responsavelId` (único, opcional); `PATCH /emprestimos/:id/prazo`; `GET /auth/session-capabilities` passa a trazer `gradeHoraria`. Novos erros `403` `backend.emprestimos.somente_proprios` e `backend.ocorrencias.somente_proprias`, `400` `backend.emprestimos.devolucao_prevista_alem_do_dia` e `409` `backend.emprestimos.prazo_conflita_reserva`.
+- **Documentação:** Roadmap; Changelog.
 
 ## v1.9.0 — Nova interface, cadastros completos e guia rápido — 16 de dezembro de 2026
 

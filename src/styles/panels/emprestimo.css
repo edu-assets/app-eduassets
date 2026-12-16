@@ -810,3 +810,41 @@
         box-shadow: var(--shadow-lg);
     }
 }
+
+/* ===== Teacher accounts: return time counted in lessons (export format cards, four across) ===== */
+.prazo-aulas {
+    margin-top: 0;
+}
+
+.prazo-aulas .prazo-aulas-opcoes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.prazo-aulas .exportar-formato-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.prazo-aulas-outro {
+    margin-top: 8px;
+}
+
+.prazo-aulas-outro[hidden] {
+    display: none;
+}
+
+/* In a modal (Estender) the cards are narrower: two by two, like on phones. */
+.prazo-aulas--modal {
+    margin-top: 0;
+}
+
+.prazo-aulas.prazo-aulas--modal .prazo-aulas-opcoes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+    .prazo-aulas .prazo-aulas-opcoes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

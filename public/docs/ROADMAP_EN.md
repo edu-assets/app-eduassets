@@ -1,6 +1,6 @@
 # Roadmap — eduAssets
 
-> **Official version 1.9.0, released 2026-12-16.** This page describes project scope and future directions; it is not a live infrastructure-availability dashboard.
+> **Official version 1.10.0, released 2026-12-16.** This page describes project scope and future directions; it is not a live infrastructure-availability dashboard.
 
 ## Current scope
 
