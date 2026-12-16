@@ -33,16 +33,21 @@
     border-color: var(--soft-line);
 }
 
+/* Floats at the bottom of the list (sticky), so it never pushes rows when it appears; above the phone bottom bar. */
 .lote-barra {
+    position: sticky;
+    bottom: calc(12px + var(--barra-inferior-h, 0px) + env(safe-area-inset-bottom, 0px));
+    z-index: var(--z-sticky);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 12px;
-    margin: 0 0 12px;
+    margin: 12px 0 0;
     padding: 10px 14px;
     border: 1px solid var(--soft-line);
     border-radius: var(--radius-md);
-    background-color: var(--soft);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-lg);
     animation: lote-entra var(--dur-ui) var(--ease-soft);
 }
 
@@ -71,7 +76,7 @@ body.guest-mode :is(.lote-selecionar, .lote-barra) {
 }
 
 @keyframes lote-entra {
-    from { opacity: 0; transform: translateY(-4px); }
+    from { opacity: 0; transform: translateY(8px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

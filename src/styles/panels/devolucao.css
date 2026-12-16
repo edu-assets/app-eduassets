@@ -729,9 +729,18 @@
     color: var(--primary-color);
 }
 
+/* Loan detail edit rows keep the original 44 px button (the chip version is fitted to the chip). */
 .item-emprestimo-remover.detalhe-item-remover {
     position: static;
-    margin-left: auto;
+    align-self: center;
+    width: 44px;
+    height: 44px;
+    margin: -8px 0 -8px auto;
+    border-radius: var(--radius-sm);
+}
+
+.item-emprestimo-remover.detalhe-item-remover::before {
+    content: none;
 }
 
 .detalhe-emprestimo-item-edit .detalhe-item-nome {

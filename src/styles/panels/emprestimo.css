@@ -150,6 +150,7 @@
 }
 
 .itens-emprestimo-list {
+    --item-chip-h: 34px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -158,22 +159,45 @@
     max-width: 100%;
 }
 
+/* One line, as tall as a row of item chips: adding the first item swaps it for the chips without the form
+   shrinking (owner 16/12; the old centered block was ~100 px tall and the page jumped). */
 .itens-emprestimo-empty {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 4px;
+    gap: 8px;
     width: 100%;
-    padding: 28px 16px;
+    min-width: 0;
+    height: var(--item-chip-h);
+    padding: 0 12px;
     border: 1.5px dashed var(--border-color);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background-color: var(--surface-2);
-    text-align: center;
+    white-space: nowrap;
+}
+
+/* The shared empty state wraps the icon in a 46 px badge; here it is a bare glyph so the line stays chip-high. */
+.itens-emprestimo-empty .icon-badge {
+    width: auto;
+    height: auto;
+    padding: 0;
+    background: none;
+}
+
+.itens-emprestimo-empty-sub {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.itens-emprestimo-empty .material-symbols-outlined {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--text-muted);
 }
 
 .itens-emprestimo-empty-titulo {
-    font-size: 0.9rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--text-secondary);
 }
@@ -184,6 +208,7 @@
 }
 
 .item-emprestimo-row {
+    min-height: var(--item-chip-h);
     border: 1.5px solid var(--primary-color);
     display: inline-flex;
     align-items: center;
@@ -222,21 +247,29 @@
     color: var(--primary-color);
 }
 
+/* The hover fill stays inside the chip (right end, same corners); the ::before keeps a ~44 px touch target. */
 .item-emprestimo-remover {
+    position: relative;
     flex: 0 0 auto;
+    align-self: stretch;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
-    margin: -8px 0;
+    width: 30px;
+    margin: 0;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     background: transparent;
     color: var(--text-secondary);
     cursor: pointer;
     transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.item-emprestimo-remover::before {
+    content: "";
+    position: absolute;
+    inset: -5px -7px;
 }
 
 .item-emprestimo-remover:hover {
@@ -496,21 +529,6 @@
         font-size: 0.8rem;
     }
 
-    .itens-emprestimo-empty {
-        padding: 8px;
-        gap: 2px;
-    }
-    
-    .itens-emprestimo-empty .material-symbols-outlined {
-        font-size: 20px;
-        height: 20px;
-        margin-bottom: 2px;
-    }
-
-    .itens-emprestimo-empty-titulo {
-        font-size: 0.8rem;
-    }
-    
     .itens-emprestimo-empty-sub {
         font-size: 0.7rem;
     }

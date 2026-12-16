@@ -852,6 +852,7 @@
   "inicio.resumo_tudo_certo": "Tudo certo",
   "inicio.resumo_indisponivel": "Indisponível no momento",
   "inicio.acao_emprestimo_curto": "Emprestar",
+  "inicio.guia_rapido": "Guia rápido",
   "shell.emprestar": "Emprestar",
   "cadastros.disponiveis_de_total": "{disp} de {total} disponíveis",
   "emprestimo.agendar": "Agendar",

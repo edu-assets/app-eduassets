@@ -4,7 +4,8 @@ import { html } from '../../core/utils/html.js';
 export interface OpcoesSelecaoLote {
     /** Container of the rows; its `.lote-checkbox[data-lote-id]` inputs are read by delegation. */
     lista: HTMLElement;
-    /** The bar is inserted right before this element. */
+    /** The bar goes at the end of this element's parent and sticks to the bottom of the screen, so showing it
+     *  never pushes the list (owner 16/12: the clicked row jumped away). */
     ancora: HTMLElement;
     /** i18n key and icon of the bulk action button. */
     rotuloAcao: string;
@@ -29,7 +30,7 @@ export function criarSelecaoLote(opcoes: OpcoesSelecaoLote): SelecaoLote {
     barra.className = 'lote-barra';
     barra.hidden = true;
     barra.setAttribute('role', 'region');
-    opcoes.ancora.parentElement?.insertBefore(barra, opcoes.ancora);
+    opcoes.ancora.parentElement?.append(barra);
 
     const caixas = (): HTMLInputElement[] =>
         Array.from(opcoes.lista.querySelectorAll<HTMLInputElement>('.lote-checkbox[data-lote-id]'))

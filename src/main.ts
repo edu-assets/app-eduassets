@@ -21,6 +21,7 @@ import { initPerfil } from './features/perfil/index.js';
 import { initRfidListener } from './core/rfid/rfidListener.js';
 import { initDocumentation } from './features/sobre/index.js';
 import { initResumoOperacoes } from './features/inicio/resumo.js';
+import { initGuiaRapido } from './features/inicio/guiaRapido.js';
 import { initAnalyticsConsent } from './core/analytics/analyticsConsent.js';
 import { initNotificacoes } from './core/notifications/index.js';
 import { APP_VERSION } from './core/version.js';
@@ -56,6 +57,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         initSessionTimeout,
         initDashboard,
         initResumoOperacoes,
+        initGuiaRapido,
         initControle,
         initCadastros,
         initEmprestimo,
