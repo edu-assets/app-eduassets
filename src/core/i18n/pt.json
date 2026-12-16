@@ -361,7 +361,7 @@
   "shell.informacoes_da_sua_conta": "Informações da sua conta.",
   "shell.informacoes_do_sistema_tecnologias_utili": "Manual de uso, novidades da versão e contato.",
   "shell.informe_as_medidas_tomadas_para_concluir": "Informe as medidas tomadas para concluir este registro.",
-  "shell.informe_quem_esta_solicitando_e_os_detal": "Escolha o solicitante, o responsável e a data.",
+  "shell.informe_quem_esta_solicitando_e_os_detal": "Escolha o responsável, o solicitante e a data.",
   "shell.inicio": "Início",
   "shell.entrar": "Entrar",
   "shell.ir_para_o_inicio": "Ir para o início",
@@ -965,7 +965,7 @@
   "inicio.linha_outros_alerta": "Outros em alerta",
   "inicio.resumo_modelo_alerta": "modelo em alerta",
   "inicio.resumo_modelos_alerta": "modelos em alerta",
-  "shell.registrar_emprestimo_subtitulo": "Defina o solicitante, adicione os itens e confirme o empréstimo.",
+  "shell.registrar_emprestimo_subtitulo": "Defina o responsável, adicione os itens e confirme o empréstimo.",
   "shell.itens_emprestimo_desc": "Adicione os equipamentos e suas quantidades.",
   "shell.observacao_desc": "Inclua uma observação se necessário.",
   "shell.resumo_emprestimo": "Resumo do empréstimo",
@@ -1031,5 +1031,10 @@
   "backend.categorias.desativar_com_equipamentos": "Não dá para desativar: a categoria ainda tem equipamento ativo.",
   "backend.emprestimos.equipamento_inativo": "Um dos equipamentos está desativado e não pode ser emprestado.",
   "backend.emprestimos.nao_expirado": "Este agendamento ainda não expirou.",
-  "backend.emprestimos.retirada_fora_do_periodo": "O horário da retirada precisa ficar entre 30 minutos antes do início e agora."
+  "backend.emprestimos.retirada_fora_do_periodo": "O horário da retirada precisa ficar entre 30 minutos antes do início e agora.",
+  "atalhos.titulo": "Atalhos do teclado",
+  "atalhos.busca": "Vai para a busca da tela aberta.",
+  "atalhos.registrar": "Registra o empréstimo no Novo empréstimo.",
+  "atalhos.fechar": "Fecha janelas e menus abertos.",
+  "atalhos.atalho": "Atalho:"
 }

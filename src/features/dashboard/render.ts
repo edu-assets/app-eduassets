@@ -1,4 +1,4 @@
-import { calcularResumo, calcularEmprestado, calcularManutencao } from './service.js';
+import { calcularResumo, calcularEmprestado, calcularManutencao, contagensEstoque } from './service.js';
 import {
     renderDashboardCategoriaForm,
     renderDashboardEstoqueContent,
@@ -57,7 +57,7 @@ export interface DashboardEstado {
 
 export function renderEstoque(els: DashboardEls, equipamentos: Equipamento[], termoBusca = ''): void {
     if (aplicarEstadoCarga(els.estoqueContainer, getLoadStatus('equipamentos').status, renderSkeletonLinhas(6))) return;
-    els.estoqueContainer.innerHTML = renderDashboardEstoqueContent(equipamentos, termoBusca);
+    els.estoqueContainer.innerHTML = renderDashboardEstoqueContent(equipamentos, termoBusca, contagensEstoque());
     marcarLinhaInspecionada(els);
 }
 

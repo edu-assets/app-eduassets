@@ -57,7 +57,11 @@ export function getOcorrencias(): OcorrenciaUI[] {
 }
 
 export function getOcorrenciasPorTipo(tipo: string): OcorrenciaUI[] {
-    return ocorrencias.filter((ocorrencia) => ocorrencia.tipo === tipo);
+    const lista = ocorrencias.filter((ocorrencia) => ocorrencia.tipo === tipo);
+    if (tipo !== 'resolvidos') return lista;
+    // The API sorts by creation date, but Resolvidos shows the resolution date: newest resolution first.
+    const quando = (o: OcorrenciaUI): number => Date.parse(o.resolvidoEm || o.registradoEm) || 0;
+    return lista.sort((a, b) => quando(b) - quando(a));
 }
 
 /** Devolve os agendamentos que a ocorrência deixou sem unidades suficientes (vazio se nenhum / API antiga). */

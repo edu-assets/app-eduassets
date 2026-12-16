@@ -30,7 +30,7 @@ vi.mock('../core/state/equipamentoStore.js', () => ({
     getEquipamentos: () => [],
     subscribe: () => () => undefined
 }));
-vi.mock('../core/state/ocorrenciasStore.js', () => ({ subscribe: () => () => undefined }));
+vi.mock('../core/state/ocorrenciasStore.js', () => ({ subscribe: () => () => undefined, getOcorrenciasPorTipo: () => [] }));
 
 import { intervaloDoPeriodo, periodoAtivo, renderFiltrosHistorico } from '../features/dashboard/filtros.js';
 import { attachDashboardEvents } from '../features/dashboard/events.js';

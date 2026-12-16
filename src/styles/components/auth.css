@@ -18,6 +18,16 @@
     background-color: color-mix(in srgb, var(--band-text) 8%, transparent);
 }
 
+/* On Minha conta the chip is the active entry, styled like the active nav link (F10). */
+body[data-painel="panel-conta"] .user-menu-trigger {
+    background-color: var(--brand);
+    color: var(--on-brand);
+}
+
+body[data-painel="panel-conta"] .user-menu-trigger :is(.user-menu-name, .user-menu-role, .user-menu-chevron) {
+    color: var(--on-brand);
+}
+
 .user-menu-avatar {
     flex-shrink: 0;
     width: 36px;

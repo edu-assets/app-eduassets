@@ -361,7 +361,7 @@
   "shell.informacoes_da_sua_conta": "Information about your account.",
   "shell.informacoes_do_sistema_tecnologias_utili": "User manual, release notes and contact.",
   "shell.informe_as_medidas_tomadas_para_concluir": "Enter the measures taken to close out this record.",
-  "shell.informe_quem_esta_solicitando_e_os_detal": "Choose the requester, responsible person and date.",
+  "shell.informe_quem_esta_solicitando_e_os_detal": "Choose the responsible person, the requester and the date.",
   "shell.inicio": "Home",
   "shell.entrar": "Sign in",
   "shell.ir_para_o_inicio": "Go to home",
@@ -965,7 +965,7 @@
   "inicio.linha_outros_alerta": "Others on alert",
   "inicio.resumo_modelo_alerta": "model on alert",
   "inicio.resumo_modelos_alerta": "models on alert",
-  "shell.registrar_emprestimo_subtitulo": "Set the requester, add the items and confirm the loan.",
+  "shell.registrar_emprestimo_subtitulo": "Set the responsible person, add the items and confirm the loan.",
   "shell.itens_emprestimo_desc": "Add the equipment and the quantities.",
   "shell.observacao_desc": "Add a note if needed.",
   "shell.resumo_emprestimo": "Loan summary",
@@ -1031,5 +1031,10 @@
   "backend.categorias.desativar_com_equipamentos": "Cannot deactivate: the category still has active equipment.",
   "backend.emprestimos.equipamento_inativo": "One of the items is deactivated and cannot be lent.",
   "backend.emprestimos.nao_expirado": "This schedule has not expired yet.",
-  "backend.emprestimos.retirada_fora_do_periodo": "The pickup time must be between 30 minutes before the start and now."
+  "backend.emprestimos.retirada_fora_do_periodo": "The pickup time must be between 30 minutes before the start and now.",
+  "atalhos.titulo": "Keyboard shortcuts",
+  "atalhos.busca": "Jumps to the search field of the open screen.",
+  "atalhos.registrar": "Registers the loan in New loan.",
+  "atalhos.fechar": "Closes open dialogs and menus.",
+  "atalhos.atalho": "Shortcut:"
 }

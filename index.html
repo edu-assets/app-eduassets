@@ -328,7 +328,7 @@
                         </span>
                         Novo empréstimo
                     </h2>
-                    <p class="panel-subtitle">Defina o solicitante, adicione os itens e confirme o empréstimo.</p>
+                    <p class="panel-subtitle">Defina o responsável, adicione os itens e confirme o empréstimo.</p>
 
                     <!-- modal de itens do empréstimo -->
                     <div class="modal-overlay" id="modal-itens-emprestimo">
@@ -352,18 +352,18 @@
                                             data-i18n-key="emprestimo.dados_do_emprestimo">Dados do empréstimo</span>
                                     </p>
                                     <span class="form-label-description"
-                                        data-i18n-key="shell.informe_quem_esta_solicitando_e_os_detal">Escolha o solicitante,
-                                        o responsável e a data.</span>
+                                        data-i18n-key="shell.informe_quem_esta_solicitando_e_os_detal">Escolha o responsável,
+                                        o solicitante e a data.</span>
                                     <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="responsavel">Responsável</label>
+                                            <select name="responsavel" id="responsavel" required data-msg-obrigatorio="validacao.responsavel"></select>
+                                        </div>
                                         <div class="form-group">
                                             <label for="solicitante">Solicitante</label>
                                             <input id="solicitante" autocomplete="off" name="solicitante" list="solicitantes-sugestoes"
                                                 value="Aluno" placeholder="Solicitante do empréstimo" required>
                                             <datalist id="solicitantes-sugestoes"></datalist>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="responsavel">Responsável</label>
-                                            <select name="responsavel" id="responsavel" required data-msg-obrigatorio="validacao.responsavel"></select>
                                         </div>
 
                                         <div class="form-group col-md">
@@ -456,6 +456,7 @@
                                         data-i18n-key="emprestimo.registrar_emprestimo" data-requires-auth>
                                         <span class="material-symbols-outlined">check</span>Registrar empréstimo
                                     </button>
+                                    <p class="atalho-dica-linha" aria-hidden="true"><span>Atalho:</span> <kbd class="atalho-tecla">Ctrl</kbd> + <kbd class="atalho-tecla">Enter</kbd></p>
                                 </aside>
                             </form>
                         </div>
@@ -769,7 +770,8 @@
                                         <div class="controle-busca-wrap">
                                             <span class="material-symbols-outlined">search</span>
                                             <input type="text" placeholder="Buscar por informações…"
-                                                aria-label="Buscar por informações…" id="dashboard-busca" name="dashboard-busca" autocomplete="off">
+                                                aria-label="Buscar por informações…" id="dashboard-busca" name="dashboard-busca" autocomplete="off" aria-keyshortcuts="/">
+                                            <kbd class="atalho-dica" aria-hidden="true">/</kbd>
                                         </div>
                                     </div>
                                 </div>
@@ -1019,7 +1021,8 @@
                                 <div class="controle-tabs-ferramentas">
                                     <div class="controle-busca-wrap">
                                         <span class="material-symbols-outlined">search</span>
-                                        <input type="text" placeholder="Buscar registros…" aria-label="Buscar registros…" id="controle-busca" name="controle-busca" autocomplete="off">
+                                        <input type="text" placeholder="Buscar registros…" aria-label="Buscar registros…" id="controle-busca" name="controle-busca" autocomplete="off" aria-keyshortcuts="/">
+                                        <kbd class="atalho-dica" aria-hidden="true">/</kbd>
                                     </div>
                                 </div>
                             </div>
@@ -1509,6 +1512,7 @@
                                                 </g>
                                             </svg>
                                         </span>
+                                        <span class="config-lang-nome" data-i18n-exclude>Português</span>
                                     </button>
                                     <button type="button" class="config-toggle-btn" data-idioma="en" lang="en" aria-label="English" data-i18n-aria-label="auth.idioma_en_nome" title="English" data-i18n-title="auth.idioma_en_nome" aria-pressed="false">
                                         <span class="config-flag config-flag--en" aria-hidden="true">
@@ -1555,6 +1559,7 @@
                                                 </g>
                                             </svg>
                                         </span>
+                                        <span class="config-lang-nome" data-i18n-exclude>English</span>
                                     </button>
                                 </div>
                             </div>
@@ -1738,31 +1743,6 @@
 
                     <div class="sobre-container">
 
-                        <div class="sobre-hero">
-                            <img src="/assets/img/eduAssets_laptop.webp" class="sobre-img" alt="EduAssets" width="1200" height="768">
-                            <div class="sobre-textos">
-                                <h3>Gestão de equipamentos simples, eficiente e confiável</h3>
-
-                                <p>
-
-                                    O eduAssets nasceu para resolver um problema real
-                                    encontrado em ambiente de trabalho. O
-                                    controle de equipamentos era realizado utilizando
-                                    planilhas físicas preenchidas manualmente.
-
-                                </p>
-
-                                <p>
-
-                                    O sistema foi desenvolvido para digitalizar esse
-                                    processo, centralizando empréstimos, devoluções,
-                                    ocorrências e estoque em uma única aplicação,
-                                    tornando a rotina mais rápida, organizada e segura.
-
-                                </p>
-                            </div>
-                        </div>
-
                         <div class="sobre-secoes">
 
                             <!-- Documentação — seção principal -->
@@ -1772,11 +1752,28 @@
                                         <span class="material-symbols-outlined">menu_book</span>
                                     </span>
                                     <div>
-                                        <h4>Documentação</h4>
+                                        <h3>Documentação</h3>
                                     </div>
                                 </div>
 
                                 <div class="sobre-doc-grid" id="sobre-doc-grid" aria-live="polite"></div>
+                            </div>
+
+                            <!-- Atalhos do teclado (F15) -->
+                            <div class="sobre-card sobre-card-atalhos">
+                                <div class="sobre-card-header">
+                                    <span class="sobre-card-icon sobre-card-icon-neutral">
+                                        <span class="material-symbols-outlined">keyboard</span>
+                                    </span>
+                                    <div>
+                                        <h3>Atalhos do teclado</h3>
+                                    </div>
+                                </div>
+                                <dl class="sobre-atalhos">
+                                    <div><dt><kbd class="atalho-tecla">/</kbd></dt><dd>Vai para a busca da tela aberta.</dd></div>
+                                    <div><dt><kbd class="atalho-tecla">Ctrl</kbd> + <kbd class="atalho-tecla">Enter</kbd></dt><dd>Registra o empréstimo no Novo empréstimo.</dd></div>
+                                    <div><dt><kbd class="atalho-tecla">Esc</kbd></dt><dd>Fecha janelas e menus abertos.</dd></div>
+                                </dl>
                             </div>
 
                             <!-- Sistema + Tecnologias — combinados, compactos -->
@@ -1786,7 +1783,7 @@
                                         <span class="material-symbols-outlined">info</span>
                                     </span>
                                     <div>
-                                        <h4>Sistema</h4>
+                                        <h3>Sistema</h3>
                                     </div>
                                 </div>
 
@@ -1898,6 +1895,31 @@
                                 </details>
                             </div>
 
+                        </div>
+
+                        <div class="sobre-hero">
+                            <img src="/assets/img/eduAssets_laptop.webp" class="sobre-img" alt="EduAssets" width="1200" height="768">
+                            <div class="sobre-textos">
+                                <h3>Gestão de equipamentos simples, eficiente e confiável</h3>
+
+                                <p>
+
+                                    O eduAssets nasceu para resolver um problema real
+                                    encontrado em ambiente de trabalho. O
+                                    controle de equipamentos era realizado utilizando
+                                    planilhas físicas preenchidas manualmente.
+
+                                </p>
+
+                                <p>
+
+                                    O sistema foi desenvolvido para digitalizar esse
+                                    processo, centralizando empréstimos, devoluções,
+                                    ocorrências e estoque em uma única aplicação,
+                                    tornando a rotina mais rápida, organizada e segura.
+
+                                </p>
+                            </div>
                         </div>
 
                         <div class="sobre-footer">

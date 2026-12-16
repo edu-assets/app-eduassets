@@ -250,11 +250,15 @@ export function attachDashboardEvents(els: DashboardEls, estado: DashboardEstado
         renderEstoqueAtual(els, estado);
     });
 
-    // Empréstimos abertos alimentam o total "Emprestados" do resumo.
-    subscribeLoans(() => renderResumo(els, getEquipamentos()));
+    // Empréstimos abertos e manutenções alimentam o resumo e as colunas Emprestados/Em manutenção do Estoque.
+    subscribeLoans(() => {
+        renderResumo(els, getEquipamentos());
+        renderEstoqueAtual(els, estado);
+    });
 
     subscribeOcorrencias(() => {
         renderResumo(els, getEquipamentos());
+        renderEstoqueAtual(els, estado);
     });
 
     // Troca de estado da carga inicial (esqueleto / erro / pronto); atualizações em segundo plano não passam por aqui.

@@ -37,6 +37,14 @@ export function calcularResumo(equipamentos: Equipamento[]): ResumoDashboard {
     };
 }
 
+/** Units on loan and in open maintenance per equipment id, for the Estoque columns. */
+export function contagensEstoque(): { emprestado: Map<string, number>; manutencao: Map<string, number> } {
+    return {
+        emprestado: contarEmprestadoPorEquipamento(getLoansAbertos()),
+        manutencao: contarManutencaoPorEquipamento(getOcorrenciasPorTipo('manutencao'))
+    };
+}
+
 export function calcularEmprestado(equipamento: Equipamento, loansAbertos: LoanUI[] = getLoansAbertos()): number {
     return contarEmprestadoPorEquipamento(loansAbertos).get(String(equipamento.id)) ?? 0;
 }

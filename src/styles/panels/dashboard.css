@@ -168,7 +168,7 @@
 .estoque-header,
 .estoque-row {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
+    grid-template-columns: 2fr repeat(5, minmax(0, 1fr));
     align-items: center;
     gap: 12px;
     padding: 10px 14px;
@@ -191,9 +191,7 @@
 }
 
 /* Coluna "Disponível": número + selo de estoque lado a lado, sem quebrar o selo. */
-.estoque-row [data-col="disponivel"],
-.estoque-row [data-col="total"],
-.estoque-row [data-col="quebrado"] {
+.estoque-row [data-col]:not([data-col="categoria"]) {
     min-width: 0;
 }
 
@@ -562,9 +560,7 @@
         text-align: right;
     }
 
-    .estoque-row [data-col="total"],
-    .estoque-row [data-col="disponivel"],
-    .estoque-row [data-col="quebrado"] {
+    .estoque-row [data-col]:not([data-col="categoria"]) {
         text-align: right;
         font-variant-numeric: tabular-nums;
     }
@@ -1370,4 +1366,34 @@
 .estoque-row.is-desativado .estoque-categoria,
 .estoque-row.is-desativado [data-col]:not([data-col="disponivel"]) {
     color: var(--muted);
+}
+
+/* F8: with five quantities, the stock card shows them as a compact grid (label over figure) instead of
+   five label/figure lines, so the card stays short (F46). */
+@media (max-width: 640px) {
+    .estoque-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+        gap: 0 12px;
+    }
+
+    .estoque-row [data-col="categoria"] {
+        grid-column: 1 / -1;
+    }
+
+    .estoque-row [data-col]:not([data-col="categoria"]) {
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: flex-start;
+        gap: 2px;
+        font-size: 1rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .estoque-row [data-col]:not([data-col="categoria"])::before {
+        margin-right: 0;
+        font-weight: 600;
+        white-space: nowrap;
+    }
 }

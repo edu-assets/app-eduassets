@@ -167,6 +167,11 @@ function marcarLinksAtivos(painelId: string): void {
         if (item.dataset.panel === painelId) item.setAttribute('aria-current', 'page');
         else item.removeAttribute('aria-current');
     });
+    // Minha conta has no nav link: the user chip is its entry, so it carries the active state (F10).
+    document.body.dataset.painel = painelId;
+    const conta = document.getElementById('user-menu-trigger');
+    if (painelId === 'panel-conta') conta?.setAttribute('aria-current', 'page');
+    else conta?.removeAttribute('aria-current');
 }
 
 function atualizarTitulo(): void {

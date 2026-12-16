@@ -50,7 +50,8 @@ export function renderDevolucoesFerramentas(filtro: FiltroDevolucoes): string {
         <div class="controle-busca-wrap devolucao-busca-wrap">
             <span class="material-symbols-outlined">search</span>
             <input type="text" id="devolucao-busca" value="${filtro.termo}" placeholder="${t('devolucao.buscar_placeholder')}"
-                aria-label="${t('devolucao.buscar_placeholder')}" autocomplete="off">
+                aria-label="${t('devolucao.buscar_placeholder')}" autocomplete="off" aria-keyshortcuts="/">
+            <kbd class="atalho-dica" aria-hidden="true">/</kbd>
         </div>
         <div class="devolucao-ordem" id="devolucao-ordem" role="group" aria-label="${t('devolucao.ordenar')}">
             ${raw(opcao('antigos', 'devolucao.mais_antigos_primeiro', 'arrow_upward'))}

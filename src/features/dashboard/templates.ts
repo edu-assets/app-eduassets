@@ -56,7 +56,16 @@ export function statusEstoqueEquipamento(equipamento: Equipamento): 'esgotado' |
     return null;
 }
 
-function renderDashboardEstoqueLinha(equipamento: Equipamento): string {
+/** Units on loan and in open maintenance per equipment id (Estoque columns, F8). */
+export interface ContagensEstoque {
+    emprestado: Map<string, number>;
+    manutencao: Map<string, number>;
+}
+
+const SEM_CONTAGENS: ContagensEstoque = { emprestado: new Map(), manutencao: new Map() };
+
+function renderDashboardEstoqueLinha(equipamento: Equipamento, contagens: ContagensEstoque): string {
+    const id = String(equipamento.id);
     const status = statusEstoqueEquipamento(equipamento);
     // One mark per cell: "Esgotado" replaces the 0 it would repeat; low stock tints the number and names it on hover
     // and for screen readers, instead of a number plus a seal side by side.
@@ -77,24 +86,28 @@ function renderDashboardEstoqueLinha(equipamento: Equipamento): string {
             </span>
             <span data-col="total" data-label="${t('dashboard.total')}">${equipamento.quantidadeTotal}</span>
             <span data-col="disponivel" data-label="${t('dashboard.disponivel')}">${raw(celulaDisponivel)}</span>
+            <span data-col="emprestado" data-label="${t('dashboard.emprestados')}">${contagens.emprestado.get(id) ?? 0}</span>
+            <span data-col="manutencao" data-label="${t('dashboard.manutencao')}">${contagens.manutencao.get(id) ?? 0}</span>
             <span data-col="quebrado" data-label="${t('dashboard.quebrado')}">${equipamento.quantidadeQuebrada}</span>
         </div>
     `;
 }
 
 /** `termoBusca`: busca ativa que zerou a lista (distingue "sem resultados" de "nada cadastrado"). */
-export function renderDashboardEstoqueContent(equipamentos: Equipamento[], termoBusca = ''): string {
+export function renderDashboardEstoqueContent(equipamentos: Equipamento[], termoBusca = '', contagens: ContagensEstoque = SEM_CONTAGENS): string {
     const header = html`
         <div class="estoque-header">
             <span>${t('dashboard.equipamento')}</span>
             <span>${t('dashboard.total')}</span>
             <span>${t('dashboard.disponivel')}</span>
+            <span>${t('dashboard.emprestados')}</span>
+            <span>${t('dashboard.manutencao')}</span>
             <span>${t('dashboard.quebrado')}</span>
         </div>
     `;
 
     const linhas = equipamentos.length
-        ? equipamentos.map(renderDashboardEstoqueLinha).join('')
+        ? equipamentos.map((e) => renderDashboardEstoqueLinha(e, contagens)).join('')
         : termoBusca.trim()
             ? renderEmptyStateSemResultados({ consulta: termoBusca, containerClass: 'estado-vazio-resultados', limpar: 'busca' })
             : renderEmptyState({

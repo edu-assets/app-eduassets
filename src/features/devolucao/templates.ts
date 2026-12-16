@@ -72,7 +72,7 @@ export function renderAgendamentoTabelaHeader(): string {
             <span>${t('devolucao.responsavel')}</span>
             <span>${t('devolucao.equipamentos')}</span>
             <span>${t('agendamento.quando')}</span>
-            <span aria-hidden="true"></span>
+            <span>${t('devolucao.acoes')}</span>
         </div>
     `;
 }

@@ -1200,3 +1200,66 @@
         display: none;
     }
 }
+
+/* F15: keyboard shortcut hints, desktop only. "/" sits at the end of the search field until it is used. */
+.atalho-dica,
+.atalho-tecla {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border: 1px solid var(--border-color);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background-color: var(--surface-white);
+    color: var(--text-secondary);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--text-xs);
+    line-height: 1;
+}
+
+.controle-busca-wrap .atalho-dica {
+    position: absolute;
+    right: 8px;
+    pointer-events: none;
+    transition: opacity var(--dur-ui) var(--ease-soft);
+}
+
+.controle-busca-wrap:has(.atalho-dica) input {
+    padding-right: 34px;
+}
+
+.controle-busca-wrap:has(input:focus, input:not(:placeholder-shown)) .atalho-dica {
+    opacity: 0;
+}
+
+.atalho-dica-linha {
+    margin: 8px 0 0;
+    text-align: center;
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+}
+
+@media (hover: none), (max-width: 640px) {
+    .atalho-dica,
+    .atalho-dica-linha {
+        display: none;
+    }
+
+    .controle-busca-wrap:has(.atalho-dica) input {
+        padding-right: 12px;
+    }
+}
+
+/* On the dark loan summary the hint uses the band's own inks. */
+.atalho-dica-linha {
+    color: var(--band-muted);
+}
+
+.atalho-dica-linha .atalho-tecla {
+    border-color: color-mix(in srgb, var(--band-text) 28%, transparent);
+    background-color: color-mix(in srgb, var(--band-text) 8%, transparent);
+    color: var(--band-text);
+}

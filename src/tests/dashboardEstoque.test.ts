@@ -90,3 +90,17 @@ describe('gerarCsvEstoque', () => {
         expect(linhas[2].startsWith('iPad 9;Tablet;')).toBe(true);
     });
 });
+
+describe('Estoque: colunas Emprestados e Em manutenção (F8)', () => {
+    it('mostra as unidades emprestadas e em manutenção de cada equipamento, 0 quando não há', () => {
+        const html = renderDashboardEstoqueContent(
+            [equipamento(1, 'iPad 9', 'Tablet'), equipamento(2, 'Epson', 'Projetor')],
+            '',
+            { emprestado: new Map([['1', 3]]), manutencao: new Map([['2', 2]]) }
+        );
+        expect(html).toContain('dashboard.emprestados');
+        expect(html).toContain('dashboard.manutencao');
+        expect(html).toMatch(/data-id="1"[\s\S]*data-col="emprestado"[^>]*>3<[\s\S]*data-col="manutencao"[^>]*>0</);
+        expect(html).toMatch(/data-id="2"[\s\S]*data-col="emprestado"[^>]*>0<[\s\S]*data-col="manutencao"[^>]*>2</);
+    });
+});
