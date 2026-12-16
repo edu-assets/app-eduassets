@@ -10,6 +10,7 @@ O datasource do Prisma é PostgreSQL. Os campos escalares são não nulos, salvo
 |---|---|---:|---|
 | `id` | `Int` | Não | Chave primária; `autoincrement()` |
 | `nome` | `String` | Não | `@unique` |
+| `ativo` | `Boolean` | Não | `@default(true)`; categoria inativa não recebe equipamento novo; só pode ser desativada sem equipamento ativo |
 | `equipamentos` | `Equipamento[]` | Não | Relação Prisma, 1:N |
 | `criadoPorId` | `Int` | Sim | Escalar de chave estrangeira para `Usuario.id`; `ON DELETE SET NULL` |
 | `criadoPor` | `Usuario` | Sim | Relação Prisma, N:1 |
@@ -24,6 +25,7 @@ O datasource do Prisma é PostgreSQL. Os campos escalares são não nulos, salvo
 | `quantidadeTotal` | `Int` | Não | — |
 | `quantidadeDisponivel` | `Int` | Não | — |
 | `quantidadeQuebrada` | `Int` | Não | `@default(0)` |
+| `ativo` | `Boolean` | Não | `@default(true)`; equipamento inativo continua no histórico e nas exportações, mas não pode ser emprestado nem agendado |
 | `createdAt` | `DateTime` | Não | `@default(now())` |
 | `updatedAt` | `DateTime` | Não | Comportamento Prisma `@updatedAt` |
 | `categoria` | `Categoria` | Não | Relação Prisma, N:1 |
@@ -77,6 +79,7 @@ O datasource do Prisma é PostgreSQL. Os campos escalares são não nulos, salvo
 | `dataPrevistaDevolucao` | `DateTime` | Sim | Devolução prevista, que também é o fim da janela reservada. CHECK: `NULL` ou posterior a `dataRetirada`; `AGENDADO` exige preenchimento |
 | `dataDevolucao` | `DateTime` | Sim | — |
 | `observacao` | `String` | Sim | — |
+| `notaResolucao` | `String` | Sim | Nota obrigatória ao resolver um agendamento expirado (`PATCH /emprestimos/:id/resolver-expirado`) |
 | `createdAt` | `DateTime` | Não | `@default(now())` |
 | `responsavel` | `Responsavel` | Não | Relação Prisma, N:1 |
 | `itens` | `ItemEmprestimo[]` | Não | Relação Prisma, 1:N |
@@ -96,6 +99,7 @@ O datasource do Prisma é PostgreSQL. Os campos escalares são não nulos, salvo
 | `emprestimoId` | `Int` | Não | Escalar de chave estrangeira para `Emprestimo.id` |
 | `equipamentoId` | `Int` | Não | Escalar de chave estrangeira para `Equipamento.id` |
 | `quantidade` | `Int` | Não | — |
+| `quantidadeDevolvida` | `Int` | Não | `0`; unidades que já voltaram (devolução parcial); `CHECK` entre `0` e `quantidade` |
 | `emprestimo` | `Emprestimo` | Não | Relação Prisma, N:1 |
 | `equipamento` | `Equipamento` | Não | Relação Prisma, N:1 |
 
@@ -148,7 +152,7 @@ Criada pela migration `20261113090000_push_subscriptions`, com índice em `usuar
 | Enum | Valores |
 |---|---|
 | `NivelAcesso` | `ADMINISTRADOR`, `EDITOR` |
-| `StatusEmprestimo` | `AGENDADO`, `ABERTO`, `DEVOLVIDO` |
+| `StatusEmprestimo` | `AGENDADO`, `ABERTO`, `DEVOLVIDO`, `NAO_RETIRADO` |
 | `TipoOcorrencia` | `OBSERVACAO`, `MANUTENCAO`, `QUEBRADO` |
 | `StatusOcorrencia` | `ABERTO`, `RESOLVIDO` |
 
@@ -197,6 +201,8 @@ As relações com chave estrangeira são `Equipamento.categoriaId → Categoria.
 - Agendamentos não alteram `quantidadeDisponivel`. A confirmação da retirada (`PATCH /emprestimos/:id/confirmar-retirada`) é o que move o empréstimo para `ABERTO`, grava a hora real em `dataRetirada` e passa as unidades ao contador de disponíveis.
 - A confirmação é permitida de 30 minutos antes do início até o fim da janela (`backend.emprestimos.confirmacao_fora_da_janela` fora dela) e falha com `backend.emprestimos.unidades_nao_devolvidas` enquanto unidades necessárias ainda estiverem ocupadas por empréstimos pendentes; o payload lista esses empréstimos.
 - `DELETE /emprestimos/:id` remove agendamentos e empréstimos em andamento registrados por engano; no `ABERTO`, as unidades voltam a `quantidadeDisponivel` na mesma transação (`EDITOR` até 24 horas depois de `max(createdAt, dataRetirada)`, `ADMINISTRADOR` sem limite). Empréstimos devolvidos não podem ser excluídos (`backend.emprestimos.nao_excluivel`). Agendamentos não podem ser editados: exclua e crie novamente.
+- Agendamento expirado (`AGENDADO` com a janela encerrada sem retirada) não é encerrado sozinho, porque as unidades podem ter saído sem confirmação. Um administrador o resolve com nota obrigatória: `NAO_RETIRADO` (status final, estoque intocado) ou `RETIRADO` (vira `ABERTO` com a hora real informada e as unidades saem da prateleira). Agendamentos encerrados como `NAO_RETIRADO` não podem ser excluídos.
+- Equipamento e categoria são desativados, nunca excluídos (`ativo = false`). Equipamento: recusado enquanto houver unidades em empréstimo aberto ou em qualquer agendamento, ou ocorrência `QUEBRADO`/`MANUTENCAO` aberta. Categoria: só sem equipamento ativo. Empréstimos e agendamentos novos recusam equipamento inativo. Renomear altera o nome em todo o histórico, porque os registros apontam para o id; nomes não se repetem (equipamento dentro da categoria), sem diferenciar maiúsculas e espaços.
 - Registrar manutenção ou quebra nunca falha por causa de agendamentos; quando as unidades afetadas fazem falta a agendamentos futuros, a resposta traz `agendamentosAfetados`.
 
 ### Ocorrências

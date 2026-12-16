@@ -1,6 +1,21 @@
 # Changelog — eduAssets
 
-Este changelog preserva registros datados de desenvolvimento e implantação. A versão atual do projeto é a **1.8.0 oficial**, publicada em 24/11/2026; entradas anteriores permanecem como histórico.
+Este changelog preserva registros datados de desenvolvimento e implantação. A versão atual do projeto é a **1.9.0 oficial**, publicada em 16/12/2026; entradas anteriores permanecem como histórico.
+
+## v1.9.0 — Nova interface, cadastros completos e guia rápido — 16 de dezembro de 2026
+
+Versão de funcionalidade e redesenho: o app muda por inteiro, a API ganha cadastros e a resolução de agendamentos expirados, e a documentação foi reorganizada.
+
+- **Interface:** novo visual em todas as telas (fonte IBM Plex, regra de cores 60-30-10, barra lateral recolhível, animações de retorno nas ações), com revisão completa de contraste, celular e tema escuro.
+- **Emprestar:** o menu passa a dizer **Emprestar**; **Responsável** vem antes do **Solicitante**, que já vem preenchido com **Aluno**; atalho **Ctrl+Enter** para registrar.
+- **Devoluções:** devolução parcial por item, com destaque em laranja; ações em lote com barra fixa; aba **Agendamentos** com coluna **Quando** e **Ações**.
+- **Agendamentos expirados:** o administrador resolve como **Não retirado** ou **Retirado sem confirmação**, com observação obrigatória.
+- **Cadastros:** abas na própria tela; editar, renomear e desativar equipamentos e categorias; cartão de acesso vinculado ao usuário.
+- **Dashboard:** colunas **Emprestados** e **Em manutenção** no estoque; ocorrências resolvidas em ordem de resolução.
+- **Idioma:** **PT**/**EN** ao lado das bandeiras no app e no site.
+- **Guia rápido:** novo guia visual por tarefas, em português e inglês (HTML e PDF), aberto pelo botão **Guia rápido** no Início, no idioma da página.
+- **Manual do Usuário:** o PDF passa a ter uma versão por idioma (`eduAssets_manual_pt.pdf` e `eduAssets_manual_en.pdf`).
+- **Documentação:** Manual do Usuário; Referência da API; Roadmap; Changelog.
 
 ## v1.8.0 — Excluir empréstimo registrado por engano — 24 de novembro de 2026
 

@@ -1,6 +1,21 @@
 # Changelog — eduAssets
 
-This changelog preserves dated development and deployment records. The current project version is **official 1.8.0**, released on November 24, 2026; earlier entries remain historical.
+This changelog preserves dated development and deployment records. The current project version is **official 1.9.0**, released on December 16, 2026; earlier entries remain historical.
+
+## v1.9.0 — New interface, complete records and quick guide — December 16, 2026
+
+Feature and redesign release: the whole app changes, the API gains record editing and expired-schedule resolution, and the documentation was reorganized.
+
+- **Interface:** a new look on every screen (IBM Plex type, 60-30-10 color rule, collapsible sidebar, feedback motion on actions), with a full pass on contrast, phones and dark theme.
+- **Lend:** the menu now says **Lend**; **Responsible** comes before **Requester**, which starts filled with **Aluno**; **Ctrl+Enter** registers.
+- **Returns:** partial return per item, highlighted in orange; bulk actions with a pinned bar; **Schedules** tab with **When** and **Actions** columns.
+- **Expired schedules:** an administrator resolves them as **Not picked up** or **Picked up without confirmation**, with a required note.
+- **Records:** tabs on the screen itself; edit, rename and deactivate equipment and categories; access card linked to a user.
+- **Dashboard:** **On Loan** and **In maintenance** columns in stock; resolved incidents in resolution order.
+- **Language:** **PT**/**EN** next to the flags in the app and on the site.
+- **Quick guide:** a new visual task guide in Portuguese and English (HTML and PDF), opened by the **Quick guide** button on Home, in the page's language.
+- **User Manual:** the PDF now has one version per language (`eduAssets_manual_pt.pdf` and `eduAssets_manual_en.pdf`).
+- **Documentation:** User Manual; API Reference; Roadmap; Changelog.
 
 ## v1.8.0 — Delete a loan registered by mistake — November 24, 2026
 

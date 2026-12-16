@@ -1,6 +1,6 @@
 # Roadmap — eduAssets
 
-> **Versão oficial 1.8.0, publicada em 24/11/2026.** Esta página descreve o escopo do projeto e suas direções de evolução; não é um painel de disponibilidade da infraestrutura.
+> **Versão oficial 1.9.0, publicada em 16/12/2026.** Esta página descreve o escopo do projeto e suas direções de evolução; não é um painel de disponibilidade da infraestrutura.
 
 ## Escopo atual
 

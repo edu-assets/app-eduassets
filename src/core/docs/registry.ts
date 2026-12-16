@@ -29,8 +29,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'auto_stories',
         file: { pt: '/docs/MANUAL_USUARIO.md', en: '/docs/USER_MANUAL.md' },
         category: 'geral',
-        version: '1.8.0',
-        updatedAt: '2026-11-24'
+        version: '1.9.0',
+        updatedAt: '2026-12-16'
     },
     {
         id: 'readme',
@@ -56,8 +56,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'cloud',
         file: { pt: '/docs/Hospedagem.md', en: '/docs/Hosting.md' },
         category: 'tecnico',
-        version: '1.5.2',
-        updatedAt: '2026-11-13'
+        version: '1.9.0',
+        updatedAt: '2026-12-14'
     },
     {
         id: 'database-model',
@@ -65,8 +65,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'schema',
         file: { pt: '/docs/MODELO_DE_DADOS.md', en: '/docs/DATA_MODEL.md' },
         category: 'tecnico',
-        version: '1.8.0',
-        updatedAt: '2026-11-24'
+        version: '1.9.0',
+        updatedAt: '2026-12-14'
     },
     {
         id: 'roadmap',
@@ -74,8 +74,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'route',
         file: { pt: '/docs/ROADMAP.md', en: '/docs/ROADMAP_EN.md' },
         category: 'geral',
-        version: '1.8.0',
-        updatedAt: '2026-11-24'
+        version: '1.9.0',
+        updatedAt: '2026-12-16'
     },
     {
         id: 'changelog',
@@ -83,8 +83,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'history',
         file: { pt: '/docs/CHANGELOG.md', en: '/docs/CHANGELOG_EN.md' },
         category: 'geral',
-        version: '1.8.0',
-        updatedAt: '2026-11-24'
+        version: '1.9.0',
+        updatedAt: '2026-12-16'
     },
     {
         id: 'api-reference',
@@ -92,8 +92,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'api',
         file: { pt: '/docs/REFERENCIA_API.md', en: '/docs/API_REFERENCE.md' },
         category: 'tecnico',
-        version: '1.8.0',
-        updatedAt: '2026-11-24'
+        version: '1.9.0',
+        updatedAt: '2026-12-14'
     },
     {
         id: 'development',

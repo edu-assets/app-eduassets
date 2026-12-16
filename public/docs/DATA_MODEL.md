@@ -10,6 +10,7 @@ The Prisma datasource is PostgreSQL. Scalar fields are non-nullable unless their
 |---|---|---:|---|
 | `id` | `Int` | No | Primary key; `autoincrement()` |
 | `nome` | `String` | No | `@unique` |
+| `ativo` | `Boolean` | No | `@default(true)`; an inactive category takes no new equipment; it can be deactivated only without active equipment |
 | `equipamentos` | `Equipamento[]` | No | Prisma relation, 1:N |
 | `criadoPorId` | `Int` | Yes | Foreign-key scalar to `Usuario.id`; `ON DELETE SET NULL` |
 | `criadoPor` | `Usuario` | Yes | Prisma relation, N:1 |
@@ -24,6 +25,7 @@ The Prisma datasource is PostgreSQL. Scalar fields are non-nullable unless their
 | `quantidadeTotal` | `Int` | No | — |
 | `quantidadeDisponivel` | `Int` | No | — |
 | `quantidadeQuebrada` | `Int` | No | `@default(0)` |
+| `ativo` | `Boolean` | No | `@default(true)`; inactive equipment stays in history and exports but cannot be lent or scheduled |
 | `createdAt` | `DateTime` | No | `@default(now())` |
 | `updatedAt` | `DateTime` | No | Prisma `@updatedAt` behavior |
 | `categoria` | `Categoria` | No | Prisma relation, N:1 |
@@ -77,6 +79,7 @@ The Prisma datasource is PostgreSQL. Scalar fields are non-nullable unless their
 | `dataPrevistaDevolucao` | `DateTime` | Yes | Expected return, which is also the end of the reserved window. CHECK: `NULL` or later than `dataRetirada`; `AGENDADO` requires it |
 | `dataDevolucao` | `DateTime` | Yes | — |
 | `observacao` | `String` | Yes | — |
+| `notaResolucao` | `String` | Yes | Required note when an expired schedule is settled (`PATCH /emprestimos/:id/resolver-expirado`) |
 | `createdAt` | `DateTime` | No | `@default(now())` |
 | `responsavel` | `Responsavel` | No | Prisma relation, N:1 |
 | `itens` | `ItemEmprestimo[]` | No | Prisma relation, 1:N |
@@ -96,6 +99,7 @@ The Prisma datasource is PostgreSQL. Scalar fields are non-nullable unless their
 | `emprestimoId` | `Int` | No | Foreign-key scalar to `Emprestimo.id` |
 | `equipamentoId` | `Int` | No | Foreign-key scalar to `Equipamento.id` |
 | `quantidade` | `Int` | No | — |
+| `quantidadeDevolvida` | `Int` | No | `0`; units already back (partial return); `CHECK` between `0` and `quantidade` |
 | `emprestimo` | `Emprestimo` | No | Prisma relation, N:1 |
 | `equipamento` | `Equipamento` | No | Prisma relation, N:1 |
 
@@ -148,7 +152,7 @@ Created by the `20261113090000_push_subscriptions` migration, with an index on `
 | Enum | Values |
 |---|---|
 | `NivelAcesso` | `ADMINISTRADOR`, `EDITOR` |
-| `StatusEmprestimo` | `AGENDADO`, `ABERTO`, `DEVOLVIDO` |
+| `StatusEmprestimo` | `AGENDADO`, `ABERTO`, `DEVOLVIDO`, `NAO_RETIRADO` |
 | `TipoOcorrencia` | `OBSERVACAO`, `MANUTENCAO`, `QUEBRADO` |
 | `StatusOcorrencia` | `ABERTO`, `RESOLVIDO` |
 
@@ -197,6 +201,8 @@ The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Empre
 - Schedules do not change `quantidadeDisponivel`. Confirming the pickup (`PATCH /emprestimos/:id/confirmar-retirada`) is what moves the loan to `ABERTO`, records the actual time in `dataRetirada` and moves the units into the available counter.
 - Confirmation is allowed from 30 minutes before the start until the end of the window (`backend.emprestimos.confirmacao_fora_da_janela` outside it), and fails with `backend.emprestimos.unidades_nao_devolvidas` while units needed are still occupied by pending loans; the payload lists those loans.
 - `DELETE /emprestimos/:id` removes schedules and in-progress loans registered by mistake; for `ABERTO`, the units go back to `quantidadeDisponivel` in the same transaction (`EDITOR` up to 24 hours after `max(createdAt, dataRetirada)`, `ADMINISTRADOR` with no limit). Returned loans cannot be deleted (`backend.emprestimos.nao_excluivel`). Schedules cannot be edited: delete and create again.
+- An expired schedule (`AGENDADO` whose window ended without a pickup) is never closed automatically, because the units may have left without a confirmation. An administrator settles it with a required note: `NAO_RETIRADO` (final status, stock untouched) or `RETIRADO` (becomes `ABERTO` at the informed real time and the units leave the shelf). Schedules closed as `NAO_RETIRADO` cannot be deleted.
+- Equipment and categories are deactivated, never deleted (`ativo = false`). Equipment: refused while units are on an open loan or any schedule, or a `QUEBRADO`/`MANUTENCAO` occurrence is open. Category: only without active equipment. New loans and schedules refuse inactive equipment. A rename changes the name across history, since records point to the id; names do not repeat (equipment within its category), ignoring case and spaces.
 - Registering a maintenance or broken occurrence never fails because of schedules; when the affected units are needed by future schedules, the response carries `agendamentosAfetados`.
 
 ### Occurrences

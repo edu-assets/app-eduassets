@@ -2,7 +2,9 @@
 
 ## 1. Visão geral
 
-O eduAssets organiza o inventário e o empréstimo de equipamentos escolares. A interface cobre **Novo empréstimo**, **Devoluções**, **Dashboard**, **Ocorrências**, **Cadastros**, **Exportar**, **Configurações**, **Segurança** e **Meu Perfil**.
+O eduAssets organiza o inventário e o empréstimo de equipamentos escolares. A interface cobre **Início**, **Novo empréstimo**, **Devoluções**, **Dashboard**, **Ocorrências**, **Cadastros**, **Exportar**, **Configurações**, **Segurança** e **Minha conta**.
+
+Os prints deste manual usam dados fictícios.
 
 O modelo atual acompanha quantidades por **categoria/modelo**. Ele não faz rastreamento individual por número de série; o campo **Número** em Ocorrências é uma identificação informada pelo operador para a ocorrência.
 
@@ -12,19 +14,21 @@ O modelo atual acompanha quantidades por **categoria/modelo**. Ele não faz rast
 
 | Papel | O que pode fazer na operação | O que é restrito |
 | --- | --- | --- |
-| **Convidado** | Consultar estoque, categorias, histórico e ocorrências anonimizados; usar consultas/exportações derivadas desses dados. | Não cria, altera, resolve, devolve ou exclui registros. Identificação do solicitante, responsável, observações e detalhes da ocorrência são omitidos/mascarados. Listagem de responsáveis, **Cadastros**, **Segurança** e **Meu Perfil** exigem autenticação. |
-| **Editor** | Fazer login, registrar empréstimos e agendamentos, editar itens de empréstimos abertos, confirmar devoluções e retiradas agendadas, excluir agendamentos, excluir empréstimos em andamento registrados por engano (até 24 horas depois do registro) e criar/editar/resolver registros em **Ocorrências**; alterar a própria senha. | Não acessa a gestão de **Cadastros**, não provisiona/revoga RFID e não exclui ocorrências. |
-| **Administrador** | Tudo que o Editor faz, além de operar **Cadastros**, gerenciar usuários e cartões RFID, excluir registros de **Ocorrências** e excluir empréstimos em andamento a qualquer momento. | Continua sujeito às validações de estoque, formato e campos obrigatórios. |
+| **Convidado** | Consultar estoque, categorias, histórico e ocorrências anonimizados; usar consultas/exportações derivadas desses dados. | Não cria, altera, resolve, devolve ou exclui registros. Identificação do solicitante, responsável, observações e detalhes da ocorrência são omitidos/mascarados. Listagem de responsáveis, **Cadastros**, **Segurança** e **Minha conta** exigem autenticação. |
+| **Editor** | Fazer login, registrar empréstimos e agendamentos, editar itens de empréstimos abertos, confirmar devoluções e retiradas agendadas, excluir agendamentos, excluir empréstimos em andamento registrados por engano (até 24 horas depois do registro) e criar/editar/resolver registros em **Ocorrências**; alterar a própria senha. | Não acessa a gestão de **Cadastros**, não provisiona/revoga RFID, não exclui ocorrências e não resolve agendamentos expirados. |
+| **Administrador** | Tudo que o Editor faz, além de operar **Cadastros**, gerenciar usuários e cartões RFID, excluir registros de **Ocorrências**, excluir empréstimos em andamento a qualquer momento e resolver agendamentos expirados (seção 5). | Continua sujeito às validações de estoque, formato e campos obrigatórios. |
 
 > **Importante:** os indicadores, menus e bloqueios da UI ajudam na usabilidade, mas **não são o controle de segurança**. A fronteira de segurança é o backend, que exige autenticação/JWT e aplica as permissões nas rotas. Não trate a ocultação de um botão como prova de autorização.
 
 ### Login e Modo Convidado
 
-1. Na tela de entrada, preencha **E-mail / Login** e **Senha**; para leitura limitada, selecione **Continuar como convidado**.
-2. Clique em **Entrar**. Após o login, o menu mostra o avatar, o nome e o papel da conta (cada usuário tem sempre o mesmo avatar; no Modo Convidado aparece o avatar de convidado). No Modo Convidado, uma faixa **Modo convidado — somente leitura** com o botão **Entrar** fica no topo (você pode dispensá-la durante a sessão); ações indisponíveis são anunciadas como tal, com a dica "Faça login para registrar alterações."
+![Tela de entrada com login, senha e Continuar como convidado](manual/pt/01-entrada.png)
+
+1. Na tela de entrada, preencha **E-mail / Login** e **Senha**; para leitura limitada, selecione **Continuar como convidado**. O idioma muda no canto superior direito, em **PT** ou **EN**.
+2. Clique em **Entrar**. Após o login, o menu mostra o avatar, o nome e o papel da conta (cada usuário tem sempre o mesmo avatar; no Modo Convidado aparece o avatar de convidado). No Modo Convidado, o rodapé do menu mostra **Convidado** e **Somente leitura**, com o botão **Entrar** (no celular, **Entrar** fica no topo da tela); o **Novo empréstimo** mostra o aviso "Faça login para registrar alterações." e as ações indisponíveis são anunciadas como tal.
 3. Para encerrar a sessão, abra o menu do usuário e clique em **Sair**. O sistema solicita a revogação ao backend, remove a inscrição de notificações deste dispositivo (se houver) e retorna à tela de login.
 
-**Privacidade e cookies:** a tela de entrada tem links para os **Termos de Uso** e a **Política de Privacidade**, que explica quais dados o eduAssets trata, com quem os compartilha, por quanto tempo os guarda e como exercer seus direitos. Na primeira visita, um aviso pergunta se você aceita **cookies de estatísticas** (Google Analytics); escolha **Aceitar** ou **Recusar**. Sem aceite, nada do Google é carregado e o sistema funciona normalmente. Para mudar a escolha, abra a Política de Privacidade e clique em **Preferências de cookies**.
+**Privacidade e cookies:** a tela de entrada tem links para os **Termos de Uso** e a **Política de Privacidade**, que explica quais dados o eduAssets trata, com quem os compartilha, por quanto tempo os guarda e como exercer seus direitos. Na primeira visita, um cartão no canto inferior direito pergunta se você aceita **cookies de estatísticas** (Google Analytics); escolha **Aceitar** ou **Recusar**. Sem aceite, nada do Google é carregado e o sistema funciona normalmente. Para mudar a escolha, abra a Política de Privacidade e clique em **Preferências de cookies**.
 
 **Recuperação de senha:** se você esqueceu a senha e seu login é um e-mail, clique em **Esqueci minha senha** na tela de entrada, informe o e-mail e selecione **Enviar link**. Por segurança, a mensagem exibida é a mesma exista ou não a conta. O e-mail chega do remetente `nao-responda@eduassets.tech` com o assunto **Redefinição de senha do eduAssets** (confira a caixa de spam se não aparecer em alguns minutos) e traz o botão **Definir nova senha**, o link por extenso e os detalhes do pedido; o link vale por 30 minutos e uma única vez, e só o pedido mais recente é válido. Na tela aberta pelo link, preencha **Nova senha** e **Confirmar nova senha** (12+ caracteres, com maiúscula, minúscula, número e símbolo) e clique em **Salvar nova senha**: todas as sessões abertas da conta são encerradas e você entra com a nova senha. Se você não pediu a redefinição, ignore o e-mail: a senha atual continua valendo. Se o link não aparecer na tela de entrada (instalação sem e-mail configurado) ou se o seu login não for um e-mail, peça a um **Administrador** que redefina a senha em **Cadastros → Usuários** (seção 8).
 
@@ -38,8 +42,8 @@ O navegador usa exclusivamente sessão por cookie `HttpOnly`, com validade do JW
 
 O RFID é um caminho alternativo de login, não um requisito do sistema nem um substituto do login por senha.
 
-1. Um **Administrador** abre **Cadastros → Usuários** e seleciona **Vincular cartão** ao lado da conta.
-2. Na tela **Cartão RFID** (aberta dentro da própria janela de **Cadastros**, com **Voltar**), use **Gerar token e vincular cartão**. O backend envia a credencial ao bridge para gravação e retorna somente uma confirmação; a resposta da API não expõe o token RFID.
+1. Um **Administrador** abre **Cadastros → Usuários**, abre o menu **⋯** da conta e escolhe **Cartão de acesso** (o cartão RFID).
+2. Na tela **Cartão de acesso** (aberta no lugar da lista de **Cadastros**, com **Voltar**), use **Gerar token e vincular cartão**. O backend envia a credencial ao bridge para gravação e retorna somente uma confirmação; a resposta da API não expõe o token RFID.
 3. Com a ponte e o leitor preparados, siga o procedimento do README e aproxime o cartão dentro dos próximos 30 segundos para gravá-lo.
 4. Quando o cartão estiver vinculado, a tela mostra **Cartão vinculado**. **Gerar novo token** substitui o atual; **Revogar cartão** invalida o cartão para login automático.
 5. Para o login por aproximação no navegador, a instalação também precisa habilitar o listener RFID. Em uma sessão de convidado, aproxime o cartão; o bridge encaminha um código de uso único e o navegador o troca por uma sessão em cookie `HttpOnly`, sem receber JWT bruto.
@@ -48,36 +52,42 @@ O fluxo só funciona quando a configuração, a rede, a ponte local, as dependê
 
 ## 3. Início
 
-Em **Início**, use os atalhos **Novo empréstimo**, **Devoluções**, **Dashboard** e **Ocorrências** (no celular, **Empréstimo**, **Devoluções**, **Dashboard** e **Ocorrências**, em grade 2×2). O botão **Começar** abre o painel **Registrar Empréstimo**. A tela também oferece **Ver documentação**.
+Em **Início**, o botão **Novo empréstimo** do topo abre o formulário de empréstimo. **Ações rápidas** leva a **Novo empréstimo**, **Devoluções**, **Dashboard** e **Ocorrências** (no celular, em grade 2×2).
 
-**Operações agora:** um resumo com quatro indicadores, cada um abre o painel correspondente:
+![Início com Ações rápidas e os quatro cartões de Operações agora](manual/pt/02-inicio.png)
 
-- **Em aberto:** empréstimos ainda não devolvidos e o horário do mais antigo (abre **Devoluções**). Agendamentos não entram nesse número; quando há agendamentos para hoje, o cartão mostra também **N agendamento(s) hoje**.
-- **Disponíveis:** unidades disponíveis do total, quantas estão emprestadas e a porcentagem livre (abre o **Dashboard**).
-- **Ocorrências:** ocorrências abertas, separadas em manutenção, quebrados e observações (abre **Ocorrências**).
-- **Estoque:** modelos **Esgotados** ou com **Estoque baixo**, pelas mesmas regras do **Dashboard**; mostra **Tudo certo** quando não há nenhum (abre o **Dashboard**).
+**Operações agora:** quatro cartões; cada um abre o painel correspondente.
 
-O ponto colorido de cada indicador mostra a situação: verde quando está tudo em ordem, laranja quando pede atenção e vermelho para modelos esgotados. **Atualizado às** indica a última atualização dos números, que acompanham a atualização automática abaixo.
+- **Em aberto:** empréstimos ainda não devolvidos, com **Mais antigo** (horário do empréstimo mais antigo) e **Agendados hoje** (agendamentos de hoje que ainda não expiraram). Quando há agendamentos cuja janela terminou sem retirada, aparece também **Agendamentos expirados**, em laranja: são pendências para um administrador resolver em **Devoluções → Agendamentos** (seção 5). Agendamentos não entram no número principal. Abre **Devoluções**.
+- **Disponíveis:** unidades disponíveis de um total de unidades, com **Emprestadas agora**. Equipamentos desativados em **Cadastros** não entram nesses números. Abre o **Dashboard**.
+- **Ocorrências:** ocorrências abertas, separadas em **Quebrados**, **Em manutenção** e **Observações**. Abre **Ocorrências**.
+- **Estoque:** modelos em alerta (**Esgotado** ou com poucas unidades disponíveis), pelas mesmas regras do **Dashboard**; mostra **Tudo certo** quando não há nenhum. Abre o **Dashboard**.
+
+Números em vermelho indicam quebra ou falta de estoque; em laranja, algo que pede atenção. **Atualizado às** indica a última atualização dos números, que acompanham a atualização automática abaixo.
 
 **Atualização automática:** a tela se atualiza sozinha enquanto está aberta (a cada 30 segundos quando há mudanças, com intervalos maiores, até 5 minutos, quando nada muda), assim que você volta para o app ou para a aba e, para administradores, quando chega uma notificação. Depois de 10 minutos sem uso (sem mouse, teclado ou toque), a atualização pausa para economizar recursos e volta na hora em que você mexe na tela. Não é preciso recarregar a página.
 
 ## 4. Novo empréstimo
 
-O painel aparece no menu e no título como **Novo empréstimo**. Requer **Editor** ou **Administrador**; convidados veem o aviso "Faça login para registrar alterações." antes do formulário.
+No menu, o painel se chama **Emprestar**; o título da tela é **Novo empréstimo**. Requer **Editor** ou **Administrador**; convidados veem o aviso "Faça login para registrar alterações." antes do formulário.
 
-1. Em **Dados do Empréstimo**, preencha **Solicitante** (vem com **Aluno**; troque pelo nome do aluno se souber; para usuários logados, o campo sugere nomes já usados) e selecione o **Responsável**.
+![Novo empréstimo com dois itens adicionados e o Resumo do empréstimo ao lado](manual/pt/03-novo-emprestimo.png)
+
+1. Em **Dados do Empréstimo**, selecione o **Responsável** e confira o **Solicitante** (vem com **Aluno**; troque pelo nome do aluno se souber; para usuários logados, o campo sugere nomes já usados).
 2. Confira **Data e Hora** (início da retirada). O campo é preenchido automaticamente; clique nele se precisar escolher outra data ou horário.
 3. Em **Itens do Empréstimo**, escolha **Equipamento**, informe **Qtd.** e clique em **Adicionar**. Repita para cada modelo; os itens aparecem em **Itens adicionados** como chips compactos, com o ícone do equipamento e só o modelo em uma linha (a categoria aparece ao passar o mouse e para leitores de tela).
 4. Se necessário, preencha **Observação (opcional)**.
+
+O **Resumo do empréstimo**, ao lado do formulário (no celular, com o botão de registrar fixo na parte de baixo da tela), mostra o que já foi preenchido; o que ainda falta aparece em laranja, com um ícone (por exemplo, **Falta escolher** no responsável).
 5. Clique em **Registrar empréstimo** (ou Ctrl+Enter). Quando **Data e Hora** está no futuro, o botão mostra **Agendar**.
 
-**Atalhos:** **/** leva à busca da tela aberta; Ctrl+Enter registra o empréstimo. **Adicionar** só habilita depois de escolher o equipamento, e Enter também adiciona.
+**Atalhos:** **/** leva à busca da tela aberta (o campo de busca mostra a tecla **/** no computador); Ctrl+Enter registra o empréstimo (lembrete abaixo do botão). A lista completa fica em **Ajuda › Atalhos do teclado**. **Adicionar** só habilita depois de escolher o equipamento, e Enter também adiciona.
 
 **Agendamentos:** uma retirada com data e hora mais de 5 minutos no futuro vira um **agendamento** (status **Agendado**), com até 15 dias de antecedência. Ao enviar uma data futura, abre a janela de agendamento **Gostaria de agendar o uso desses equipamentos?**, com um aviso de que os equipamentos ficarão reservados e os campos **Início do agendamento** (a data escolhida) e **Devolução prevista** (início mais 1 hora, posterior ao início, janela de até 15 dias). **Agendar** confirma; **Cancelar** volta ao formulário sem registrar nada. Empréstimos imediatos não pedem devolução prevista: o sistema considera o fim do dia atual.
 
 **Sem unidades disponíveis agora:** se o pedido não cabe no estoque disponível neste momento, mas cabe na capacidade total do modelo, a mesma janela de agendamento abre com o título **O número de equipamentos solicitado não está disponível. Gostaria de realizar um agendamento?**, já com o próximo horário livre em **Início do agendamento**. Acima da capacidade total, aparece o erro habitual de estoque insuficiente.
 
-Na lista **Equipamento**, cada modelo mostra "(N disponíveis)" no momento; um modelo só fica desabilitado quando a capacidade total dele já está toda usada. A **Qtd.** pode chegar até a capacidade do modelo (total, menos os quebrados e as manutenções abertas); quando passa do que está livre agora, um aviso "só X disponíveis agora" aparece no próprio campo. A **Observação** tem contador de caracteres (0/250).
+Equipamentos desativados em **Cadastros** não aparecem na lista. Na lista **Equipamento**, cada modelo mostra "(N disponíveis)" no momento; um modelo só fica desabilitado quando a capacidade total dele já está toda usada. A **Qtd.** pode chegar até a capacidade do modelo (total, menos os quebrados e as manutenções abertas); quando passa do que está livre agora, um aviso "só X disponíveis agora" aparece no próprio campo. A **Observação** tem contador de caracteres (0/250).
 
 O formulário exige pelo menos um item. A UI e o backend verificam a disponibilidade em uma operação transacional; se a quantidade não couber na janela pedida, o registro não é criado. Ao concluir uma retirada imediata, a quantidade disponível é reduzida.
 
@@ -88,12 +98,18 @@ Enquanto **Data e Hora** não for alterada, o campo acompanha o relógio do serv
 ## 5. Devoluções
 
 1. Abra **Devoluções**. A tela tem duas abas, cada uma com seu contador: **Em andamento** (empréstimos abertos) e **Agendamentos** (veja a subseção abaixo).
+![Devoluções, aba Em andamento, com um empréstimo em devolução parcial no topo](manual/pt/04-devolucoes.png)
+
 2. Na aba **Em andamento**, clique em uma linha/cartão para abrir **Detalhes do Empréstimo**. Confira **Responsável**, **Solicitante**, itens e eventual observação.
 3. Para corrigir os itens antes da devolução, use **Editar itens**. Selecione **Equipamento**, informe **Quantidade**, clique em **Adicionar**, remova itens quando necessário e conclua com **Salvar Alterações**. Use **Cancelar** para abandonar a edição. Deve permanecer pelo menos um item.
 4. Clique em **Devolver** na lista ou em **Confirmar Devolução** no painel.
 5. Revise o modal **Confirmar Devolução** e clique em **Confirmar Devolução**; **Cancelar** fecha sem concluir.
 
+![Detalhes do empréstimo aberto ao lado da lista, com Confirmar devolução, Registrar problema e Excluir empréstimo](manual/pt/05-detalhe-emprestimo.png)
+
 O cartão de cada empréstimo tem o botão **Detalhes** (também acessível pelo teclado). Usuários autenticados veem em **Detalhes** quem registrou e quem devolveu o empréstimo. Use o campo de busca (solicitante, responsável, equipamento e quem registrou) e a ordenação, um controle de dois botões **Mais antigos primeiro** / **Mais recentes primeiro**, para localizar um empréstimo. No celular, o campo de busca ("Buscar solicitante, equipamento…") ocupa a largura toda. Sem resultados, a tela diz "Nenhum resultado para x" e oferece **Limpar busca** ou **Limpar filtros**.
+
+**Devolver vários de uma vez:** marque a caixa ao lado do botão **Devolver** em cada empréstimo. Uma barra mostra quantos estão selecionados, com **Limpar seleção** e **Devolver selecionados**; depois de confirmar, tudo o que está pendente nesses empréstimos volta ao estoque.
 
 Os itens retornam à quantidade disponível depois da confirmação. **Data e Hora da Devolução** é preenchido automaticamente e pode ser editado; ao confirmar, a UI envia o timestamp ISO com offset selecionado, que o backend valida e persiste. Clientes antigos que não enviem esse campo continuam usando o horário atual do servidor.
 
@@ -110,28 +126,40 @@ Empréstimos já devolvidos não podem ser excluídos.
 
 ### Agendamentos
 
-Na aba **Agendamentos**, cada cartão mostra a janela agendada e um selo de situação:
+Na aba **Agendamentos**, a ordenação passa a ser **Mais próximos primeiro** / **Mais distantes primeiro**. Cada linha mostra o responsável, os itens e, em **Quando**, o dia (**Hoje** ou a data) e a janela agendada. Abaixo do horário, um selo indica a situação:
 
-- **Hoje 10:30:** a retirada está marcada para hoje, no horário mostrado (o selo acompanha o horário de início).
-- **Agendado:** a retirada ainda está no futuro.
-- **Atrasado:** o horário de início já passou e a retirada ainda não foi confirmada.
-- **Expirado:** a janela agendada já terminou.
+- **Sem selo:** a retirada ainda não começou. Enquanto não pode ser confirmada, a linha diz **Retirada liberada a partir de** e o horário.
+- **Atrasado** (vermelho): o horário de início já passou e a retirada não foi confirmada, mas a janela ainda está aberta.
+- **Expirado** (laranja): a janela terminou sem retirada confirmada. O sistema nunca encerra o agendamento sozinho, porque o equipamento pode ter saído sem confirmação; ele fica como pendência até um administrador resolver. As unidades de um agendamento expirado não ficam reservadas.
 
-Ações:
+![Aba Agendamentos com um agendamento Expirado, um Atrasado e um para amanhã](manual/pt/06-agendamentos.png)
+
+Ações (botão principal da linha; as demais no menu **⋯**):
 
 1. **Confirmar retirada:** habilitada a partir de 30 minutos antes do início e até o fim da janela. Registra a hora real da retirada; o histórico mostra, por exemplo, "Agendado para 10:30 · Retirado às 10:50". O agendamento passa a ser um empréstimo em andamento e as unidades saem do contador **Disponíveis**. Se alguma unidade ainda não foi devolvida, a confirmação falha e a mensagem lista os empréstimos pendentes, com solicitante e devolução prevista.
-2. **Excluir agendamento:** para quando a pessoa não comparece. Remove o agendamento de forma definitiva; qualquer usuário autenticado pode fazê-lo.
+2. **Resolver** (só **Administrador**, agendamentos expirados): abre **Resolver agendamento expirado**. Escolha o que aconteceu e escreva a **Observação** (obrigatória, de 5 a 500 caracteres):
+   - **Não retirado:** ninguém levou o equipamento. O agendamento é encerrado com o status **Não retirado** e continua no histórico, com a observação.
+   - **Retirado sem confirmação:** o equipamento saiu. Informe o **Horário real da retirada** (de 30 minutos antes do início até agora); o agendamento vira empréstimo em andamento a partir desse horário e as unidades saem de **Disponíveis**. Se alguma unidade ainda não voltou de outro empréstimo, o sistema recusa e lista os empréstimos pendentes.
+
+   Para Editores, **Resolver** aparece desativado, com o aviso "Só administradores resolvem agendamentos expirados."
+
+   ![Janela Resolver agendamento expirado com Não retirado escolhido e a observação preenchida](manual/pt/07-resolver-expirado.png)
+3. **Excluir agendamento** (menu **⋯**): só para um agendamento feito por engano; remove o registro de forma definitiva. Quando a pessoa não veio, use **Resolver → Não retirado**, que mantém o registro. Um agendamento **Não retirado** não pode ser excluído.
 
 Agendamentos não podem ser editados: para mudar um, exclua e crie novamente. Um agendamento também não pode ser devolvido; é preciso confirmar a retirada antes.
 
 ## 6. Dashboard
 
-O **Dashboard** apresenta os cartões **Total de equipamentos**, **Disponíveis**, **Emprestados**, **Em Manutenção** e **Quebrados**, sem texto de porcentagem. No celular, os cartões são mais estreitos: **Total** fica em uma linha própria e os demais em grade 2×2.
+O **Dashboard** apresenta os cartões **Total**, **Disponíveis**, **Emprestados**, **Em manutenção** e **Quebrados**, sem texto de porcentagem. No celular, os cartões são mais estreitos: **Total** fica em uma linha própria e os demais em grade 2×2.
 
-- Na aba **Estoque**, consulte os totais por categoria; o selo **Esgotado** aparece quando não há unidade disponível e **Estoque baixo** quando 10% ou menos do total (no mínimo 1 unidade) está disponível. Clique em uma linha para abrir os detalhes somente leitura da categoria.
-- Na aba **Histórico**, veja empréstimos registrados, datas, itens e status. Agendamentos aparecem com o selo **Agendado**; o detalhe mostra a retirada agendada e a retirada real, além da devolução prevista. No Modo Convidado, os campos de identificação/observação ficam mascarados ou indisponíveis; usuários autenticados veem os dados conforme sua autorização. Clique em **Detalhes** quando disponível. Usuários autenticados também veem a autoria (quem registrou e quem devolveu); Convidados nunca recebem esses dados. Registros que já existiam antes de a autoria ser registrada não mostram a linha (em vez de "Registrado por —"). Os detalhes do estoque mostram quem cadastrou e alterou o equipamento. No celular, os cartões do Histórico têm hierarquia mais clara (título, status e detalhes separados, como nos cartões de **Estoque**). Na primeira carga, o Dashboard exibe esqueletos de carregamento e contadores "—"; se a carga falhar, aparece um erro no painel com **Tentar novamente**.
+![Dashboard, aba Estoque, com um modelo esgotado e um desativado](manual/pt/08-dashboard-estoque.png)
+
+- Na aba **Estoque**, consulte por modelo as colunas **Total**, **Disponível**, **Emprestados**, **Em manutenção** e **Quebrado** (no celular, em grade dentro de cada cartão); o selo **Esgotado** aparece quando não há unidade disponível e **Estoque baixo** quando 10% ou menos do total (no mínimo 1 unidade) está disponível. Equipamentos desativados aparecem esmaecidos, com o selo **Desativado**, e não entram nos totais dos cartões. Clique em uma linha para abrir os detalhes somente leitura da categoria.
+- Na aba **Histórico**, veja empréstimos registrados, datas, itens e status. Agendamentos aparecem com o selo **Agendado**; os que passaram da janela sem retirada aparecem como **Expirado** (laranja), e os resolvidos como não retirados, como **Não retirado**. O detalhe mostra a retirada agendada e a retirada real, a devolução prevista e, quando houver, a observação da resolução. No Modo Convidado, os campos de identificação/observação ficam mascarados ou indisponíveis; usuários autenticados veem os dados conforme sua autorização. Clique em **Detalhes** quando disponível. Usuários autenticados também veem a autoria (quem registrou e quem devolveu); Convidados nunca recebem esses dados. Registros que já existiam antes de a autoria ser registrada não mostram a linha (em vez de "Registrado por —"). Os detalhes do estoque mostram quem cadastrou e alterou o equipamento. No celular, os cartões do Histórico têm hierarquia mais clara (título, status e detalhes separados, como nos cartões de **Estoque**). Na primeira carga, o Dashboard exibe esqueletos de carregamento e contadores "—"; se a carga falhar, aparece um erro no painel com **Tentar novamente**.
+![Dashboard, aba Histórico, com os filtros de status e período](manual/pt/09-dashboard-historico.png)
+
 - Use o campo **Buscar por informações...**. Em **Estoque**, a busca considera a categoria; em **Histórico**, considera número, solicitante e responsável.
-- **Filtros do Histórico:** o Histórico carrega 50 empréstimos por vez; use **Carregar mais** e acompanhe **Mostrando N empréstimos** (vale também para Convidados). Os chips de status (**Todos**, **Abertos**, **Devolvidos**, **Agendados**) e de período (**Hoje**, **7 dias**, **Este mês**, **Tudo**) combinam com a busca, que para usuários logados é feita no servidor sobre todo o histórico. **Limpar filtros** volta à visão completa.
+- **Filtros do Histórico:** o Histórico carrega 50 empréstimos por vez; use **Carregar mais** e acompanhe **Mostrando N empréstimos** (vale também para Convidados). Os chips de status (**Todos**, **Abertos**, **Agendados**, **Devolvidos**, **Não retirados**) e de período (**Hoje**, **7 dias**, **Este mês**, **Tudo**) combinam com a busca, que para usuários logados é feita no servidor sobre todo o histórico. **Limpar filtros** volta à visão completa.
 - Na aba **Estoque**, o botão **Exportar** baixa imediatamente um CSV do estoque atual. Na aba **Histórico**, **Exportar** leva ao painel **Exportar**, onde há mais opções.
 
 O estoque exibido é derivado de empréstimos abertos e ocorrências de manutenção/quebra; agendamentos só passam a contar quando a retirada é confirmada. Consulte **Ocorrências** para registrar ou resolver uma ocorrência antes de interpretar os números.
@@ -140,13 +168,15 @@ O estoque exibido é derivado de empréstimos abertos e ocorrências de manuten�
 
 O painel **Ocorrências** separa os registros nas abas **Observação**, **Manutenção**, **Quebrado** e **Resolvidos**. Os cartões de resumo mostram registros em aberto. Os cartões dos registros separam título, status e detalhes, como os cartões de **Estoque**. Usuários autenticados veem quem criou, alterou e resolveu cada registro. **Saiba mais** abre este manual. Se a carga falhar, o painel mostra um erro com **Tentar novamente**.
 
+![Ocorrências, aba Observação, com os registros em aberto](manual/pt/10-ocorrencias.png)
+
 ### Criar ou editar um registro
 
-1. Clique em **Novo** e escolha **Observação**, **Manutenção** ou **Quebrado**.
+1. Clique em **Registrar ocorrência** e escolha **Observação**, **Manutenção** ou **Quebrado**.
 2. No formulário, selecione **Categoria** e **Modelo**, informe **Número**, escolha o **Problema** e, se quiser, preencha **Descrição**; se ficar vazia, o sistema registra “—”. Os tipos de problema disponíveis incluem **Tela**, **Áudio**, **Bateria**, **Cabo**, **Touch**, **Teclado**, **Botão**, **Carcaça** e **Outro**.
 3. Clique em **Salvar**. Para uma linha existente, selecione-a, clique em **Editar**, ajuste os campos e salve. Os campos obrigatórios mostram o erro no próprio campo, e salvar, resolver e excluir ignoram cliques duplos.
 
-Para criar, use **Registrar ocorrência**. Ao escolher o **Modelo**, a **Categoria** é preenchida sozinha, e o campo **Número** sugere os números já registrados para o modelo. Clicar em uma linha abre o menu dela (**Resolver**, **Editar**, **Excluir**). Um problema achado na devolução pode ser registrado direto do detalhe do empréstimo, em **Registrar problema**: o modelo já vem preenchido quando o empréstimo tem um só.
+Ao escolher o **Modelo**, a **Categoria** é preenchida sozinha, e o campo **Número** sugere os números já registrados para o modelo. Clicar em uma linha abre o menu dela (**Resolver**, **Editar**, **Excluir**). Um problema achado na devolução pode ser registrado direto do detalhe do empréstimo, em **Registrar problema**: o modelo já vem preenchido quando o empréstimo tem um só.
 
 As abas e os menus de **Ocorrências** funcionam pelo teclado: setas e Home/End para navegar e Esc para fechar.
 
@@ -156,28 +186,40 @@ As abas e os menus de **Ocorrências** funcionam pelo teclado: setas e Home/End 
 
 1. Selecione uma ocorrência em **Manutenção** ou **Quebrado** e clique em **Resolver**.
 2. Preencha **Medidas tomadas** e clique em **Confirmar resolução**. O registro passa para **Resolvidos** e a quantidade volta a ficar disponível; para **Quebrado**, a contagem de quebrados também é ajustada.
-3. Para remover definitivamente uma ocorrência, selecione-a, clique em **Deletar** e confirme. Essa ação é irreversível e restrita a **Administrador**.
+
+   Para resolver várias de uma vez, marque a caixa de cada linha e use **Resolver selecionadas** na barra que aparece; as **Medidas tomadas** valem para todas.
+3. Para remover definitivamente uma ocorrência, abra o menu da linha, clique em **Excluir** e confirme. Essa ação é irreversível e restrita a **Administrador**.
 
 Criar, editar e resolver exigem autenticação (**Editor** ou **Administrador**). O backend também aplica essas regras; a UI não deve ser usada como mecanismo de segurança.
 
 ## 8. Cadastros (Administrador)
 
-**Cadastros** é administrativo. Abra um cartão, preencha os campos e clique em **Salvar**. A janela de **Cadastros** tem uma única rolagem (no celular ocupa a tela toda) e não abre outro modal por cima. **Editar**, **Ajustar total**, **Renomear**, **Redefinir senha** e **Cartão RFID** abrem uma tela de edição dentro da mesma janela, com **Voltar**, um título e o nome do registro; **Cancelar** e **Salvar** ficam fixos no rodapé (acima do teclado do celular). **Voltar**, **Cancelar**, Esc ou salvar retornam à lista, mantendo a busca e a posição de rolagem. A lista **Cadastrados** mostra os registros carregados pela API, todos no mesmo formato: avatar ou ícone à esquerda, nome em destaque com os selos ao lado, uma linha com a informação secundária (e-mail, categoria e disponibilidade ou cargo), a autoria (**Criado por**, **Cadastrado por**, **Atualizado por**, só quando houver autor registrado) e as ações. Na lista de **Usuários**, o selo mostra o nível (**Administrador** ou **Editor**), o e-mail fica sempre em uma linha (se não couber, termina em reticências e aparece inteiro ao passar o mouse) e as ações ficam na linha de baixo; a lista não rola para os lados no celular. Equipamentos mostram o ícone da categoria.
+**Cadastros** é administrativo. A tela tem quatro abas, **Equipamentos**, **Responsáveis**, **Usuários** e **Categorias**, e cada uma tem endereço próprio (por exemplo, `#app/cadastros/categorias`). Cada aba mostra a busca, o botão **Novo …** e a lista. Em todas as listas, cada linha tem à direita **Editar** e **Desativar** (ou **Reativar**); ações raras ficam no menu **⋯**. Itens desativados ficam esmaecidos, com o selo **Desativado** (ou **Inativo**, em pessoas). Nenhum cadastro é apagado: desativar mantém o histórico.
 
-- **Equipamentos:** **Categoria**, **Modelo** e **Quantidade**. **Ajustar total** altera a quantidade total de um modelo, sem poder ficar abaixo dos itens em uso. Reduzir o total ou o número de quebrados também é recusado quando deixaria agendamentos futuros sem unidades suficientes.
-- **Responsáveis:** **Nome** e **Cargo**. Podem ser editados, desativados e reativados; responsáveis inativos não aparecem no formulário de **Registrar Empréstimo**, mas os empréstimos antigos continuam no histórico.
-- **Usuários:** **Nome**, **E-mail / Login** (deve ser um e-mail), **Senha** e **Nível de acesso** (**Administrador** ou **Editor**). Nome, nível de acesso e login podem ser editados, e o usuário pode ser desativado ou reativado (com confirmação); usuários desativados mostram o selo **Inativo**, e logins que não são e-mails válidos mostram um aviso. Você não pode desativar nem rebaixar a própria conta, nem remover o último administrador ativo. A recuperação de senha só funciona se a caixa de e-mail do login realmente existir.
-- **Categorias:** **Nome da categoria**; é possível renomear uma categoria existente (o nome não pode repetir o de outra).
+![Cadastros, aba Equipamentos, com Editar e Desativar em cada linha e um modelo desativado](manual/pt/11-cadastros-equipamentos.png)
 
-No cartão de um usuário, **Vincular cartão** abre a tela de edição **Cartão RFID**. Depois do vínculo, use **Gerar novo token** (substitui o atual), **Copiar token** quando disponível ou **Revogar cartão**. O token é sensível: não o publique nem o inclua em relatórios.
+**Editar** e **Novo …** abrem o formulário no lugar da lista, com **Voltar**, um título e o nome do registro; **Salvar** fica fixo no rodapé (acima do teclado do celular). **Voltar**, Esc ou salvar retornam à lista, mantendo a busca e a posição de rolagem. Cada linha mostra o ícone ou avatar, o nome com os selos, uma linha secundária (categoria e disponibilidade, cargo ou e-mail) e a autoria (**Criado por**, **Cadastrado por**, **Atualizado por**, só quando houver autor registrado). A lista não rola para os lados no celular.
 
-O botão **Redefinir senha** (ícone de cadeado) ao lado de cada usuário abre a tela de edição para definir uma senha temporária. Preencha **Nova senha** e **Confirmar nova senha**: são exigidos pelo menos 12 caracteres, com letra maiúscula, letra minúscula, número e símbolo (máximo de 72 bytes). Ao confirmar, todas as sessões abertas do usuário são encerradas e a ação é registrada na auditoria como `PASSWORD_RESET`. Entregue a senha temporária por um canal seguro e oriente o usuário a trocá-la em **Segurança**. Para a sua própria conta, use **Segurança** (o botão avisa e não abre a tela de edição).
+- **Equipamentos:** **Categoria**, **Modelo** e **Quantidade**. **Editar** muda o **Modelo** (o nome) e o **Novo total**. O total não pode ficar abaixo das unidades em uso, nem deixar agendamentos futuros sem unidades suficientes. O nome não pode repetir o de outro modelo da mesma categoria (sem diferenciar maiúsculas, minúsculas e espaços). O nome novo aparece também nos empréstimos antigos, o que serve para corrigir um erro de digitação; se o modelo foi trocado por outro, cadastre um novo e desative o antigo.
 
-As listas de **Cadastros** têm busca e, para quem está autenticado, mostram quem criou cada registro. A interface atual é voltada a consultar/listar, criar e, para usuários, responsáveis, categorias e totais de equipamento, ajustar os registros mostrados. Não presuma que uma ação de edição ou exclusão exibida em outro painel exista para cada cadastro.
+  ![Editar equipamento com os campos Modelo e Novo total](manual/pt/12-editar-equipamento.png)
+
+  **Desativar** tira o modelo de **Novo empréstimo**, dos agendamentos e dos totais do **Dashboard** e do **Início**; o histórico continua igual e **Reativar** o traz de volta. O sistema recusa desativar enquanto houver unidades emprestadas ou agendadas (inclusive agendamentos expirados ainda não resolvidos) ou ocorrências de **Manutenção** ou **Quebrado** abertas.
+- **Responsáveis:** **Nome** e **Cargo**. Podem ser editados, desativados e reativados; responsáveis inativos não aparecem no formulário de **Novo empréstimo**, mas os empréstimos antigos continuam no histórico.
+- **Usuários:** **Nome**, **E-mail / Login** (deve ser um e-mail), **Senha** e **Nível de acesso** (**Administrador** ou **Editor**). Nome, nível de acesso e login podem ser editados, e o usuário pode ser desativado ou reativado (com confirmação); usuários desativados mostram o selo **Inativo**, e logins que não são e-mails válidos mostram o selo laranja **Sem e-mail** (sem e-mail, a recuperação de senha não funciona). **Redefinir senha** e **Cartão de acesso** ficam no menu **⋯** da linha; o selo **Cartão vinculado** aparece quando há cartão. O e-mail fica em uma linha (se não couber, termina em reticências e aparece inteiro ao passar o mouse). Você não pode desativar nem rebaixar a própria conta (o formulário avisa abaixo de **Nível de acesso**), nem remover o último administrador ativo. A recuperação de senha só funciona se a caixa de e-mail do login realmente existir.
+- **Categorias:** **Nome da categoria**, com o ícone dos equipamentos daquela categoria. **Editar** renomeia (o nome não pode repetir o de outra, sem diferenciar maiúsculas e espaços). **Desativar** tira a categoria do campo **Categoria** ao cadastrar equipamento e só é possível quando ela não tem equipamento ativo.
+
+No menu **⋯** de um usuário, **Cartão de acesso** abre a tela de vínculo. Depois do vínculo, use **Gerar novo token** (substitui o atual), **Copiar token** quando disponível ou **Revogar cartão**. O token é sensível: não o publique nem o inclua em relatórios.
+
+**Redefinir senha**, no menu **⋯** de cada usuário, abre a tela para definir uma senha temporária. Preencha **Nova senha** e **Confirmar nova senha**: são exigidos pelo menos 12 caracteres, com letra maiúscula, letra minúscula, número e símbolo (máximo de 72 bytes). Ao confirmar, todas as sessões abertas do usuário são encerradas e a ação é registrada na auditoria como `PASSWORD_RESET`. Entregue a senha temporária por um canal seguro e oriente o usuário a trocá-la em **Segurança**. Para a sua própria conta, use **Segurança** (o menu avisa e não abre a tela).
+
+As listas de **Cadastros** têm busca e, para quem está autenticado, mostram quem criou cada registro.
 
 ## 9. Exportar
 
 Abra **Exportar** e escolha um dos cartões:
+
+![Exportar com Tipo de dados, Período, Formato e o Resumo da exportação](manual/pt/13-exportar.png)
 
 | Tipo de dados na UI | Workflow confirmado |
 | --- | --- |
@@ -199,6 +241,8 @@ Formatos confirmados: `.csv`, `.xlsx` (Excel) e `.pdf`. O CSV e o Excel usam a t
 ## 10. Configurações
 
 Em **Configurações**:
+
+![Configurações com Aparência, Idioma e Notificações](manual/pt/14-configuracoes.png)
 
 - **Aparência → Tema:** escolha **Claro**, **Escuro** ou **Sistema**.
 - **Idioma / Language:** escolha **Português** ou **English**; a interface troca de idioma imediatamente.
@@ -245,18 +289,20 @@ A troca é permitida somente para a conta autenticada e exige a senha atual. Se 
 
 **Avisos na tela:** as notificações do app são lidas por leitores de tela, têm botão de fechar, pausam por pouco tempo ao passar o mouse e ficam na parte inferior central no celular. Todas fecham sozinhas, inclusive as de erro (após 8 segundos). Mensagens idênticas não se empilham (a repetida renova a já exibida) e no máximo 3 ficam visíveis ao mesmo tempo.
 
-## 12. Meu Perfil
+## 12. Minha conta
 
-No menu do usuário, abra **Meu perfil**. O painel **Meu Perfil** mostra, em modo somente leitura, **Nome completo**, **E-mail** (o login da conta) e **Nível de acesso**. Para sair, use **Sair**. O subtítulo do painel é neutro para Editores. No Modo Convidado, ações bloqueadas mostram "Faça login para registrar alterações."
+No menu do usuário, abra **Minha conta**; enquanto ela está aberta, o seu nome na barra lateral fica destacado como a tela ativa. O painel mostra o avatar, o nome, o nível de acesso e o login da conta, o botão **Sair** e **Sua atividade**: os seus números de empréstimos em aberto, ocorrências abertas e ocorrências resolvidas, e os seus empréstimos mais recentes. Quando você tem mais empréstimos em aberto do que os listados, uma linha avisa quantos faltam e leva a **Devoluções**. Os dados são somente leitura; para trocar a senha, use **Segurança** (seção 11). No Modo Convidado, ações bloqueadas mostram "Faça login para registrar alterações."
+
+![Minha conta com os dados da conta e Sua atividade](manual/pt/15-minha-conta.png)
 
 ## 13. Referência de dados e operação da instalação
 
 O schema atual relaciona:
 
-- **Categoria** e **Equipamento** (modelo, total disponível e quebrado);
+- **Categoria** e **Equipamento** (modelo, total disponível e quebrado, ativo ou desativado);
 - **Responsável**;
 - **Usuário**, com nível **Administrador** ou **Editor** e token RFID opcional;
-- **Empréstimo** e seus itens, com status agendado/aberto/devolvido;
+- **Empréstimo** e seus itens, com status agendado/aberto/devolvido/não retirado e a observação da resolução de um agendamento expirado;
 - **Ocorrência**, com tipo observação/manutenção/quebrado e status aberto/resolvido.
 
 Quem prepara uma instância deve seguir o README e preencher valores próprios no `.env`: PostgreSQL em `DATABASE_URL`, `DIRECT_URL` quando necessário, `JWT_SECRET` forte (mínimo de 32 caracteres), `CORS_ORIGIN` fora do modo local e `VITE_API_BASE_URL` no build que não usa o proxy do Vite. Nunca coloque senhas, tokens ou segredos reais neste manual ou no repositório.
@@ -264,7 +310,8 @@ Quem prepara uma instância deve seguir o README e preencher valores próprios n
 ## 14. Limitações confirmadas
 
 - **Data de devolução:** timestamp offset-aware selecionado é persistido; clientes antigos podem omitir o campo e usar o horário do servidor. Alteração da data não reescreve o histórico dos registros já existentes.
-- **Agendamentos:** não podem ser editados (exclua e crie novamente), não podem ser devolvidos antes da confirmação da retirada e só são aceitos com até 15 dias de antecedência.
+- **Agendamentos:** não podem ser editados (exclua e crie novamente), não podem ser devolvidos antes da confirmação da retirada e só são aceitos com até 15 dias de antecedência. Um agendamento expirado não se encerra sozinho: um administrador o resolve (seção 5).
+- **Cadastros:** nada é apagado; equipamentos, categorias, responsáveis e usuários são desativados. Renomear um equipamento ou uma categoria muda o nome também nos registros antigos.
 - **RFID:** é opcional e depende de configuração (`RFID_BRIDGE_ENABLED`/`VITE_RFID_BRIDGE_ENABLED`), rede/loopback, ponte, dependências e hardware compatível. A mesma LAN, sozinha, não garante funcionamento.
 - **Implantação:** a instância oficial roda em `app.eduassets.tech` com a API em `api.eduassets.tech` (registros datados no [Guia de Hospedagem](Hospedagem.md)). Backup criptografado diário com retenção, monitoramento externo e ensaio de restauração estão descritos no mesmo guia; a ativação de cada item na VM é registrada pelo operador.
 - **Senha:** cada usuário altera a própria em **Segurança** e pode recuperá-la por e-mail em **Esqueci minha senha** (quando a instalação tem e-mail configurado); o administrador também redefine senhas em **Cadastros → Usuários**.
@@ -275,7 +322,7 @@ Quem prepara uma instância deve seguir o README e preencher valores próprios n
 
 ## 15. Solução rápida de problemas
 
-**Não consigo criar, editar ou devolver.** Confira o papel em **Meu Perfil**, confirme que a sessão ainda está ativa e tente novamente. **Convidado** é somente leitura.
+**Não consigo criar, editar ou devolver.** Confira o papel em **Minha conta**, confirme que a sessão ainda está ativa e tente novamente. **Convidado** é somente leitura.
 
 **O empréstimo é recusado.** Verifique **Disponíveis** no **Dashboard**; itens já emprestados ou em **Manutenção** não podem ser emprestados agora. Se o pedido não cabe no estoque livre neste momento, o formulário oferece agendar no próximo horário livre; se passa da capacidade total do modelo, o empréstimo é recusado por estoque insuficiente. Confirme também que há pelo menos um item no formulário.
 

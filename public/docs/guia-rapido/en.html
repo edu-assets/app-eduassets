@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eduAssets Quick Guide</title>
+<link rel="stylesheet" href="guia.css">
+</head>
+<body>
+
+<nav class="topbar" aria-label="Quick guide">
+  <a class="primario" href="../eduAssets_quick_guide_en.pdf" download><span class="ms">download</span>Download PDF</a>
+  <a href="pt.html" hreflang="pt-BR" lang="pt-BR"><span class="ms">translate</span>Português</a>
+</nav>
+
+<!-- 1 · Capa -->
+<section class="page cover" id="capa">
+  <div class="cover-body">
+    <img src="img/logo-branco.svg" alt="eduAssets">
+    <h1>Quick guide</h1>
+    <p>Everyday tasks, one per page, with the screen and the steps.</p>
+    <ul class="cover-list">
+      <li><span class="ms">touch_app</span>The numbers on the picture match the steps.</li>
+      <li><span class="ms">badge</span>At the top of each page: who can do the task.</li>
+      <li><span class="ms">menu_book</span>Start on page 2: What do you want to do?</li>
+    </ul>
+  </div>
+  <div class="foot"><span>eduAssets · Quick guide · version 1.9.0</span><span class="pg">1</span></div>
+</section>
+
+<!-- 2 · Índice -->
+<section class="page" id="inicio">
+  <div class="cover-top">
+    <h1>What do you want to do?</h1>
+    <p>Pick a task. Each one fits on one page.</p>
+  </div>
+  <div class="idx">
+    <div class="grp"><h2><span class="ms">today</span>Everyday</h2>
+      <a href="#emprestar"><span>Lend equipment</span><span>4</span></a>
+      <a href="#agendar"><span>Schedule for another day</span><span>5</span></a>
+      <a href="#devolucao"><span>Receive a return</span><span>6</span></a>
+      <a href="#retirada"><span>Hand over scheduled equipment</span><span>7</span></a>
+      <a href="#corrigir"><span>Fix a wrong record</span><span>8</span></a>
+    </div>
+    <div class="grp"><h2><span class="ms">search</span>Look up</h2>
+      <a href="#estoque"><span>See what is available</span><span>9</span></a>
+      <a href="#historico"><span>Find an old loan</span><span>10</span></a>
+      <a href="#exportar"><span>Export a spreadsheet or PDF</span><span>11</span></a>
+    </div>
+    <div class="grp"><h2><span class="ms">build</span>Equipment with a problem</h2>
+      <a href="#defeito"><span>Report a defect</span><span>12</span></a>
+      <a href="#baixa"><span>Close it when the repair is done</span><span>13</span></a>
+    </div>
+    <div class="grp"><h2><span class="ms">person</span>Your account</h2>
+      <a href="#entrar"><span>Sign in and get to know the screen</span><span>3</span></a>
+      <a href="#conta"><span>Change password, theme and language</span><span>14</span></a>
+    </div>
+    <div class="grp admin"><h2><span class="ms">shield_person</span>Administrator only</h2>
+      <a href="#expirado"><span>Resolve an expired schedule</span><span>15</span></a>
+      <a href="#equipamentos"><span>Add equipment</span><span>16</span></a>
+      <a href="#pessoas"><span>Add people and users</span><span>17</span></a>
+      <a href="#avisos"><span>Get alerts on your phone</span><span>18</span></a>
+    </div>
+    <div class="grp"><h2><span class="ms">help</span>Help</h2>
+      <a href="#ajuda"><span>Something went wrong?</span><span>19</span></a>
+      <a href="#selos"><span>What each badge means</span><span>20</span></a>
+      <a href="#quem"><span>Who can do what</span><span>21</span></a>
+    </div>
+  </div>
+  <div class="roles">
+    <div><b><span class="ms">visibility</span>Guest</b>View only. To register anything, sign in.</div>
+    <div><b><span class="ms">edit</span>Editor</b>Lends, receives returns and reports defects.</div>
+    <div><b><span class="ms">shield_person</span>Administrator</b>Everything an Editor does, plus records and pending items.</div>
+  </div>
+  <div class="foot"><span>eduAssets · Quick guide</span><span class="pg">2</span></div>
+</section>
+
+<!-- 3 · Entrar -->
+<section class="page" id="entrar">
+  <header class="head">
+    <div class="crumb"><span class="ms">person</span>Your account</div>
+    <h1>Sign in and get to know the screen</h1>
+    <p class="lead">Sign in with your login. Without one, you can only look things up.</p>
+    <div class="who"><span class="chip"><span class="ms">group</span>Everyone</span></div>
+  </header>
+  <div class="body">
+    <div class="pair">
+      <div class="shot" data-img="entrada" data-crop="700,80,440,440" data-alt="Sign-in screen">
+        <i class="mk" data-k="email">1</i>
+        <i class="ring" data-k="entrar"></i><i class="mk" data-k="entrar">2</i>
+        <i class="mk" data-k="convidado">3</i>
+      </div>
+      <div class="shot" data-img="inicio" data-crop="0,60,700,700" data-alt="Home screen with the menu">
+        <i class="mk" data-k="menu" data-at="top">4</i>
+        <i class="ring" data-k="usuario"></i><i class="mk" data-k="usuario" data-at="right">5</i>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><span>Fill in <span class="ui">E-mail or username</span> and <span class="ui">Password</span>.</span></li>
+      <li><span>Click <span class="ui">Sign in</span>.</span></li>
+      <li><span>Only want to look things up? Click <span class="ui">Continue as guest</span>.</span></li>
+      <li><span>Use the menu on the left: <b>Daily</b>, <b>Management</b> and <b>System</b>.</span></li>
+      <li><span>To leave, click your name and then <span class="ui">Log out</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li>Change the language at the top of the sign-in screen: <b>PT</b> or <b>EN</b>.</li>
+          <li>On a phone, the menu opens from the button in the top left corner.</li>
+          <li>On <b>Home</b>, the cards open each screen in one click.</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
+        <ul>
+          <li>Your name and access level show in the bottom left corner.</li>
+          <li>Forgot your password? See page 14.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Your account</span><span class="pg">3</span></div>
+</section>
+
+<!-- 4 · Emprestar -->
+<section class="page" id="emprestar">
+  <header class="head">
+    <div class="crumb"><span class="ms">today</span>Everyday</div>
+    <h1>Lend equipment</h1>
+    <p class="lead">Record who took what. It takes less than a minute.</p>
+    <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrator</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Lend</b>.</div>
+    <div class="shot" data-img="emprestar" data-crop="300,170,1046,510" data-alt="New loan screen">
+      <i class="mk" data-k="responsavel">1</i>
+      <i class="mk" data-k="solicitante">2</i>
+      <i class="mk" data-k="data">3</i>
+      <i class="mk" data-k="equipamento">4</i>
+      <i class="ring" data-k="registrar"></i><i class="mk" data-k="registrar">5</i>
+    </div>
+    <ol class="steps">
+      <li><span>Choose the <span class="ui">Responsible</span>: the teacher or staff member who answers for the loan.</span></li>
+      <li><span>In <span class="ui">Requester</span>, keep <b>Aluno</b> (student) or type the name of who will use it.</span></li>
+      <li><span><span class="ui">Date and time</span> starts at the current time. Change it only to schedule.</span></li>
+      <li><span>Choose the <span class="ui">Equipment</span> and <span class="ui">Qty.</span>, then click <span class="ui">Add</span>. Repeat for each model.</span></li>
+      <li><span>Check the summary on the right and click <span class="ui">Register loan</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li>A future date makes it a <b>schedule</b>. See page 5.</li>
+          <li>Anything still missing shows in orange in the summary.</li>
+          <li>Wrong item? Click its <b>×</b> to remove it.</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
+        <ul>
+          <li>The loan shows in <b>Returns</b>, <b>In progress</b> tab.</li>
+          <li>Registered something wrong? See page 8.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Everyday</span><span class="pg">4</span></div>
+</section>
+
+<!-- 5 · Agendar -->
+<section class="page" id="agendar">
+  <header class="head">
+    <div class="crumb"><span class="ms">today</span>Everyday</div>
+    <h1>Schedule for another day</h1>
+    <p class="lead">Reserve equipment for a future class. Nobody else can take it at that time.</p>
+    <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrator</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Lend</b>.</div>
+    <div class="shot" data-img="agendar" data-crop="345,185,680,400" data-alt="Schedule window">
+      <i class="mk" data-k="inicio">2</i>
+      <i class="mk" data-k="fim">3</i>
+      <i class="ring" data-k="agendar"></i><i class="mk" data-k="agendar" data-at="right">4</i>
+    </div>
+    <ol class="steps">
+      <li><span>Fill it in like a loan, but in <span class="ui">Date and time</span> pick the day and time of the class. Click <span class="ui">Schedule</span>.</span></li>
+      <li><span>In the window, check the <span class="ui">Schedule start</span>.</span></li>
+      <li><span>Set the <span class="ui">Expected return</span>: when the equipment comes back.</span></li>
+      <li><span>Click <span class="ui">Schedule</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li>You can schedule up to 15 days ahead.</li>
+          <li>The reservation holds only that time slot. Before and after it, the equipment stays free.</li>
+          <li>No free units right now? The window offers the next free time slot.</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
+        <ul>
+          <li>The reservation shows in <b>Returns</b>, <b>Schedules</b> tab.</li>
+          <li>On the day, confirm the pickup (page 7).</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Everyday</span><span class="pg">5</span></div>
+</section>
+
+<!-- 6 · Devolução -->
+<section class="page" id="devolucao">
+  <header class="head">
+    <div class="crumb"><span class="ms">today</span>Everyday</div>
+    <h1>Receive a return</h1>
+    <p class="lead">When the equipment comes back, record the return. The units go back to stock.</p>
+    <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrator</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Returns</b>.</div>
+    <div class="shot" data-img="devolucoes" data-crop="276,136,1050,320" data-alt="Returns list">
+      <i class="mk" data-k="busca">1</i>
+      <i class="mk" data-k="card" data-at="top">2</i>
+      <i class="ring" data-k="devolver"></i><i class="mk" data-k="devolver" data-at="right">3</i>
+    </div>
+    <ol class="steps">
+      <li><span>In the <span class="ui">In progress</span> tab, search by name or equipment.</span></li>
+      <li><span>Click the row to see the details and check the items.</span></li>
+      <li><span>Click <span class="ui">Return</span> (or <span class="ui">Confirm return</span> in the details).</span></li>
+      <li><span>In the window, check the <span class="ui">Items returned</span> and click <span class="ui">Confirm return</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li>Only part came back? In the window, lower the quantity in <span class="ui">Items returned</span>. The rest stays pending.</li>
+          <li>Several returns at once: tick each row's box and use <span class="ui">Return selected</span>.</li>
+          <li>Came back broken? In the details, click <span class="ui">Report a problem</span>.</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
+        <ul>
+          <li>The loan leaves <b>In progress</b>.</li>
+          <li>On the <b>Dashboard</b>, it shows as <span class="badge b-ok">Returned</span>.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Everyday</span><span class="pg">6</span></div>
+</section>
+
+<!-- 7 · Retirada -->
+<section class="page" id="retirada">
+  <header class="head">
+    <div class="crumb"><span class="ms">today</span>Everyday</div>
+    <h1>Hand over scheduled equipment</h1>
+    <p class="lead">When the person arrives to pick up what they reserved, confirm the pickup.</p>
+    <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrator</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Returns</b>.</div>
+    <div class="shot" data-img="agendamentos" data-crop="276,136,1050,456" data-alt="Schedules tab">
+      <i class="mk" data-k="aba">1</i>
+      <i class="mk" data-k="busca">2</i>
+      <i class="ring" data-k="confirmar"></i><i class="mk" data-k="confirmar">3</i>
+    </div>
+    <ol class="steps">
+      <li><span>Open the <span class="ui">Schedules</span> tab.</span></li>
+      <li><span>Search by the responsible person or the equipment.</span></li>
+      <li><span>Hand over the equipment and click <span class="ui">Confirm pickup</span>.</span></li>
+    </ol>
+    <div class="box tip"><h2><span class="ms">schedule</span>What the row tells you</h2>
+      <div class="legend">
+        <span class="badge b-neutral">Pickup available from…</span><span>Too early. The button shows 30 minutes before the start.</span>
+        <span class="badge b-bad"><span class="ms">error</span>Overdue</span><span>The start has passed, but you can still confirm.</span>
+        <span class="badge b-warn"><span class="ms">pending_actions</span>Expired</span><span>The time slot ended with no pickup. An administrator resolves it (page 15).</span>
+      </div>
+    </div>
+    <div class="two">
+      <div class="box warnbox"><h2><span class="ms">person_off</span>The person did not come?</h2>
+        <ul><li>Do not delete it. When it expires, the administrator marks it <b>Not picked up</b> and the record stays in the history.</li></ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
+        <ul><li>The schedule becomes a loan and shows in <b>In progress</b>.</li></ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Everyday</span><span class="pg">7</span></div>
+</section>
+
+<!-- 8 · Corrigir -->
+<section class="page" id="corrigir">
+  <header class="head">
+    <div class="crumb"><span class="ms">today</span>Everyday</div>
+    <h1>Fix a wrong record</h1>
+    <p class="lead">Registered by mistake? Delete the loan or the schedule.</p>
+    <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrator</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Returns</b>.</div>
+    <div class="pair">
+      <div class="shot" data-img="detalhe" data-crop="985,165,340,560" data-alt="Loan details">
+        <i class="ring" data-k="excluir"></i><i class="mk" data-k="excluir">2</i>
+      </div>
+      <div>
+        <h2 style="margin:0 0 3mm;font-size:12pt">Loan made by mistake</h2>
+        <ol class="steps">
+          <li><span>In the <span class="ui">In progress</span> tab, click the loan's row.</span></li>
+          <li><span>Click <span class="ui">Delete loan</span> and confirm.</span></li>
+        </ol>
+        <h2 style="margin:6mm 0 3mm;font-size:12pt">Schedule made by mistake</h2>
+        <ol class="steps" style="counter-reset:s 2">
+          <li><span>In the <span class="ui">Schedules</span> tab, click <b>⋯</b> on the row.</span></li>
+          <li><span>Click <span class="ui">Delete schedule</span> and confirm.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="two">
+      <div class="box warnbox"><h2><span class="ms">schedule</span>Time limit to delete</h2>
+        <ul>
+          <li><b>Editor:</b> up to 24 hours after registering. After that, ask an administrator.</li>
+          <li><b>Administrator:</b> any time.</li>
+          <li>Only loans in progress can be deleted.</li>
+        </ul></div>
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Before deleting</h2>
+        <ul>
+          <li>Did the equipment come back? Use <span class="ui">Return</span>: the history is kept.</li>
+          <li>Schedules cannot be edited: delete it and schedule again.</li>
+          <li>The person did not come? Do not delete it. See page 15.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Everyday</span><span class="pg">8</span></div>
+</section>
+
+<!-- 9 · Estoque -->
+<section class="page" id="estoque">
+  <header class="head">
+    <div class="crumb"><span class="ms">search</span>Look up</div>
+    <h1>See what is available</h1>
+    <p class="lead">How many of each model there are, how many are out and how many are faulty.</p>
+    <div class="who"><span class="chip"><span class="ms">group</span>Everyone</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Dashboard</b>.</div>
+    <div class="shot" data-img="estoque" data-crop="276,20,1070,560" data-alt="Dashboard, Stock tab">
+      <i class="mk" data-k="cards" data-at="top">1</i>
+      <i class="mk" data-k="busca">2</i>
+      <i class="mk" data-k="esgotado">3</i>
+      <i class="mk" data-k="exportar">4</i>
+    </div>
+    <ol class="steps">
+      <li><span>The cards at the top show the school's totals.</span></li>
+      <li><span>In the <span class="ui">Stock</span> tab, search for the model or category.</span></li>
+      <li><span>On the row, see <b>Available</b>, <b>On Loan</b>, <b>In maintenance</b> and <b>Broken</b>.</span></li>
+      <li><span><span class="ui">Export</span> downloads the stock list as a spreadsheet right away.</span></li>
+    </ol>
+    <div class="box tip"><h2><span class="ms">lightbulb</span>The badges on the list</h2>
+      <div class="legend">
+        <span class="badge b-bad"><span class="ms">block</span>Out of stock</span><span>No free units right now.</span>
+        <span class="badge b-warn"><span class="ms">warning</span>Low stock</span><span>10% or less of the total is left.</span>
+        <span class="badge b-neutral"><span class="ms">block</span>Deactivated</span><span>Model out of use. Not counted in the totals.</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Look up</span><span class="pg">9</span></div>
+</section>
+
+<!-- 10 · Histórico -->
+<section class="page" id="historico">
+  <header class="head">
+    <div class="crumb"><span class="ms">search</span>Look up</div>
+    <h1>Find an old loan</h1>
+    <p class="lead">Every loan is kept. Search and filter to find one.</p>
+    <div class="who"><span class="chip"><span class="ms">group</span>Everyone</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Dashboard</b>.</div>
+    <div class="shot" data-img="historico" data-crop="276,262,1070,490" data-alt="Dashboard, History tab">
+      <i class="mk" data-k="aba">1</i>
+      <i class="mk" data-k="busca">2</i>
+      <i class="mk" data-k="filtros">3</i>
+    </div>
+    <ol class="steps">
+      <li><span>Open the <span class="ui">History</span> tab.</span></li>
+      <li><span>Search by requester, responsible person or equipment number.</span></li>
+      <li><span>Filter by status and period. Click the row to see the details.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li>The list shows 50 at a time. Click <span class="ui">Load more</span> at the end.</li>
+          <li><span class="ui">Clear filters</span> brings back the full list.</li>
+          <li>As a guest, names are hidden.</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>Need the whole list?</h2>
+        <ul><li>Export it as a spreadsheet or PDF. See page 11.</li></ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Look up</span><span class="pg">10</span></div>
+</section>
+
+<!-- 11 · Exportar -->
+<section class="page" id="exportar">
+  <header class="head">
+    <div class="crumb"><span class="ms">search</span>Look up</div>
+    <h1>Export a spreadsheet or PDF</h1>
+    <p class="lead">Download the loans of a period or the equipment list.</p>
+    <div class="who"><span class="chip"><span class="ms">group</span>Everyone</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Export</b>.</div>
+    <div class="shot" data-img="exportar" data-crop="276,140,1070,600" data-alt="Export screen">
+      <i class="mk" data-k="dados">1</i>
+      <i class="mk" data-k="periodo">2</i>
+      <i class="mk" data-k="formato">3</i>
+      <i class="mk" data-k="obs">4</i>
+      <i class="ring" data-k="exportar"></i><i class="mk" data-k="exportar">5</i>
+    </div>
+    <ol class="steps">
+      <li><span>Choose <span class="ui">Loans and returns</span> or <span class="ui">Equipment</span>.</span></li>
+      <li><span>For loans, enter the <span class="ui">Start date</span> and <span class="ui">End date</span>. For equipment, tick which ones.</span></li>
+      <li><span>Choose the format: <b>CSV</b>, <b>Excel</b> or <b>PDF</b>.</span></li>
+      <li><span>If you want, write a note for the report.</span></li>
+      <li><span>Click <span class="ui">Export data</span>. The file goes to your downloads.</span></li>
+    </ol>
+    <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+      <ul>
+        <li>The current month is already selected.</li>
+        <li>With no records in the period, no file is created. Widen the period.</li>
+      </ul></div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Look up</span><span class="pg">11</span></div>
+</section>
+
+<!-- 12 · Defeito -->
+<section class="page" id="defeito">
+  <header class="head">
+    <div class="crumb"><span class="ms">build</span>Equipment with a problem</div>
+    <h1>Report a defect</h1>
+    <p class="lead">Write down a problem with a piece of equipment. If it cannot be used, it leaves the stock.</p>
+    <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrator</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Incidents</b>.</div>
+    <div class="pair">
+      <div class="shot" data-img="ocorrencia-tipo" data-crop="300,160,420,200" data-alt="Register incident menu">
+        <i class="mk" data-k="registrar" data-at="right">1</i>
+        <i class="mk" data-k="manutencao" data-at="right">2</i>
+      </div>
+      <div class="shot" data-img="ocorrencia-form" data-crop="380,160,610,450" data-alt="Incident form">
+        <i class="mk" data-k="categoria">3</i>
+        <i class="mk" data-k="numero">4</i>
+        <i class="ring" data-k="salvar"></i><i class="mk" data-k="salvar" data-at="right">5</i>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><span>Click <span class="ui">Register incident</span>.</span></li>
+      <li><span>Choose the type: <b>Note</b>, <b>Maintenance</b> or <b>Broken</b>.</span></li>
+      <li><span>Choose the <span class="ui">Category</span> and <span class="ui">Model</span>.</span></li>
+      <li><span>Enter the equipment <span class="ui">Number</span>, the <span class="ui">Issue</span> and, if you want, a <span class="ui">Description</span>.</span></li>
+      <li><span>Click <span class="ui">Save</span>.</span></li>
+    </ol>
+    <div class="box tip"><h2><span class="ms">lightbulb</span>Which type to choose</h2>
+      <div class="legend">
+        <b>Note</b><span>A detail that does not stop use, like a scratch. Stock does not change.</span>
+        <b>Maintenance</b><span>Sent for repair. The unit leaves Available.</span>
+        <b>Broken</b><span>No repair for now. The unit leaves Available.</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Equipment with a problem</span><span class="pg">12</span></div>
+</section>
+
+<!-- 13 · Baixa -->
+<section class="page" id="baixa">
+  <header class="head">
+    <div class="crumb"><span class="ms">build</span>Equipment with a problem</div>
+    <h1>Close it when the repair is done</h1>
+    <p class="lead">Working again? Resolve the incident and the unit goes back to stock.</p>
+    <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrator</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Incidents</b>.</div>
+    <div class="shot" data-img="ocorrencia-menu" data-crop="300,222,1030,290" data-alt="Incident with the menu open">
+      <i class="mk" data-k="aba">1</i>
+      <i class="mk" data-k="menu" data-at="top">2</i>
+      <i class="ring" data-k="resolver"></i><i class="mk" data-k="resolver">3</i>
+    </div>
+    <div class="pair">
+      <div class="shot" data-img="ocorrencia-resolver" data-crop="375,300,620,380" data-alt="Resolve incident window">
+        <i class="mk" data-k="medidas">4</i>
+        <i class="ring" data-k="confirmar"></i><i class="mk" data-k="confirmar" data-at="right">5</i>
+      </div>
+      <ol class="steps">
+        <li><span>Open the <span class="ui">Maintenance</span> or <span class="ui">Broken</span> tab.</span></li>
+        <li><span>On the equipment's row, click <b>⋯</b>.</span></li>
+        <li><span>Click <span class="ui">Resolve</span>.</span></li>
+        <li><span>Write the <span class="ui">Measures taken</span>, for example “screen replaced”.</span></li>
+        <li><span>Click <span class="ui">Confirm resolution</span>.</span></li>
+      </ol>
+    </div>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li>Several repairs at once: tick the boxes and use <span class="ui">Resolve selected</span>.</li>
+          <li>Only an administrator can delete an incident. It cannot be undone.</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
+        <ul><li>The incident moves to the <b>Resolved</b> tab and the unit is back in <b>Available</b>.</li></ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Equipment with a problem</span><span class="pg">13</span></div>
+</section>
+
+<!-- 14 · Conta -->
+<section class="page" id="conta">
+  <header class="head">
+    <div class="crumb"><span class="ms">person</span>Your account</div>
+    <h1>Change password, theme and language</h1>
+    <p class="lead">Your password is in My account. Theme and language are in Settings.</p>
+    <div class="who"><span class="chip"><span class="ms">group</span>Anyone with a login</span></div>
+  </header>
+  <div class="body">
+    <div class="pair">
+      <div class="shot" data-img="menu-usuario" data-crop="0,470,520,298" data-alt="User menu open">
+        <i class="mk" data-k="usuario" data-at="right">1</i>
+        <i class="mk" data-k="conta" data-at="right">2</i>
+      </div>
+      <div class="shot" data-img="conta-senha" data-crop="300,320,625,420" data-alt="Password form">
+        <i class="mk" data-k="atual">3</i>
+        <i class="ring" data-k="salvar"></i><i class="mk" data-k="salvar" data-at="right">4</i>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><span>Click your name in the bottom left corner.</span></li>
+      <li><span>Click <span class="ui">My account</span> and, at the bottom of the screen, <span class="ui">Change password</span>.</span></li>
+      <li><span>Fill in <span class="ui">Current password</span>, <span class="ui">New password</span> and <span class="ui">Confirm new password</span>.</span></li>
+      <li><span>Click <span class="ui">Update password</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box warnbox"><h2><span class="ms">key</span>Forgot your password?</h2>
+        <ul>
+          <li>On the sign-in screen, click <span class="ui">Forgot my password</span> and enter your e-mail.</li>
+          <li>The link arrives by e-mail and works once, for 30 minutes.</li>
+          <li>No such link on the screen? Ask an administrator.</li>
+        </ul></div>
+      <div class="box tip"><h2><span class="ms">palette</span>Theme and language</h2>
+        <ul>
+          <li>In the menu, click <b>Settings</b>.</li>
+          <li><b>Theme</b>: <span class="ui">Light</span>, <span class="ui">Dark</span> or <span class="ui">System</span>.</li>
+          <li><b>Language</b>: Português or English. It changes right away.</li>
+        </ul></div>
+    </div>
+    <div class="box tip"><h2><span class="ms">password</span>New password</h2>
+      <ul><li>At least 12 characters, with an uppercase letter, a lowercase letter, a number and a symbol.</li></ul></div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Your account</span><span class="pg">14</span></div>
+</section>
+
+<!-- 15 · Expirado -->
+<section class="page" id="expirado">
+  <header class="head">
+    <div class="crumb"><span class="ms">shield_person</span>Administrator only</div>
+    <h1>Resolve an expired schedule</h1>
+    <p class="lead">The time slot ended and nobody confirmed the pickup. Say what happened.</p>
+    <div class="who"><span class="chip admin"><span class="ms">shield_person</span>Administrator only</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Returns</b> and open the <b>Schedules</b> tab.</div>
+    <div class="shot" data-img="agendamentos" data-crop="640,300,690,90" data-alt="Row with an expired schedule">
+      <i class="ring" data-k="resolver"></i><i class="mk" data-k="resolver">1</i>
+    </div>
+    <div class="pair">
+      <div class="shot" data-img="resolver-expirado" data-crop="380,330,610,380" data-alt="Resolve expired schedule window">
+        <i class="mk" data-k="naoRetirado">2</i>
+        <i class="mk" data-k="nota">3</i>
+        <i class="ring" data-k="resolver"></i><i class="mk" data-k="resolver" data-at="right">4</i>
+      </div>
+      <ol class="steps">
+        <li><span>On the row with the <span class="badge b-warn">Expired</span> badge, click <span class="ui">Resolve</span>.</span></li>
+        <li><span>Choose <span class="ui">Not picked up</span> (nobody took it) or <span class="ui">Picked up without confirmation</span>.</span></li>
+        <li><span>Write a note: what happened.</span></li>
+        <li><span>Click <span class="ui">Resolve</span>.</span></li>
+      </ol>
+    </div>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Picked up without confirmation</h2>
+        <ul>
+          <li>Enter the <span class="ui">Real pickup time</span>.</li>
+          <li>The schedule becomes a loan in progress from that time.</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
+        <ul>
+          <li><b>Not picked up:</b> the record stays in the history as <span class="badge b-neutral">Not picked up</span>.</li>
+          <li>The note is required (5 to 500 characters).</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">15</span></div>
+</section>
+
+<!-- 16 · Equipamentos -->
+<section class="page" id="equipamentos">
+  <header class="head">
+    <div class="crumb"><span class="ms">shield_person</span>Administrator only</div>
+    <h1>Add equipment</h1>
+    <p class="lead">Add new models, change the quantity or take them out of use.</p>
+    <div class="who"><span class="chip admin"><span class="ms">shield_person</span>Administrator only</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Records</b>.</div>
+    <div class="shot" data-img="cadastros" data-crop="276,136,1070,330" data-alt="Records, Equipment tab">
+      <i class="mk" data-k="abas">1</i>
+      <i class="mk" data-k="novo">2</i>
+      <i class="ring" data-k="editar"></i><i class="mk" data-k="editar">3</i>
+    </div>
+    <div class="shot" data-img="editar-equipamento" data-crop="300,330,1030,290" data-alt="Edit equipment">
+      <i class="mk" data-k="campos" data-at="top">4</i>
+      <i class="ring" data-k="salvar"></i><i class="mk" data-k="salvar">5</i>
+    </div>
+    <ol class="steps">
+      <li><span>Stay on the <span class="ui">Equipment</span> tab.</span></li>
+      <li><span>New model? Click <span class="ui">New equipment</span>.</span></li>
+      <li><span>More units of a model arrived? Click <span class="ui">Edit</span> on its row.</span></li>
+      <li><span>Change the <span class="ui">Model</span> or the <span class="ui">New total</span>.</span></li>
+      <li><span>Click <span class="ui">Save</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li><span class="ui">Deactivate</span> takes the model out of use. Nothing is deleted and <span class="ui">Reactivate</span> brings it back.</li>
+          <li>You cannot deactivate it while units are on loan, scheduled or in repair.</li>
+        </ul></div>
+      <div class="box warnbox"><h2><span class="ms">warning</span>Watch out</h2>
+        <ul><li>Renaming also changes old records. If the model was replaced by another one, add a new one and deactivate the old one.</li></ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">16</span></div>
+</section>
+
+<!-- 17 · Pessoas -->
+<section class="page" id="pessoas">
+  <header class="head">
+    <div class="crumb"><span class="ms">shield_person</span>Administrator only</div>
+    <h1>Add people and users</h1>
+    <p class="lead">Responsible parties appear on loans. Users sign in to eduAssets.</p>
+    <div class="who"><span class="chip admin"><span class="ms">shield_person</span>Administrator only</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Records</b>.</div>
+    <div class="shot" data-img="usuarios" data-crop="276,136,1070,280" data-alt="Records, Users tab">
+      <i class="mk" data-k="responsaveis">1</i>
+      <i class="mk" data-k="aba" data-at="right">2</i>
+      <i class="ring" data-k="novo"></i><i class="mk" data-k="novo">3</i>
+      <i class="mk" data-k="mais" data-at="right">4</i>
+    </div>
+    <ol class="steps">
+      <li><span><span class="ui">Responsible Parties</span>: teachers and staff. Fill in <span class="ui">Name</span> and <span class="ui">Role</span>.</span></li>
+      <li><span><span class="ui">Users</span>: who signs in to eduAssets.</span></li>
+      <li><span>Click <span class="ui">New user</span>: <span class="ui">Name</span>, <span class="ui">E-mail or username</span>, <span class="ui">Password</span> and <span class="ui">Access level</span>.</span></li>
+      <li><span>Someone forgot their password? Click <b>⋯</b> on the row and <span class="ui">Reset password</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li><b>Editor</b> lends and returns. <b>Administrator</b> also manages records.</li>
+          <li>A deactivated responsible person no longer shows on the loan form.</li>
+          <li>The <span class="badge b-warn">No e-mail</span> badge means that person cannot recover their password alone.</li>
+        </ul></div>
+      <div class="box warnbox"><h2><span class="ms">lock</span>Watch out</h2>
+        <ul>
+          <li>Hand over the new password in person or through a safe channel.</li>
+          <li>Nobody can deactivate their own account or the last administrator.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">17</span></div>
+</section>
+
+<!-- 18 · Avisos -->
+<section class="page" id="avisos">
+  <header class="head">
+    <div class="crumb"><span class="ms">shield_person</span>Administrator only</div>
+    <h1>Get alerts on your phone</h1>
+    <p class="lead">Know right away when someone lends, returns or reports a defect.</p>
+    <div class="who"><span class="chip admin"><span class="ms">shield_person</span>Administrator only</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Settings</b> and scroll down to <b>Notifications</b>.</div>
+    <div class="shot" data-img="notificacoes" data-crop="292,128,1042,610" data-alt="Notifications card">
+      <i class="mk" data-k="status">1</i>
+      <i class="mk" data-k="tipos">2</i>
+      <i class="ring" data-k="teste"></i><i class="mk" data-k="teste">3</i>
+    </div>
+    <ol class="steps">
+      <li><span>Click <span class="ui">Turn on notifications</span> and, in the browser, <b>Allow</b>.</span></li>
+      <li><span>Turn on the alerts you want: loans, returns and incidents.</span></li>
+      <li><span>Click <span class="ui">Send test notification</span> to check.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">phone_iphone</span>On iPhone</h2>
+        <ul>
+          <li>Needs iOS 16.4 or newer.</li>
+          <li>Open eduAssets in Safari, tap <b>Share</b> and then <b>Add to Home Screen</b>.</li>
+          <li>Open it from the new icon and turn alerts on there.</li>
+        </ul></div>
+      <div class="box warnbox"><h2><span class="ms">notifications_off</span>Blocked?</h2>
+        <ul>
+          <li>Click the icon next to the address › <b>Notifications</b> › <b>Allow</b>.</li>
+          <li>For security, an administrator session ends after 30 idle minutes.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">18</span></div>
+</section>
+
+<!-- 19 · Algo deu errado -->
+<section class="page" id="ajuda">
+  <header class="head">
+    <div class="crumb"><span class="ms">help</span>Help</div>
+    <h1>Something went wrong?</h1>
+    <p class="lead">Find what you are seeing. The fix is right below it.</p>
+  </header>
+  <div class="body">
+    <div class="faq">
+      <div class="q"><span class="ms">lock</span><div><h2>It says “Sign in to save changes.”</h2><p>You are a guest, which is view only. Log out and sign in with your login and password (page 3).</p></div></div>
+      <div class="q"><span class="ms">inventory_2</span><div><h2>The loan was refused for lack of units</h2><p>That many units are not free right now. Lower the quantity, schedule another time or check <b>Dashboard › Stock</b>.</p></div></div>
+      <div class="q"><span class="ms">hourglass_top</span><div><h2>The Confirm pickup button is missing</h2><p>It is too early. The row shows from what time pickup opens.</p></div></div>
+      <div class="q"><span class="ms">delete</span><div><h2>The Delete loan button is gone</h2><p>Editors can delete up to 24 hours after registering. After that, ask an administrator.</p></div></div>
+      <div class="q"><span class="ms">key</span><div><h2>I forgot my password</h2><p>On the sign-in screen, click <span class="ui">Forgot my password</span>. No such link? Ask an administrator.</p></div></div>
+      <div class="q"><span class="ms">description</span><div><h2>The export created no file</h2><p>No records match those choices. Widen the period or tick more equipment.</p></div></div>
+      <div class="q"><span class="ms">timer_off</span><div><h2>I was sent back to the sign-in screen</h2><p>The session ended after being idle. Sign in again; everything saved is still there.</p></div></div>
+      <div class="q"><span class="ms">notifications_off</span><div><h2>I get no alerts on my phone</h2><p>Only administrators get them. See page 18 and send a test notification.</p></div></div>
+    </div>
+    <div class="box tip"><h2><span class="ms">support_agent</span>Still stuck?</h2>
+      <ul><li>Note the screen and the message you saw and talk to the school's administrator.</li></ul></div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Help</span><span class="pg">19</span></div>
+</section>
+
+<!-- 20 · Selos -->
+<section class="page" id="selos">
+  <header class="head">
+    <div class="crumb"><span class="ms">help</span>Help</div>
+    <h1>What each badge means</h1>
+    <p class="lead">The color tells the kind: blue informs, green means done, orange needs attention, red is a problem.</p>
+  </header>
+  <div class="body">
+    <div class="box" style="border:1px solid var(--line)"><h2><span class="ms">swap_horiz</span>Loans and schedules</h2>
+      <div class="legend">
+        <span class="badge b-info"><span class="ms">event</span>Scheduled</span><span>Reserved for a future time.</span>
+        <span class="badge b-info"><span class="ms">schedule</span>Open</span><span>Someone has the equipment.</span>
+        <span class="badge b-warn"><span class="ms">pending_actions</span>Partial return</span><span>Only part came back. The row says how many are missing.</span>
+        <span class="badge b-bad"><span class="ms">error</span>Overdue</span><span>The schedule start passed with no pickup. You can still confirm.</span>
+        <span class="badge b-warn"><span class="ms">pending_actions</span>Expired</span><span>The time slot ended with no pickup. An administrator resolves it.</span>
+        <span class="badge b-neutral"><span class="ms">event_busy</span>Not picked up</span><span>Nobody came for it. It stays in the history.</span>
+        <span class="badge b-ok"><span class="ms">check_circle</span>Returned</span><span>Everything came back.</span>
+      </div>
+    </div>
+    <div class="box" style="border:1px solid var(--line)"><h2><span class="ms">inventory_2</span>Stock</h2>
+      <div class="legend">
+        <span class="badge b-bad"><span class="ms">block</span>Out of stock</span><span>No free units right now.</span>
+        <span class="badge b-warn"><span class="ms">warning</span>Low stock</span><span>10% or less of the total is left.</span>
+        <span class="badge b-neutral"><span class="ms">block</span>Deactivated</span><span>Model out of use.</span>
+      </div>
+    </div>
+    <div class="box" style="border:1px solid var(--line)"><h2><span class="ms">group</span>Records</h2>
+      <div class="legend">
+        <span class="badge b-neutral">Inactive</span><span>Person or user out of use.</span>
+        <span class="badge b-warn"><span class="ms">warning</span>No e-mail</span><span>Cannot recover the password alone.</span>
+        <span class="badge b-neutral"><span class="ms">contactless</span>Card linked</span><span>The user can also sign in with an access card.</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Help</span><span class="pg">20</span></div>
+</section>
+
+<!-- 21 · Quem pode -->
+<section class="page" id="quem">
+  <header class="head">
+    <div class="crumb"><span class="ms">help</span>Help</div>
+    <h1>Who can do what</h1>
+    <p class="lead">What each access level can do in eduAssets.</p>
+  </header>
+  <div class="body">
+    <table class="matrix">
+      <thead><tr><th>Task</th><th>Guest</th><th>Editor</th><th>Administrator</th></tr></thead>
+      <tbody>
+        <tr><td>See stock, history and incidents</td><td class="sim">Yes</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>Export a spreadsheet or PDF</td><td class="sim">Yes</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>See names of who took items</td><td class="nao">No</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>Lend, schedule and return</td><td class="nao">No</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>Report and resolve defects</td><td class="nao">No</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>Delete a loan made by mistake</td><td class="nao">No</td><td>Up to 24 h</td><td class="sim">Yes</td></tr>
+        <tr><td>Change your own password</td><td class="nao">No</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>Resolve an expired schedule</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
+        <tr><td>Delete an incident</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
+        <tr><td>Add equipment, people and users</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
+        <tr><td>Get alerts on your phone</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
+      </tbody>
+    </table>
+    <div class="box tip"><h2><span class="ms">menu_book</span>Want more detail?</h2>
+      <ul>
+        <li>The full manual is under <b>Help</b> in the eduAssets menu.</li>
+        <li>The technical docs are at docs.eduassets.tech.</li>
+      </ul></div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Help</span><span class="pg">21</span></div>
+</section>
+
+<script src="img/en/coords.js"></script>
+<script src="guia.js"></script>
+</body></html>
