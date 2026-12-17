@@ -17,8 +17,18 @@ O modelo atual acompanha quantidades por **categoria/modelo**. Ele não faz rast
 | **Convidado** | Consultar estoque, categorias, histórico e ocorrências anonimizados; usar consultas/exportações derivadas desses dados. | Não cria, altera, resolve, devolve ou exclui registros. Identificação do solicitante, responsável, observações e detalhes da ocorrência são omitidos/mascarados. Listagem de responsáveis, **Cadastros**, **Segurança** e **Minha conta** exigem autenticação. |
 | **Editor** | Fazer login, registrar empréstimos e agendamentos, editar itens de empréstimos abertos, confirmar devoluções e retiradas agendadas, excluir agendamentos, excluir empréstimos em andamento registrados por engano (até 24 horas depois do registro) e criar/editar/resolver registros em **Ocorrências**; alterar a própria senha. | Não acessa a gestão de **Cadastros**, não provisiona/revoga RFID, não exclui ocorrências e não resolve agendamentos expirados. |
 | **Administrador** | Tudo que o Editor faz, além de operar **Cadastros**, gerenciar usuários e cartões RFID, excluir registros de **Ocorrências**, excluir empréstimos em andamento a qualquer momento e resolver agendamentos expirados (seção 5). | Continua sujeito às validações de estoque, formato e campos obrigatórios. |
+| **Professor** (Editor vinculado a um responsável) | Registrar empréstimos e agendamentos no próprio nome, escolher até quando vai usar em aulas (**Devolver até**), estender o prazo, devolver, editar e excluir os próprios empréstimos e registrar ocorrências. | Não escolhe outro responsável nem outro solicitante. Empréstimos e ocorrências de outras pessoas aparecem sem nomes e sem ações. Não resolve ocorrências nem acessa **Cadastros**. |
 
 > **Importante:** os indicadores, menus e bloqueios da UI ajudam na usabilidade, mas **não são o controle de segurança**. A fronteira de segurança é o backend, que exige autenticação/JWT e aplica as permissões nas rotas. Não trate a ocultação de um botão como prova de autorização.
+
+### Conta de professor
+
+Uma conta de professor é um usuário **Editor** ligado a um cadastro de **Responsável** (o campo **Professor vinculado**, em **Cadastros → Usuários**, seção 8). Com ela, o professor retira equipamentos sozinho, sem depender de outra pessoa para registrar:
+
+- **Novo empréstimo** mostra só **Data e Hora**, os itens, **Devolver até** e a **Observação**. O responsável e o solicitante são sempre o próprio professor; o servidor aplica essa regra mesmo se a requisição vier de outro lugar.
+- **Devolver até** conta o prazo em aulas, pela grade horária da escola (seção 4).
+- Em **Devoluções**, os empréstimos e agendamentos de outras pessoas aparecem como **Em uso** ou **Reservado**, com **Não visível** no lugar dos nomes, sem ações e sem atraso. Os do próprio professor têm todas as ações de Editor, mais **Estender prazo** (seção 5).
+- Em **Ocorrências**, o professor registra problemas e edita só os que registrou; resolver continua com a equipe.
 
 ### Login e Modo Convidado
 
@@ -83,7 +93,7 @@ O **Resumo do empréstimo**, ao lado do formulário (no celular, com o botão de
 
 **Atalhos:** **/** leva à busca da tela aberta (o campo de busca mostra a tecla **/** no computador); Ctrl+Enter registra o empréstimo (lembrete abaixo do botão). A lista completa fica em **Ajuda › Atalhos do teclado**. **Adicionar** só habilita depois de escolher o equipamento, e Enter também adiciona.
 
-**Agendamentos:** uma retirada com data e hora mais de 5 minutos no futuro vira um **agendamento** (status **Agendado**), com até 15 dias de antecedência. Ao enviar uma data futura, abre a janela de agendamento **Gostaria de agendar o uso desses equipamentos?**, com um aviso de que os equipamentos ficarão reservados e os campos **Início do agendamento** (a data escolhida) e **Devolução prevista** (início mais 1 hora, posterior ao início, janela de até 15 dias). **Agendar** confirma; **Cancelar** volta ao formulário sem registrar nada. Empréstimos imediatos não pedem devolução prevista: o sistema considera o fim do dia atual.
+**Agendamentos:** uma retirada com data e hora mais de 5 minutos no futuro vira um **agendamento** (status **Agendado**), com até 15 dias de antecedência. Ao enviar uma data futura, abre a janela de agendamento **Gostaria de agendar o uso desses equipamentos?**, com um aviso de que os equipamentos ficarão reservados e os campos **Início do agendamento** (a data escolhida) e **Devolução prevista** (início mais 1 hora, posterior ao início, janela de até 15 dias). **Agendar** confirma; **Cancelar** volta ao formulário sem registrar nada. Empréstimos imediatos não pedem devolução prevista: o sistema considera o fim do dia atual. Na conta de professor, a devolução prevista vem de **Devolver até** (veja abaixo).
 
 **Sem unidades disponíveis agora:** se o pedido não cabe no estoque disponível neste momento, mas cabe na capacidade total do modelo, a mesma janela de agendamento abre com o título **O número de equipamentos solicitado não está disponível. Gostaria de realizar um agendamento?**, já com o próximo horário livre em **Início do agendamento**. Acima da capacidade total, aparece o erro habitual de estoque insuficiente.
 
@@ -94,6 +104,18 @@ O formulário exige pelo menos um item. A UI e o backend verificam a disponibili
 **Reservas por janela de horário:** cada agendamento reserva unidades entre a retirada e a devolução prevista. Agendamentos que não se sobrepõem dividem as mesmas unidades: com 20 notebooks, 15 reservados das 10:30 às 11:20 e outros 15 das 14:00 às 15:00 cabem juntos. Empréstimos abertos ocupam unidades até a devolução prevista; empréstimos atrasados, ou antigos sem devolução prevista, continuam ocupando até a devolução. Unidades reservadas não podem ser emprestadas imediatamente a outra pessoa. Um agendamento não altera o contador **Disponíveis** do estoque; só a confirmação da retirada altera.
 
 Enquanto **Data e Hora** não for alterada, o campo acompanha o relógio do servidor e o registro usa a hora do servidor no momento do salvamento. Se você alterar o campo, o horário escolhido é mantido. Datas com mais de 5 minutos no futuro viram agendamento, desde que dentro do prazo de 15 dias.
+
+### Empréstimo pela conta de professor
+
+Na conta de professor, **Responsável** e **Solicitante** não aparecem: o empréstimo é registrado no nome do professor. Em seu lugar, **Devolver até** pede até quando os equipamentos serão usados:
+
+![Novo empréstimo na conta de professor, com Devolver até em 2 aulas e o Resumo do empréstimo](manual/pt/16-professor-emprestimo.png)
+
+- **1 aula**, **2 aulas** (padrão) ou **3 aulas**: cada botão mostra o horário de devolução ("até 15:30"). A contagem segue as aulas do turno a partir da retirada: a aula em andamento é a primeira, e o intervalo não conta como aula.
+- **Outro horário**: abre o calendário para escolher a hora. Num empréstimo para agora, o limite é a última aula do dia; num agendamento, até 15 dias.
+- Quando o turno não tem aulas suficientes, as opções que não cabem ficam desativadas; sem aulas restantes no dia, o formulário avisa "Não há mais aulas hoje: escolha outro horário."
+
+O **Resumo do empréstimo** mostra a devolução escolhida. Com **Data e Hora** no futuro, o empréstimo vira agendamento, e as aulas passam a contar a partir do início escolhido. A grade usada (manhã 07:00–12:20, tarde 13:00–18:20 e noite 19:00–22:40, com os intervalos) é configurada na instalação (seção 13).
 
 ## 5. Devoluções
 
@@ -114,6 +136,18 @@ O cartão de cada empréstimo tem o botão **Detalhes** (também acessível pelo
 Os itens retornam à quantidade disponível depois da confirmação. **Data e Hora da Devolução** é preenchido automaticamente e pode ser editado; ao confirmar, a UI envia o timestamp ISO com offset selecionado, que o backend valida e persiste. Clientes antigos que não enviem esse campo continuam usando o horário atual do servidor.
 
 Se **Data e Hora da Devolução** não for alterada, o registro usa a hora do servidor no momento da confirmação. A devolução não pode ser anterior à retirada do empréstimo, e datas com mais de 5 minutos no futuro não são aceitas.
+
+### Empréstimos de outras pessoas e Estender prazo
+
+Na conta de professor, a lista mostra todo o equipamento em uso, mas só os empréstimos do próprio professor têm nomes e ações. Os de outras pessoas trazem **Não visível** no lugar dos nomes e o estado **Em uso** (ou **Reservado**, na aba **Agendamentos**), sem botões. Assim o professor sabe o que está ocupado sem ver quem pegou.
+
+![Devoluções na conta de professor: um empréstimo de outra pessoa como Não visível e Em uso, e os detalhes de um empréstimo próprio com Estender prazo](manual/pt/17-professor-devolucoes.png)
+
+Em **Detalhes do Empréstimo**, a linha "devolver até" mostra a devolução prevista. **Estender prazo** abre uma janela com **+1 aula**, **+2 aulas**, **+3 aulas** e **Outro horário**, contados a partir do prazo atual; **Estender** confirma. O botão aparece para quem pode alterar o empréstimo (o professor, nos próprios; a equipe, em todos).
+
+![Janela Estender prazo com as opções em aulas a partir da devolução prevista](manual/pt/18-estender-prazo.png)
+
+O sistema recusa estender quando o novo horário invade uma reserva desses equipamentos ("Não dá para estender até esse horário: há uma reserva para estes equipamentos.") e, na conta de professor, quando passa da última aula do dia ("A devolução precisa ser até a última aula do dia."). Só empréstimos em andamento podem ser estendidos.
 
 ### Excluir um empréstimo registrado por engano
 
@@ -207,6 +241,10 @@ Criar, editar e resolver exigem autenticação (**Editor** ou **Administrador**)
   **Desativar** tira o modelo de **Novo empréstimo**, dos agendamentos e dos totais do **Dashboard** e do **Início**; o histórico continua igual e **Reativar** o traz de volta. O sistema recusa desativar enquanto houver unidades emprestadas ou agendadas (inclusive agendamentos expirados ainda não resolvidos) ou ocorrências de **Manutenção** ou **Quebrado** abertas.
 - **Responsáveis:** **Nome** e **Cargo**. Podem ser editados, desativados e reativados; responsáveis inativos não aparecem no formulário de **Novo empréstimo**, mas os empréstimos antigos continuam no histórico.
 - **Usuários:** **Nome**, **E-mail / Login** (deve ser um e-mail), **Senha** e **Nível de acesso** (**Administrador** ou **Editor**). Nome, nível de acesso e login podem ser editados, e o usuário pode ser desativado ou reativado (com confirmação); usuários desativados mostram o selo **Inativo**, e logins que não são e-mails válidos mostram o selo laranja **Sem e-mail** (sem e-mail, a recuperação de senha não funciona). **Redefinir senha** e **Cartão de acesso** ficam no menu **⋯** da linha; o selo **Cartão vinculado** aparece quando há cartão. O e-mail fica em uma linha (se não couber, termina em reticências e aparece inteiro ao passar o mouse). Você não pode desativar nem rebaixar a própria conta (o formulário avisa abaixo de **Nível de acesso**), nem remover o último administrador ativo. A recuperação de senha só funciona se a caixa de e-mail do login realmente existir.
+
+  **Professor vinculado** transforma o usuário em conta de professor (seção 2): escolha o cadastro de **Responsável** do professor, com o **Nível de acesso** **Editor**. **Nenhum (conta da equipe)** mantém a conta normal. Cada responsável fica ligado a uma única conta, e o sistema recusa a combinação com **Administrador** ("Conta de professor precisa ter o nível Editor."). Na lista, a conta mostra o selo **Professor**.
+
+  ![Editar usuário com o nível Editor e o campo Professor vinculado preenchido](manual/pt/19-usuario-professor.png)
 - **Categorias:** **Nome da categoria**, com o ícone dos equipamentos daquela categoria. **Editar** renomeia (o nome não pode repetir o de outra, sem diferenciar maiúsculas e espaços). **Desativar** tira a categoria do campo **Categoria** ao cadastrar equipamento e só é possível quando ela não tem equipamento ativo.
 
 No menu **⋯** de um usuário, **Cartão de acesso** abre a tela de vínculo. Depois do vínculo, use **Gerar novo token** (substitui o atual), **Copiar token** quando disponível ou **Revogar cartão**. O token é sensível: não o publique nem o inclua em relatórios.
@@ -301,9 +339,11 @@ O schema atual relaciona:
 
 - **Categoria** e **Equipamento** (modelo, total disponível e quebrado, ativo ou desativado);
 - **Responsável**;
-- **Usuário**, com nível **Administrador** ou **Editor** e token RFID opcional;
+- **Usuário**, com nível **Administrador** ou **Editor**, token RFID opcional e, na conta de professor, o vínculo com um **Responsável**;
 - **Empréstimo** e seus itens, com status agendado/aberto/devolvido/não retirado e a observação da resolução de um agendamento expirado;
 - **Ocorrência**, com tipo observação/manutenção/quebrado e status aberto/resolvido.
+
+A grade horária usada por **Devolver até** e **Estender prazo** (turnos, aulas e intervalos, no fuso `America/Sao_Paulo`) fica na configuração da API e é entregue ao app junto com as capacidades da sessão; mudar a grade exige uma nova implantação da API.
 
 Quem prepara uma instância deve seguir o README e preencher valores próprios no `.env`: PostgreSQL em `DATABASE_URL`, `DIRECT_URL` quando necessário, `JWT_SECRET` forte (mínimo de 32 caracteres), `CORS_ORIGIN` fora do modo local e `VITE_API_BASE_URL` no build que não usa o proxy do Vite. Nunca coloque senhas, tokens ou segredos reais neste manual ou no repositório.
 
@@ -311,6 +351,7 @@ Quem prepara uma instância deve seguir o README e preencher valores próprios n
 
 - **Data de devolução:** timestamp offset-aware selecionado é persistido; clientes antigos podem omitir o campo e usar o horário do servidor. Alteração da data não reescreve o histórico dos registros já existentes.
 - **Agendamentos:** não podem ser editados (exclua e crie novamente), não podem ser devolvidos antes da confirmação da retirada e só são aceitos com até 15 dias de antecedência. Um agendamento expirado não se encerra sozinho: um administrador o resolve (seção 5).
+- **Conta de professor:** empréstimos para agora vão no máximo até a última aula do dia; para levar além disso, o professor agenda ou pede à equipe. A grade horária é única para a escola.
 - **Cadastros:** nada é apagado; equipamentos, categorias, responsáveis e usuários são desativados. Renomear um equipamento ou uma categoria muda o nome também nos registros antigos.
 - **RFID:** é opcional e depende de configuração (`RFID_BRIDGE_ENABLED`/`VITE_RFID_BRIDGE_ENABLED`), rede/loopback, ponte, dependências e hardware compatível. A mesma LAN, sozinha, não garante funcionamento.
 - **Implantação:** a instância oficial roda em `app.eduassets.tech` com a API em `api.eduassets.tech` (registros datados no [Guia de Hospedagem](Hospedagem.md)). Backup criptografado diário com retenção, monitoramento externo e ensaio de restauração estão descritos no mesmo guia; a ativação de cada item na VM é registrada pelo operador.
@@ -325,6 +366,8 @@ Quem prepara uma instância deve seguir o README e preencher valores próprios n
 **Não consigo criar, editar ou devolver.** Confira o papel em **Minha conta**, confirme que a sessão ainda está ativa e tente novamente. **Convidado** é somente leitura.
 
 **O empréstimo é recusado.** Verifique **Disponíveis** no **Dashboard**; itens já emprestados ou em **Manutenção** não podem ser emprestados agora. Se o pedido não cabe no estoque livre neste momento, o formulário oferece agendar no próximo horário livre; se passa da capacidade total do modelo, o empréstimo é recusado por estoque insuficiente. Confirme também que há pelo menos um item no formulário.
+
+**Na conta de professor, o empréstimo ou a extensão é recusado.** "A devolução precisa ser até a última aula do dia.": escolha menos aulas ou agende. "Não dá para estender até esse horário: há uma reserva para estes equipamentos.": escolha um horário mais cedo ou devolva antes da reserva. "Você só pode alterar os seus próprios empréstimos.": o empréstimo é de outra pessoa; peça à equipe.
 
 **O cartão RFID não funciona.** Confirme as duas flags, o segredo compartilhado, o processo da ponte, a conexão loopback, o leitor e o cartão vinculado. Enquanto isso, use login por senha.
 

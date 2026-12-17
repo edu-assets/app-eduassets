@@ -29,7 +29,7 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'auto_stories',
         file: { pt: '/docs/MANUAL_USUARIO.md', en: '/docs/USER_MANUAL.md' },
         category: 'geral',
-        version: '1.9.0',
+        version: '1.10.0',
         updatedAt: '2026-12-16'
     },
     {
@@ -47,8 +47,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'account_tree',
         file: { pt: '/docs/ARQUITETURA.md', en: '/docs/ARCHITECTURE.md' },
         category: 'tecnico',
-        version: '1.7.0',
-        updatedAt: '2026-11-23'
+        version: '1.10.0',
+        updatedAt: '2026-12-16'
     },
     {
         id: 'hosting',
@@ -65,8 +65,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'schema',
         file: { pt: '/docs/MODELO_DE_DADOS.md', en: '/docs/DATA_MODEL.md' },
         category: 'tecnico',
-        version: '1.9.0',
-        updatedAt: '2026-12-14'
+        version: '1.10.0',
+        updatedAt: '2026-12-16'
     },
     {
         id: 'roadmap',
@@ -92,8 +92,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'api',
         file: { pt: '/docs/REFERENCIA_API.md', en: '/docs/API_REFERENCE.md' },
         category: 'tecnico',
-        version: '1.9.0',
-        updatedAt: '2026-12-14'
+        version: '1.10.0',
+        updatedAt: '2026-12-16'
     },
     {
         id: 'development',

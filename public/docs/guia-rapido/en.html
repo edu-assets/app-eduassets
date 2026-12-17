@@ -23,7 +23,7 @@
       <li><span class="ms">menu_book</span>Start on page 2: What do you want to do?</li>
     </ul>
   </div>
-  <div class="foot"><span>eduAssets · Quick guide · version 1.9.0</span><span class="pg">1</span></div>
+  <div class="foot"><span>eduAssets · Quick guide · version 1.10.0</span><span class="pg">1</span></div>
 </section>
 
 <!-- 2 · Índice -->
@@ -53,11 +53,16 @@
       <a href="#entrar"><span>Sign in and get to know the screen</span><span>3</span></a>
       <a href="#conta"><span>Change password, theme and language</span><span>14</span></a>
     </div>
+    <div class="grp"><h2><span class="ms">school</span>Teacher account</h2>
+      <a href="#professor"><span>Take equipment on a teacher account</span><span>22</span></a>
+      <a href="#estender"><span>See what is in use and extend the time</span><span>23</span></a>
+    </div>
     <div class="grp admin"><h2><span class="ms">shield_person</span>Administrator only</h2>
       <a href="#expirado"><span>Resolve an expired schedule</span><span>15</span></a>
       <a href="#equipamentos"><span>Add equipment</span><span>16</span></a>
       <a href="#pessoas"><span>Add people and users</span><span>17</span></a>
       <a href="#avisos"><span>Get alerts on your phone</span><span>18</span></a>
+      <a href="#conta-professor"><span>Create a teacher account</span><span>24</span></a>
     </div>
     <div class="grp"><h2><span class="ms">help</span>Help</h2>
       <a href="#ajuda"><span>Something went wrong?</span><span>19</span></a>
@@ -67,7 +72,7 @@
   </div>
   <div class="roles">
     <div><b><span class="ms">visibility</span>Guest</b>View only. To register anything, sign in.</div>
-    <div><b><span class="ms">edit</span>Editor</b>Lends, receives returns and reports defects.</div>
+    <div><b><span class="ms">edit</span>Editor</b>Lends, receives returns and reports defects. A teacher account does this in its own name only.</div>
     <div><b><span class="ms">shield_person</span>Administrator</b>Everything an Editor does, plus records and pending items.</div>
   </div>
   <div class="foot"><span>eduAssets · Quick guide</span><span class="pg">2</span></div>
@@ -649,6 +654,7 @@
         <ul>
           <li><b>Editor</b> lends and returns. <b>Administrator</b> also manages records.</li>
           <li>A deactivated responsible person no longer shows on the loan form.</li>
+          <li>A teacher who takes equipment on their own? Create a teacher account (page 24).</li>
           <li>The <span class="badge b-warn">No e-mail</span> badge means that person cannot recover their password alone.</li>
         </ul></div>
       <div class="box warnbox"><h2><span class="ms">lock</span>Watch out</h2>
@@ -714,6 +720,7 @@
       <div class="q"><span class="ms">key</span><div><h2>I forgot my password</h2><p>On the sign-in screen, click <span class="ui">Forgot my password</span>. No such link? Ask an administrator.</p></div></div>
       <div class="q"><span class="ms">description</span><div><h2>The export created no file</h2><p>No records match those choices. Widen the period or tick more equipment.</p></div></div>
       <div class="q"><span class="ms">timer_off</span><div><h2>I was sent back to the sign-in screen</h2><p>The session ended after being idle. Sign in again; everything saved is still there.</p></div></div>
+      <div class="q"><span class="ms">more_time</span><div><h2>I could not extend the time</h2><p>The same equipment is reserved right after, or the time goes past the last lesson of the day. Pick an earlier time or schedule it (page 23).</p></div></div>
       <div class="q"><span class="ms">notifications_off</span><div><h2>I get no alerts on my phone</h2><p>Only administrators get them. See page 18 and send a test notification.</p></div></div>
     </div>
     <div class="box tip"><h2><span class="ms">support_agent</span>Still stuck?</h2>
@@ -739,6 +746,7 @@
         <span class="badge b-warn"><span class="ms">pending_actions</span>Expired</span><span>The time slot ended with no pickup. An administrator resolves it.</span>
         <span class="badge b-neutral"><span class="ms">event_busy</span>Not picked up</span><span>Nobody came for it. It stays in the history.</span>
         <span class="badge b-ok"><span class="ms">check_circle</span>Returned</span><span>Everything came back.</span>
+        <span class="badge b-neutral"><span class="ms">lock</span>Not visible</span><span>On a teacher account: someone else's loan, shown only as In use or Reserved.</span>
       </div>
     </div>
     <div class="box" style="border:1px solid var(--line)"><h2><span class="ms">inventory_2</span>Stock</h2>
@@ -768,19 +776,20 @@
   </header>
   <div class="body">
     <table class="matrix">
-      <thead><tr><th>Task</th><th>Guest</th><th>Editor</th><th>Administrator</th></tr></thead>
+      <thead><tr><th>Task</th><th>Guest</th><th>Teacher</th><th>Editor</th><th>Administrator</th></tr></thead>
       <tbody>
-        <tr><td>See stock, history and incidents</td><td class="sim">Yes</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
-        <tr><td>Export a spreadsheet or PDF</td><td class="sim">Yes</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
-        <tr><td>See names of who took items</td><td class="nao">No</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
-        <tr><td>Lend, schedule and return</td><td class="nao">No</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
-        <tr><td>Report and resolve defects</td><td class="nao">No</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
-        <tr><td>Delete a loan made by mistake</td><td class="nao">No</td><td>Up to 24 h</td><td class="sim">Yes</td></tr>
-        <tr><td>Change your own password</td><td class="nao">No</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
-        <tr><td>Resolve an expired schedule</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
-        <tr><td>Delete an incident</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
-        <tr><td>Add equipment, people and users</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
-        <tr><td>Get alerts on your phone</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
+        <tr><td>See stock, history and incidents</td><td class="sim">Yes</td><td class="sim">Yes</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>Export a spreadsheet or PDF</td><td class="sim">Yes</td><td class="sim">Yes</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>See names of who took items</td><td class="nao">No</td><td>Own only</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>Lend, schedule and return</td><td class="nao">No</td><td>Own only</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>Report and resolve defects</td><td class="nao">No</td><td>Report only</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>Delete a loan made by mistake</td><td class="nao">No</td><td>Own, up to 24 h</td><td>Up to 24 h</td><td class="sim">Yes</td></tr>
+        <tr><td>Extend a loan's time</td><td class="nao">No</td><td>Own only</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>Change your own password</td><td class="nao">No</td><td class="sim">Yes</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>Resolve an expired schedule</td><td class="nao">No</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
+        <tr><td>Delete an incident</td><td class="nao">No</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
+        <tr><td>Add equipment, people and users</td><td class="nao">No</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
+        <tr><td>Get alerts on your phone</td><td class="nao">No</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
       </tbody>
     </table>
     <div class="box tip"><h2><span class="ms">menu_book</span>Want more detail?</h2>
@@ -790,6 +799,120 @@
       </ul></div>
   </div>
   <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Help</span><span class="pg">21</span></div>
+</section>
+
+<!-- 22 · Teacher account -->
+<section class="page" id="professor">
+  <header class="head">
+    <div class="crumb"><span class="ms">school</span>Teacher account</div>
+    <h1>Take equipment on a teacher account</h1>
+    <p class="lead">Teachers register their own pickup without waiting for anyone. The time is counted in lessons.</p>
+    <div class="who"><span class="chip"><span class="ms">school</span>Teacher</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Lend</b>.</div>
+    <div class="shot" data-img="professor-emprestar" data-crop="290,150,1050,520" data-alt="New loan on a teacher account">
+      <i class="mk" data-k="data">1</i>
+      <i class="ring" data-k="prazo"></i><i class="mk" data-k="prazo">2</i>
+      <i class="mk" data-k="equipamento">3</i>
+      <i class="ring" data-k="registrar"></i><i class="mk" data-k="registrar">4</i>
+    </div>
+    <ol class="steps">
+      <li><span><span class="ui">Date and time</span> starts at the current time. Change it only to schedule.</span></li>
+      <li><span>Under <span class="ui">Return by</span>, choose <span class="ui">1 lesson</span>, <span class="ui">2 lessons</span> or <span class="ui">3 lessons</span>. Each button shows the time. Need another time? Use <span class="ui">Other time</span>.</span></li>
+      <li><span>Choose the <span class="ui">Equipment</span> and <span class="ui">Qty.</span>, then click <span class="ui">Add</span>.</span></li>
+      <li><span>Check the summary and click <span class="ui">Register loan</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li>There is no <span class="ui">Responsible</span> or <span class="ui">Requester</span>: the loan is in your name.</li>
+          <li>The lesson in progress counts as the first one. The break does not count.</li>
+          <li>For now, the limit is the last lesson of the day. To keep it longer, schedule it (page 5).</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
+        <ul>
+          <li>The loan shows in <b>Returns</b>, under your name.</li>
+          <li>The details show when to return it.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Teacher account</span><span class="pg">22</span></div>
+</section>
+
+<!-- 23 · Extend the time -->
+<section class="page" id="estender">
+  <header class="head">
+    <div class="crumb"><span class="ms">school</span>Teacher account</div>
+    <h1>See what is in use and extend the time</h1>
+    <p class="lead">You see everything on loan, but only your own loans show names and actions.</p>
+    <div class="who"><span class="chip"><span class="ms">school</span>Teacher</span><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrator</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Returns</b>.</div>
+    <div class="shot" data-img="professor-devolucoes" data-crop="276,290,1066,420" data-alt="Returns on a teacher account">
+      <i class="mk" data-k="estado" data-at="right">1</i>
+      <i class="mk" data-k="meu">2</i>
+      <i class="ring" data-k="estender"></i><i class="mk" data-k="estender">3</i>
+    </div>
+    <ol class="steps">
+      <li><span>Someone else's loan shows as <span class="ui">Not visible</span> and <span class="ui">In use</span> (or <span class="ui">Reserved</span>), with no buttons.</span></li>
+      <li><span>Click your loan to open the details.</span></li>
+      <li><span>Click <span class="ui">Extend time</span>.</span></li>
+      <li><span>In the dialog, choose <span class="ui">+1 lesson</span>, <span class="ui">+2 lessons</span>, <span class="ui">+3 lessons</span> or <span class="ui">Other time</span> and click <span class="ui">Extend</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li>Extra lessons count from the current deadline.</li>
+          <li>If someone reserved the same equipment right after, the system refuses. Pick an earlier time.</li>
+          <li>Returning, editing items and deleting work as for an Editor (pages 6 and 8).</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
+        <ul>
+          <li>A message shows the new time.</li>
+          <li>The details show the new "return by".</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Teacher account</span><span class="pg">23</span></div>
+</section>
+
+<!-- 24 · Create a teacher account -->
+<section class="page" id="conta-professor">
+  <header class="head">
+    <div class="crumb"><span class="ms">shield_person</span>Administrator only</div>
+    <h1>Create a teacher account</h1>
+    <p class="lead">Link a user to the teacher's record. The teacher then registers loans alone, in their own name.</p>
+    <div class="who"><span class="chip admin"><span class="ms">shield_person</span>Administrator only</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Records</b> and open the <b>Users</b> tab.</div>
+    <div class="shot" data-img="usuario-professor" data-crop="276,330,1070,430" data-alt="Edit user with Linked teacher">
+      <i class="mk" data-k="nivel">1</i>
+      <i class="ring" data-k="professor"></i><i class="mk" data-k="professor">2</i>
+      <i class="ring" data-k="salvar"></i><i class="mk" data-k="salvar">3</i>
+    </div>
+    <ol class="steps">
+      <li><span>Create the user with <span class="ui">New user</span> (or click <span class="ui">Edit</span> on an existing one) and keep the <span class="ui">Access level</span> at <b>Editor</b>.</span></li>
+      <li><span>Under <span class="ui">Linked teacher</span>, choose the teacher from the responsible parties.</span></li>
+      <li><span>Click <span class="ui">Save</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li>The teacher must exist under <span class="ui">Responsible Parties</span> (page 17).</li>
+          <li>In the list, the account shows <b>Teacher</b> instead of Editor.</li>
+          <li>To make it a staff account again, choose <span class="ui">None (staff account)</span>.</li>
+        </ul></div>
+      <div class="box warnbox"><h2><span class="ms">lock</span>Watch out</h2>
+        <ul>
+          <li>A teacher account must have the Editor level.</li>
+          <li>Each teacher is linked to one account only.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">24</span></div>
 </section>
 
 <script src="img/en/coords.js"></script>

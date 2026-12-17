@@ -148,9 +148,15 @@ body { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; color: v
   .cover-body { padding: 10mm 6mm 8mm; }
   .cover-body h1 { margin-top: 12mm; font-size: 30pt; }
   .ui { white-space: normal; }
-  .matrix td:not(:first-child), .matrix th:not(:first-child) { width: auto; }
-  /* The role headers must fit a 320 px screen; if a column still cannot, the table scrolls, never the page. */
-  .matrix { display: block; max-width: 100%; overflow-x: auto; }
-  .matrix th, .matrix td { padding: 2mm 1.5mm; }
-  .matrix th { font-size: 8pt; letter-spacing: 0; text-transform: none; }
+  .cover-body img { width: min(82mm, 100%); }
+  /* Five columns do not fit 320 px: each row becomes the task over its four roles, each cell labelled (guia.js). */
+  .matrix, .matrix tbody { display: block; }
+  .matrix thead { display: none; }
+  .matrix tr { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); padding: 2.4mm 0; }
+  .matrix td { border: 0; padding: .8mm 1mm; }
+  .matrix td:first-child { grid-column: 1 / -1; font-weight: 600; }
+  .matrix td:not(:first-child) { width: auto; font-size: 9.5pt; }
+  .matrix td:not(:first-child)::before { content: attr(data-l); display: block; font-size: 7.5pt; font-weight: 400; color: var(--muted); }
+  .legend { grid-template-columns: 1fr; gap: 1.2mm; }
+  .legend .badge { justify-self: start; margin-top: 1.6mm; }
 }

@@ -13,7 +13,8 @@ Feature release: the API gains teacher accounts (with a database migration), and
 - **Mobile:** no sideways scrolling and no automatic zoom when tapping fields; the **Sign in** button stays inside the top bar; Home no longer has a second sign-in button; the Quick guide table fits the screen.
 - **Fix:** Editors can confirm confirmation dialogs again (for example, deleting their own loan within the first 24 hours).
 - **API:** `Usuario.responsavelId` (unique, optional); `PATCH /emprestimos/:id/prazo`; `GET /auth/session-capabilities` now includes `gradeHoraria`. New errors `403` `backend.emprestimos.somente_proprios` and `backend.ocorrencias.somente_proprias`, `400` `backend.emprestimos.devolucao_prevista_alem_do_dia` and `409` `backend.emprestimos.prazo_conflita_reserva`.
-- **Documentation:** Roadmap; Changelog.
+- **Quick guide:** three new pages: taking equipment on a teacher account, seeing what is in use and extending the time, and creating a teacher account; the **Who can do what** table gains a **Teacher** column.
+- **Documentation:** User Manual §2, §4, §5, §8, §13–15; Quick guide; API Reference; Data Model; Architecture; Roadmap; Changelog.
 
 ## v1.9.0 — New interface, complete records and quick guide — December 16, 2026
 

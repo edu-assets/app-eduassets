@@ -45,6 +45,7 @@ O datasource do Prisma é PostgreSQL. Os campos escalares são não nulos, salvo
 | `cargo` | `String` | Não | — |
 | `ativo` | `Boolean` | Não | `@default(true)`; responsáveis inativos não aparecem em `GET /responsaveis` (exceto para admin com `incluirInativos=true`) nem podem receber novos empréstimos |
 | `emprestimos` | `Emprestimo[]` | Não | Relação Prisma, 1:N |
+| `usuario` | `Usuario` | Sim | Relação Prisma, 1:1 (conta de professor ligada a este responsável) |
 | `criadoPorId` | `Int` | Sim | Escalar de chave estrangeira para `Usuario.id`; `ON DELETE SET NULL` |
 | `criadoPor` | `Usuario` | Sim | Relação Prisma, N:1 |
 
@@ -61,10 +62,12 @@ O datasource do Prisma é PostgreSQL. Os campos escalares são não nulos, salvo
 | `nivelAcesso` | `NivelAcesso` | Não | Sem padrão no schema |
 | `sessionVersion` | `Int` | Não | `@default(0)`; incrementado em logout/troca de senha para revogar JWTs anteriores |
 | `rfidTokenHash` | `String` | Sim | `@unique`; `null` quando não há cartão provisionado |
+| `responsavelId` | `Int` | Sim | `@unique`; chave estrangeira para `Responsavel.id`, `ON DELETE SET NULL`. Preenchido, com `nivelAcesso` `EDITOR`, define uma conta de professor |
+| `responsavel` | `Responsavel` | Sim | Relação Prisma, 1:1 |
 | `createdAt` | `DateTime` | Não | `@default(now())` |
 | `pushSubscriptions` | `PushSubscription[]` | Não | Relação Prisma, 1:N |
 
-`Usuario` é referenciado pelos campos de autoria das entidades de domínio (`criadoPorId`, `atualizadoPorId`, `devolvidoPorId`, `resolvidoPorId`), todos anuláveis; a relação `pushSubscriptions` liga o usuário às inscrições de notificação push.
+`Usuario` é referenciado pelos campos de autoria das entidades de domínio (`criadoPorId`, `atualizadoPorId`, `devolvidoPorId`, `resolvidoPorId`), todos anuláveis; a relação `pushSubscriptions` liga o usuário às inscrições de notificação push. A migration aditiva `20261216120000_teacher_accounts` adiciona `Usuario.responsavelId` (anulável), o índice único `Usuario_responsavelId_key` e a FK para `Responsavel.id`; contas existentes ficam sem vínculo e mantêm o comportamento anterior.
 
 ### Emprestimo
 
@@ -164,10 +167,10 @@ Responsavel 1───N Emprestimo
 Emprestimo 1───N ItemEmprestimo N───1 Equipamento
 Equipamento 1───N Ocorrencia
 Usuario 1───N PushSubscription
-Usuario (independente; sem relação com as entidades de domínio)
+Usuario 0..1───0..1 Responsavel (conta de professor)
 ```
 
-As relações com chave estrangeira são `Equipamento.categoriaId → Categoria.id`, `Emprestimo.responsavelId → Responsavel.id`, `ItemEmprestimo.emprestimoId → Emprestimo.id`, `ItemEmprestimo.equipamentoId → Equipamento.id` e `Ocorrencia.equipamentoId → Equipamento.id`. O schema Prisma não declara ações `onDelete`/`onUpdate`; entretanto, a migration inicial versionada cria as cinco FKs com `ON DELETE RESTRICT` e `ON UPDATE CASCADE`. Os campos de autoria (`criadoPorId`, `atualizadoPorId`, `devolvidoPorId`, `resolvidoPorId`) são FKs para `Usuario.id` com `ON DELETE SET NULL`, criadas pela migration aditiva `20261113150000_record_authorship`, que preenche os registros existentes a partir do `AuditLog`; registros sem linhas de auditoria permanecem com autor nulo. A FK `PushSubscription.usuarioId → Usuario.id` é criada pela migration `20261113090000_push_subscriptions` com `ON DELETE CASCADE`. Para conhecer o banco realmente migrado, considere as migrations SQL em conjunto com o schema Prisma.
+As relações com chave estrangeira são `Equipamento.categoriaId → Categoria.id`, `Emprestimo.responsavelId → Responsavel.id`, `ItemEmprestimo.emprestimoId → Emprestimo.id`, `ItemEmprestimo.equipamentoId → Equipamento.id` e `Ocorrencia.equipamentoId → Equipamento.id`. O schema Prisma não declara ações `onDelete`/`onUpdate`; entretanto, a migration inicial versionada cria as cinco FKs com `ON DELETE RESTRICT` e `ON UPDATE CASCADE`. Os campos de autoria (`criadoPorId`, `atualizadoPorId`, `devolvidoPorId`, `resolvidoPorId`) são FKs para `Usuario.id` com `ON DELETE SET NULL`, criadas pela migration aditiva `20261113150000_record_authorship`, que preenche os registros existentes a partir do `AuditLog`; registros sem linhas de auditoria permanecem com autor nulo. A FK `PushSubscription.usuarioId → Usuario.id` é criada pela migration `20261113090000_push_subscriptions` com `ON DELETE CASCADE`. A FK `Usuario.responsavelId → Responsavel.id` é criada pela migration `20261216120000_teacher_accounts` com `ON DELETE SET NULL` e `ON UPDATE CASCADE`. Para conhecer o banco realmente migrado, considere as migrations SQL em conjunto com o schema Prisma.
 
 ## Padrões, chaves, unicidade e índices
 
@@ -175,7 +178,7 @@ As relações com chave estrangeira são `Equipamento.categoriaId → Categoria.
 - `Equipamento.quantidadeQuebrada`, `Emprestimo.status` e `Ocorrencia.status` possuem padrões no schema (`0`, `ABERTO` e `ABERTO`, respectivamente).
 - `createdAt` de `Equipamento`, `Usuario`, `Emprestimo` e `Ocorrencia` usa `@default(now())`.
 - `Equipamento.updatedAt` usa `@updatedAt` do Prisma; não é declarado como campo nulo fornecido pelo usuário.
-- As declarações únicas são `Categoria.nome`, `Usuario.login`, `Usuario.rfidTokenHash` (nulo) e `PushSubscription.endpoint`. Elas geram enforcement/índices de unicidade para esses campos.
+- As declarações únicas são `Categoria.nome`, `Usuario.login`, `Usuario.rfidTokenHash` (nulo), `Usuario.responsavelId` (nulo) e `PushSubscription.endpoint`. Elas geram enforcement/índices de unicidade para esses campos.
 - Os índices secundários explícitos cobrem `Emprestimo.status`, `Ocorrencia.status`, quantidades disponível/quebrada do equipamento, `ItemEmprestimo.emprestimoId`, o composto `ItemEmprestimo(equipamentoId, emprestimoId)`, `Ocorrencia(equipamentoId, status, tipo)` e `PushSubscription.usuarioId`. `Emprestimo(dataRetirada, id)` sustenta a paginação do histórico (ordem `dataRetirada` e `id` decrescentes). `Emprestimo(status, dataAgendada)`, criado pela migration `20261123120000_loan_scheduling`, sustenta a busca de agendamentos.
 - `ItemEmprestimo.emprestimoId` e `Ocorrencia.equipamentoId` agora têm índices explícitos para as consultas e referências usadas; o primeiro também integra índice composto para localizar empréstimos abertos por equipamento.
 
@@ -216,6 +219,7 @@ As relações com chave estrangeira são `Equipamento.categoriaId → Categoria.
 ### Usuários e RFID
 
 - `criarUsuario` e a edição de usuários exigem `login` em formato de e-mail (contas antigas com outro formato continuam entrando). A API impede desativar ou rebaixar a si mesmo e deixar o sistema sem administrador ativo.
+- **Conta de professor:** um usuário `EDITOR` com `responsavelId`. Os empréstimos que cria levam sempre esse responsável e o nome do usuário como solicitante; ele só altera os empréstimos desse responsável e as ocorrências que criou, não resolve ocorrências e recebe os registros de outras pessoas com a máscara do Modo Convidado. Um empréstimo imediato tem a devolução prevista limitada ao fim da última aula do dia (grade em `backend/src/config/gradeHoraria.ts`). Veja a [Referência da API](REFERENCIA_API.md#contas-de-professor).
 - `criarUsuario` rejeita `login` já existente, aplica hash bcrypt à senha informada (custo `12`) e armazena o resultado em `passwordHash`; a senha em texto puro não é um campo do modelo.
 - A listagem de usuários expõe `possuiCartaoRfid` como booleano derivado de `rfidTokenHash`, em vez de retornar o hash armazenado. O schema armazena apenas o hash, que é nulo quando não há cartão.
 - O provisionamento RFID exige que a bridge esteja habilitada e que o usuário exista; depois envia um token gerado à bridge local. Somente após resposta bem-sucedida da bridge o serviço grava `hashRfidToken(token)` em `rfidTokenHash`; o token gerado é retornado nessa operação. Bridge desabilitada, falhas e timeouts resultam em erros do serviço.

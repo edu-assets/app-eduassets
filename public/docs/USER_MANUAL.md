@@ -17,8 +17,18 @@ The current data model tracks quantities by **category/model**. It does not prov
 | **Guest** | View anonymized stock, categories, loan summaries and issue summaries; use searches/exports derived from those views. | Cannot create, update, resolve, return, or delete records. Requester/responsible identities, notes and issue details are omitted/masked. Responsible-party listing, **Records**, **Security** and **My account** require authentication. |
 | **Editor** | Sign in, register loans and schedules, edit items in open loans, confirm returns and scheduled pickups, delete schedules, delete in-progress loans registered by mistake (up to 24 hours after registration), create/edit/resolve **Incidents** records, and change the account's own password. | Cannot use **Records**, provision/revoke RFID, delete issues, or resolve expired schedules. |
 | **Administrator** | Everything an Editor can do, plus **Records**, user and RFID-card management, deleting **Incidents** records, deleting in-progress loans at any time, and resolving expired schedules (section 5). | Still subject to stock, format, and required-field validation. |
+| **Teacher** (Editor linked to a responsible party) | Register loans and schedules in their own name, choose how long to keep the equipment in lessons (**Return by**), extend the time, return, edit and delete their own loans, and record incidents. | Cannot pick another responsible party or requester. Other people's loans and incidents appear without names and without actions. Cannot resolve incidents or use **Records**. |
 
 > **Important:** menus, indicators, and UI guards improve usability, but **they are not the security control**. The backend is the security boundary: it requires authentication/JWTs and enforces permissions on its routes. Do not treat a hidden button as proof of authorization.
+
+### Teacher account
+
+A teacher account is an **Editor** user linked to a **Responsible Party** record (the **Linked teacher** field under **Records → Users**, section 8). With it, the teacher picks up equipment on their own, without anyone else registering the loan:
+
+- **New loan** shows only **Date and Time**, the items, **Return by** and the **Note**. The responsible party and the requester are always the teacher; the server enforces this even when the request comes from somewhere else.
+- **Return by** counts the time in lessons, using the school timetable (section 4).
+- In **Returns**, other people's loans and schedules appear as **In use** or **Reserved**, with **Not visible** in place of the names, without actions and without overdue marks. The teacher's own loans have every Editor action, plus **Extend time** (section 5).
+- In **Incidents**, the teacher records problems and edits only the ones they recorded; resolving stays with the staff.
 
 ### Log in and Guest Mode
 
@@ -83,7 +93,7 @@ The **Loan summary**, beside the form (on phones, with the register button fixed
 
 **Shortcuts:** **/** jumps to the search of the open screen (on a computer the search field shows the **/** key); Ctrl+Enter registers the loan (reminder below the button). The full list is in **Help › Keyboard shortcuts**. **Add** is enabled only after choosing the equipment, and Enter also adds.
 
-**Schedules:** a pickup more than 5 minutes in the future becomes a **schedule** (status **Scheduled**), up to 15 days ahead. When you submit a future date, the scheduling window **Would you like to schedule the use of this equipment?** opens, with a notice that the equipment will be reserved and the fields **Schedule start** (the chosen date) and **Expected return** (start plus 1 hour, after the start, window of up to 15 days). **Schedule** confirms; **Cancel** returns to the form without saving anything. Immediate loans do not ask for an expected return: the system uses the end of the current day.
+**Schedules:** a pickup more than 5 minutes in the future becomes a **schedule** (status **Scheduled**), up to 15 days ahead. When you submit a future date, the scheduling window **Would you like to schedule the use of this equipment?** opens, with a notice that the equipment will be reserved and the fields **Schedule start** (the chosen date) and **Expected return** (start plus 1 hour, after the start, window of up to 15 days). **Schedule** confirms; **Cancel** returns to the form without saving anything. Immediate loans do not ask for an expected return: the system uses the end of the current day. On a teacher account, the expected return comes from **Return by** (see below).
 
 **No units available now:** if the request does not fit the stock available right now, but fits the model's total capacity, the same scheduling window opens with the title **The requested number of equipment is not available. Would you like to make a schedule?**, already prefilled with the next free time slot in **Schedule start**. Above total capacity, the usual insufficient-stock error appears.
 
@@ -94,6 +104,18 @@ At least one item is required. The UI and backend check availability in a transa
 **Reservations by time window:** each schedule reserves units between the pickup and the expected return. Schedules that do not overlap share the same units: with 20 notebooks, 15 reserved from 10:30 to 11:20 and another 15 from 14:00 to 15:00 fit together. Open loans occupy units until their expected return; overdue loans, or older loans without an expected return, keep occupying units until they are returned. Reserved units cannot be lent immediately to someone else. A schedule does not change the **Available** stock counter; only confirming the pickup does.
 
 While **Date and Time** is untouched, the field follows the server clock and the record uses the server time at the moment of saving. If you change the field, your chosen time is kept. Dates more than 5 minutes in the future become schedules, as long as they fall within the 15-day limit.
+
+### Loans from a teacher account
+
+On a teacher account, **Responsible** and **Requester** are not shown: the loan is registered in the teacher's name. In their place, **Return by** asks until when the equipment will be used:
+
+![New loan on a teacher account, with Return by set to 2 lessons and the Loan summary](manual/en/16-professor-emprestimo.png)
+
+- **1 lesson**, **2 lessons** (default) or **3 lessons**: each button shows the return time ("until 15:30"). The count follows the shift's lessons from the pickup: the lesson in progress is the first one, and the break does not count as a lesson.
+- **Other time**: opens the calendar to pick the time. For a loan starting now, the limit is the last lesson of the day; for a schedule, up to 15 days.
+- When the shift does not have enough lessons left, the options that do not fit are disabled; with no lessons left in the day, the form says "No lessons left today: choose another time."
+
+The **Loan summary** shows the chosen return. With **Date and Time** in the future, the loan becomes a schedule and the lessons count from the chosen start. The timetable (morning 07:00–12:20, afternoon 13:00–18:20 and evening 19:00–22:40, with their breaks) is configured by the installation (section 13).
 
 ## 5. Returns
 
@@ -114,6 +136,18 @@ Each loan card has a **Details** button (also keyboard accessible). Signed-in us
 Items become available again after confirmation. **Return Date and Time** is filled automatically and can be edited; on confirmation the UI sends the selected offset-aware ISO timestamp, which the backend validates and persists. Older clients that omit the field continue to use server-current time.
 
 If **Return Date and Time** is untouched, the record uses the server time at the moment of confirmation. A return cannot be earlier than the loan's checkout, and dates more than 5 minutes in the future are not accepted.
+
+### Other people's loans and Extend time
+
+On a teacher account, the list shows all equipment in use, but only the teacher's own loans have names and actions. Other people's loans show **Not visible** in place of the names and the state **In use** (or **Reserved**, on the **Schedules** tab), without buttons. The teacher sees what is taken without seeing who took it.
+
+![Returns on a teacher account: someone else's loan as Not visible and In use, and the details of the teacher's own loan with Extend time](manual/en/17-professor-devolucoes.png)
+
+In **Loan Details**, the "return by" line shows the expected return. **Extend time** opens a dialog with **+1 lesson**, **+2 lessons**, **+3 lessons** and **Other time**, counted from the current deadline; **Extend** confirms. The button appears for whoever can change the loan (teachers on their own loans; staff on all of them).
+
+![Extend time dialog with the lesson options counted from the expected return](manual/en/18-estender-prazo.png)
+
+The system refuses an extension when the new time runs into a reservation of the same equipment ("Can't extend to that time: these items are reserved.") and, on a teacher account, when it goes past the last lesson of the day ("The return must be by the last lesson of the day."). Only loans in progress can be extended.
 
 ### Deleting a loan registered by mistake
 
@@ -207,6 +241,10 @@ Creating, editing, and resolving require authentication (**Editor** or **Adminis
   **Deactivate** removes the model from **New loan**, from schedules and from the **Dashboard** and **Home** totals; the history stays the same and **Reactivate** brings it back. Deactivation is refused while units are on loan or scheduled (including expired schedules not yet resolved) or while **Maintenance** or **Broken** incidents are open.
 - **Responsible Parties:** **Name** and **Role**. They can be edited, deactivated and reactivated; inactive responsible parties do not appear in the **New loan** form, but older loans stay in the history.
 - **Users:** **Name**, **Email / Login** (must be an email), **Password**, and **Access level** (**Administrator** or **Editor**). Name, access level and login can be edited, and the user can be deactivated or reactivated (with confirmation); deactivated users show an **Inactive** badge, and logins that are not valid emails show the orange **No e-mail** badge (without an email, password recovery does not work). **Reset password** and **Access card** sit in the row's **⋯** menu; the **Card linked** badge appears when there is a card. The email stays on one line (when it does not fit it ends with an ellipsis and shows in full on hover). You cannot deactivate or demote your own account (the form says so below **Access level**), nor remove the last active administrator. Password recovery only works if the login's mailbox really exists.
+
+  **Linked teacher** turns the user into a teacher account (section 2): choose the teacher's **Responsible Party** record, with the **Editor** **Access level**. **None (staff account)** keeps a regular account. Each responsible party is linked to one account only, and the system refuses the combination with **Administrator** ("A teacher account must have the Editor level."). In the list, the account shows the **Teacher** badge.
+
+  ![Edit user with the Editor level and the Linked teacher field filled in](manual/en/19-usuario-professor.png)
 - **Categories:** **Category Name**, with the icon of that category's equipment. **Edit** renames it (the name cannot repeat another's, ignoring case and spaces). **Deactivate** removes the category from the **Category** field when registering equipment and is only possible when it has no active equipment.
 
 In a user's **⋯** menu, **Access card** opens the linking screen. After linking, use **Generate new token** (replaces the current one), **Copy token** when available, or **Revoke card**. Treat the token as sensitive; do not publish it or include it in reports.
@@ -301,9 +339,11 @@ The current schema relates:
 
 - **Category** and **Equipment** (model, total, available, and broken quantities, active or deactivated);
 - **Responsible Party**;
-- **User**, with **Administrator** or **Editor** access and an optional RFID token;
+- **User**, with **Administrator** or **Editor** access, an optional RFID token and, for a teacher account, the link to a **Responsible Party**;
 - **Loan** and its items, with scheduled/open/returned/not-picked-up status and the resolution note of an expired schedule;
 - **Issue**, with observation/maintenance/broken type and open/resolved status.
+
+The timetable used by **Return by** and **Extend time** (shifts, lessons and breaks, in the `America/Sao_Paulo` time zone) lives in the API configuration and reaches the app with the session capabilities; changing it requires a new API deployment.
 
 Anyone preparing an installation should follow the README and provide local values in `.env`: PostgreSQL in `DATABASE_URL`, `DIRECT_URL` when needed, a strong `JWT_SECRET` (at least 32 characters), `CORS_ORIGIN` outside local mode, and `VITE_API_BASE_URL` for a build that does not use the Vite proxy. Never put real passwords, tokens, or secrets in this manual or in the repository.
 
@@ -311,6 +351,7 @@ Anyone preparing an installation should follow the README and provide local valu
 
 - **Return date:** the selected offset-aware timestamp is persisted; older clients may omit it and use server time. Changing the field does not rewrite existing historical records.
 - **Schedules:** cannot be edited (delete and create again), cannot be returned before the pickup is confirmed, and are accepted only up to 15 days ahead. An expired schedule never closes on its own: an administrator resolves it (section 5).
+- **Teacher account:** loans starting now last at most until the last lesson of the day; to keep equipment longer, the teacher schedules it or asks the staff. The timetable is the same for the whole school.
 - **Records:** nothing is deleted; equipment, categories, responsible parties and users are deactivated. Renaming equipment or a category also changes the name on past records.
 - **RFID:** optional and dependent on configuration (`RFID_BRIDGE_ENABLED`/`VITE_RFID_BRIDGE_ENABLED`), network/loopback reachability, bridge, dependencies, and compatible hardware. The same LAN alone does not guarantee operation.
 - **Deployment:** the official instance runs at `app.eduassets.tech` with the API at `api.eduassets.tech` (dated records in the [Hosting Guide](Hosting.md)). Daily encrypted backups with retention, external monitoring and a restore drill are described in the same guide; the operator records when each item is enabled on the VM.
@@ -325,6 +366,8 @@ Anyone preparing an installation should follow the README and provide local valu
 **I cannot create, edit, or return anything.** Check the role under **My account**, confirm that the session is still active, and try again. **Guest Mode** is read-only.
 
 **The loan is rejected.** Check **Available** on the **Dashboard**; items already on loan or in **Maintenance** cannot be checked out right now. If the request does not fit the free stock at this moment, the form offers to schedule it at the next free time; if it exceeds the model's total capacity, the loan is rejected for insufficient stock. Confirm that at least one item is in the form.
+
+**On a teacher account, the loan or the extension is refused.** "The return must be by the last lesson of the day.": choose fewer lessons or schedule it. "Can't extend to that time: these items are reserved.": choose an earlier time or return the equipment before the reservation. "You can only change your own loans.": the loan belongs to someone else; ask the staff.
 
 **The RFID card does not work.** Check both flags, the shared secret, bridge process, loopback connection, reader, and card link. Use password login while troubleshooting.
 

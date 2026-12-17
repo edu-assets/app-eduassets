@@ -11,6 +11,8 @@
  *   api   package.json + package-lock.json, README.md / README_PT.md status line      (../api)
  *   docs  README.md ("released YYYY-MM-DD") / README_PT.md ("publicada em DD/MM/YYYY") (../docs)
  *         public/docs/ROADMAP.md / ROADMAP_EN.md status line (also the copies in app/public/docs)
+ *         public/docs/guia-rapido/pt.html / en.html cover footer (also the copies in app/public/docs; the guide
+ *         PDFs are rebuilt from these pages with docs/design/pdf-guia.mjs)
  *   site  package.json + package-lock.json, README.md "Release status" line           (../site)
  *         The landing page reads site/package.json at build time, so nothing else is edited there.
  *
@@ -66,6 +68,16 @@ const ROADMAP_EN = {
     }]
 };
 
+/** Quick guide cover footer ("versão X.Y.Z" / "version X.Y.Z"). */
+const GUIA_PT = {
+    file: 'public/docs/guia-rapido/pt.html',
+    patterns: [readmeStatus('Guia rápido capa (versão)', 'Guia rápido · versão ', '</span>')]
+};
+const GUIA_EN = {
+    file: 'public/docs/guia-rapido/en.html',
+    patterns: [readmeStatus('Quick guide cover (version)', 'Quick guide · version ', '</span>')]
+};
+
 /** Every location, per repository. `dir` is relative to the workspace root. */
 const REPOS = [
     {
@@ -78,7 +90,9 @@ const REPOS = [
             { file: 'README_PT.md', patterns: [readmeStatus('README_PT status line', '\\*\\*Status: Versão oficial ', '\\.\\*\\*')] },
             // In-app copy of the docs (public/docs), kept identical to docs-eduassets.
             ROADMAP_PT,
-            ROADMAP_EN
+            ROADMAP_EN,
+            GUIA_PT,
+            GUIA_EN
         ]
     },
     {
@@ -112,7 +126,9 @@ const REPOS = [
                 }]
             },
             ROADMAP_PT,
-            ROADMAP_EN
+            ROADMAP_EN,
+            GUIA_PT,
+            GUIA_EN
         ]
     },
     {

@@ -45,6 +45,7 @@ The Prisma datasource is PostgreSQL. Scalar fields are non-nullable unless their
 | `cargo` | `String` | No | — |
 | `ativo` | `Boolean` | No | `@default(true)`; inactive responsible parties are left out of `GET /responsaveis` (except for an admin with `incluirInativos=true`) and cannot receive new loans |
 | `emprestimos` | `Emprestimo[]` | No | Prisma relation, 1:N |
+| `usuario` | `Usuario` | Yes | Prisma relation, 1:1 (teacher account linked to this responsible party) |
 | `criadoPorId` | `Int` | Yes | Foreign-key scalar to `Usuario.id`; `ON DELETE SET NULL` |
 | `criadoPor` | `Usuario` | Yes | Prisma relation, N:1 |
 
@@ -61,10 +62,12 @@ The Prisma datasource is PostgreSQL. Scalar fields are non-nullable unless their
 | `nivelAcesso` | `NivelAcesso` | No | No schema default |
 | `sessionVersion` | `Int` | No | `@default(0)`; incremented on logout/password change to revoke earlier JWTs |
 | `rfidTokenHash` | `String` | Yes | `@unique`; `null` when no card is provisioned |
+| `responsavelId` | `Int` | Yes | `@unique`; foreign key to `Responsavel.id`, `ON DELETE SET NULL`. When set on an `EDITOR`, it makes a teacher account |
+| `responsavel` | `Responsavel` | Yes | Prisma relation, 1:1 |
 | `createdAt` | `DateTime` | No | `@default(now())` |
 | `pushSubscriptions` | `PushSubscription[]` | No | Prisma relation, 1:N |
 
-`Usuario` is referenced by the nullable authorship fields of the domain entities (`criadoPorId`, `atualizadoPorId`, `devolvidoPorId`, `resolvidoPorId`); the `pushSubscriptions` relation links the user to their push notification subscriptions.
+`Usuario` is referenced by the nullable authorship fields of the domain entities (`criadoPorId`, `atualizadoPorId`, `devolvidoPorId`, `resolvidoPorId`); the `pushSubscriptions` relation links the user to their push notification subscriptions. The additive migration `20261216120000_teacher_accounts` adds `Usuario.responsavelId` (nullable), the unique index `Usuario_responsavelId_key` and the foreign key to `Responsavel.id`; existing accounts stay unlinked and keep their previous behaviour.
 
 ### Emprestimo (Loan)
 
@@ -164,10 +167,10 @@ Responsavel 1───N Emprestimo
 Emprestimo 1───N ItemEmprestimo N───1 Equipamento
 Equipamento 1───N Ocorrencia
 Usuario 1───N PushSubscription
-Usuario (independent; no relation to the domain entities)
+Usuario 0..1───0..1 Responsavel (teacher account)
 ```
 
-The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Emprestimo.responsavelId → Responsavel.id`, `ItemEmprestimo.emprestimoId → Emprestimo.id`, `ItemEmprestimo.equipamentoId → Equipamento.id`, and `Ocorrencia.equipamentoId → Equipamento.id`. The Prisma schema does not declare `onDelete`/`onUpdate` actions; however, the versioned initial SQL migration creates all five FKs with `ON DELETE RESTRICT` and `ON UPDATE CASCADE`. The authorship fields (`criadoPorId`, `atualizadoPorId`, `devolvidoPorId`, `resolvidoPorId`) are FKs to `Usuario.id` with `ON DELETE SET NULL`, created by the additive migration `20261113150000_record_authorship`, which backfills existing records from `AuditLog`; records without audit rows keep a null author. The FK `PushSubscription.usuarioId → Usuario.id` is created by the `20261113090000_push_subscriptions` migration with `ON DELETE CASCADE`. Inspect SQL migrations together with the Prisma schema to determine the behavior of a migrated database.
+The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Emprestimo.responsavelId → Responsavel.id`, `ItemEmprestimo.emprestimoId → Emprestimo.id`, `ItemEmprestimo.equipamentoId → Equipamento.id`, and `Ocorrencia.equipamentoId → Equipamento.id`. The Prisma schema does not declare `onDelete`/`onUpdate` actions; however, the versioned initial SQL migration creates all five FKs with `ON DELETE RESTRICT` and `ON UPDATE CASCADE`. The authorship fields (`criadoPorId`, `atualizadoPorId`, `devolvidoPorId`, `resolvidoPorId`) are FKs to `Usuario.id` with `ON DELETE SET NULL`, created by the additive migration `20261113150000_record_authorship`, which backfills existing records from `AuditLog`; records without audit rows keep a null author. The FK `PushSubscription.usuarioId → Usuario.id` is created by the `20261113090000_push_subscriptions` migration with `ON DELETE CASCADE`. The `Usuario.responsavelId → Responsavel.id` foreign key is created by the `20261216120000_teacher_accounts` migration with `ON DELETE SET NULL` and `ON UPDATE CASCADE`. Inspect SQL migrations together with the Prisma schema to determine the behavior of a migrated database.
 
 ## Defaults, keys, uniqueness, and indexes
 
@@ -175,7 +178,7 @@ The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Empre
 - `Equipamento.quantidadeQuebrada`, `Emprestimo.status`, and `Ocorrencia.status` have schema defaults (`0`, `ABERTO`, and `ABERTO`, respectively).
 - `createdAt` on `Equipamento`, `Usuario`, `Emprestimo`, and `Ocorrencia` uses `@default(now())`.
 - `Equipamento.updatedAt` uses Prisma's `@updatedAt`; it is not declared as a user-supplied nullable field.
-- Unique declarations are `Categoria.nome`, `Usuario.login`, nullable `Usuario.rfidTokenHash`, and `PushSubscription.endpoint`. These produce uniqueness enforcement/indexes for those fields.
+- Unique declarations are `Categoria.nome`, `Usuario.login`, nullable `Usuario.rfidTokenHash`, nullable `Usuario.responsavelId`, and `PushSubscription.endpoint`. These produce uniqueness enforcement/indexes for those fields.
 - Explicit secondary indexes cover `Emprestimo.status`, `Ocorrencia.status`, equipment availability/broken counts, `ItemEmprestimo.emprestimoId`, the composite `ItemEmprestimo(equipamentoId, emprestimoId)`, `Ocorrencia(equipamentoId, status, tipo)`, and `PushSubscription.usuarioId`. `Emprestimo(dataRetirada, id)` supports history pagination (`dataRetirada` and `id` descending). `Emprestimo(status, dataAgendada)`, created by migration `20261123120000_loan_scheduling`, supports schedule lookups.
 - `ItemEmprestimo.emprestimoId` and `Ocorrencia.equipamentoId` therefore have explicit query-supporting indexes; the former also has a composite index for equipment-to-open-loan lookup.
 
@@ -216,6 +219,7 @@ The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Empre
 ### Users and RFID
 
 - `criarUsuario` and user editing require an email-format `login` (older accounts with another format can still sign in). The API prevents deactivating or demoting yourself and leaving the system without an active administrator.
+- **Teacher account:** an `EDITOR` user with `responsavelId`. Its loans always carry that responsible party and the user's name as requester; it changes only that responsible party's loans and the occurrences it created, cannot resolve occurrences, and receives other people's records with the Guest Mode mask. An immediate loan's expected return is capped at the end of the day's last lesson (timetable in `backend/src/config/gradeHoraria.ts`). See the [API Reference](API_REFERENCE.md#teacher-accounts).
 - `criarUsuario` rejects an existing `login`, hashes the supplied password with bcrypt (cost `12`), and stores the hash in `passwordHash`; the plaintext password is not a model field.
 - User listing exposes `possuiCartaoRfid` as a boolean derived from `rfidTokenHash`, rather than returning the stored hash. The schema stores only the hash value, which is nullable.
 - RFID provisioning first requires the bridge to be enabled and the user to exist, then sends a generated token to the local bridge. Only after a successful bridge response does it store `hashRfidToken(token)` in `rfidTokenHash`; the generated token is returned by that service operation. A disabled bridge returns a service error, and bridge failures/timeouts return service errors.

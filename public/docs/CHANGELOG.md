@@ -13,7 +13,8 @@ Versão de funcionalidade: a API ganha contas de professor (com migration de ban
 - **Celular:** sem rolagem lateral e sem zoom automático ao tocar em campos; o botão **Entrar** fica dentro da barra superior; o Início não tem mais um segundo botão de entrar; a tabela do Guia rápido cabe na tela.
 - **Correção:** o Editor volta a conseguir confirmar as janelas de confirmação (por exemplo, excluir o próprio empréstimo nas primeiras 24 horas).
 - **API:** `Usuario.responsavelId` (único, opcional); `PATCH /emprestimos/:id/prazo`; `GET /auth/session-capabilities` passa a trazer `gradeHoraria`. Novos erros `403` `backend.emprestimos.somente_proprios` e `backend.ocorrencias.somente_proprias`, `400` `backend.emprestimos.devolucao_prevista_alem_do_dia` e `409` `backend.emprestimos.prazo_conflita_reserva`.
-- **Documentação:** Roadmap; Changelog.
+- **Guia rápido:** três páginas novas: pegar equipamento na conta de professor, ver o que está em uso e estender o prazo, e criar a conta de um professor; a tabela **Quem pode fazer o quê** ganha a coluna **Professor**.
+- **Documentação:** Manual do Usuário §2, §4, §5, §8, §13–15; Guia rápido; Referência da API; Modelo de Dados; Arquitetura; Roadmap; Changelog.
 
 ## v1.9.0 — Nova interface, cadastros completos e guia rápido — 16 de dezembro de 2026
 

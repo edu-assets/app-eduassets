@@ -47,6 +47,12 @@
     });
   }
 
+  // Phones show each matrix row as a block: every cell repeats its role header (CSS ::before).
+  document.querySelectorAll('.matrix').forEach((t) => {
+    const papeis = [...t.tHead.rows[0].cells].map((c) => c.textContent);
+    [...t.tBodies[0].rows].forEach((r) => [...r.cells].forEach((c, i) => { c.dataset.l = papeis[i]; }));
+  });
+
   const tudo = () => document.querySelectorAll('.shot').forEach(montar);
   tudo();
   addEventListener('resize', tudo);

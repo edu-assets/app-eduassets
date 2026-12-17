@@ -23,7 +23,7 @@
       <li><span class="ms">menu_book</span>Comece pela página 2: O que você quer fazer?</li>
     </ul>
   </div>
-  <div class="foot"><span>eduAssets · Guia rápido · versão 1.9.0</span><span class="pg">1</span></div>
+  <div class="foot"><span>eduAssets · Guia rápido · versão 1.10.0</span><span class="pg">1</span></div>
 </section>
 
 <!-- 2 · Índice -->
@@ -53,11 +53,16 @@
       <a href="#entrar"><span>Entrar e conhecer a tela</span><span>3</span></a>
       <a href="#conta"><span>Trocar a senha, tema e idioma</span><span>14</span></a>
     </div>
+    <div class="grp"><h2><span class="ms">school</span>Conta de professor</h2>
+      <a href="#professor"><span>Pegar equipamento na conta de professor</span><span>22</span></a>
+      <a href="#estender"><span>Ver o que está em uso e estender o prazo</span><span>23</span></a>
+    </div>
     <div class="grp admin"><h2><span class="ms">shield_person</span>Só administrador</h2>
       <a href="#expirado"><span>Resolver um agendamento expirado</span><span>15</span></a>
       <a href="#equipamentos"><span>Cadastrar equipamentos</span><span>16</span></a>
       <a href="#pessoas"><span>Cadastrar pessoas e usuários</span><span>17</span></a>
       <a href="#avisos"><span>Receber avisos no celular</span><span>18</span></a>
+      <a href="#conta-professor"><span>Criar a conta de um professor</span><span>24</span></a>
     </div>
     <div class="grp"><h2><span class="ms">help</span>Ajuda</h2>
       <a href="#ajuda"><span>Algo deu errado?</span><span>19</span></a>
@@ -67,7 +72,7 @@
   </div>
   <div class="roles">
     <div><b><span class="ms">visibility</span>Convidado</b>Só consulta. Para registrar, entre com seu login.</div>
-    <div><b><span class="ms">edit</span>Editor</b>Empresta, recebe devoluções e registra defeitos.</div>
+    <div><b><span class="ms">edit</span>Editor</b>Empresta, recebe devoluções e registra defeitos. A conta de professor faz isso só no próprio nome.</div>
     <div><b><span class="ms">shield_person</span>Administrador</b>Tudo do Editor, mais cadastros e pendências.</div>
   </div>
   <div class="foot"><span>eduAssets · Guia rápido</span><span class="pg">2</span></div>
@@ -649,6 +654,7 @@
         <ul>
           <li><b>Editor</b> empresta e devolve. <b>Administrador</b> também cadastra.</li>
           <li>Responsável desativado some do formulário de empréstimo.</li>
+          <li>Professor que pega equipamento sozinho? Crie a conta de professor (página 24).</li>
           <li>O selo <span class="badge b-warn">Sem e-mail</span> indica que essa pessoa não consegue recuperar a senha sozinha.</li>
         </ul></div>
       <div class="box warnbox"><h2><span class="ms">lock</span>Atenção</h2>
@@ -714,6 +720,7 @@
       <div class="q"><span class="ms">key</span><div><h2>Esqueci minha senha</h2><p>Na tela de entrada, clique em <span class="ui">Esqueci minha senha</span>. Sem esse link, peça a um administrador.</p></div></div>
       <div class="q"><span class="ms">description</span><div><h2>A exportação não gerou arquivo</h2><p>Não há registros com essas escolhas. Aumente o período ou marque mais equipamentos.</p></div></div>
       <div class="q"><span class="ms">timer_off</span><div><h2>Voltei para a tela de entrada sozinho</h2><p>A sessão encerrou por inatividade. Entre de novo; o que já foi salvo continua lá.</p></div></div>
+      <div class="q"><span class="ms">more_time</span><div><h2>Não consegui estender o prazo</h2><p>Há uma reserva desses equipamentos logo depois, ou o horário passa da última aula do dia. Escolha um horário mais cedo ou agende (página 23).</p></div></div>
       <div class="q"><span class="ms">notifications_off</span><div><h2>Não recebo avisos no celular</h2><p>Só administradores recebem. Veja a página 18 e envie uma notificação de teste.</p></div></div>
     </div>
     <div class="box tip"><h2><span class="ms">support_agent</span>Não resolveu?</h2>
@@ -739,6 +746,7 @@
         <span class="badge b-warn"><span class="ms">pending_actions</span>Expirado</span><span>O horário acabou sem retirada. Um administrador resolve.</span>
         <span class="badge b-neutral"><span class="ms">event_busy</span>Não retirado</span><span>Ninguém buscou. Fica no histórico.</span>
         <span class="badge b-ok"><span class="ms">check_circle</span>Devolvido</span><span>Tudo voltou.</span>
+        <span class="badge b-neutral"><span class="ms">lock</span>Não visível</span><span>Na conta de professor: empréstimo de outra pessoa, mostrado só como Em uso ou Reservado.</span>
       </div>
     </div>
     <div class="box" style="border:1px solid var(--line)"><h2><span class="ms">inventory_2</span>Estoque</h2>
@@ -768,19 +776,20 @@
   </header>
   <div class="body">
     <table class="matrix">
-      <thead><tr><th>Tarefa</th><th>Convidado</th><th>Editor</th><th>Administrador</th></tr></thead>
+      <thead><tr><th>Tarefa</th><th>Convidado</th><th>Professor</th><th>Editor</th><th>Administrador</th></tr></thead>
       <tbody>
-        <tr><td>Ver estoque, histórico e ocorrências</td><td class="sim">Sim</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
-        <tr><td>Exportar planilha ou PDF</td><td class="sim">Sim</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
-        <tr><td>Ver nomes de quem pegou</td><td class="nao">Não</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
-        <tr><td>Emprestar, agendar e devolver</td><td class="nao">Não</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
-        <tr><td>Registrar e resolver defeitos</td><td class="nao">Não</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
-        <tr><td>Excluir empréstimo feito por engano</td><td class="nao">Não</td><td>Até 24 h</td><td class="sim">Sim</td></tr>
-        <tr><td>Trocar a própria senha</td><td class="nao">Não</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
-        <tr><td>Resolver agendamento expirado</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
-        <tr><td>Excluir uma ocorrência</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
-        <tr><td>Cadastrar equipamentos, pessoas e usuários</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
-        <tr><td>Receber avisos no celular</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
+        <tr><td>Ver estoque, histórico e ocorrências</td><td class="sim">Sim</td><td class="sim">Sim</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
+        <tr><td>Exportar planilha ou PDF</td><td class="sim">Sim</td><td class="sim">Sim</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
+        <tr><td>Ver nomes de quem pegou</td><td class="nao">Não</td><td>Os seus</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
+        <tr><td>Emprestar, agendar e devolver</td><td class="nao">Não</td><td>Os seus</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
+        <tr><td>Registrar e resolver defeitos</td><td class="nao">Não</td><td>Só registrar</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
+        <tr><td>Excluir empréstimo feito por engano</td><td class="nao">Não</td><td>Os seus, até 24 h</td><td>Até 24 h</td><td class="sim">Sim</td></tr>
+        <tr><td>Estender o prazo de um empréstimo</td><td class="nao">Não</td><td>Os seus</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
+        <tr><td>Trocar a própria senha</td><td class="nao">Não</td><td class="sim">Sim</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
+        <tr><td>Resolver agendamento expirado</td><td class="nao">Não</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
+        <tr><td>Excluir uma ocorrência</td><td class="nao">Não</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
+        <tr><td>Cadastrar equipamentos, pessoas e usuários</td><td class="nao">Não</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
+        <tr><td>Receber avisos no celular</td><td class="nao">Não</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
       </tbody>
     </table>
     <div class="box tip"><h2><span class="ms">menu_book</span>Quer mais detalhes?</h2>
@@ -790,6 +799,120 @@
       </ul></div>
   </div>
   <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Ajuda</span><span class="pg">21</span></div>
+</section>
+
+<!-- 22 · Conta de professor -->
+<section class="page" id="professor">
+  <header class="head">
+    <div class="crumb"><span class="ms">school</span>Conta de professor</div>
+    <h1>Pegar equipamento na conta de professor</h1>
+    <p class="lead">O professor registra a própria retirada, sem esperar ninguém. O prazo é contado em aulas.</p>
+    <div class="who"><span class="chip"><span class="ms">school</span>Professor</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Emprestar</b>.</div>
+    <div class="shot" data-img="professor-emprestar" data-crop="290,150,1050,520" data-alt="Novo empréstimo na conta de professor">
+      <i class="mk" data-k="data">1</i>
+      <i class="ring" data-k="prazo"></i><i class="mk" data-k="prazo">2</i>
+      <i class="mk" data-k="equipamento">3</i>
+      <i class="ring" data-k="registrar"></i><i class="mk" data-k="registrar">4</i>
+    </div>
+    <ol class="steps">
+      <li><span><span class="ui">Data e hora</span> já vem com o horário de agora. Só mude para agendar.</span></li>
+      <li><span>Em <span class="ui">Devolver até</span>, escolha <span class="ui">1 aula</span>, <span class="ui">2 aulas</span> ou <span class="ui">3 aulas</span>. Cada botão mostra até que horas. Precisa de outro horário? Use <span class="ui">Outro horário</span>.</span></li>
+      <li><span>Escolha o <span class="ui">Equipamento</span>, a <span class="ui">Qtd.</span> e clique em <span class="ui">Adicionar</span>.</span></li>
+      <li><span>Confira o resumo e clique em <span class="ui">Registrar empréstimo</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Bom saber</h2>
+        <ul>
+          <li>Não há <span class="ui">Responsável</span> nem <span class="ui">Solicitante</span>: o empréstimo fica no seu nome.</li>
+          <li>A aula em andamento conta como a primeira. O intervalo não conta.</li>
+          <li>Para agora, o limite é a última aula do dia. Para levar por mais tempo, agende (página 5).</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>Deu certo quando</h2>
+        <ul>
+          <li>O empréstimo aparece em <b>Devoluções</b>, com o seu nome.</li>
+          <li>Os detalhes mostram até quando devolver.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Conta de professor</span><span class="pg">22</span></div>
+</section>
+
+<!-- 23 · Estender o prazo -->
+<section class="page" id="estender">
+  <header class="head">
+    <div class="crumb"><span class="ms">school</span>Conta de professor</div>
+    <h1>Ver o que está em uso e estender o prazo</h1>
+    <p class="lead">Você vê tudo o que está emprestado, mas só os seus empréstimos têm nomes e ações.</p>
+    <div class="who"><span class="chip"><span class="ms">school</span>Professor</span><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrador</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Devoluções</b>.</div>
+    <div class="shot" data-img="professor-devolucoes" data-crop="276,290,1066,420" data-alt="Devoluções na conta de professor">
+      <i class="mk" data-k="estado" data-at="right">1</i>
+      <i class="mk" data-k="meu">2</i>
+      <i class="ring" data-k="estender"></i><i class="mk" data-k="estender">3</i>
+    </div>
+    <ol class="steps">
+      <li><span>Empréstimo de outra pessoa aparece como <span class="ui">Não visível</span> e <span class="ui">Em uso</span> (ou <span class="ui">Reservado</span>), sem botões.</span></li>
+      <li><span>Clique no seu empréstimo para abrir os detalhes.</span></li>
+      <li><span>Clique em <span class="ui">Estender prazo</span>.</span></li>
+      <li><span>Na janela, escolha <span class="ui">+1 aula</span>, <span class="ui">+2 aulas</span>, <span class="ui">+3 aulas</span> ou <span class="ui">Outro horário</span> e clique em <span class="ui">Estender</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Bom saber</h2>
+        <ul>
+          <li>As aulas a mais contam a partir do prazo atual.</li>
+          <li>Se alguém reservou esses equipamentos logo depois, o sistema recusa. Escolha um horário mais cedo.</li>
+          <li>Devolver, editar itens e excluir funcionam como para o Editor (páginas 6 e 8).</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>Deu certo quando</h2>
+        <ul>
+          <li>Aparece o aviso com o novo horário.</li>
+          <li>Os detalhes mostram o novo "devolver até".</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Conta de professor</span><span class="pg">23</span></div>
+</section>
+
+<!-- 24 · Criar a conta de um professor -->
+<section class="page" id="conta-professor">
+  <header class="head">
+    <div class="crumb"><span class="ms">shield_person</span>Só administrador</div>
+    <h1>Criar a conta de um professor</h1>
+    <p class="lead">Ligue um usuário ao cadastro do professor. Ele passa a registrar empréstimos sozinho, no próprio nome.</p>
+    <div class="who"><span class="chip admin"><span class="ms">shield_person</span>Só administrador</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Cadastros</b> e abra a aba <b>Usuários</b>.</div>
+    <div class="shot" data-img="usuario-professor" data-crop="276,330,1070,430" data-alt="Editar usuário com Professor vinculado">
+      <i class="mk" data-k="nivel">1</i>
+      <i class="ring" data-k="professor"></i><i class="mk" data-k="professor">2</i>
+      <i class="ring" data-k="salvar"></i><i class="mk" data-k="salvar">3</i>
+    </div>
+    <ol class="steps">
+      <li><span>Crie o usuário com <span class="ui">Novo usuário</span> (ou clique em <span class="ui">Editar</span> num que já existe) e deixe o <span class="ui">Nível de acesso</span> em <b>Editor</b>.</span></li>
+      <li><span>Em <span class="ui">Professor vinculado</span>, escolha o professor na lista de responsáveis.</span></li>
+      <li><span>Clique em <span class="ui">Salvar</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Bom saber</h2>
+        <ul>
+          <li>O professor precisa estar cadastrado em <span class="ui">Responsáveis</span> (página 17).</li>
+          <li>Na lista, a conta passa a mostrar <b>Professor</b> no lugar de Editor.</li>
+          <li>Para voltar a ser conta da equipe, escolha <span class="ui">Nenhum (conta da equipe)</span>.</li>
+        </ul></div>
+      <div class="box warnbox"><h2><span class="ms">lock</span>Atenção</h2>
+        <ul>
+          <li>Conta de professor precisa ter o nível Editor.</li>
+          <li>Cada professor fica ligado a uma única conta.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Só administrador</span><span class="pg">24</span></div>
 </section>
 
 <script src="img/pt/coords.js"></script>
