@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { abrir, assentar } from './apoio';
 
-const ROTAS = ['inicio', 'emprestimo', 'devolucoes', 'dashboard', 'dashboard/historico', 'controle', 'cadastros', 'cadastros/usuarios', 'exportar', 'configuracoes', 'sobre', 'conta'];
+const ROTAS = ['inicio', 'emprestimo', 'devolucoes', 'dashboard', 'dashboard/historico', 'controle', 'cadastros', 'cadastros/usuarios', 'cadastros/atividade', 'exportar', 'configuracoes', 'sobre', 'conta'];
 
 for (const rota of ROTAS) {
     test(`${rota}: sem rolagem lateral, campos legíveis no toque`, async ({ page }) => {
