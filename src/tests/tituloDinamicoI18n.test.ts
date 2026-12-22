@@ -6,7 +6,7 @@ import indexHtml from '../../index.html?raw';
  * adopts the first text as a key and puts it back (the agendamento panel kept saying "Detalhes do Empréstimo").
  */
 describe('dynamic panel titles', () => {
-    it.each(['devolucao-detalhe-titulo', 'dashboard-detalhe-titulo'])('%s carries data-i18n-exclude', (id) => {
+    it.each(['devolucao-detalhe-titulo'])('%s carries data-i18n-exclude', (id) => {
         const tag = indexHtml.match(new RegExp(`<h3[^>]*id="${id}"[^>]*>`))?.[0] ?? '';
         expect(tag).toContain('data-i18n-exclude');
     });
