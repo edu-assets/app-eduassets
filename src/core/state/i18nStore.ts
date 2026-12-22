@@ -141,14 +141,18 @@ function traduzirDocumento(): void {
     traduzirElemento(document.body);
 }
 
+/** React roots call t() themselves; rewriting their nodes from outside would break React's updates. */
+const SELETOR_REACT = '[data-react]';
+
 function traduzirElemento(raiz: Node | null): void {
     if (!raiz) return;
+    if ((raiz instanceof Element ? raiz : raiz.parentElement)?.closest(SELETOR_REACT)) return;
 
     const walker = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, {
         acceptNode(no) {
             const pai = no.parentElement;
             if (!pai || ['SCRIPT', 'STYLE'].includes(pai.tagName)) return NodeFilter.FILTER_REJECT;
-            if (pai.closest('[data-i18n-exclude]')) return NodeFilter.FILTER_REJECT;
+            if (pai.closest(`[data-i18n-exclude], ${SELETOR_REACT}`)) return NodeFilter.FILTER_REJECT;
             if (pai.closest('.material-symbols-outlined')) return NodeFilter.FILTER_REJECT;
             return no.textContent?.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
         }
@@ -187,6 +191,7 @@ function traduzirElemento(raiz: Node | null): void {
             : [];
 
     elementos.forEach((elemento) => {
+        if (elemento.closest(SELETOR_REACT)) return;
         ATRIBUTOS_TRADUZIVEIS.forEach((atributo) => {
             const dataKey = `i18n${atributo.replace(/-([a-z])/g, (_, letra: string) => letra.toUpperCase())}` as keyof DOMStringMap;
             const valor = elemento.getAttribute(atributo);

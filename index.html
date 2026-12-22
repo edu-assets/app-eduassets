@@ -2546,44 +2546,7 @@
             <button type="button" class="cookie-consent__btn cookie-consent__btn--primary" data-consent-choice="granted" data-i18n-key="consent.accept">Aceitar</button>
         </div>
     </div>
-    <!-- Modal de confirmação genérico (core/ui/confirm.ts: confirmarAcao / confirmarExclusao).
-         Título, mensagem e callout são traduzidos pelo confirm.ts (data-i18n-exclude): o tradutor automático
-         guardaria a chave do texto inicial e reescreveria qualquer título novo como "Excluir registro".
-         O id mantém o nome histórico "exclusão"; ícone, variante, rótulos e campos são definidos em cada chamada. -->
-    <div class="modal-overlay" id="modal-confirmar-exclusao">
-        <div class="modal-box modal-box--md">
-            <div class="modal-header">
-                <!-- Ícone em destaque (a variante error/warning/info troca a classe modal-header-icon-*) -->
-                <span class="modal-header-icon modal-header-icon-error" id="confirmar-exclusao-icone">
-                    <span class="material-symbols-outlined">delete</span>
-                </span>
-                <div class="modal-header-titles">
-                    <h3 id="confirmar-exclusao-titulo" data-i18n-exclude>Excluir registro</h3>
-                    <p class="modal-subtitle" id="confirmar-exclusao-mensagem" data-i18n-exclude>Esta ação não pode ser
-                        desfeita.</p>
-                </div>
-            </div>
-            <div class="modal-body">
-                <!-- Container para injetar os detalhes do item dinamicamente -->
-                <div class="is-hidden" id="confirmar-exclusao-detalhes"></div>
-                <!-- Campos próprios de cada confirmação (ex.: janela de um agendamento) -->
-                <div class="is-hidden" id="confirmar-exclusao-conteudo"></div>
-
-                <div class="modal-callout modal-callout-error is-hidden" id="confirmar-exclusao-callout">
-                    <span class="icon-badge icon-badge--sm icon-badge--warning">
-                        <span class="material-symbols-outlined">warning</span>
-                    </span>
-                    <span id="confirmar-exclusao-callout-text" data-i18n-exclude></span>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-neutral" id="confirmar-exclusao-cancelar" type="button">Cancelar</button>
-                <button class="btn btn-danger" id="confirmar-exclusao-btn" type="button">
-                    <span class="material-symbols-outlined">delete</span> Excluir registro
-                </button>
-            </div>
-        </div>
-    </div>
+    <div id="raiz-confirmacao"></div>
 
     <!-- Session expiry warning (core/auth/sessionTimeout.ts): must be answered explicitly. -->
     <div class="modal-overlay" id="modal-sessao-expirando" data-close-on-overlay="false">

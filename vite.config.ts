@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 import type { Plugin } from 'vite';
+import react from '@vitejs/plugin-react';
 
 // package.json is the single source of truth for the project version (see scripts/set-version.mjs).
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
@@ -17,7 +18,7 @@ function appVersionHtml(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [appVersionHtml()],
+  plugins: [react(), appVersionHtml()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
@@ -48,7 +49,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/tests/**/*.test.ts'],
+    include: ['src/tests/**/*.test.{ts,tsx}'],
     // Real stylesheet text for src/tests/designTokens.test.ts (Vitest blanks CSS by default).
     css: { include: [/src\/styles\/.+\.css/] },
   },

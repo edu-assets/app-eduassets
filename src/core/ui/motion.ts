@@ -38,12 +38,21 @@ const MAX_MUDANCAS_ANIMADAS = 2;
  * Rows are matched by `data-id`. The container must be `position: relative` (the leaving row is laid over it).
  */
 export function animarLista(container: HTMLElement | null, seletor: string, atualizar: () => void): void {
-    if (!container || typeof container.animate !== 'function' || movimentoReduzido()) {
-        atualizar();
-        return;
-    }
+    const antes = medirLista(container, seletor);
+    atualizar();
+    if (container && antes) animarMudanca(container, seletor, antes);
+}
 
-    const antes = new Map<string, { el: HTMLElement; topo: number; esquerda: number; largura: number }>();
+export interface MedidasLista {
+    linhas: Map<string, { el: HTMLElement; topo: number; esquerda: number; largura: number }>;
+    aindaSaindo: HTMLElement[];
+}
+
+/** Where every row is right before the list changes; null when nothing is going to be animated. */
+export function medirLista(container: HTMLElement | null, seletor: string): MedidasLista | null {
+    if (!container || typeof container.animate !== 'function' || movimentoReduzido()) return null;
+
+    const antes: MedidasLista['linhas'] = new Map();
     const base = container.getBoundingClientRect();
     container.querySelectorAll<HTMLElement>(seletor).forEach((el) => {
         const id = el.dataset.id;
@@ -54,8 +63,11 @@ export function animarLista(container: HTMLElement | null, seletor: string, atua
     });
 
     // Rows still leaving from a previous update survive this one (the store often notifies twice in a row).
-    const aindaSaindo = [...container.querySelectorAll<HTMLElement>('.is-saindo')];
-    atualizar();
+    return { linhas: antes, aindaSaindo: [...container.querySelectorAll<HTMLElement>('.is-saindo')] };
+}
+
+/** Second half of `animarLista`: the list already changed, animate from the measured positions. */
+export function animarMudanca(container: HTMLElement, seletor: string, { linhas: antes, aindaSaindo }: MedidasLista): void {
     aindaSaindo.forEach((el) => container.appendChild(el));
 
     const depois = new Map<string, HTMLElement>();

@@ -1,0 +1,105 @@
+import { useEffect, useRef, type ReactNode } from 'react';
+import { t } from '../../core/state/i18nStore.js';
+import { cx } from './classes.js';
+import { Icone } from './Icone.js';
+import { useEvento, useUltimo } from './hooks.js';
+
+const FOCAVEIS = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+interface ModalProps {
+    id: string;
+    aberto: boolean;
+    aoFechar: () => void;
+    children: ReactNode;
+    /** Extra classes of the box, e.g. "modal-box--md". */
+    caixaClass?: string;
+    className?: string;
+    role?: 'dialog' | 'alertdialog';
+    /** id of the title; ModalCabecalho uses `${id}-titulo`, the default here. */
+    tituloId?: string;
+    /** false: neither Escape nor a click outside closes it (login, session warning). */
+    fechaSozinho?: boolean;
+}
+
+/**
+ * Dialog: focus goes in when it opens, stays inside, and goes back when it closes; Escape and a click outside
+ * close the topmost one. It stays in the page while closed, because the CSS animates `.active`.
+ */
+export function Modal({ id, aberto, aoFechar, children, caixaClass, className, role = 'dialog', tituloId = `${id}-titulo`, fechaSozinho = true }: ModalProps) {
+    const fundo = useRef<HTMLDivElement>(null);
+    const caixa = useRef<HTMLDivElement>(null);
+    const apertouNoFundo = useRef(false);
+    const fechar = useUltimo(aoFechar);
+
+    const focaveis = (): HTMLElement[] =>
+        Array.from(caixa.current?.querySelectorAll<HTMLElement>(FOCAVEIS) ?? []).filter((el) => el.offsetParent !== null);
+
+    useEffect(() => {
+        if (!aberto) return undefined;
+        const anterior = document.activeElement as HTMLElement | null;
+        (focaveis()[0] ?? caixa.current)?.focus();
+        return () => anterior?.focus();
+    }, [aberto]);
+
+    useEvento<KeyboardEvent>(document, 'keydown', (e) => {
+        if (!aberto || !fechaSozinho || e.key !== 'Escape' || e.defaultPrevented) return;
+        const abertos = document.querySelectorAll('.modal-overlay.active:not(.modal-overlay--inline)');
+        if (abertos[abertos.length - 1] !== fundo.current) return;
+        e.preventDefault();
+        fechar.current();
+    });
+
+    return (
+        <div ref={fundo} id={id} className={cx('modal-overlay', className, aberto && 'active')}
+            onKeyDown={(e) => {
+                if (e.key !== 'Tab') return;
+                const lista = focaveis();
+                const [primeiro, ultimo] = [lista[0], lista[lista.length - 1]];
+                if (e.shiftKey && document.activeElement === primeiro) { e.preventDefault(); ultimo?.focus(); }
+                else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primeiro?.focus(); }
+            }}
+            onMouseDown={(e) => { apertouNoFundo.current = e.target === fundo.current; }}
+            onClick={(e) => {
+                if (fechaSozinho && e.target === fundo.current && apertouNoFundo.current) aoFechar();
+                apertouNoFundo.current = false;
+            }}>
+            <div ref={caixa} className={cx('modal-box', caixaClass)} role={role} aria-modal="true" aria-labelledby={tituloId} tabIndex={-1}>
+                {children}
+            </div>
+        </div>
+    );
+}
+
+interface CabecalhoProps {
+    /** id of the Modal, to link the title. */
+    modalId: string;
+    titulo: ReactNode;
+    subtitulo?: ReactNode;
+    icone?: string;
+    /** Icon tone: classes modal-header-icon-<tom>. */
+    tom?: 'info' | 'warning' | 'error' | 'success' | 'primary' | 'secondary';
+    aoFechar: () => void;
+}
+
+export function BotaoFecharModal({ aoFechar }: { aoFechar: () => void }) {
+    return (
+        <button type="button" className="modal-close-btn" aria-label={t('dashboard.fechar')} onClick={aoFechar}>
+            <Icone nome="close" />
+        </button>
+    );
+}
+
+export function ModalCabecalho({ modalId, titulo, subtitulo, icone, tom = 'success', aoFechar }: CabecalhoProps) {
+    return (
+        <div className="modal-header">
+            {icone && <span className={`modal-header-icon modal-header-icon-${tom}`}><Icone nome={icone} /></span>}
+            {icone || subtitulo
+                ? <div className="modal-header-titles">
+                    <h3 id={`${modalId}-titulo`}>{titulo}</h3>
+                    {subtitulo && <p className="modal-subtitle">{subtitulo}</p>}
+                </div>
+                : <h3 id={`${modalId}-titulo`}>{titulo}</h3>}
+            <BotaoFecharModal aoFechar={aoFechar} />
+        </div>
+    );
+}
