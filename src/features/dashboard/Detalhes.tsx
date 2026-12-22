@@ -3,9 +3,9 @@ import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
 import { AUTORIA_EQUIPAMENTO, BlocoAutoria, autoriaEmprestimo } from '../../shared/react/Autoria.js';
 import { Icone } from '../../shared/react/Icone.js';
 import { PessoaProtegida } from '../../shared/react/Pessoa.js';
-import { pendente } from '../devolucao/quantidades.js';
+import { UnidadesDevolvidas } from '../devolucao/UnidadesDevolvidas.js';
 import { calcularEmprestado, calcularManutencao } from './service.js';
-import type { Equipamento, LoanItemUI, LoanUI } from '../../types/index.js';
+import type { Equipamento, LoanUI } from '../../types/index.js';
 
 /**
  * Read-only data reads as a ledger (label left, figure right), not as disabled form fields.
@@ -87,7 +87,7 @@ export function DetalheEmprestimo({ loan }: { loan: LoanUI }) {
                         <li key={i}>
                             <span className="icon-badge icon-badge--sm icon-badge--primary"><Icone nome={getEquipamentoIcon(item.id)} /></span>
                             <span className="detalhe-item-nome"><span className="detalhe-item-qtd-num">{`${item.quantidade}x`}</span>{` ${item.nome}`}</span>
-                            <Devolvidos item={item} />
+                            <UnidadesDevolvidas item={item} />
                         </li>
                     ))}
                 </ul>
@@ -99,17 +99,6 @@ export function DetalheEmprestimo({ loan }: { loan: LoanUI }) {
 
             <BlocoAutoria obj={loan} linhas={autoriaEmprestimo(loan.status)} />
         </>
-    );
-}
-
-/** "27 de 28 devolvidos" under an item that came back in part; nothing otherwise. */
-function Devolvidos({ item }: { item: LoanItemUI }) {
-    const devolvidas = item.quantidade - pendente(item);
-    if (devolvidas <= 0) return null;
-    return (
-        <span className="detalhe-item-devolvidos">
-            {t('devolucao.devolvidos_de').replace('{n}', String(devolvidas)).replace('{total}', String(item.quantidade))}
-        </span>
     );
 }
 

@@ -10,13 +10,14 @@ interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'va
     refPicker?: RefObject<FlatpickrInstance | null>;
     /** Constant: flatpickr and the "automatic" clock add and remove classes themselves. */
     classeInicial?: string;
+    semIcone?: boolean;
 }
 
 /**
  * Date field: flatpickr owns the input, its value and its siblings (native input on phones, visible twin), so the
  * input is uncontrolled and keeps the `.campo-data` span to itself.
  */
-export function CampoData({ criar, refPicker, classeInicial, ...resto }: Props) {
+export function CampoData({ criar, refPicker, classeInicial, semIcone = false, ...resto }: Props) {
     const input = useRef<HTMLInputElement>(null);
     // Layout effect: the picker must give the input back before React removes it.
     useLayoutEffect(() => {
@@ -33,5 +34,5 @@ export function CampoData({ criar, refPicker, classeInicial, ...resto }: Props) 
             if (refPicker) refPicker.current = null;
         };
     }, []);
-    return <><input autoComplete="off" {...resto} type="text" className={classeInicial} ref={input} /><Icone nome="calendar_month" className="campo-data-icone" /></>;
+    return <><input autoComplete="off" {...resto} type="text" className={classeInicial} ref={input} />{!semIcone && <Icone nome="calendar_month" className="campo-data-icone" />}</>;
 }

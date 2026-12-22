@@ -9,11 +9,13 @@ export interface SelecaoLote {
     limpar: () => void;
 }
 
-/** Rows picked for a bulk action. `presentes`: ids on the list now; the ones that left are dropped. */
-export function useSelecaoLote(presentes: Array<string | number>): SelecaoLote {
+/** Rows picked for a bulk action. `presentes`: ids on the list now; the ones that left are dropped (with `esquecer`, for good:
+ * they do not come back picked when a search or a tab brings the row back). */
+export function useSelecaoLote(presentes: Array<string | number>, esquecer = false): SelecaoLote {
     const [marcados, setMarcados] = useState<ReadonlySet<string>>(new Set());
     const naLista = new Set(presentes.map(String));
     const ids = [...marcados].filter((id) => naLista.has(id));
+    if (esquecer && ids.length < marcados.size) setMarcados(new Set(ids));
     return {
         ids,
         tem: (id) => marcados.has(String(id)) && naLista.has(String(id)),
