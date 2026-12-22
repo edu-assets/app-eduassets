@@ -74,7 +74,7 @@ export function DevolucaoPainel() {
     const agendamentos = aba === 'agendamentos';
     const base = agendamentos ? agendados : abertos;
     const visiveis = semDadosProntos(carga) ? [] : agendamentos ? filtrarOrdenarAgendamentos(base, filtro) : filtrarOrdenarDevolucoes(base, filtro);
-    const lote = useSelecaoLote(agendamentos ? [] : visiveis.filter((l) => !l.restrito).map((l) => l.id), true);
+    const lote = useSelecaoLote(agendamentos ? [] : visiveis.filter((l) => !l.restrito).map((l) => l.id));
 
     // The open loan left the list (returned, other tab, search): the panel closes, and stays closed if it comes back.
     const loanAberto = detalhe ? visiveis.find((l) => l.id === detalhe.id) : undefined;

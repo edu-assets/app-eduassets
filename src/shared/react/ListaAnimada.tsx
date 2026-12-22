@@ -10,6 +10,8 @@ interface Props extends HTMLAttributes<HTMLDivElement> {
     [dado: `data-${string}`]: string | undefined;
 }
 
+type Antes = { medidas: MedidasLista; escondida: boolean };
+
 /**
  * List container whose rows leave, slide and arrive animated (see animarLista). A class because measuring right
  * before the DOM changes needs getSnapshotBeforeUpdate, which hooks do not have.
@@ -17,14 +19,18 @@ interface Props extends HTMLAttributes<HTMLDivElement> {
 export class ListaAnimada extends Component<Props> {
     private readonly el = createRef<HTMLDivElement>();
 
-    override getSnapshotBeforeUpdate(antes: Props): MedidasLista | null {
+    override getSnapshotBeforeUpdate(anterior: Props): Antes | null {
         const { versao } = this.props;
-        if (versao !== undefined && (!versao || versao === antes.versao)) return null;
-        return medirLista(this.el.current, this.props.seletor);
+        if (versao !== undefined && (!versao || versao === anterior.versao)) return null;
+        const escondida = !this.el.current?.getClientRects().length;
+        const medidas = medirLista(this.el.current, this.props.seletor);
+        return medidas && { medidas, escondida };
     }
 
-    override componentDidUpdate(_antes: Props, _estado: unknown, medidas: MedidasLista | null): void {
-        if (this.el.current && medidas) animarMudanca(this.el.current, this.props.seletor, medidas);
+    override componentDidUpdate(_antes: Props, _estado: unknown, antes: Antes | null): void {
+        const el = this.el.current;
+        // A list shown or hidden by this update (tab switch) has one side measured as all zeros: nothing to glide.
+        if (el && antes && antes.escondida === !el.getClientRects().length) animarMudanca(el, this.props.seletor, antes.medidas);
     }
 
     override render() {
