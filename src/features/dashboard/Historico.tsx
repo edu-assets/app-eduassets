@@ -144,7 +144,7 @@ function Linha({ loan, marcada, aoAbrir }: { loan: LoanUI; marcada: boolean; aoA
             <span data-col="solicitante" data-label={t('shell.solicitante')}><PessoaProtegida valor={loan.aluno} restrito={loan.restrito} /></span>
             <span className="historico-data" data-col="retirada" data-label={t('shell.retirada')}>{formatarDataHoraCurta(loan.data)}</span>
             <span className="historico-data" data-col="devolucao" data-label={t('shell.devolucao')}>{formatarDataHoraCurta(loan.dataDevolucao) || '—'}</span>
-            <div className="historico-itens" data-col="itens" data-label="Itens"><ChipsItens itens={loan.itens} /></div>
+            <div className="historico-itens" data-col="itens" data-label={t('shell.itens')}><ChipsItens itens={loan.itens} /></div>
             <span data-col="status" data-label={t('shell.status')}><StatusEmprestimo loan={loan} /></span>
         </div>
     );

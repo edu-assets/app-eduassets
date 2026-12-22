@@ -142,3 +142,17 @@ test('voltar do navegador reabre a tela anterior', async ({ page }) => {
     await page.goBack();
     await expect(page.locator('#panel-dashboard')).toHaveClass(/active/);
 });
+
+test('atalhos: "/" vai para a busca, setas percorrem o painel lateral', async ({ page }) => {
+    await abrir(page, 'admin', '#app/dashboard');
+    await page.click('#tab-btn-estoque');
+    await page.keyboard.press('/');
+    await expect(page.locator('#dashboard-busca')).toBeFocused();
+    await clicar(page, '.estoque-row');
+    const titulo = page.locator('#dashboard-detalhe-titulo');
+    const primeiro = await titulo.textContent();
+    await page.keyboard.press('ArrowDown');
+    await expect(titulo).not.toHaveText(primeiro!);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#dashboard-detalhe-drawer')).not.toHaveClass(/open/);
+});
