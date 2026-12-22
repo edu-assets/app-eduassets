@@ -17,6 +17,7 @@ Navegador → frontend estático Cloudflare Pages → Cloudflare HTTPS → Nginx
 2. Provisionar VM, Docker Engine/Compose, Nginx, ferramentas cliente PostgreSQL e conta de deployment não-root. No NSG/Security Lists Oracle Cloud e firewall da VM, liberar apenas HTTPS (preferencialmente apenas origens Cloudflare) e SSH administrativo controlado. Não expor 3000, 3001 nem PostgreSQL publicamente.
 3. Obter TLS de origem para o hostname real da API. No Cloudflare, usar **Full (strict)**. Nunca versionar chave privada. Conferir hostname, cadeia e validade do certificado e configurar renovação/alerta de expiração.
 4. Copiar `.env.production.example` para `.env.production`, modo `0600`, e preencher origem verificada, allowlist, `JWT_SECRET` forte gerado externamente, URLs do banco dedicado e `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` de uso único para o seed inicial. Não colocar segredos no Git, variáveis frontend, argumentos de build ou layers Docker. `DIRECT_URL` pode ser omitida; Prisma usa `DATABASE_URL` como fallback.
+   Opcionais: SMTP (recuperação de senha, convites e avisos de conta), chaves VAPID (notificações push) e `RETENCAO_NOMES_MESES` (padrão 12; `0` mantém os nomes).
 5. Revise `deploy/nginx/eduassets-cloudflare-realip.conf.example`, que registra ranges obtidos nas fontes oficiais Cloudflare em 2026-10-22. Confira novamente a lista oficial imediatamente antes da implantação e periodicamente; instale os ranges atuais em `/etc/nginx/snippets/eduassets-cloudflare-realip.conf`, um `set_real_ip_from` por range. Só confie em `CF-Connecting-IP` de peers validados e restrinja a origem também nos firewalls da nuvem e do host.
 
 ## Build, migração e início
@@ -65,6 +66,8 @@ curl --fail --show-error https://api.eduassets.tech/ready
 ```
 
 Não rode `seed` em atualização normal. O serviço `seed` é somente para provisionamento inicial revisado, com banco correto e variáveis `SEED_*` temporárias. `20261028173000_user_management_audit` cria o schema de gestão de usuários/auditoria e precisa ser aplicada antes de iniciar a API correspondente.
+
+`20261222120000_release_2_0` só acrescenta colunas, um enum, uma tabela e índices; aplique-a antes de iniciar a API correspondente. Publique a API antes do app: o app anterior continua funcionando com a API nova.
 
 A imagem multi-stage mantém apenas dependências de produção no runtime, roda sem privilégios, remove capabilities Linux, usa filesystem root somente leitura e possui política de restart. O alvo de migration mantém Prisma CLI/TSX para a etapa de release explícita. A geração do Prisma Client usa URL sintética local somente durante build; migrations nunca rodam automaticamente no startup.
 

@@ -35,6 +35,12 @@ npm run test:e2e   # browser tests (Playwright); run npx playwright install chro
 
 The Vite development server listens on port **5173** and proxies the configured API routes, `/ready`, and the supported WebSocket path to the local API on port 3000. A production Cloudflare Pages build uses repository root `/`, build command `npm run build`, and output directory `dist`. `public/_headers` is copied to the output. These commands do not deploy or connect to production services.
 
+The CSP in `public/_headers` allows the inline script of `index.html` by its hash; when the script changes, update the hash (`src/tests/cspScript.test.ts` checks it).
+
+## Dependencies
+
+The `Dependency audit` workflow runs `npm audit --audit-level=high` once a week in the app and the API, outside CI so a new advisory does not block a fix. Dependabot opens the pull requests: security fixes as they appear and routine updates once a month.
+
 ## Versioning
 
 The canonical version is the `version` field in the app's `package.json`. To release a version, run in `app/`:

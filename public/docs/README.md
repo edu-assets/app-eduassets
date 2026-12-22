@@ -14,5 +14,6 @@ This is the English entry point for the eduAssets browser-application guides. Th
 - [Deployment](DEPLOYMENT.md) · [Hosting and operations](Hosting.md)
 - [Operations and recovery](OPERATIONS_AND_RECOVERY.md)
 - [Changelog](CHANGELOG_EN.md) · [Roadmap](ROADMAP_EN.md)
+- [From JavaScript to React](EVOLUTION.md)
 
 The app's About panel keeps its catalog, search, table of contents, and renderer in the frontend repository. It fetches modal Markdown from an immutable documentation commit pinned in `src/core/docs/docsService.ts` via `raw.githubusercontent.com`; it does not use `VITE_DOCS_BASE_URL`. If the pinned request fails or returns a non-success status, the app uses the bundled same-origin fallback. The public guide site remains available at https://docs.eduassets.tech.

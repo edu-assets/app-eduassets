@@ -1136,6 +1136,30 @@
 
 /* Laptop screens (1366x768): the loan's four actions share two rows, so the items stay visible above them. */
 @media (min-width: 1025px) and (max-height: 900px) {
+    .devolucao-detalhe-painel .devolucao-detalhe-header {
+        padding-top: 16px;
+        margin-bottom: 8px;
+    }
+
+    .devolucao-detalhe-painel .devolucao-detalhe-header + div {
+        gap: 6px;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+    }
+
+    .devolucao-detalhe-painel .devolucao-detalhe-header + div .autoria-bloco {
+        margin-top: 0;
+    }
+
+    .devolucao-detalhe-painel .devolucao-detalhe-resp {
+        padding: 8px 14px;
+    }
+
+    .devolucao-detalhe-painel .devolucao-parcial-aviso {
+        padding: 8px 12px;
+        margin-bottom: 10px;
+    }
+
     .devolucao-detalhe-painel .devolucao-detalhe-acoes:has(#btn-detalhe-registrar-problema) {
         display: grid;
         grid-template-columns: auto 1fr;

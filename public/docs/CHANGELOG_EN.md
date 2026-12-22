@@ -2,19 +2,56 @@
 
 This changelog preserves dated development and deployment records. The current project version is **official 2.0.0**, released on December 22, 2026; earlier entries remain historical.
 
-## v2.0.0 — App on React — December 22, 2026
+## v2.0.0 — App on React and complete management — December 22, 2026
 
-Rebuild release: the app was rewritten in React and Tailwind CSS, with the same screens, texts and rules as 1.10.0. The API does not change and there is no database migration.
+Major release: the app was rewritten in React and Tailwind CSS and gained the features missing from daily use. The API changes and there is a database migration; deploy the API before the app.
 
-- **App:** every screen now uses React 19 and Tailwind CSS 4, with the same color, spacing and type tokens. The old code was removed.
-- **Contained failures:** an error in a panel or dialog shows a notice only there; the rest of the app keeps working.
+**Loans and reservations**
+
+- **Fix details:** the loan detail lets you change borrower, person in charge and notes, without deleting and starting over. Editors within 24 hours; administrators at any time; teachers only the notes of their own loans.
+- **Edit a schedule:** time and items change before pickup, keeping the place in line.
+- **Free at that time:** when reserving, each item shows how many units are free in that period.
+- **Return with a problem:** confirming a return accepts faulty units and opens the incident at once, linked to the loan.
+- **Items of a loan:** after 24 hours only administrators reduce the quantity; everyone else uses the return.
+- **Dates:** a pickup in the past is limited to 7 days for editors and 24 hours for teachers.
+
+**Incidents and stock**
+
+- **Write-off:** administrators resolve an incident by removing the unit from the total.
+- **Fewer recording mistakes:** a number that already has an open incident and maintenance on deactivated equipment are refused.
+- **Early pickup:** confirming ahead of time no longer uses units of another reservation.
+
+**Accounts and privacy**
+
+- **Email invitation:** people choose their own password through a link valid for 7 days. A list registers up to 60 teachers at once.
+- **Teacher limits:** reservations within the same school day, up to 5 future reservations and up to 40 units per model.
+- **Session:** sign out of every device in My account; teacher accounts sign out after 60 idle minutes.
+- **Email notices** when the account password or email changes.
+- **Names:** the borrower and the notes are erased 12 months after a loan is closed. The Privacy policy was updated.
+- **Fix:** teachers no longer see the borrower's name of other reservations when they record an incident.
+
+**Management**
+
+- **Activity:** a new tab in Registers shows who made each change, and when.
+- **Usage report:** in Export, the most used models, times, people in charge, delays and incidents of the period, as Excel or PDF.
+- **Reminders:** teachers are notified before a reservation, before the return and at the return time; administrators get a summary when the shift ends.
+
+**Interface**
+
+- **React 19 and Tailwind CSS 4** on every screen, with the same color, spacing and type tokens. The old code was removed.
+- **Contained failures:** an error in a panel or dialog shows a notice only there.
 - **Shortcuts:** **/** goes to the search field, and **↑**/**↓** switch the open record in the Dashboard details.
-- **Language:** switching languages also translates error messages already on screen and the date in the loan summary.
-- **Contrast:** warning buttons, error messages and the calendar are easier to read, mainly in the dark theme.
-- **Phones:** Settings and Returns fit 320 px screens, and the menu, close and edit buttons are larger for touch.
+- **Contrast and phones:** more readable text and buttons in the dark theme, no clipping on 320 px screens and larger touch targets.
+- **Language:** correct plurals, and messages already on screen are translated when the language changes.
 - **Browsers:** the app requires Chrome or Edge 111, Safari 16.4, Firefox 128 or later.
+
+**For maintainers**
+
+- **API:** new routes `GET /auditoria`, `GET /relatorios/uso`, `PATCH /emprestimos/:id/dados`, `PATCH /emprestimos/:id/agendamento`, `POST /usuarios/lote` and `POST /usuarios/:id/convite`. Login through the `Authorization: Bearer` header was removed.
+- **Database:** migration `20261222120000_release_2_0`. New optional variable `RETENCAO_NOMES_MESES` (default 12; 0 turns it off).
+- **Security:** limit of wrong passwords per account, entry script allowed by hash in the CSP and a weekly dependency audit.
 - **Tests:** browser tests cover the main flows, accessibility and the look of every screen.
-- **Documentation:** Architecture; Development; Roadmap; Changelog.
+- **Documentation:** new document [From JavaScript to React](EVOLUTION.md); User Manual; Quick guide; API Reference; Data Model; Architecture; Development; Deployment; Hosting; Operations; Roadmap.
 
 ## v1.10.0 — Teacher accounts and lesson-based return times — December 16, 2026
 

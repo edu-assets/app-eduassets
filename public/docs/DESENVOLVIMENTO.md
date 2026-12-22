@@ -35,6 +35,12 @@ npm run test:e2e   # testes no navegador (Playwright); rode npx playwright insta
 
 O servidor Vite escuta na porta **5173** e encaminha as rotas de API configuradas, `/ready` e o caminho WebSocket suportado para a API local na porta 3000. O build Cloudflare Pages de produção usa a raiz `/`, comando `npm run build` e diretório de saída `dist`. `public/_headers` é copiado para a saída. Esses comandos não fazem deploy nem se conectam a serviços de produção.
 
+A CSP de `public/_headers` libera o script inline do `index.html` pelo hash; ao mudar o script, atualize o hash (`src/tests/cspScript.test.ts` confere).
+
+## Dependências
+
+O workflow `Dependency audit` roda `npm audit --audit-level=high` uma vez por semana no app e na API, fora da CI para um aviso novo não travar uma correção. O Dependabot abre os pull requests: correções de segurança quando surgem e atualizações de rotina uma vez por mês.
+
 ## Versionamento
 
 A versão canônica é o campo `version` do `package.json` do app. Para publicar uma versão, execute em `app/`:

@@ -3,6 +3,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>eduAssets Quick Guide</title>
 <link rel="stylesheet" href="guia.css">
+<style>
+  /* Páginas mais cheias: menos espaço e imagens menores para caber em A4. */
+  #inicio .idx { gap: 3mm 7mm; padding-top: 4mm; }
+  #inicio .grp a { padding-block: 1.3mm; }
+  #ajuda .faq { gap: 1.8mm; }
+  #ajuda .q { padding-block: 2mm; }
+  @media (min-width: 700px) {
+    #avisos .shot { width: 84%; margin-inline: auto; }
+    #lista .shot { width: 80%; margin-inline: auto; }
+  }
+</style>
 </head>
 <body>
 
@@ -37,37 +48,41 @@
       <a href="#emprestar"><span>Lend equipment</span><span>4</span></a>
       <a href="#agendar"><span>Schedule for another day</span><span>5</span></a>
       <a href="#devolucao"><span>Receive a return</span><span>6</span></a>
-      <a href="#retirada"><span>Hand over scheduled equipment</span><span>7</span></a>
-      <a href="#corrigir"><span>Fix a wrong record</span><span>8</span></a>
+      <a href="#problema"><span>Return with a problem</span><span>7</span></a>
+      <a href="#retirada"><span>Hand over scheduled equipment</span><span>8</span></a>
+      <a href="#editar"><span>Edit a loan or a reservation</span><span>9</span></a>
+      <a href="#corrigir"><span>Delete a wrong record</span><span>10</span></a>
     </div>
     <div class="grp"><h2><span class="ms">search</span>Look up</h2>
-      <a href="#estoque"><span>See what is available</span><span>9</span></a>
-      <a href="#historico"><span>Find an old loan</span><span>10</span></a>
-      <a href="#exportar"><span>Export a spreadsheet or PDF</span><span>11</span></a>
+      <a href="#estoque"><span>See what is available</span><span>11</span></a>
+      <a href="#historico"><span>Find an old loan</span><span>12</span></a>
+      <a href="#exportar"><span>Export a spreadsheet or PDF</span><span>13</span></a>
+      <a href="#relatorio"><span>Get the usage report</span><span>14</span></a>
     </div>
     <div class="grp"><h2><span class="ms">build</span>Equipment with a problem</h2>
-      <a href="#defeito"><span>Report a defect</span><span>12</span></a>
-      <a href="#baixa"><span>Close it when the repair is done</span><span>13</span></a>
+      <a href="#defeito"><span>Report a defect</span><span>15</span></a>
+      <a href="#baixa"><span>Resolve: fixed or written off</span><span>16</span></a>
     </div>
     <div class="grp"><h2><span class="ms">person</span>Your account</h2>
       <a href="#entrar"><span>Sign in and get to know the screen</span><span>3</span></a>
-      <a href="#conta"><span>Change password, theme and language</span><span>14</span></a>
+      <a href="#conta"><span>Password, theme, language, sign out</span><span>17</span></a>
+      <a href="#avisos"><span>Get alerts on your phone</span><span>21</span></a>
     </div>
     <div class="grp"><h2><span class="ms">school</span>Teacher account</h2>
-      <a href="#professor"><span>Take equipment on a teacher account</span><span>22</span></a>
-      <a href="#estender"><span>See what is in use and extend the time</span><span>23</span></a>
+      <a href="#professor"><span>Take equipment on a teacher account</span><span>25</span></a>
+      <a href="#estender"><span>See what is in use and extend the time</span><span>26</span></a>
     </div>
     <div class="grp admin"><h2><span class="ms">shield_person</span>Administrator only</h2>
-      <a href="#expirado"><span>Resolve an expired schedule</span><span>15</span></a>
-      <a href="#equipamentos"><span>Add equipment</span><span>16</span></a>
-      <a href="#pessoas"><span>Add people and users</span><span>17</span></a>
-      <a href="#avisos"><span>Get alerts on your phone</span><span>18</span></a>
-      <a href="#conta-professor"><span>Create a teacher account</span><span>24</span></a>
+      <a href="#expirado"><span>Resolve an expired schedule</span><span>18</span></a>
+      <a href="#equipamentos"><span>Add equipment</span><span>19</span></a>
+      <a href="#pessoas"><span>Add people and users</span><span>20</span></a>
+      <a href="#conta-professor"><span>Create a teacher account</span><span>27</span></a>
+      <a href="#lista"><span>Invite teachers from a list</span><span>28</span></a>
     </div>
     <div class="grp"><h2><span class="ms">help</span>Help</h2>
-      <a href="#ajuda"><span>Something went wrong?</span><span>19</span></a>
-      <a href="#selos"><span>What each badge means</span><span>20</span></a>
-      <a href="#quem"><span>Who can do what</span><span>21</span></a>
+      <a href="#ajuda"><span>Something went wrong?</span><span>22</span></a>
+      <a href="#selos"><span>What each badge means</span><span>23</span></a>
+      <a href="#quem"><span>Who can do what</span><span>24</span></a>
     </div>
   </div>
   <div class="roles">
@@ -115,7 +130,7 @@
       <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
         <ul>
           <li>Your name and access level show in the bottom left corner.</li>
-          <li>Forgot your password? See page 14.</li>
+          <li>Forgot your password? See page 17.</li>
         </ul></div>
     </div>
   </div>
@@ -156,7 +171,7 @@
       <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
         <ul>
           <li>The loan shows in <b>Returns</b>, <b>In progress</b> tab.</li>
-          <li>Registered something wrong? See page 8.</li>
+          <li>Registered something wrong? See page 10.</li>
         </ul></div>
     </div>
   </div>
@@ -173,7 +188,7 @@
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>In the menu, click <b>Lend</b>.</div>
-    <div class="shot" data-img="agendar" data-crop="345,185,680,400" data-alt="Schedule window">
+    <div class="shot" data-img="agendar" data-crop="261,135,844,496" data-alt="Schedule window">
       <i class="mk" data-k="inicio">2</i>
       <i class="mk" data-k="fim">3</i>
       <i class="ring" data-k="agendar"></i><i class="mk" data-k="agendar" data-at="right">4</i>
@@ -189,12 +204,13 @@
         <ul>
           <li>You can schedule up to 15 days ahead.</li>
           <li>The reservation holds only that time slot. Before and after it, the equipment stays free.</li>
-          <li>No free units right now? The window offers the next free time slot.</li>
+          <li>No free units right now? The window offers the next free time.</li>
+          <li>New time? Edit the reservation (page 9).</li>
         </ul></div>
       <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
         <ul>
           <li>The reservation shows in <b>Returns</b>, <b>Schedules</b> tab.</li>
-          <li>On the day, confirm the pickup (page 7).</li>
+          <li>On the day, confirm the pickup (page 8).</li>
         </ul></div>
     </div>
   </div>
@@ -227,7 +243,7 @@
         <ul>
           <li>Only part came back? In the window, lower the quantity in <span class="ui">Items returned</span>. The rest stays pending.</li>
           <li>Several returns at once: tick each row's box and use <span class="ui">Return selected</span>.</li>
-          <li>Came back broken? In the details, click <span class="ui">Report a problem</span>.</li>
+          <li>Came back broken? Use <span class="ui">Return with a problem</span> (page 7).</li>
         </ul></div>
       <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
         <ul>
@@ -239,7 +255,50 @@
   <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Everyday</span><span class="pg">6</span></div>
 </section>
 
-<!-- 7 · Retirada -->
+<!-- 7 · Return with a problem -->
+<section class="page" id="problema">
+  <header class="head">
+    <div class="crumb"><span class="ms">today</span>Everyday</div>
+    <h1>Return with a problem</h1>
+    <p class="lead">Came back damaged? Record the return and the problem together.</p>
+    <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrator</span><span class="chip"><span class="ms">school</span>Teacher</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Returns</b> and open the loan.</div>
+    <div class="pair">
+      <div class="shot" data-img="detalhe" data-crop="985,660,340,240" data-alt="Loan buttons">
+        <i class="ring" data-k="problema"></i><i class="mk" data-k="problema">1</i>
+      </div>
+      <div class="shot" data-img="devolver-problema" data-crop="313,140,742,600" data-alt="Return with a unit with a problem">
+        <i class="mk" data-k="itens">2</i>
+        <i class="mk" data-k="tipo">3</i>
+        <i class="mk" data-k="outra">4</i>
+        <i class="ring" data-k="confirmar"></i><i class="mk" data-k="confirmar" data-at="right">5</i>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><span>In the details, click <span class="ui">Return with a problem</span>.</span></li>
+      <li><span>Check the <span class="ui">Items returned</span>.</span></li>
+      <li><span>Choose <span class="ui">Type</span> and <span class="ui">Issue</span>. Enter the <span class="ui">Number</span> if you know it.</span></li>
+      <li><span>One more damaged? <span class="ui">Another unit with a problem</span>.</span></li>
+      <li><span>Click <span class="ui">Confirm return</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li>The damaged unit stays out of stock until it is resolved (page 16).</li>
+          <li>The incident shows who had the equipment.</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
+        <ul>
+          <li>The problem shows in <b>Incidents</b>.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Everyday</span><span class="pg">7</span></div>
+</section>
+
+<!-- 8 · Retirada -->
 <section class="page" id="retirada">
   <header class="head">
     <div class="crumb"><span class="ms">today</span>Everyday</div>
@@ -249,8 +308,8 @@
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>In the menu, click <b>Returns</b>.</div>
-    <div class="shot" data-img="agendamentos" data-crop="276,136,1050,456" data-alt="Schedules tab">
-      <i class="mk" data-k="aba">1</i>
+    <div class="shot" data-img="agendamentos" data-crop="276,112,1050,480" data-alt="Schedules tab">
+      <i class="mk" data-k="aba" data-at="top">1</i>
       <i class="mk" data-k="busca">2</i>
       <i class="ring" data-k="confirmar"></i><i class="mk" data-k="confirmar">3</i>
     </div>
@@ -263,7 +322,7 @@
       <div class="legend">
         <span class="badge b-neutral">Pickup available from…</span><span>Too early. The button shows 30 minutes before the start.</span>
         <span class="badge b-bad"><span class="ms">error</span>Overdue</span><span>The start has passed, but you can still confirm.</span>
-        <span class="badge b-warn"><span class="ms">pending_actions</span>Expired</span><span>The time slot ended with no pickup. An administrator resolves it (page 15).</span>
+        <span class="badge b-warn"><span class="ms">pending_actions</span>Expired</span><span>The time slot ended with no pickup. An administrator resolves it (page 18).</span>
       </div>
     </div>
     <div class="two">
@@ -273,21 +332,66 @@
         <ul><li>The schedule becomes a loan and shows in <b>In progress</b>.</li></ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Everyday</span><span class="pg">7</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Everyday</span><span class="pg">8</span></div>
 </section>
 
-<!-- 8 · Corrigir -->
+<!-- 9 · Edit a loan or a reservation -->
+<section class="page" id="editar">
+  <header class="head">
+    <div class="crumb"><span class="ms">today</span>Everyday</div>
+    <h1>Edit a loan or a reservation</h1>
+    <p class="lead">Wrong detail or new time? Fix it without deleting.</p>
+    <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrator</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Returns</b> and open the record.</div>
+    <div class="pair">
+      <div class="shot" data-img="editar-dados" data-crop="370,270,626,420" data-alt="Edit details window">
+        <i class="mk" data-k="responsavel">1</i>
+        <i class="ring" data-k="salvar"></i><i class="mk" data-k="salvar" data-at="right">2</i>
+      </div>
+      <div class="shot" data-img="editar-agendamento" data-crop="370,170,626,480" data-alt="Edit schedule window">
+        <i class="mk" data-k="inicio">3</i>
+        <i class="mk" data-k="qtd">4</i>
+        <i class="ring" data-k="salvar"></i><i class="mk" data-k="salvar" data-at="right">5</i>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><span>Loan: click the pencil (<span class="ui">Edit details</span>) and fix the fields.</span></li>
+      <li><span>Click <span class="ui">Save changes</span>.</span></li>
+      <li><span>Reservation: click <span class="ui">Edit schedule</span> and change the times.</span></li>
+      <li><span>Change the quantities or use <span class="ui">Add equipment</span>.</span></li>
+      <li><span>Click <span class="ui">Save changes</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box warnbox"><h2><span class="ms">schedule</span>Time limit</h2>
+        <ul>
+          <li><b>Editor:</b> can fix details for 24 hours after registering.</li>
+          <li>An expired reservation cannot be edited. See page 18.</li>
+        </ul></div>
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li>The reservation keeps its place while you edit.</li>
+          <li>On a teacher account, the pencil changes only the note.</li>
+          <li>To change a loan's items, use the pencil next to the items.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Everyday</span><span class="pg">9</span></div>
+</section>
+
+<!-- 10 · Corrigir -->
 <section class="page" id="corrigir">
   <header class="head">
     <div class="crumb"><span class="ms">today</span>Everyday</div>
-    <h1>Fix a wrong record</h1>
+    <h1>Delete a wrong record</h1>
     <p class="lead">Registered by mistake? Delete the loan or the schedule.</p>
     <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrator</span></div>
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>In the menu, click <b>Returns</b>.</div>
     <div class="pair">
-      <div class="shot" data-img="detalhe" data-crop="985,165,340,560" data-alt="Loan details">
+      <div class="shot" data-img="detalhe" data-crop="985,520,340,385" data-alt="Loan details">
         <i class="ring" data-k="excluir"></i><i class="mk" data-k="excluir">2</i>
       </div>
       <div>
@@ -313,15 +417,15 @@
       <div class="box tip"><h2><span class="ms">lightbulb</span>Before deleting</h2>
         <ul>
           <li>Did the equipment come back? Use <span class="ui">Return</span>: the history is kept.</li>
-          <li>Schedules cannot be edited: delete it and schedule again.</li>
-          <li>The person did not come? Do not delete it. See page 15.</li>
+          <li>Only a detail or the time is wrong? Edit it (page 9).</li>
+          <li>The person did not come? Do not delete it. See page 18.</li>
         </ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Everyday</span><span class="pg">8</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Everyday</span><span class="pg">10</span></div>
 </section>
 
-<!-- 9 · Estoque -->
+<!-- 11 · Estoque -->
 <section class="page" id="estoque">
   <header class="head">
     <div class="crumb"><span class="ms">search</span>Look up</div>
@@ -351,10 +455,10 @@
       </div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Look up</span><span class="pg">9</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Look up</span><span class="pg">11</span></div>
 </section>
 
-<!-- 10 · Histórico -->
+<!-- 12 · Histórico -->
 <section class="page" id="historico">
   <header class="head">
     <div class="crumb"><span class="ms">search</span>Look up</div>
@@ -364,8 +468,8 @@
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>In the menu, click <b>Dashboard</b>.</div>
-    <div class="shot" data-img="historico" data-crop="276,262,1070,490" data-alt="Dashboard, History tab">
-      <i class="mk" data-k="aba">1</i>
+    <div class="shot" data-img="historico" data-crop="276,240,1070,512" data-alt="Dashboard, History tab">
+      <i class="mk" data-k="aba" data-at="top">1</i>
       <i class="mk" data-k="busca">2</i>
       <i class="mk" data-k="filtros">3</i>
     </div>
@@ -382,13 +486,13 @@
           <li>As a guest, names are hidden.</li>
         </ul></div>
       <div class="box done"><h2><span class="ms">check_circle</span>Need the whole list?</h2>
-        <ul><li>Export it as a spreadsheet or PDF. See page 11.</li></ul></div>
+        <ul><li>Export it as a spreadsheet or PDF. See page 13.</li></ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Look up</span><span class="pg">10</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Look up</span><span class="pg">12</span></div>
 </section>
 
-<!-- 11 · Exportar -->
+<!-- 13 · Exportar -->
 <section class="page" id="exportar">
   <header class="head">
     <div class="crumb"><span class="ms">search</span>Look up</div>
@@ -398,7 +502,7 @@
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>In the menu, click <b>Export</b>.</div>
-    <div class="shot" data-img="exportar" data-crop="276,140,1070,600" data-alt="Export screen">
+    <div class="shot" data-img="exportar" data-crop="276,140,1070,628" data-alt="Export screen">
       <i class="mk" data-k="dados">1</i>
       <i class="mk" data-k="periodo">2</i>
       <i class="mk" data-k="formato">3</i>
@@ -415,13 +519,51 @@
     <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
       <ul>
         <li>The current month is already selected.</li>
+        <li>Usage report: see page 14.</li>
         <li>With no records in the period, no file is created. Widen the period.</li>
       </ul></div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Look up</span><span class="pg">11</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Look up</span><span class="pg">13</span></div>
 </section>
 
-<!-- 12 · Defeito -->
+<!-- 14 · Get the usage report -->
+<section class="page" id="relatorio">
+  <header class="head">
+    <div class="crumb"><span class="ms">search</span>Look up</div>
+    <h1>Get the usage report</h1>
+    <p class="lead">See the most used models, busy hours and late returns.</p>
+    <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrator</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Export</b>.</div>
+    <div class="shot" data-img="relatorio-uso" data-crop="276,140,1070,548" data-alt="Export with Usage report">
+        <i class="ring" data-k="uso"></i><i class="mk" data-k="uso">1</i>
+        <i class="mk" data-k="periodo">2</i>
+        <i class="mk" data-k="formato">3</i>
+        <i class="ring" data-k="exportar"></i><i class="mk" data-k="exportar">4</i>
+      </div>
+    <ol class="steps">
+      <li><span>Choose <span class="ui">Usage report</span>.</span></li>
+      <li><span>Enter the <span class="ui">Start date</span> and <span class="ui">End date</span>.</span></li>
+      <li><span>Choose <b>Excel</b> or <b>PDF</b>.</span></li>
+      <li><span>Click <span class="ui">Export data</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li>The period can be up to one year.</li>
+          <li>It helps justify purchases and repairs.</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
+        <ul>
+          <li>The file shows in your downloads.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Look up</span><span class="pg">14</span></div>
+</section>
+
+<!-- 15 · Defeito -->
 <section class="page" id="defeito">
   <header class="head">
     <div class="crumb"><span class="ms">build</span>Equipment with a problem</div>
@@ -457,55 +599,55 @@
       </div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Equipment with a problem</span><span class="pg">12</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Equipment with a problem</span><span class="pg">15</span></div>
 </section>
 
-<!-- 13 · Baixa -->
+<!-- 16 · Baixa -->
 <section class="page" id="baixa">
   <header class="head">
     <div class="crumb"><span class="ms">build</span>Equipment with a problem</div>
-    <h1>Close it when the repair is done</h1>
-    <p class="lead">Working again? Resolve the incident and the unit goes back to stock.</p>
+    <h1>Resolve a defect: fixed or written off</h1>
+    <p class="lead">Fixed, the unit comes back. Beyond repair, it leaves the total.</p>
     <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrator</span></div>
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>In the menu, click <b>Incidents</b>.</div>
-    <div class="shot" data-img="ocorrencia-menu" data-crop="300,222,1030,290" data-alt="Incident with the menu open">
-      <i class="mk" data-k="aba">1</i>
+    <div class="shot" data-img="ocorrencia-menu" data-crop="300,198,1030,314" data-alt="Incident with the menu open">
+      <i class="mk" data-k="aba" data-at="top">1</i>
       <i class="mk" data-k="menu" data-at="top">2</i>
       <i class="ring" data-k="resolver"></i><i class="mk" data-k="resolver">3</i>
     </div>
     <div class="pair">
-      <div class="shot" data-img="ocorrencia-resolver" data-crop="375,300,620,380" data-alt="Resolve incident window">
-        <i class="mk" data-k="medidas">4</i>
+      <div class="shot" data-img="ocorrencia-resolver" data-crop="375,150,620,610" data-alt="Resolve incident window">
+        <i class="mk" data-k="baixa">4</i>
         <i class="ring" data-k="confirmar"></i><i class="mk" data-k="confirmar" data-at="right">5</i>
       </div>
       <ol class="steps">
         <li><span>Open the <span class="ui">Maintenance</span> or <span class="ui">Broken</span> tab.</span></li>
-        <li><span>On the equipment's row, click <b>⋯</b>.</span></li>
-        <li><span>Click <span class="ui">Resolve</span>.</span></li>
+        <li><span>On the row, click <b>⋯</b> and <span class="ui">Resolve</span>.</span></li>
+        <li><span>Administrator: choose <span class="ui">Fixed</span> or <span class="ui">Write off</span>.</span></li>
         <li><span>Write the <span class="ui">Measures taken</span>, for example “screen replaced”.</span></li>
-        <li><span>Click <span class="ui">Confirm resolution</span>.</span></li>
+        <li><span>Click <span class="ui">Confirm resolution</span> (or <span class="ui">Write off</span>).</span></li>
       </ol>
     </div>
     <div class="two">
       <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
         <ul>
           <li>Several repairs at once: tick the boxes and use <span class="ui">Resolve selected</span>.</li>
-          <li>Only an administrator can delete an incident. It cannot be undone.</li>
+          <li>Only an administrator writes off or deletes an incident. No undo.</li>
         </ul></div>
       <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
-        <ul><li>The incident moves to the <b>Resolved</b> tab and the unit is back in <b>Available</b>.</li></ul></div>
+        <ul><li>The incident moves to <b>Resolved</b>. A fixed unit goes back to <b>Available</b>.</li></ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Equipment with a problem</span><span class="pg">13</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Equipment with a problem</span><span class="pg">16</span></div>
 </section>
 
-<!-- 14 · Conta -->
+<!-- 17 · Conta -->
 <section class="page" id="conta">
   <header class="head">
     <div class="crumb"><span class="ms">person</span>Your account</div>
-    <h1>Change password, theme and language</h1>
+    <h1>Password, theme, language, sign out</h1>
     <p class="lead">Your password is in My account. Theme and language are in Settings.</p>
     <div class="who"><span class="chip"><span class="ms">group</span>Anyone with a login</span></div>
   </header>
@@ -515,14 +657,14 @@
         <i class="mk" data-k="usuario" data-at="right">1</i>
         <i class="mk" data-k="conta" data-at="right">2</i>
       </div>
-      <div class="shot" data-img="conta-senha" data-crop="300,320,625,420" data-alt="Password form">
+      <div class="shot" data-img="conta-senha" data-crop="292,200,660,420" data-alt="Password form">
         <i class="mk" data-k="atual">3</i>
         <i class="ring" data-k="salvar"></i><i class="mk" data-k="salvar" data-at="right">4</i>
       </div>
     </div>
     <ol class="steps">
       <li><span>Click your name in the bottom left corner.</span></li>
-      <li><span>Click <span class="ui">My account</span> and, at the bottom of the screen, <span class="ui">Change password</span>.</span></li>
+      <li><span>Click <span class="ui">My account</span> and then <span class="ui">Change password</span>.</span></li>
       <li><span>Fill in <span class="ui">Current password</span>, <span class="ui">New password</span> and <span class="ui">Confirm new password</span>.</span></li>
       <li><span>Click <span class="ui">Update password</span>.</span></li>
     </ol>
@@ -541,12 +683,13 @@
         </ul></div>
     </div>
     <div class="box tip"><h2><span class="ms">password</span>New password</h2>
-      <ul><li>At least 12 characters, with an uppercase letter, a lowercase letter, a number and a symbol.</li></ul></div>
+      <ul><li>At least 12 characters, with an uppercase letter, a lowercase letter, a number and a symbol.</li>
+        <li>Account open on another device? In <b>My account</b>, use <span class="ui">Sign out of all devices</span>.</li></ul></div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Your account</span><span class="pg">14</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Your account</span><span class="pg">17</span></div>
 </section>
 
-<!-- 15 · Expirado -->
+<!-- 18 · Expirado -->
 <section class="page" id="expirado">
   <header class="head">
     <div class="crumb"><span class="ms">shield_person</span>Administrator only</div>
@@ -585,10 +728,10 @@
         </ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">15</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">18</span></div>
 </section>
 
-<!-- 16 · Equipamentos -->
+<!-- 19 · Equipamentos -->
 <section class="page" id="equipamentos">
   <header class="head">
     <div class="crumb"><span class="ms">shield_person</span>Administrator only</div>
@@ -624,10 +767,10 @@
         <ul><li>Renaming also changes old records. If the model was replaced by another one, add a new one and deactivate the old one.</li></ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">16</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">19</span></div>
 </section>
 
-<!-- 17 · Pessoas -->
+<!-- 20 · Pessoas -->
 <section class="page" id="pessoas">
   <header class="head">
     <div class="crumb"><span class="ms">shield_person</span>Administrator only</div>
@@ -637,24 +780,26 @@
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>In the menu, click <b>Records</b>.</div>
-    <div class="shot" data-img="usuarios" data-crop="276,136,1070,280" data-alt="Records, Users tab">
-      <i class="mk" data-k="responsaveis">1</i>
-      <i class="mk" data-k="aba" data-at="right">2</i>
+    <div class="shot" data-img="usuarios" data-crop="276,112,1070,304" data-alt="Records, Users tab">
+      <i class="mk" data-k="responsaveis" data-at="top">1</i>
+      <i class="mk" data-k="aba" data-at="top">2</i>
       <i class="ring" data-k="novo"></i><i class="mk" data-k="novo">3</i>
       <i class="mk" data-k="mais" data-at="right">4</i>
     </div>
     <ol class="steps">
       <li><span><span class="ui">Responsible Parties</span>: teachers and staff. Fill in <span class="ui">Name</span> and <span class="ui">Role</span>.</span></li>
       <li><span><span class="ui">Users</span>: who signs in to eduAssets.</span></li>
-      <li><span>Click <span class="ui">New user</span>: <span class="ui">Name</span>, <span class="ui">E-mail or username</span>, <span class="ui">Password</span> and <span class="ui">Access level</span>.</span></li>
+      <li><span>Click <span class="ui">New user</span>. With no <span class="ui">Password</span>, the person gets an email invitation.</span></li>
       <li><span>Someone forgot their password? Click <b>⋯</b> on the row and <span class="ui">Reset password</span>.</span></li>
     </ol>
     <div class="two">
       <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
         <ul>
           <li><b>Editor</b> lends and returns. <b>Administrator</b> also manages records.</li>
-          <li>A deactivated responsible person no longer shows on the loan form.</li>
-          <li>A teacher who takes equipment on their own? Create a teacher account (page 24).</li>
+          <li>Someone with a pending loan or reservation cannot be deactivated.</li>
+          <li><span class="ui">Invitation pending</span>? In <b>⋯</b>, use <span class="ui">Resend invitation</span>.</li>
+          <li>Who did what: <span class="ui">Activity</span> tab.</li>
+          <li>Several teachers? Invite them from a list (page 28).</li>
           <li>The <span class="badge b-warn">No e-mail</span> badge means that person cannot recover their password alone.</li>
         </ul></div>
       <div class="box warnbox"><h2><span class="ms">lock</span>Watch out</h2>
@@ -664,29 +809,34 @@
         </ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">17</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">20</span></div>
 </section>
 
-<!-- 18 · Avisos -->
+<!-- 21 · Avisos -->
 <section class="page" id="avisos">
   <header class="head">
-    <div class="crumb"><span class="ms">shield_person</span>Administrator only</div>
+    <div class="crumb"><span class="ms">person</span>Your account</div>
     <h1>Get alerts on your phone</h1>
-    <p class="lead">Know right away when someone lends, returns or reports a defect.</p>
-    <div class="who"><span class="chip admin"><span class="ms">shield_person</span>Administrator only</span></div>
+    <p class="lead">Administrators follow the school. Teachers get reminders.</p>
+    <div class="who"><span class="chip"><span class="ms">shield_person</span>Administrator</span><span class="chip"><span class="ms">school</span>Teacher</span></div>
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>In the menu, click <b>Settings</b> and scroll down to <b>Notifications</b>.</div>
-    <div class="shot" data-img="notificacoes" data-crop="292,128,1042,610" data-alt="Notifications card">
+    <div class="shot" data-img="notificacoes" data-crop="292,110,1042,610" data-alt="Notifications card">
       <i class="mk" data-k="status">1</i>
       <i class="mk" data-k="tipos">2</i>
       <i class="ring" data-k="teste"></i><i class="mk" data-k="teste">3</i>
     </div>
     <ol class="steps">
       <li><span>Click <span class="ui">Turn on notifications</span> and, in the browser, <b>Allow</b>.</span></li>
-      <li><span>Turn on the alerts you want: loans, returns and incidents.</span></li>
+      <li><span>Turn on the alerts you want.</span></li>
       <li><span>Click <span class="ui">Send test notification</span> to check.</span></li>
     </ol>
+    <div class="box done"><h2><span class="ms">notifications_active</span>What arrives</h2>
+      <ul>
+        <li><b>Administrator:</b> loans, returns, incidents and a summary after each shift.</li>
+        <li><b>Teacher:</b> 15 minutes before a reservation, 10 before returning, and when late.</li>
+      </ul></div>
     <div class="two">
       <div class="box tip"><h2><span class="ms">phone_iphone</span>On iPhone</h2>
         <ul>
@@ -697,14 +847,14 @@
       <div class="box warnbox"><h2><span class="ms">notifications_off</span>Blocked?</h2>
         <ul>
           <li>Click the icon next to the address › <b>Notifications</b> › <b>Allow</b>.</li>
-          <li>For security, an administrator session ends after 30 idle minutes.</li>
+          <li>Idle sessions end: 30 minutes (administrator) or 60 (teacher).</li>
         </ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">18</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Your account</span><span class="pg">21</span></div>
 </section>
 
-<!-- 19 · Algo deu errado -->
+<!-- 22 · Algo deu errado -->
 <section class="page" id="ajuda">
   <header class="head">
     <div class="crumb"><span class="ms">help</span>Help</div>
@@ -720,16 +870,17 @@
       <div class="q"><span class="ms">key</span><div><h2>I forgot my password</h2><p>On the sign-in screen, click <span class="ui">Forgot my password</span>. No such link? Ask an administrator.</p></div></div>
       <div class="q"><span class="ms">description</span><div><h2>The export created no file</h2><p>No records match those choices. Widen the period or tick more equipment.</p></div></div>
       <div class="q"><span class="ms">timer_off</span><div><h2>I was sent back to the sign-in screen</h2><p>The session ended after being idle. Sign in again; everything saved is still there.</p></div></div>
-      <div class="q"><span class="ms">more_time</span><div><h2>I could not extend the time</h2><p>The same equipment is reserved right after, or the time goes past the last lesson of the day. Pick an earlier time or schedule it (page 23).</p></div></div>
-      <div class="q"><span class="ms">notifications_off</span><div><h2>I get no alerts on my phone</h2><p>Only administrators get them. See page 18 and send a test notification.</p></div></div>
+      <div class="q"><span class="ms">more_time</span><div><h2>I could not extend the time</h2><p>There is a reservation right after, or the time passes the last lesson. Pick an earlier time (page 26).</p></div></div>
+      <div class="q"><span class="ms">notifications_off</span><div><h2>I get no alerts on my phone</h2><p>Only administrators and teachers get them. See page 21 and send a test.</p></div></div>
+      <div class="q"><span class="ms">event_busy</span><div><h2>A teacher reservation was refused</h2><p>It fits in one day, with up to 40 units per model and 5 future reservations.</p></div></div>
     </div>
     <div class="box tip"><h2><span class="ms">support_agent</span>Still stuck?</h2>
       <ul><li>Note the screen and the message you saw and talk to the school's administrator.</li></ul></div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Help</span><span class="pg">19</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Help</span><span class="pg">22</span></div>
 </section>
 
-<!-- 20 · Selos -->
+<!-- 23 · Selos -->
 <section class="page" id="selos">
   <header class="head">
     <div class="crumb"><span class="ms">help</span>Help</div>
@@ -745,6 +896,7 @@
         <span class="badge b-bad"><span class="ms">error</span>Overdue</span><span>The schedule start passed with no pickup. You can still confirm.</span>
         <span class="badge b-warn"><span class="ms">pending_actions</span>Expired</span><span>The time slot ended with no pickup. An administrator resolves it.</span>
         <span class="badge b-neutral"><span class="ms">event_busy</span>Not picked up</span><span>Nobody came for it. It stays in the history.</span>
+        <span class="badge b-bad">Written off</span><span>On a resolved incident: the unit left the stock.</span>
         <span class="badge b-ok"><span class="ms">check_circle</span>Returned</span><span>Everything came back.</span>
         <span class="badge b-neutral"><span class="ms">lock</span>Not visible</span><span>On a teacher account: someone else's loan, shown only as In use or Reserved.</span>
       </div>
@@ -760,14 +912,15 @@
       <div class="legend">
         <span class="badge b-neutral">Inactive</span><span>Person or user out of use.</span>
         <span class="badge b-warn"><span class="ms">warning</span>No e-mail</span><span>Cannot recover the password alone.</span>
+        <span class="badge b-warn"><span class="ms">mail</span>Invitation pending</span><span>The person has not created a password yet.</span>
         <span class="badge b-neutral"><span class="ms">contactless</span>Card linked</span><span>The user can also sign in with an access card.</span>
       </div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Help</span><span class="pg">20</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Help</span><span class="pg">23</span></div>
 </section>
 
-<!-- 21 · Quem pode -->
+<!-- 24 · Quem pode -->
 <section class="page" id="quem">
   <header class="head">
     <div class="crumb"><span class="ms">help</span>Help</div>
@@ -782,14 +935,17 @@
         <tr><td>Export a spreadsheet or PDF</td><td class="sim">Yes</td><td class="sim">Yes</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
         <tr><td>See names of who took items</td><td class="nao">No</td><td>Own only</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
         <tr><td>Lend, schedule and return</td><td class="nao">No</td><td>Own only</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>Edit a reservation</td><td class="nao">No</td><td>Own only</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>Fix a loan's details</td><td class="nao">No</td><td>Note only</td><td>Up to 24 h</td><td class="sim">Yes</td></tr>
         <tr><td>Report and resolve defects</td><td class="nao">No</td><td>Report only</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
         <tr><td>Delete a loan made by mistake</td><td class="nao">No</td><td>Own, up to 24 h</td><td>Up to 24 h</td><td class="sim">Yes</td></tr>
         <tr><td>Extend a loan's time</td><td class="nao">No</td><td>Own only</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
         <tr><td>Change your own password</td><td class="nao">No</td><td class="sim">Yes</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
         <tr><td>Resolve an expired schedule</td><td class="nao">No</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
-        <tr><td>Delete an incident</td><td class="nao">No</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
-        <tr><td>Add equipment, people and users</td><td class="nao">No</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
-        <tr><td>Get alerts on your phone</td><td class="nao">No</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
+        <tr><td>Delete an incident or write off</td><td class="nao">No</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
+        <tr><td>Get the usage report</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
+        <tr><td>Add, invite and see the activity</td><td class="nao">No</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
+        <tr><td>Get alerts on your phone</td><td class="nao">No</td><td>Own only</td><td class="nao">No</td><td class="sim">Yes</td></tr>
       </tbody>
     </table>
     <div class="box tip"><h2><span class="ms">menu_book</span>Want more detail?</h2>
@@ -798,10 +954,10 @@
         <li>The technical docs are at docs.eduassets.tech.</li>
       </ul></div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Help</span><span class="pg">21</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Help</span><span class="pg">24</span></div>
 </section>
 
-<!-- 22 · Teacher account -->
+<!-- 25 · Teacher account -->
 <section class="page" id="professor">
   <header class="head">
     <div class="crumb"><span class="ms">school</span>Teacher account</div>
@@ -828,7 +984,8 @@
         <ul>
           <li>There is no <span class="ui">Responsible</span> or <span class="ui">Requester</span>: the loan is in your name.</li>
           <li>The lesson in progress counts as the first one. The break does not count.</li>
-          <li>For now, the limit is the last lesson of the day. To keep it longer, schedule it (page 5).</li>
+          <li>A loan or reservation ends on the same school day.</li>
+          <li>Up to 5 future reservations and 40 units of each model.</li>
         </ul></div>
       <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
         <ul>
@@ -837,10 +994,10 @@
         </ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Teacher account</span><span class="pg">22</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Teacher account</span><span class="pg">25</span></div>
 </section>
 
-<!-- 23 · Extend the time -->
+<!-- 26 · Extend the time -->
 <section class="page" id="estender">
   <header class="head">
     <div class="crumb"><span class="ms">school</span>Teacher account</div>
@@ -850,7 +1007,7 @@
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>In the menu, click <b>Returns</b>.</div>
-    <div class="shot" data-img="professor-devolucoes" data-crop="276,290,1066,420" data-alt="Returns on a teacher account">
+    <div class="shot" data-img="professor-devolucoes" data-crop="276,290,1066,480" data-alt="Returns on a teacher account">
       <i class="mk" data-k="estado" data-at="right">1</i>
       <i class="mk" data-k="meu">2</i>
       <i class="ring" data-k="estender"></i><i class="mk" data-k="estender">3</i>
@@ -866,7 +1023,7 @@
         <ul>
           <li>Extra lessons count from the current deadline.</li>
           <li>If someone reserved the same equipment right after, the system refuses. Pick an earlier time.</li>
-          <li>Returning, editing items and deleting work as for an Editor (pages 6 and 8).</li>
+          <li>Returning, editing items and deleting work as for an Editor (pages 6 and 10).</li>
         </ul></div>
       <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
         <ul>
@@ -875,10 +1032,10 @@
         </ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Teacher account</span><span class="pg">23</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Teacher account</span><span class="pg">26</span></div>
 </section>
 
-<!-- 24 · Create a teacher account -->
+<!-- 27 · Create a teacher account -->
 <section class="page" id="conta-professor">
   <header class="head">
     <div class="crumb"><span class="ms">shield_person</span>Administrator only</div>
@@ -894,14 +1051,14 @@
       <i class="ring" data-k="salvar"></i><i class="mk" data-k="salvar">3</i>
     </div>
     <ol class="steps">
-      <li><span>Create the user with <span class="ui">New user</span> (or click <span class="ui">Edit</span> on an existing one) and keep the <span class="ui">Access level</span> at <b>Editor</b>.</span></li>
+      <li><span>Use <span class="ui">New user</span> (or <span class="ui">Edit</span>), with level <b>Editor</b>. No password sends an invitation.</span></li>
       <li><span>Under <span class="ui">Linked teacher</span>, choose the teacher from the responsible parties.</span></li>
       <li><span>Click <span class="ui">Save</span>.</span></li>
     </ol>
     <div class="two">
       <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
         <ul>
-          <li>The teacher must exist under <span class="ui">Responsible Parties</span> (page 17).</li>
+          <li>The teacher must exist under <span class="ui">Responsible Parties</span> (page 20).</li>
           <li>In the list, the account shows <b>Teacher</b> instead of Editor.</li>
           <li>To make it a staff account again, choose <span class="ui">None (staff account)</span>.</li>
         </ul></div>
@@ -912,7 +1069,41 @@
         </ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">24</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">27</span></div>
+</section>
+
+<!-- 28 · Invite teachers from a list -->
+<section class="page" id="lista">
+  <header class="head">
+    <div class="crumb"><span class="ms">shield_person</span>Administrator only</div>
+    <h1>Invite teachers from a list</h1>
+    <p class="lead">Create several accounts at once. Each teacher picks their own password.</p>
+    <div class="who"><span class="chip admin"><span class="ms">shield_person</span>Administrator only</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Records</b> and open the <b>Users</b> tab.</div>
+    <div class="shot" data-img="lista-professores" data-crop="292,300,1042,370" data-alt="Teacher list filled in">
+        <i class="mk" data-k="campo">2</i>
+        <i class="ring" data-k="enviar"></i><i class="mk" data-k="enviar">3</i>
+      </div>
+    <div class="shot" data-img="lista-resultado" data-crop="292,360,1042,400" data-alt="List result">
+        <i class="mk" data-k="resultado" data-at="top">4</i>
+        <i class="ring" data-k="corrigir"></i><i class="mk" data-k="corrigir">5</i>
+      </div>
+    <ol class="steps">
+      <li><span>Click <span class="ui">Add a list of teachers</span>.</span></li>
+      <li><span>Type or paste one teacher per line: name and email.</span></li>
+      <li><span>Click <span class="ui">Create accounts and invite</span>.</span></li>
+      <li><span>Check the result of each line.</span></li>
+      <li><span>Someone missing? <span class="ui">Fix the ones left out</span> and send again.</span></li>
+    </ol>
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li>Up to 60 teachers at a time.</li>
+          <li>The invitation arrives by email and is valid for 7 days.</li>
+        </ul></div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">28</span></div>
 </section>
 
 <script src="img/en/coords.js"></script>

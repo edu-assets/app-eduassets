@@ -78,12 +78,12 @@ VITE_RFID_BRIDGE_ENABLED=false
 The browser app fetches its Markdown from an immutable docs commit pinned in `src/core/docs/docsService.ts` via `raw.githubusercontent.com`. `docs.eduassets.tech` remains the public guide site; it is not the app's default fetch host. `public/_headers` is copied to `dist/_headers`. The production CSP must allow the API, the pinned docs origin, the official Cloudflare Web Analytics beacon and Google Analytics:
 
 ```text
-script-src 'self' https://static.cloudflareinsights.com https://*.googletagmanager.com
+script-src 'self' 'sha256-zszF9BkmIb4CSPGPnlyHiqhWyE2+GkdOKzGF1EB0Jkk=' https://static.cloudflareinsights.com https://*.googletagmanager.com
 img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com
 connect-src 'self' https://api.eduassets.tech https://docs.eduassets.tech https://raw.githubusercontent.com https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com
 ```
 
-The Analytics beacon was blocked when the policy contained only `script-src 'self'`. The policy allows no inline scripts: Google Analytics (`G-9LJ1MQRCEV`) is loaded by an app module (`src/core/analytics/analyticsConsent.ts`) **only after consent** in the cookie banner; without consent, no Google script is requested. The address sent to Google never includes fragments carrying values, such as the password recovery link. The `eduassets.tech` website uses the same mechanism (`src/scripts/analytics-consent.ts`) and an equivalent CSP. The app CI fails if the CSP stops allowing Google Analytics or starts accepting `'unsafe-inline'`. The privacy and cookie policies describe this processing (§16). After changing `_headers`, wait for a new Pages deployment and perform a hard refresh in the browser.
+The Analytics beacon was blocked when the policy contained only `script-src 'self'`. The policy allows no inline scripts except the entry script of `index.html`, allowed by its hash (`src/tests/cspScript.test.ts` checks it): Google Analytics (`G-9LJ1MQRCEV`) is loaded by an app module (`src/core/analytics/analyticsConsent.ts`) **only after consent** in the cookie banner; without consent, no Google script is requested. The address sent to Google never includes fragments carrying values, such as the password recovery link. The `eduassets.tech` website uses the same mechanism (`src/scripts/analytics-consent.ts`) and an equivalent CSP. The app CI fails if the CSP stops allowing Google Analytics or starts accepting `'unsafe-inline'`. The privacy and cookie policies describe this processing (§16). After changing `_headers`, wait for a new Pages deployment and perform a hard refresh in the browser.
 
 ## 4. DNS and TLS
 
@@ -190,7 +190,7 @@ To pause automatic deployment: `systemctl disable --now eduassets-deploy.timer`.
 
 ### 5.2 Password recovery email (Brevo)
 
-Self-service password recovery sends the link over SMTP. Without the four required variables below the feature is disabled (the **Forgot my password** link is hidden and the endpoint answers `503`); a partial configuration stops the API from starting. The API is not tied to a provider: any SMTP server with TLS works (port `465` uses implicit TLS; other ports use mandatory STARTTLS). In production mail is sent through **Brevo** (free plan), while the domain mailbox stays on **Zoho Mail**, used only for receiving. In `.env.production`:
+Self-service password recovery sends the link over SMTP. The same delivery serves account invitations (link valid for 7 days) and notices of password or login changes. Without the four required variables below the feature is disabled (the **Forgot my password** link is hidden and the endpoint answers `503`); a partial configuration stops the API from starting. The API is not tied to a provider: any SMTP server with TLS works (port `465` uses implicit TLS; other ports use mandatory STARTTLS). In production mail is sent through **Brevo** (free plan), while the domain mailbox stays on **Zoho Mail**, used only for receiving. In `.env.production`:
 
 ```bash
 APP_PUBLIC_URL=https://app.eduassets.tech
@@ -229,7 +229,7 @@ Oracle Cloud blocks only outbound port 25; 465/587 work.
 
 ### 5.3 Administrator push notifications (Web Push)
 
-Administrator push notifications use Web Push (Push API, service worker and VAPID keys) and are optional. In `.env.production`:
+Push notifications (operation notices for administrators; time reminders for teachers and shift summaries for administrators) use Web Push (Push API, service worker and VAPID keys) and are optional. In `.env.production`:
 
 ```bash
 VAPID_PUBLIC_KEY=<VAPID public key>
@@ -430,7 +430,7 @@ Adjust `User=` in `eduassets-backup.service` if the account that owns `/etc/edua
 ```bash
 export AGE_IDENTITY="$HOME/.config/eduassets/age-identity.txt"   # mode 0600
 export RCLONE_SOURCE='r2:eduassets-postgres-backups/postgres'
-export EXPECTED_MIGRATION='20261112130000_password_reset_tokens'  # optional: the newest migration in backend/prisma/migrations
+export EXPECTED_MIGRATION='20261222120000_release_2_0'  # optional: the newest migration in backend/prisma/migrations
 bash deploy/scripts/verify-backup-restore.sh
 ```
 
@@ -509,8 +509,10 @@ These changes are made in the Cloudflare dashboard by the account owner; record 
 
 ## 16. Privacy, cookies and Google Analytics
 
-Since 2026-11-12 the app has its own **Privacy Policy**, at `https://app.eduassets.tech/#privacidade`, opened from the link on the entry screen and from the cookie banner; item 9 of the Terms of Use points to it. The content lives in `index.html` (modal `#modal-privacy`) and in the `privacy.*` keys of `src/core/i18n/pt.json`/`en.json`. It identifies the controller, the data processed (accounts, operational records, audit trail, password recovery and technical data), guest mode, the LGPD legal bases, the providers (Cloudflare, Oracle Cloud, Neon, Cloudflare R2, Brevo, Zoho Mail, GitHub and Google Analytics), retention, cookies and browser storage, security and data-subject rights. The `eduassets.tech` website keeps its own privacy and cookie policies, limited to the landing page.
+Since 2026-11-12 the app has its own **Privacy Policy**, at `https://app.eduassets.tech/#privacidade`, opened from the link on the entry screen and from the cookie banner; item 9 of the Terms of Use points to it. The content lives in `src/features/auth/TelasLegais.tsx` (modal `#modal-privacy`) and in the `privacy.*` keys of `src/core/i18n/pt.json`/`en.json`. It identifies the controller, the data processed (accounts, operational records, audit trail, password recovery and technical data), guest mode, the LGPD legal bases, the providers (Cloudflare, Oracle Cloud, Neon, Cloudflare R2, Brevo, Zoho Mail, GitHub and Google Analytics), retention, cookies and browser storage, security and data-subject rights. The `eduassets.tech` website keeps its own privacy and cookie policies, limited to the landing page.
 
 Google Analytics loads only after consent in the banner (app and website). The choice is kept in `eduassets_analytics_consent` in local storage, with a version (`CONSENT_VERSION`); refusing deletes the `_ga*` cookies. The **Cookie preferences** button (privacy policy footer in the app; footer and cookie policy on the website) reopens the banner.
+
+The API erases the requester name and notes of loans closed more than 12 months ago. The period comes from `RETENCAO_NOMES_MESES` in `.env.production` (0 to 120; `0` turns it off), passed through by Compose; if it changes, update the policy.
 
 When the way data is handled changes, update the policy and its "Last updated" date in the app and on the website; if the purposes of the statistics change, increment `CONSENT_VERSION` in both modules so the banner asks again. When a provider changes (for example, the email provider), update section 5 of the app policy.

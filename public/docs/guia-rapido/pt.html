@@ -3,6 +3,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guia rápido do eduAssets</title>
 <link rel="stylesheet" href="guia.css">
+<style>
+  /* Páginas mais cheias: menos espaço e imagens menores para caber em A4. */
+  #inicio .idx { gap: 3mm 7mm; padding-top: 4mm; }
+  #inicio .grp a { padding-block: 1.3mm; }
+  #ajuda .faq { gap: 1.8mm; }
+  #ajuda .q { padding-block: 2mm; }
+  @media (min-width: 700px) {
+    #avisos .shot { width: 84%; margin-inline: auto; }
+    #lista .shot { width: 80%; margin-inline: auto; }
+  }
+</style>
 </head>
 <body>
 
@@ -37,37 +48,41 @@
       <a href="#emprestar"><span>Emprestar equipamentos</span><span>4</span></a>
       <a href="#agendar"><span>Agendar para outro dia</span><span>5</span></a>
       <a href="#devolucao"><span>Receber uma devolução</span><span>6</span></a>
-      <a href="#retirada"><span>Entregar um equipamento agendado</span><span>7</span></a>
-      <a href="#corrigir"><span>Corrigir um registro errado</span><span>8</span></a>
+      <a href="#problema"><span>Devolver com problema</span><span>7</span></a>
+      <a href="#retirada"><span>Entregar um equipamento agendado</span><span>8</span></a>
+      <a href="#editar"><span>Editar um empréstimo ou uma reserva</span><span>9</span></a>
+      <a href="#corrigir"><span>Excluir um registro errado</span><span>10</span></a>
     </div>
     <div class="grp"><h2><span class="ms">search</span>Consultar</h2>
-      <a href="#estoque"><span>Ver o que está disponível</span><span>9</span></a>
-      <a href="#historico"><span>Encontrar um empréstimo antigo</span><span>10</span></a>
-      <a href="#exportar"><span>Exportar planilha ou PDF</span><span>11</span></a>
+      <a href="#estoque"><span>Ver o que está disponível</span><span>11</span></a>
+      <a href="#historico"><span>Encontrar um empréstimo antigo</span><span>12</span></a>
+      <a href="#exportar"><span>Exportar planilha ou PDF</span><span>13</span></a>
+      <a href="#relatorio"><span>Tirar o relatório de uso</span><span>14</span></a>
     </div>
     <div class="grp"><h2><span class="ms">build</span>Equipamento com problema</h2>
-      <a href="#defeito"><span>Registrar um defeito</span><span>12</span></a>
-      <a href="#baixa"><span>Dar baixa quando o conserto termina</span><span>13</span></a>
+      <a href="#defeito"><span>Registrar um defeito</span><span>15</span></a>
+      <a href="#baixa"><span>Resolver: conserto ou baixa</span><span>16</span></a>
     </div>
     <div class="grp"><h2><span class="ms">person</span>Sua conta</h2>
       <a href="#entrar"><span>Entrar e conhecer a tela</span><span>3</span></a>
-      <a href="#conta"><span>Trocar a senha, tema e idioma</span><span>14</span></a>
+      <a href="#conta"><span>Senha, tema, idioma e sair</span><span>17</span></a>
+      <a href="#avisos"><span>Receber avisos no celular</span><span>21</span></a>
     </div>
     <div class="grp"><h2><span class="ms">school</span>Conta de professor</h2>
-      <a href="#professor"><span>Pegar equipamento na conta de professor</span><span>22</span></a>
-      <a href="#estender"><span>Ver o que está em uso e estender o prazo</span><span>23</span></a>
+      <a href="#professor"><span>Pegar equipamento na conta de professor</span><span>25</span></a>
+      <a href="#estender"><span>Ver o que está em uso e estender o prazo</span><span>26</span></a>
     </div>
     <div class="grp admin"><h2><span class="ms">shield_person</span>Só administrador</h2>
-      <a href="#expirado"><span>Resolver um agendamento expirado</span><span>15</span></a>
-      <a href="#equipamentos"><span>Cadastrar equipamentos</span><span>16</span></a>
-      <a href="#pessoas"><span>Cadastrar pessoas e usuários</span><span>17</span></a>
-      <a href="#avisos"><span>Receber avisos no celular</span><span>18</span></a>
-      <a href="#conta-professor"><span>Criar a conta de um professor</span><span>24</span></a>
+      <a href="#expirado"><span>Resolver um agendamento expirado</span><span>18</span></a>
+      <a href="#equipamentos"><span>Cadastrar equipamentos</span><span>19</span></a>
+      <a href="#pessoas"><span>Cadastrar pessoas e usuários</span><span>20</span></a>
+      <a href="#conta-professor"><span>Criar a conta de um professor</span><span>27</span></a>
+      <a href="#lista"><span>Convidar professores por lista</span><span>28</span></a>
     </div>
     <div class="grp"><h2><span class="ms">help</span>Ajuda</h2>
-      <a href="#ajuda"><span>Algo deu errado?</span><span>19</span></a>
-      <a href="#selos"><span>O que significa cada selo</span><span>20</span></a>
-      <a href="#quem"><span>Quem pode fazer o quê</span><span>21</span></a>
+      <a href="#ajuda"><span>Algo deu errado?</span><span>22</span></a>
+      <a href="#selos"><span>O que significa cada selo</span><span>23</span></a>
+      <a href="#quem"><span>Quem pode fazer o quê</span><span>24</span></a>
     </div>
   </div>
   <div class="roles">
@@ -115,7 +130,7 @@
       <div class="box done"><h2><span class="ms">check_circle</span>Deu certo quando</h2>
         <ul>
           <li>Seu nome e seu nível aparecem no canto inferior esquerdo.</li>
-          <li>Esqueceu a senha? Veja a página 14.</li>
+          <li>Esqueceu a senha? Veja a página 17.</li>
         </ul></div>
     </div>
   </div>
@@ -156,7 +171,7 @@
       <div class="box done"><h2><span class="ms">check_circle</span>Deu certo quando</h2>
         <ul>
           <li>O empréstimo aparece em <b>Devoluções</b>, aba <b>Em andamento</b>.</li>
-          <li>Registrou errado? Veja a página 8.</li>
+          <li>Registrou errado? Veja a página 10.</li>
         </ul></div>
     </div>
   </div>
@@ -173,7 +188,7 @@
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Emprestar</b>.</div>
-    <div class="shot" data-img="agendar" data-crop="345,185,680,400" data-alt="Janela de agendamento">
+    <div class="shot" data-img="agendar" data-crop="261,135,844,496" data-alt="Janela de agendamento">
       <i class="mk" data-k="inicio">2</i>
       <i class="mk" data-k="fim">3</i>
       <i class="ring" data-k="agendar"></i><i class="mk" data-k="agendar" data-at="right">4</i>
@@ -189,12 +204,13 @@
         <ul>
           <li>Agende com até 15 dias de antecedência.</li>
           <li>A reserva vale só para aquele horário. Antes e depois, o equipamento segue livre.</li>
-          <li>Sem unidades livres agora? A janela oferece agendar no próximo horário livre.</li>
+          <li>Sem unidades livres agora? A janela oferece o próximo horário livre.</li>
+          <li>Mudou o horário? Edite a reserva (página 9).</li>
         </ul></div>
       <div class="box done"><h2><span class="ms">check_circle</span>Deu certo quando</h2>
         <ul>
           <li>A reserva aparece em <b>Devoluções</b>, aba <b>Agendamentos</b>.</li>
-          <li>No dia, confirme a retirada (página 7).</li>
+          <li>No dia, confirme a retirada (página 8).</li>
         </ul></div>
     </div>
   </div>
@@ -227,7 +243,7 @@
         <ul>
           <li>Voltou só uma parte? Na janela, diminua a quantidade em <span class="ui">Itens devolvidos</span>. O resto fica pendente.</li>
           <li>Várias devoluções juntas: marque a caixa de cada linha e use <span class="ui">Devolver selecionados</span>.</li>
-          <li>Voltou com defeito? Nos detalhes, clique em <span class="ui">Registrar problema</span>.</li>
+          <li>Voltou com defeito? Use <span class="ui">Devolver com problema</span> (página 7).</li>
         </ul></div>
       <div class="box done"><h2><span class="ms">check_circle</span>Deu certo quando</h2>
         <ul>
@@ -239,7 +255,50 @@
   <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Dia a dia</span><span class="pg">6</span></div>
 </section>
 
-<!-- 7 · Retirada -->
+<!-- 7 · Devolver com problema -->
+<section class="page" id="problema">
+  <header class="head">
+    <div class="crumb"><span class="ms">today</span>Dia a dia</div>
+    <h1>Devolver com problema</h1>
+    <p class="lead">Voltou com defeito? Registre a devolução e o problema juntos.</p>
+    <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrador</span><span class="chip"><span class="ms">school</span>Professor</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Devoluções</b> e abra o empréstimo.</div>
+    <div class="pair">
+      <div class="shot" data-img="detalhe" data-crop="985,660,340,240" data-alt="Botões do empréstimo">
+        <i class="ring" data-k="problema"></i><i class="mk" data-k="problema">1</i>
+      </div>
+      <div class="shot" data-img="devolver-problema" data-crop="313,140,742,600" data-alt="Devolução com unidade com problema">
+        <i class="mk" data-k="itens">2</i>
+        <i class="mk" data-k="tipo">3</i>
+        <i class="mk" data-k="outra">4</i>
+        <i class="ring" data-k="confirmar"></i><i class="mk" data-k="confirmar" data-at="right">5</i>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><span>Nos detalhes, clique em <span class="ui">Devolver com problema</span>.</span></li>
+      <li><span>Confira os <span class="ui">Itens devolvidos</span>.</span></li>
+      <li><span>Escolha <span class="ui">Tipo</span> e <span class="ui">Problema</span>. Se souber, informe o <span class="ui">Número</span>.</span></li>
+      <li><span>Mais uma com defeito? <span class="ui">Outra unidade com problema</span>.</span></li>
+      <li><span>Clique em <span class="ui">Confirmar devolução</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Bom saber</h2>
+        <ul>
+          <li>A unidade com problema fica fora do estoque até ser resolvida (página 16).</li>
+          <li>A ocorrência mostra com quem o equipamento estava.</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>Deu certo quando</h2>
+        <ul>
+          <li>O problema aparece em <b>Ocorrências</b>.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Dia a dia</span><span class="pg">7</span></div>
+</section>
+
+<!-- 8 · Retirada -->
 <section class="page" id="retirada">
   <header class="head">
     <div class="crumb"><span class="ms">today</span>Dia a dia</div>
@@ -249,8 +308,8 @@
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Devoluções</b>.</div>
-    <div class="shot" data-img="agendamentos" data-crop="276,136,1050,456" data-alt="Aba Agendamentos">
-      <i class="mk" data-k="aba">1</i>
+    <div class="shot" data-img="agendamentos" data-crop="276,112,1050,480" data-alt="Aba Agendamentos">
+      <i class="mk" data-k="aba" data-at="top">1</i>
       <i class="mk" data-k="busca">2</i>
       <i class="ring" data-k="confirmar"></i><i class="mk" data-k="confirmar">3</i>
     </div>
@@ -263,7 +322,7 @@
       <div class="legend">
         <span class="badge b-neutral">Retirada liberada a partir de…</span><span>Ainda é cedo. O botão aparece 30 minutos antes do início.</span>
         <span class="badge b-bad"><span class="ms">error</span>Atrasado</span><span>Já passou do início, mas ainda dá para confirmar.</span>
-        <span class="badge b-warn"><span class="ms">pending_actions</span>Expirado</span><span>O horário acabou sem retirada. Um administrador resolve (página 15).</span>
+        <span class="badge b-warn"><span class="ms">pending_actions</span>Expirado</span><span>O horário acabou sem retirada. Um administrador resolve (página 18).</span>
       </div>
     </div>
     <div class="two">
@@ -273,21 +332,66 @@
         <ul><li>O agendamento vira empréstimo e aparece em <b>Em andamento</b>.</li></ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Dia a dia</span><span class="pg">7</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Dia a dia</span><span class="pg">8</span></div>
 </section>
 
-<!-- 8 · Corrigir -->
+<!-- 9 · Editar um empréstimo ou uma reserva -->
+<section class="page" id="editar">
+  <header class="head">
+    <div class="crumb"><span class="ms">today</span>Dia a dia</div>
+    <h1>Editar um empréstimo ou uma reserva</h1>
+    <p class="lead">Errou um dado ou mudou o horário? Corrija sem apagar.</p>
+    <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrador</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Devoluções</b> e abra o registro.</div>
+    <div class="pair">
+      <div class="shot" data-img="editar-dados" data-crop="370,270,626,420" data-alt="Janela Editar dados">
+        <i class="mk" data-k="responsavel">1</i>
+        <i class="ring" data-k="salvar"></i><i class="mk" data-k="salvar" data-at="right">2</i>
+      </div>
+      <div class="shot" data-img="editar-agendamento" data-crop="370,170,626,480" data-alt="Janela Editar agendamento">
+        <i class="mk" data-k="inicio">3</i>
+        <i class="mk" data-k="qtd">4</i>
+        <i class="ring" data-k="salvar"></i><i class="mk" data-k="salvar" data-at="right">5</i>
+      </div>
+    </div>
+    <ol class="steps">
+      <li><span>Empréstimo: clique no lápis (<span class="ui">Editar dados</span>) e corrija os campos.</span></li>
+      <li><span>Clique em <span class="ui">Salvar alterações</span>.</span></li>
+      <li><span>Reserva: clique em <span class="ui">Editar agendamento</span> e mude os horários.</span></li>
+      <li><span>Mude as quantidades ou use <span class="ui">Adicionar equipamento</span>.</span></li>
+      <li><span>Clique em <span class="ui">Salvar alterações</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box warnbox"><h2><span class="ms">schedule</span>Prazo</h2>
+        <ul>
+          <li><b>Editor:</b> corrige dados até 24 horas depois do registro.</li>
+          <li>Reserva expirada não se edita. Veja a página 18.</li>
+        </ul></div>
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Bom saber</h2>
+        <ul>
+          <li>A reserva não perde o lugar enquanto você edita.</li>
+          <li>Na conta de professor, o lápis muda só a observação.</li>
+          <li>Para mudar os itens de um empréstimo, use o lápis ao lado dos itens.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Dia a dia</span><span class="pg">9</span></div>
+</section>
+
+<!-- 10 · Corrigir -->
 <section class="page" id="corrigir">
   <header class="head">
     <div class="crumb"><span class="ms">today</span>Dia a dia</div>
-    <h1>Corrigir um registro errado</h1>
+    <h1>Excluir um registro errado</h1>
     <p class="lead">Registrou por engano? Apague o empréstimo ou o agendamento.</p>
     <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrador</span></div>
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Devoluções</b>.</div>
     <div class="pair">
-      <div class="shot" data-img="detalhe" data-crop="985,165,340,560" data-alt="Detalhes do empréstimo">
+      <div class="shot" data-img="detalhe" data-crop="985,520,340,385" data-alt="Detalhes do empréstimo">
         <i class="ring" data-k="excluir"></i><i class="mk" data-k="excluir">2</i>
       </div>
       <div>
@@ -313,15 +417,15 @@
       <div class="box tip"><h2><span class="ms">lightbulb</span>Antes de apagar</h2>
         <ul>
           <li>O equipamento voltou? Use <span class="ui">Devolver</span>: o histórico fica guardado.</li>
-          <li>Agendamento não se edita: exclua e agende de novo.</li>
-          <li>A pessoa não veio? Não exclua. Veja a página 15.</li>
+          <li>Errou só um dado ou o horário? Edite (página 9).</li>
+          <li>A pessoa não veio? Não exclua. Veja a página 18.</li>
         </ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Dia a dia</span><span class="pg">8</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Dia a dia</span><span class="pg">10</span></div>
 </section>
 
-<!-- 9 · Estoque -->
+<!-- 11 · Estoque -->
 <section class="page" id="estoque">
   <header class="head">
     <div class="crumb"><span class="ms">search</span>Consultar</div>
@@ -351,10 +455,10 @@
       </div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Consultar</span><span class="pg">9</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Consultar</span><span class="pg">11</span></div>
 </section>
 
-<!-- 10 · Histórico -->
+<!-- 12 · Histórico -->
 <section class="page" id="historico">
   <header class="head">
     <div class="crumb"><span class="ms">search</span>Consultar</div>
@@ -364,8 +468,8 @@
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Dashboard</b>.</div>
-    <div class="shot" data-img="historico" data-crop="276,262,1070,490" data-alt="Dashboard, aba Histórico">
-      <i class="mk" data-k="aba">1</i>
+    <div class="shot" data-img="historico" data-crop="276,240,1070,512" data-alt="Dashboard, aba Histórico">
+      <i class="mk" data-k="aba" data-at="top">1</i>
       <i class="mk" data-k="busca">2</i>
       <i class="mk" data-k="filtros">3</i>
     </div>
@@ -382,13 +486,13 @@
           <li>Como convidado, os nomes aparecem escondidos.</li>
         </ul></div>
       <div class="box done"><h2><span class="ms">check_circle</span>Precisa da lista toda?</h2>
-        <ul><li>Exporte em planilha ou PDF. Veja a página 11.</li></ul></div>
+        <ul><li>Exporte em planilha ou PDF. Veja a página 13.</li></ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Consultar</span><span class="pg">10</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Consultar</span><span class="pg">12</span></div>
 </section>
 
-<!-- 11 · Exportar -->
+<!-- 13 · Exportar -->
 <section class="page" id="exportar">
   <header class="head">
     <div class="crumb"><span class="ms">search</span>Consultar</div>
@@ -398,7 +502,7 @@
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Exportar</b>.</div>
-    <div class="shot" data-img="exportar" data-crop="276,140,1070,600" data-alt="Tela Exportar">
+    <div class="shot" data-img="exportar" data-crop="276,140,1070,628" data-alt="Tela Exportar">
       <i class="mk" data-k="dados">1</i>
       <i class="mk" data-k="periodo">2</i>
       <i class="mk" data-k="formato">3</i>
@@ -415,13 +519,51 @@
     <div class="box tip"><h2><span class="ms">lightbulb</span>Bom saber</h2>
       <ul>
         <li>O mês atual já vem escolhido.</li>
+        <li>Relatório de uso: veja a página 14.</li>
         <li>Sem registros no período, nenhum arquivo é gerado. Aumente o período.</li>
       </ul></div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Consultar</span><span class="pg">11</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Consultar</span><span class="pg">13</span></div>
 </section>
 
-<!-- 12 · Defeito -->
+<!-- 14 · Tirar o relatório de uso -->
+<section class="page" id="relatorio">
+  <header class="head">
+    <div class="crumb"><span class="ms">search</span>Consultar</div>
+    <h1>Tirar o relatório de uso</h1>
+    <p class="lead">Veja os modelos mais usados, os horários cheios e os atrasos.</p>
+    <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrador</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Exportar</b>.</div>
+    <div class="shot" data-img="relatorio-uso" data-crop="276,140,1070,548" data-alt="Exportar com Relatório de uso">
+        <i class="ring" data-k="uso"></i><i class="mk" data-k="uso">1</i>
+        <i class="mk" data-k="periodo">2</i>
+        <i class="mk" data-k="formato">3</i>
+        <i class="ring" data-k="exportar"></i><i class="mk" data-k="exportar">4</i>
+      </div>
+    <ol class="steps">
+      <li><span>Escolha <span class="ui">Relatório de uso</span>.</span></li>
+      <li><span>Informe <span class="ui">Data inicial</span> e <span class="ui">Data final</span>.</span></li>
+      <li><span>Escolha <b>Excel</b> ou <b>PDF</b>.</span></li>
+      <li><span>Clique em <span class="ui">Exportar dados</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Bom saber</h2>
+        <ul>
+          <li>O período vai até um ano.</li>
+          <li>Ajuda a justificar compra e manutenção.</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>Deu certo quando</h2>
+        <ul>
+          <li>O arquivo aparece nos seus downloads.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Consultar</span><span class="pg">14</span></div>
+</section>
+
+<!-- 15 · Defeito -->
 <section class="page" id="defeito">
   <header class="head">
     <div class="crumb"><span class="ms">build</span>Equipamento com problema</div>
@@ -457,55 +599,55 @@
       </div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Equipamento com problema</span><span class="pg">12</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Equipamento com problema</span><span class="pg">15</span></div>
 </section>
 
-<!-- 13 · Baixa -->
+<!-- 16 · Baixa -->
 <section class="page" id="baixa">
   <header class="head">
     <div class="crumb"><span class="ms">build</span>Equipamento com problema</div>
-    <h1>Dar baixa quando o conserto termina</h1>
-    <p class="lead">O equipamento voltou a funcionar? Resolva a ocorrência e ele volta ao estoque.</p>
+    <h1>Resolver um defeito: conserto ou baixa</h1>
+    <p class="lead">Consertou, a unidade volta. Sem conserto, sai do total.</p>
     <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrador</span></div>
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Ocorrências</b>.</div>
-    <div class="shot" data-img="ocorrencia-menu" data-crop="300,222,1030,290" data-alt="Ocorrência com o menu aberto">
-      <i class="mk" data-k="aba">1</i>
+    <div class="shot" data-img="ocorrencia-menu" data-crop="300,198,1030,314" data-alt="Ocorrência com o menu aberto">
+      <i class="mk" data-k="aba" data-at="top">1</i>
       <i class="mk" data-k="menu" data-at="top">2</i>
       <i class="ring" data-k="resolver"></i><i class="mk" data-k="resolver">3</i>
     </div>
     <div class="pair">
-      <div class="shot" data-img="ocorrencia-resolver" data-crop="375,300,620,380" data-alt="Janela Resolver ocorrência">
-        <i class="mk" data-k="medidas">4</i>
+      <div class="shot" data-img="ocorrencia-resolver" data-crop="375,150,620,610" data-alt="Janela Resolver ocorrência">
+        <i class="mk" data-k="baixa">4</i>
         <i class="ring" data-k="confirmar"></i><i class="mk" data-k="confirmar" data-at="right">5</i>
       </div>
       <ol class="steps">
         <li><span>Abra a aba <span class="ui">Manutenção</span> ou <span class="ui">Quebrado</span>.</span></li>
-        <li><span>Na linha do equipamento, clique em <b>⋯</b>.</span></li>
-        <li><span>Clique em <span class="ui">Resolver</span>.</span></li>
+        <li><span>Na linha, clique em <b>⋯</b> e em <span class="ui">Resolver</span>.</span></li>
+        <li><span>Administrador: escolha <span class="ui">Consertado</span> ou <span class="ui">Dar baixa</span>.</span></li>
         <li><span>Escreva as <span class="ui">Medidas tomadas</span>, por exemplo “tela trocada”.</span></li>
-        <li><span>Clique em <span class="ui">Confirmar resolução</span>.</span></li>
+        <li><span>Clique em <span class="ui">Confirmar resolução</span> (ou <span class="ui">Dar baixa</span>).</span></li>
       </ol>
     </div>
     <div class="two">
       <div class="box tip"><h2><span class="ms">lightbulb</span>Bom saber</h2>
         <ul>
           <li>Vários consertos de uma vez: marque as caixas e use <span class="ui">Resolver selecionadas</span>.</li>
-          <li>Só o administrador pode excluir uma ocorrência. Não tem volta.</li>
+          <li>Só o administrador dá baixa ou exclui uma ocorrência. Não tem volta.</li>
         </ul></div>
       <div class="box done"><h2><span class="ms">check_circle</span>Deu certo quando</h2>
-        <ul><li>A ocorrência vai para a aba <b>Resolvidos</b> e a unidade volta a <b>Disponíveis</b>.</li></ul></div>
+        <ul><li>A ocorrência vai para <b>Resolvidos</b>. Consertada, a unidade volta a <b>Disponíveis</b>.</li></ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Equipamento com problema</span><span class="pg">13</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Equipamento com problema</span><span class="pg">16</span></div>
 </section>
 
-<!-- 14 · Conta -->
+<!-- 17 · Conta -->
 <section class="page" id="conta">
   <header class="head">
     <div class="crumb"><span class="ms">person</span>Sua conta</div>
-    <h1>Trocar a senha, tema e idioma</h1>
+    <h1>Senha, tema, idioma e sair</h1>
     <p class="lead">Sua senha fica em Minha conta. Tema e idioma ficam em Configurações.</p>
     <div class="who"><span class="chip"><span class="ms">group</span>Quem tem login</span></div>
   </header>
@@ -515,14 +657,14 @@
         <i class="mk" data-k="usuario" data-at="right">1</i>
         <i class="mk" data-k="conta" data-at="right">2</i>
       </div>
-      <div class="shot" data-img="conta-senha" data-crop="300,320,625,420" data-alt="Formulário de senha">
+      <div class="shot" data-img="conta-senha" data-crop="292,200,660,420" data-alt="Formulário de senha">
         <i class="mk" data-k="atual">3</i>
         <i class="ring" data-k="salvar"></i><i class="mk" data-k="salvar" data-at="right">4</i>
       </div>
     </div>
     <ol class="steps">
       <li><span>Clique no seu nome, no canto inferior esquerdo.</span></li>
-      <li><span>Clique em <span class="ui">Minha conta</span> e, no fim da tela, em <span class="ui">Alterar senha</span>.</span></li>
+      <li><span>Clique em <span class="ui">Minha conta</span> e em <span class="ui">Alterar senha</span>.</span></li>
       <li><span>Preencha <span class="ui">Senha atual</span>, <span class="ui">Nova senha</span> e <span class="ui">Confirmar nova senha</span>.</span></li>
       <li><span>Clique em <span class="ui">Atualizar senha</span>.</span></li>
     </ol>
@@ -541,12 +683,13 @@
         </ul></div>
     </div>
     <div class="box tip"><h2><span class="ms">password</span>Senha nova</h2>
-      <ul><li>Pelo menos 12 caracteres, com letra maiúscula, letra minúscula, número e símbolo.</li></ul></div>
+      <ul><li>Pelo menos 12 caracteres, com letra maiúscula, letra minúscula, número e símbolo.</li>
+        <li>Conta aberta em outro aparelho? Em <b>Minha conta</b>, use <span class="ui">Sair de todos os aparelhos</span>.</li></ul></div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Sua conta</span><span class="pg">14</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Sua conta</span><span class="pg">17</span></div>
 </section>
 
-<!-- 15 · Expirado -->
+<!-- 18 · Expirado -->
 <section class="page" id="expirado">
   <header class="head">
     <div class="crumb"><span class="ms">shield_person</span>Só administrador</div>
@@ -585,10 +728,10 @@
         </ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Só administrador</span><span class="pg">15</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Só administrador</span><span class="pg">18</span></div>
 </section>
 
-<!-- 16 · Equipamentos -->
+<!-- 19 · Equipamentos -->
 <section class="page" id="equipamentos">
   <header class="head">
     <div class="crumb"><span class="ms">shield_person</span>Só administrador</div>
@@ -624,10 +767,10 @@
         <ul><li>Mudar o nome muda também os registros antigos. Se o modelo foi trocado por outro, cadastre um novo e desative o antigo.</li></ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Só administrador</span><span class="pg">16</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Só administrador</span><span class="pg">19</span></div>
 </section>
 
-<!-- 17 · Pessoas -->
+<!-- 20 · Pessoas -->
 <section class="page" id="pessoas">
   <header class="head">
     <div class="crumb"><span class="ms">shield_person</span>Só administrador</div>
@@ -637,24 +780,26 @@
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Cadastros</b>.</div>
-    <div class="shot" data-img="usuarios" data-crop="276,136,1070,280" data-alt="Cadastros, aba Usuários">
-      <i class="mk" data-k="responsaveis">1</i>
-      <i class="mk" data-k="aba" data-at="right">2</i>
+    <div class="shot" data-img="usuarios" data-crop="276,112,1070,304" data-alt="Cadastros, aba Usuários">
+      <i class="mk" data-k="responsaveis" data-at="top">1</i>
+      <i class="mk" data-k="aba" data-at="top">2</i>
       <i class="ring" data-k="novo"></i><i class="mk" data-k="novo">3</i>
       <i class="mk" data-k="mais" data-at="right">4</i>
     </div>
     <ol class="steps">
       <li><span><span class="ui">Responsáveis</span>: professores e funcionários. Preencha <span class="ui">Nome</span> e <span class="ui">Cargo</span>.</span></li>
       <li><span><span class="ui">Usuários</span>: quem entra no eduAssets.</span></li>
-      <li><span>Clique em <span class="ui">Novo usuário</span>: <span class="ui">Nome</span>, <span class="ui">E-mail ou usuário</span>, <span class="ui">Senha</span> e <span class="ui">Nível de acesso</span>.</span></li>
+      <li><span>Clique em <span class="ui">Novo usuário</span>. Sem <span class="ui">Senha</span>, a pessoa recebe um convite por e-mail.</span></li>
       <li><span>Alguém esqueceu a senha? Clique em <b>⋯</b> na linha e em <span class="ui">Redefinir senha</span>.</span></li>
     </ol>
     <div class="two">
       <div class="box tip"><h2><span class="ms">lightbulb</span>Bom saber</h2>
         <ul>
           <li><b>Editor</b> empresta e devolve. <b>Administrador</b> também cadastra.</li>
-          <li>Responsável desativado some do formulário de empréstimo.</li>
-          <li>Professor que pega equipamento sozinho? Crie a conta de professor (página 24).</li>
+          <li>Responsável com empréstimo ou reserva pendente não pode ser desativado.</li>
+          <li><span class="ui">Convite pendente</span>? Em <b>⋯</b>, use <span class="ui">Reenviar convite</span>.</li>
+          <li>Quem fez o quê: aba <span class="ui">Atividade</span>.</li>
+          <li>Vários professores? Convide por lista (página 28).</li>
           <li>O selo <span class="badge b-warn">Sem e-mail</span> indica que essa pessoa não consegue recuperar a senha sozinha.</li>
         </ul></div>
       <div class="box warnbox"><h2><span class="ms">lock</span>Atenção</h2>
@@ -664,29 +809,34 @@
         </ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Só administrador</span><span class="pg">17</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Só administrador</span><span class="pg">20</span></div>
 </section>
 
-<!-- 18 · Avisos -->
+<!-- 21 · Avisos -->
 <section class="page" id="avisos">
   <header class="head">
-    <div class="crumb"><span class="ms">shield_person</span>Só administrador</div>
+    <div class="crumb"><span class="ms">person</span>Sua conta</div>
     <h1>Receber avisos no celular</h1>
-    <p class="lead">Saiba na hora quando alguém empresta, devolve ou registra um defeito.</p>
-    <div class="who"><span class="chip admin"><span class="ms">shield_person</span>Só administrador</span></div>
+    <p class="lead">Administradores acompanham a escola. Professores recebem lembretes.</p>
+    <div class="who"><span class="chip"><span class="ms">shield_person</span>Administrador</span><span class="chip"><span class="ms">school</span>Professor</span></div>
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Configurações</b> e desça até <b>Notificações</b>.</div>
-    <div class="shot" data-img="notificacoes" data-crop="292,128,1042,610" data-alt="Cartão Notificações">
+    <div class="shot" data-img="notificacoes" data-crop="292,110,1042,610" data-alt="Cartão Notificações">
       <i class="mk" data-k="status">1</i>
       <i class="mk" data-k="tipos">2</i>
       <i class="ring" data-k="teste"></i><i class="mk" data-k="teste">3</i>
     </div>
     <ol class="steps">
       <li><span>Clique em <span class="ui">Ativar notificações</span> e, no navegador, em <b>Permitir</b>.</span></li>
-      <li><span>Ligue os avisos que quer receber: empréstimos, devoluções e ocorrências.</span></li>
+      <li><span>Ligue os avisos que quer receber.</span></li>
       <li><span>Clique em <span class="ui">Enviar notificação de teste</span> para conferir.</span></li>
     </ol>
+    <div class="box done"><h2><span class="ms">notifications_active</span>O que chega</h2>
+      <ul>
+        <li><b>Administrador:</b> empréstimos, devoluções, ocorrências e o resumo de cada turno.</li>
+        <li><b>Professor:</b> 15 minutos antes da reserva, 10 antes de devolver e no atraso.</li>
+      </ul></div>
     <div class="two">
       <div class="box tip"><h2><span class="ms">phone_iphone</span>No iPhone</h2>
         <ul>
@@ -697,14 +847,14 @@
       <div class="box warnbox"><h2><span class="ms">notifications_off</span>Bloqueado?</h2>
         <ul>
           <li>Clique no ícone ao lado do endereço › <b>Notificações</b> › <b>Permitir</b>.</li>
-          <li>Por segurança, a sessão de administrador encerra após 30 minutos parada.</li>
+          <li>A sessão encerra parada: 30 minutos (administrador) ou 60 (professor).</li>
         </ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Só administrador</span><span class="pg">18</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Sua conta</span><span class="pg">21</span></div>
 </section>
 
-<!-- 19 · Algo deu errado -->
+<!-- 22 · Algo deu errado -->
 <section class="page" id="ajuda">
   <header class="head">
     <div class="crumb"><span class="ms">help</span>Ajuda</div>
@@ -720,16 +870,17 @@
       <div class="q"><span class="ms">key</span><div><h2>Esqueci minha senha</h2><p>Na tela de entrada, clique em <span class="ui">Esqueci minha senha</span>. Sem esse link, peça a um administrador.</p></div></div>
       <div class="q"><span class="ms">description</span><div><h2>A exportação não gerou arquivo</h2><p>Não há registros com essas escolhas. Aumente o período ou marque mais equipamentos.</p></div></div>
       <div class="q"><span class="ms">timer_off</span><div><h2>Voltei para a tela de entrada sozinho</h2><p>A sessão encerrou por inatividade. Entre de novo; o que já foi salvo continua lá.</p></div></div>
-      <div class="q"><span class="ms">more_time</span><div><h2>Não consegui estender o prazo</h2><p>Há uma reserva desses equipamentos logo depois, ou o horário passa da última aula do dia. Escolha um horário mais cedo ou agende (página 23).</p></div></div>
-      <div class="q"><span class="ms">notifications_off</span><div><h2>Não recebo avisos no celular</h2><p>Só administradores recebem. Veja a página 18 e envie uma notificação de teste.</p></div></div>
+      <div class="q"><span class="ms">more_time</span><div><h2>Não consegui estender o prazo</h2><p>Há reserva logo depois, ou o horário passa da última aula. Escolha um horário mais cedo (página 26).</p></div></div>
+      <div class="q"><span class="ms">notifications_off</span><div><h2>Não recebo avisos no celular</h2><p>Só administradores e professores recebem. Veja a página 21 e envie um teste.</p></div></div>
+      <div class="q"><span class="ms">event_busy</span><div><h2>A reserva do professor foi recusada</h2><p>Ela vale para um só dia, até 40 unidades por modelo e 5 reservas futuras.</p></div></div>
     </div>
     <div class="box tip"><h2><span class="ms">support_agent</span>Não resolveu?</h2>
       <ul><li>Anote a tela e a mensagem que apareceu e fale com o administrador da escola.</li></ul></div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Ajuda</span><span class="pg">19</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Ajuda</span><span class="pg">22</span></div>
 </section>
 
-<!-- 20 · Selos -->
+<!-- 23 · Selos -->
 <section class="page" id="selos">
   <header class="head">
     <div class="crumb"><span class="ms">help</span>Ajuda</div>
@@ -745,6 +896,7 @@
         <span class="badge b-bad"><span class="ms">error</span>Atrasado</span><span>Passou do início do agendamento sem retirada. Ainda dá para confirmar.</span>
         <span class="badge b-warn"><span class="ms">pending_actions</span>Expirado</span><span>O horário acabou sem retirada. Um administrador resolve.</span>
         <span class="badge b-neutral"><span class="ms">event_busy</span>Não retirado</span><span>Ninguém buscou. Fica no histórico.</span>
+        <span class="badge b-bad">Baixa</span><span>Em ocorrência resolvida: a unidade saiu do estoque.</span>
         <span class="badge b-ok"><span class="ms">check_circle</span>Devolvido</span><span>Tudo voltou.</span>
         <span class="badge b-neutral"><span class="ms">lock</span>Não visível</span><span>Na conta de professor: empréstimo de outra pessoa, mostrado só como Em uso ou Reservado.</span>
       </div>
@@ -760,14 +912,15 @@
       <div class="legend">
         <span class="badge b-neutral">Inativo</span><span>Pessoa ou usuário fora de uso.</span>
         <span class="badge b-warn"><span class="ms">warning</span>Sem e-mail</span><span>Não consegue recuperar a senha sozinho.</span>
+        <span class="badge b-warn"><span class="ms">mail</span>Convite pendente</span><span>A pessoa ainda não criou a senha.</span>
         <span class="badge b-neutral"><span class="ms">contactless</span>Cartão vinculado</span><span>O usuário também entra com cartão de acesso.</span>
       </div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Ajuda</span><span class="pg">20</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Ajuda</span><span class="pg">23</span></div>
 </section>
 
-<!-- 21 · Quem pode -->
+<!-- 24 · Quem pode -->
 <section class="page" id="quem">
   <header class="head">
     <div class="crumb"><span class="ms">help</span>Ajuda</div>
@@ -782,14 +935,17 @@
         <tr><td>Exportar planilha ou PDF</td><td class="sim">Sim</td><td class="sim">Sim</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
         <tr><td>Ver nomes de quem pegou</td><td class="nao">Não</td><td>Os seus</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
         <tr><td>Emprestar, agendar e devolver</td><td class="nao">Não</td><td>Os seus</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
+        <tr><td>Editar reserva</td><td class="nao">Não</td><td>Os seus</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
+        <tr><td>Corrigir dados de um empréstimo</td><td class="nao">Não</td><td>Só observação</td><td>Até 24 h</td><td class="sim">Sim</td></tr>
         <tr><td>Registrar e resolver defeitos</td><td class="nao">Não</td><td>Só registrar</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
         <tr><td>Excluir empréstimo feito por engano</td><td class="nao">Não</td><td>Os seus, até 24 h</td><td>Até 24 h</td><td class="sim">Sim</td></tr>
         <tr><td>Estender o prazo de um empréstimo</td><td class="nao">Não</td><td>Os seus</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
         <tr><td>Trocar a própria senha</td><td class="nao">Não</td><td class="sim">Sim</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
         <tr><td>Resolver agendamento expirado</td><td class="nao">Não</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
-        <tr><td>Excluir uma ocorrência</td><td class="nao">Não</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
-        <tr><td>Cadastrar equipamentos, pessoas e usuários</td><td class="nao">Não</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
-        <tr><td>Receber avisos no celular</td><td class="nao">Não</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
+        <tr><td>Excluir uma ocorrência ou dar baixa</td><td class="nao">Não</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
+        <tr><td>Tirar o relatório de uso</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
+        <tr><td>Cadastrar, convidar e ver a atividade</td><td class="nao">Não</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
+        <tr><td>Receber avisos no celular</td><td class="nao">Não</td><td>Os seus</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
       </tbody>
     </table>
     <div class="box tip"><h2><span class="ms">menu_book</span>Quer mais detalhes?</h2>
@@ -798,10 +954,10 @@
         <li>A documentação técnica fica em docs.eduassets.tech.</li>
       </ul></div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Ajuda</span><span class="pg">21</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Ajuda</span><span class="pg">24</span></div>
 </section>
 
-<!-- 22 · Conta de professor -->
+<!-- 25 · Conta de professor -->
 <section class="page" id="professor">
   <header class="head">
     <div class="crumb"><span class="ms">school</span>Conta de professor</div>
@@ -828,7 +984,8 @@
         <ul>
           <li>Não há <span class="ui">Responsável</span> nem <span class="ui">Solicitante</span>: o empréstimo fica no seu nome.</li>
           <li>A aula em andamento conta como a primeira. O intervalo não conta.</li>
-          <li>Para agora, o limite é a última aula do dia. Para levar por mais tempo, agende (página 5).</li>
+          <li>Empréstimo e reserva terminam no mesmo dia de aula.</li>
+          <li>Até 5 reservas futuras e 40 unidades de cada modelo.</li>
         </ul></div>
       <div class="box done"><h2><span class="ms">check_circle</span>Deu certo quando</h2>
         <ul>
@@ -837,10 +994,10 @@
         </ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Conta de professor</span><span class="pg">22</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Conta de professor</span><span class="pg">25</span></div>
 </section>
 
-<!-- 23 · Estender o prazo -->
+<!-- 26 · Estender o prazo -->
 <section class="page" id="estender">
   <header class="head">
     <div class="crumb"><span class="ms">school</span>Conta de professor</div>
@@ -850,7 +1007,7 @@
   </header>
   <div class="body">
     <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Devoluções</b>.</div>
-    <div class="shot" data-img="professor-devolucoes" data-crop="276,290,1066,420" data-alt="Devoluções na conta de professor">
+    <div class="shot" data-img="professor-devolucoes" data-crop="276,290,1066,480" data-alt="Devoluções na conta de professor">
       <i class="mk" data-k="estado" data-at="right">1</i>
       <i class="mk" data-k="meu">2</i>
       <i class="ring" data-k="estender"></i><i class="mk" data-k="estender">3</i>
@@ -866,7 +1023,7 @@
         <ul>
           <li>As aulas a mais contam a partir do prazo atual.</li>
           <li>Se alguém reservou esses equipamentos logo depois, o sistema recusa. Escolha um horário mais cedo.</li>
-          <li>Devolver, editar itens e excluir funcionam como para o Editor (páginas 6 e 8).</li>
+          <li>Devolver, editar itens e excluir funcionam como para o Editor (páginas 6 e 10).</li>
         </ul></div>
       <div class="box done"><h2><span class="ms">check_circle</span>Deu certo quando</h2>
         <ul>
@@ -875,10 +1032,10 @@
         </ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Conta de professor</span><span class="pg">23</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Conta de professor</span><span class="pg">26</span></div>
 </section>
 
-<!-- 24 · Criar a conta de um professor -->
+<!-- 27 · Criar a conta de um professor -->
 <section class="page" id="conta-professor">
   <header class="head">
     <div class="crumb"><span class="ms">shield_person</span>Só administrador</div>
@@ -894,14 +1051,14 @@
       <i class="ring" data-k="salvar"></i><i class="mk" data-k="salvar">3</i>
     </div>
     <ol class="steps">
-      <li><span>Crie o usuário com <span class="ui">Novo usuário</span> (ou clique em <span class="ui">Editar</span> num que já existe) e deixe o <span class="ui">Nível de acesso</span> em <b>Editor</b>.</span></li>
+      <li><span>Use <span class="ui">Novo usuário</span> (ou <span class="ui">Editar</span>), com nível <b>Editor</b>. Sem senha, vai um convite.</span></li>
       <li><span>Em <span class="ui">Professor vinculado</span>, escolha o professor na lista de responsáveis.</span></li>
       <li><span>Clique em <span class="ui">Salvar</span>.</span></li>
     </ol>
     <div class="two">
       <div class="box tip"><h2><span class="ms">lightbulb</span>Bom saber</h2>
         <ul>
-          <li>O professor precisa estar cadastrado em <span class="ui">Responsáveis</span> (página 17).</li>
+          <li>O professor precisa estar cadastrado em <span class="ui">Responsáveis</span> (página 20).</li>
           <li>Na lista, a conta passa a mostrar <b>Professor</b> no lugar de Editor.</li>
           <li>Para voltar a ser conta da equipe, escolha <span class="ui">Nenhum (conta da equipe)</span>.</li>
         </ul></div>
@@ -912,7 +1069,41 @@
         </ul></div>
     </div>
   </div>
-  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Só administrador</span><span class="pg">24</span></div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Só administrador</span><span class="pg">27</span></div>
+</section>
+
+<!-- 28 · Convidar professores por lista -->
+<section class="page" id="lista">
+  <header class="head">
+    <div class="crumb"><span class="ms">shield_person</span>Só administrador</div>
+    <h1>Convidar professores por lista</h1>
+    <p class="lead">Crie várias contas de uma vez. Cada professor escolhe a própria senha.</p>
+    <div class="who"><span class="chip admin"><span class="ms">shield_person</span>Só administrador</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Cadastros</b> e abra a aba <b>Usuários</b>.</div>
+    <div class="shot" data-img="lista-professores" data-crop="292,300,1042,370" data-alt="Lista de professores preenchida">
+        <i class="mk" data-k="campo">2</i>
+        <i class="ring" data-k="enviar"></i><i class="mk" data-k="enviar">3</i>
+      </div>
+    <div class="shot" data-img="lista-resultado" data-crop="292,360,1042,400" data-alt="Resultado da lista">
+        <i class="mk" data-k="resultado" data-at="top">4</i>
+        <i class="ring" data-k="corrigir"></i><i class="mk" data-k="corrigir">5</i>
+      </div>
+    <ol class="steps">
+      <li><span>Clique em <span class="ui">Adicionar lista de professores</span>.</span></li>
+      <li><span>Escreva ou cole um professor por linha: nome e e-mail.</span></li>
+      <li><span>Clique em <span class="ui">Criar contas e convidar</span>.</span></li>
+      <li><span>Confira o resultado de cada linha.</span></li>
+      <li><span>Faltou alguém? <span class="ui">Corrigir os que faltaram</span> e envie de novo.</span></li>
+    </ol>
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Bom saber</h2>
+        <ul>
+          <li>Até 60 professores por vez.</li>
+          <li>O convite chega por e-mail e vale 7 dias.</li>
+        </ul></div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Só administrador</span><span class="pg">28</span></div>
 </section>
 
 <script src="img/pt/coords.js"></script>

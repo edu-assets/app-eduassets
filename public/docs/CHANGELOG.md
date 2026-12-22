@@ -2,19 +2,56 @@
 
 Este changelog preserva registros datados de desenvolvimento e implantação. A versão atual do projeto é a **2.0.0 oficial**, publicada em 22/12/2026; entradas anteriores permanecem como histórico.
 
-## v2.0.0 — App em React — 22 de dezembro de 2026
+## v2.0.0 — App em React e gestão completa — 22 de dezembro de 2026
 
-Versão de reconstrução: o app foi reescrito em React e Tailwind CSS, com as mesmas telas, textos e regras da 1.10.0. A API não muda e não há migration de banco.
+Versão principal: o app foi reescrito em React e Tailwind CSS e ganhou as funções que faltavam no dia a dia. A API muda e há uma migration de banco; publique a API antes do app.
 
-- **App:** todas as telas passam a usar React 19 e Tailwind CSS 4, com os mesmos tokens de cor, espaço e tipografia. O código antigo foi removido.
-- **Falhas isoladas:** um erro em um painel ou janela mostra um aviso só naquele lugar; o resto do app continua funcionando.
+**Empréstimos e reservas**
+
+- **Corrigir dados:** o detalhe do empréstimo permite mudar solicitante, responsável e observação, sem excluir e refazer. Editor em até 24 horas; administrador, sempre; professor, só a observação dos próprios.
+- **Editar agendamento:** horário e itens mudam antes da retirada, sem perder o lugar na fila.
+- **Livres no horário:** ao reservar, cada item mostra quantas unidades estão livres naquele período.
+- **Devolver com problema:** a confirmação da devolução aceita unidades com defeito e já abre a ocorrência, ligada ao empréstimo.
+- **Itens de um empréstimo:** depois de 24 horas, só o administrador reduz a quantidade; os demais usam a devolução.
+- **Datas:** retirada no passado limitada a 7 dias para o editor e a 24 horas para o professor.
+
+**Ocorrências e estoque**
+
+- **Baixa:** o administrador resolve uma ocorrência tirando a unidade do total.
+- **Menos erros de registro:** número repetido em ocorrência aberta e manutenção em equipamento desativado são recusados.
+- **Retirada antecipada:** confirmar antes do horário não usa mais unidades de outra reserva.
+
+**Contas e privacidade**
+
+- **Convite por e-mail:** a pessoa cria a própria senha por um link válido por 7 dias. Uma lista cadastra até 60 professores de uma vez.
+- **Limites do professor:** reserva dentro do mesmo dia escolar, até 5 reservas futuras e até 40 unidades por modelo.
+- **Sessão:** **Sair de todos os aparelhos** em Minha conta; a conta de professor sai após 60 minutos sem uso.
+- **Avisos por e-mail** quando a senha ou o e-mail da conta muda.
+- **Nomes:** quem retirou e as observações são apagados 12 meses depois do encerramento. A Política de privacidade foi atualizada.
+- **Correção:** o professor não vê mais o nome do solicitante de outras reservas ao registrar uma ocorrência.
+
+**Gestão**
+
+- **Atividade:** nova aba em Cadastros mostra quem fez cada alteração, e quando.
+- **Relatório de uso:** em Exportar, modelos mais usados, horários, responsáveis, atrasos e ocorrências do período, em Excel ou PDF.
+- **Lembretes:** o professor recebe aviso antes da reserva, antes da devolução e no horário dela; o administrador recebe o resumo no fim do turno.
+
+**Interface**
+
+- **React 19 e Tailwind CSS 4** em todas as telas, com os mesmos tokens de cor, espaço e tipografia. O código antigo foi removido.
+- **Falhas isoladas:** um erro em um painel ou janela mostra um aviso só naquele lugar.
 - **Atalhos:** **/** leva à busca e **↑**/**↓** trocam o registro aberto nos detalhes do Dashboard.
-- **Idioma:** ao trocar o idioma, as mensagens de erro já visíveis e a data do resumo do empréstimo também são traduzidas.
-- **Contraste:** botões de alerta, mensagens de erro e o calendário ficam mais legíveis, principalmente no tema escuro.
-- **Celular:** Configurações e Devoluções cabem em telas de 320 px, e os botões de menu, fechar e editar ficam maiores para o toque.
+- **Contraste e celular:** textos e botões mais legíveis no tema escuro, telas de 320 px sem corte e botões maiores para o toque.
+- **Idioma:** plurais corretos, e mensagens já visíveis são traduzidas na troca de idioma.
 - **Navegadores:** o app requer Chrome ou Edge 111, Safari 16.4, Firefox 128 ou mais recentes.
+
+**Para quem mantém**
+
+- **API:** novas rotas `GET /auditoria`, `GET /relatorios/uso`, `PATCH /emprestimos/:id/dados`, `PATCH /emprestimos/:id/agendamento`, `POST /usuarios/lote` e `POST /usuarios/:id/convite`. O login por cabeçalho `Authorization: Bearer` foi removido.
+- **Banco:** migration `20261222120000_release_2_0`. Nova variável opcional `RETENCAO_NOMES_MESES` (padrão 12; 0 desliga).
+- **Segurança:** limite de senhas erradas por conta, script de entrada liberado por hash na CSP e auditoria semanal de dependências.
 - **Testes:** testes de navegador cobrem os fluxos principais, a acessibilidade e o visual de cada tela.
-- **Documentação:** Arquitetura; Desenvolvimento; Roadmap; Changelog.
+- **Documentação:** novo documento [Do JavaScript ao React](EVOLUCAO.md); Manual do Usuário; Guia rápido; Referência da API; Modelo de Dados; Arquitetura; Desenvolvimento; Implantação; Hospedagem; Operação; Roadmap.
 
 ## v1.10.0 — Contas de professor e prazo por aulas — 16 de dezembro de 2026
 

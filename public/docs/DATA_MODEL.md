@@ -60,8 +60,9 @@ The Prisma datasource is PostgreSQL. Scalar fields are non-nullable unless their
 | `login` | `String` | No | `@unique` |
 | `passwordHash` | `String` | No | — |
 | `nivelAcesso` | `NivelAcesso` | No | No schema default |
-| `sessionVersion` | `Int` | No | `@default(0)`; incremented on logout/password change to revoke earlier JWTs |
+| `sessionVersion` | `Int` | No | `@default(0)`; incremented on "sign out everywhere" and on password change or reset, to revoke earlier JWTs |
 | `rfidTokenHash` | `String` | Yes | `@unique`; `null` when no card is provisioned |
+| `convitePendente` | `Boolean` | No | `@default(false)`; account created by invitation that has not chosen a password yet |
 | `responsavelId` | `Int` | Yes | `@unique`; foreign key to `Responsavel.id`, `ON DELETE SET NULL`. When set on an `EDITOR`, it makes a teacher account |
 | `responsavel` | `Responsavel` | Yes | Prisma relation, 1:1 |
 | `createdAt` | `DateTime` | No | `@default(now())` |
@@ -83,6 +84,7 @@ The Prisma datasource is PostgreSQL. Scalar fields are non-nullable unless their
 | `dataDevolucao` | `DateTime` | Yes | — |
 | `observacao` | `String` | Yes | — |
 | `notaResolucao` | `String` | Yes | Required note when an expired schedule is settled (`PATCH /emprestimos/:id/resolver-expirado`) |
+| `anonimizadoEm` | `DateTime` | Yes | When retention erased the requester name and the notes |
 | `createdAt` | `DateTime` | No | `@default(now())` |
 | `responsavel` | `Responsavel` | No | Prisma relation, N:1 |
 | `itens` | `ItemEmprestimo[]` | No | Prisma relation, 1:N |
@@ -93,6 +95,7 @@ The Prisma datasource is PostgreSQL. Scalar fields are non-nullable unless their
 | `criadoPor` | `Usuario` | Yes | Prisma relation, N:1 |
 | `atualizadoPor` | `Usuario` | Yes | Prisma relation, N:1 |
 | `devolvidoPor` | `Usuario` | Yes | Prisma relation, N:1 |
+| `ocorrencias` | `Ocorrencia[]` | No | Prisma relation, 1:N (units returned with a problem) |
 
 ### ItemEmprestimo (Loan item)
 
@@ -121,6 +124,8 @@ The Prisma datasource is PostgreSQL. Scalar fields are non-nullable unless their
 | `descricao` | `String` | No | — |
 | `resolvidoEm` | `DateTime` | Yes | — |
 | `medidasTomadas` | `String` | Yes | — |
+| `emprestimoId` | `Int` | Yes | Loan the unit came back from; `ON DELETE SET NULL` |
+| `desfecho` | `DesfechoOcorrencia` | Yes | `CONSERTADO` or `BAIXA`, when a maintenance or broken occurrence is resolved |
 | `createdAt` | `DateTime` | No | `@default(now())` |
 | `equipamento` | `Equipamento` | No | Prisma relation, N:1 |
 | `criadoPorId` | `Int` | Yes | Foreign-key scalar to `Usuario.id`; `ON DELETE SET NULL` |
@@ -143,12 +148,33 @@ The Prisma datasource is PostgreSQL. Scalar fields are non-nullable unless their
 | `notificarEmprestimo` | `Boolean` | No | `@default(true)` |
 | `notificarDevolucao` | `Boolean` | No | `@default(true)` |
 | `notificarOcorrencia` | `Boolean` | No | `@default(true)` |
+| `notificarPrazo` | `Boolean` | No | `@default(true)`; time reminders |
 | `createdAt` | `DateTime` | No | `@default(now())` |
 | `updatedAt` | `DateTime` | No | Prisma `@updatedAt` behavior |
 | `lastSuccessAt` | `DateTime` | Yes | — |
 | `usuario` | `Usuario` | No | Prisma relation, N:1 |
 
 Created by the `20261113090000_push_subscriptions` migration, with an index on `usuarioId`. It stores no IP address or user agent.
+
+### AuditLog
+
+| Field | Type | Nullable | Default / constraint |
+|---|---|---:|---|
+| `id` | `Int` | No | Primary key; `autoincrement()` |
+| `actorId` | `Int` | No | FK to `Usuario.id`, `ON DELETE RESTRICT` |
+| `action` | `String` | No | Recorded action |
+| `entity` | `String` | No | Kind of record |
+| `entityId` | `String` | No | Record id |
+| `changedFields` | `String[]` | No | Names of the changed fields |
+| `detalhes` | `Json` | Yes | Ids, quantities, dates, status and flags before and after; never names or free text |
+| `createdAt` | `DateTime` | No | `@default(now())` |
+
+### SessaoEncerrada
+
+| Field | Type | Nullable | Default / constraint |
+|---|---|---:|---|
+| `jti` | `String` | No | Primary key; id of a session ended on one device |
+| `expiraEm` | `DateTime` | No | Token expiry; the row is deleted after it. Indexed |
 
 ## Enums
 
@@ -158,6 +184,7 @@ Created by the `20261113090000_push_subscriptions` migration, with an index on `
 | `StatusEmprestimo` | `AGENDADO`, `ABERTO`, `DEVOLVIDO`, `NAO_RETIRADO` |
 | `TipoOcorrencia` | `OBSERVACAO`, `MANUTENCAO`, `QUEBRADO` |
 | `StatusOcorrencia` | `ABERTO`, `RESOLVIDO` |
+| `DesfechoOcorrencia` | `CONSERTADO`, `BAIXA` |
 
 ## Relationships
 
@@ -166,11 +193,12 @@ Categoria 1───N Equipamento
 Responsavel 1───N Emprestimo
 Emprestimo 1───N ItemEmprestimo N───1 Equipamento
 Equipamento 1───N Ocorrencia
+Emprestimo 0..1───N Ocorrencia (return with a problem)
 Usuario 1───N PushSubscription
 Usuario 0..1───0..1 Responsavel (teacher account)
 ```
 
-The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Emprestimo.responsavelId → Responsavel.id`, `ItemEmprestimo.emprestimoId → Emprestimo.id`, `ItemEmprestimo.equipamentoId → Equipamento.id`, and `Ocorrencia.equipamentoId → Equipamento.id`. The Prisma schema does not declare `onDelete`/`onUpdate` actions; however, the versioned initial SQL migration creates all five FKs with `ON DELETE RESTRICT` and `ON UPDATE CASCADE`. The authorship fields (`criadoPorId`, `atualizadoPorId`, `devolvidoPorId`, `resolvidoPorId`) are FKs to `Usuario.id` with `ON DELETE SET NULL`, created by the additive migration `20261113150000_record_authorship`, which backfills existing records from `AuditLog`; records without audit rows keep a null author. The FK `PushSubscription.usuarioId → Usuario.id` is created by the `20261113090000_push_subscriptions` migration with `ON DELETE CASCADE`. The `Usuario.responsavelId → Responsavel.id` foreign key is created by the `20261216120000_teacher_accounts` migration with `ON DELETE SET NULL` and `ON UPDATE CASCADE`. Inspect SQL migrations together with the Prisma schema to determine the behavior of a migrated database.
+The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Emprestimo.responsavelId → Responsavel.id`, `ItemEmprestimo.emprestimoId → Emprestimo.id`, `ItemEmprestimo.equipamentoId → Equipamento.id`, and `Ocorrencia.equipamentoId → Equipamento.id`. The Prisma schema does not declare `onDelete`/`onUpdate` actions; however, the versioned initial SQL migration creates all five FKs with `ON DELETE RESTRICT` and `ON UPDATE CASCADE`. The authorship fields (`criadoPorId`, `atualizadoPorId`, `devolvidoPorId`, `resolvidoPorId`) are FKs to `Usuario.id` with `ON DELETE SET NULL`, created by the additive migration `20261113150000_record_authorship`, which backfills existing records from `AuditLog`; records without audit rows keep a null author. The FK `PushSubscription.usuarioId → Usuario.id` is created by the `20261113090000_push_subscriptions` migration with `ON DELETE CASCADE`. The `Usuario.responsavelId → Responsavel.id` foreign key is created by the `20261216120000_teacher_accounts` migration with `ON DELETE SET NULL` and `ON UPDATE CASCADE`. The additive migration `20261222120000_release_2_0` creates the `DesfechoOcorrencia` enum, the `SessaoEncerrada` table, the columns `AuditLog.detalhes`, `Emprestimo.anonimizadoEm`, `Ocorrencia.desfecho` and `emprestimoId`, `PushSubscription.notificarPrazo` and `Usuario.convitePendente`, plus the `Ocorrencia(emprestimoId)` and `SessaoEncerrada(expiraEm)` indexes. The previous API and app keep working on this schema. Inspect SQL migrations together with the Prisma schema to determine the behavior of a migrated database.
 
 ## Defaults, keys, uniqueness, and indexes
 
@@ -190,9 +218,9 @@ The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Empre
 - Loan creation runs in a transaction. Requested item quantities are aggregated by `equipamentoId`, availability is checked, the loan and its items are created, and for an immediate pickup available stock is decremented atomically. A schedule validates its reservation window and does not change `quantidadeDisponivel`.
 - The stock check treats a missing equipment record as insufficient stock and raises an `EstoqueInsuficienteError` when any requested quantity exceeds effective availability.
 - `atualizarItensEmprestimo` only edits a loan whose status is `ABERTO`. It returns the old item quantities to the effective availability, replaces the item rows, and decrements the new aggregated quantities in one transaction.
-- `devolverEmprestimo` changes an open loan to `DEVOLVIDO`, stores the validated offset-aware timestamp sent by the UI (or current server time when legacy clients omit it), and increments available stock for every item. A repeated return is rejected, and so is a schedule (`AGENDADO`, error `backend.emprestimos.agendamento_nao_confirmado`), which must be confirmed first; the loan row and item history are retained rather than deleted.
+- `devolverEmprestimo` changes an open loan to `DEVOLVIDO`, stores the validated offset-aware timestamp sent by the UI (or current server time when legacy clients omit it), and increments available stock for every item. Units marked with a problem open occurrences linked to the loan in the same transaction. A repeated return is rejected, and so is a schedule (`AGENDADO`, error `backend.emprestimos.agendamento_nao_confirmado`), which must be confirmed first; the loan row and item history are retained rather than deleted.
 - Stock decrements use an atomic `where quantidadeDisponivel >= quantidade` update, so a failed concurrent decrement aborts the transaction instead of silently reducing stock below the checked amount.
-- Administrator equipment updates lock the equipment row, include active-loan item quantities and open maintenance incidents in the capacity check, and reject a new total/available/broken combination that would be below committed stock, including the reservations of future schedules (`409` `backend.equipamentos.quantidade_reservada`). Open broken incidents must also remain represented in `quantidadeQuebrada`.
+- Administrator equipment updates lock the equipment row, include active-loan item quantities and open maintenance incidents in the capacity check, and reject a total below committed stock, including the reservations of future schedules (`409` `backend.equipamentos.quantidade_reservada`). Open broken incidents must also remain represented in `quantidadeQuebrada`.
 
 ### Scheduling and reservations
 
@@ -203,7 +231,10 @@ The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Empre
 - Reserved units cannot be lent immediately to someone else.
 - Schedules do not change `quantidadeDisponivel`. Confirming the pickup (`PATCH /emprestimos/:id/confirmar-retirada`) is what moves the loan to `ABERTO`, records the actual time in `dataRetirada` and moves the units into the available counter.
 - Confirmation is allowed from 30 minutes before the start until the end of the window (`backend.emprestimos.confirmacao_fora_da_janela` outside it), and fails with `backend.emprestimos.unidades_nao_devolvidas` while units needed are still occupied by pending loans; the payload lists those loans.
-- `DELETE /emprestimos/:id` removes schedules and in-progress loans registered by mistake; for `ABERTO`, the units go back to `quantidadeDisponivel` in the same transaction (`EDITOR` up to 24 hours after `max(createdAt, dataRetirada)`, `ADMINISTRADOR` with no limit). Returned loans cannot be deleted (`backend.emprestimos.nao_excluivel`). Schedules cannot be edited: delete and create again.
+- `DELETE /emprestimos/:id` removes schedules and in-progress loans registered by mistake; for `ABERTO`, the units go back to `quantidadeDisponivel` in the same transaction (`EDITOR` up to 24 hours after `max(createdAt, dataRetirada)`, `ADMINISTRADOR` with no limit). Returned loans cannot be deleted (`backend.emprestimos.nao_excluivel`). Before pickup, a schedule can change its window and items (`PATCH /emprestimos/:id/agendamento`), with the same availability check.
+- Requester, responsible party and note can be corrected (`PATCH /emprestimos/:id/dados`): `EDITOR` up to 24 hours, `ADMINISTRADOR` always, a teacher only the note. After 24 hours only an `ADMINISTRADOR` reduces items without a return.
+- Backdated pickup: up to 7 days for `EDITOR`, 24 hours for a teacher, no limit for `ADMINISTRADOR`.
+- An early pickup also respects the reservations up to the scheduled start.
 - An expired schedule (`AGENDADO` whose window ended without a pickup) is never closed automatically, because the units may have left without a confirmation. An administrator settles it with a required note: `NAO_RETIRADO` (final status, stock untouched) or `RETIRADO` (becomes `ABERTO` at the informed real time and the units leave the shelf). Schedules closed as `NAO_RETIRADO` cannot be deleted.
 - Equipment and categories are deactivated, never deleted (`ativo = false`). Equipment: refused while units are on an open loan or any schedule, or a `QUEBRADO`/`MANUTENCAO` occurrence is open. Category: only without active equipment. New loans and schedules refuse inactive equipment. A rename changes the name across history, since records point to the id; names do not repeat (equipment within its category), ignoring case and spaces.
 - Registering a maintenance or broken occurrence never fails because of schedules; when the affected units are needed by future schedules, the response carries `agendamentosAfetados`.
@@ -212,15 +243,17 @@ The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Empre
 
 - `criarOcorrencias` receives an array of `numeros` and creates one `Ocorrencia` row per number. The number of supplied entries controls the stock adjustment quantity.
 - For `MANUTENCAO` and `QUEBRADO`, creation decrements `Equipamento.quantidadeDisponivel` by the number of supplied entries. For `QUEBRADO`, it also increments `quantidadeQuebrada` by that amount. `OBSERVACAO` does not adjust stock on creation.
-- `resolverOcorrencia` rejects an already resolved occurrence, sets `status = RESOLVIDO`, records `resolvidoEm`, and stores `medidasTomadas`. For `MANUTENCAO` and `QUEBRADO`, it increments available stock by one; for `QUEBRADO`, it also decrements broken stock by one.
-- Updating an occurrence's descriptive fields does not resolve it or adjust stock.
+- `resolverOcorrencia` rejects an already resolved occurrence, sets `status = RESOLVIDO`, records `resolvidoEm`, and stores `medidasTomadas`. For `MANUTENCAO` and `QUEBRADO`, the `CONSERTADO` outcome increments available stock by one and the `BAIXA` outcome (administrators only) reduces `quantidadeTotal` by one; for `QUEBRADO`, it also decrements broken stock by one.
+- Maintenance and broken refuse a repeated number, a number already in an open occurrence of the model and a deactivated model. "07" and "7" are the same number; "s/n" and blank may repeat.
+- Updating an occurrence's descriptive fields does not resolve it or adjust stock. Changing the type of an open occurrence moves the unit off or back onto the shelf and the broken count.
 - Deleting an open `MANUTENCAO` or `QUEBRADO` occurrence returns one unit to available stock and, for `QUEBRADO`, removes one unit from broken stock. Deleting a resolved occurrence does not reverse the resolution adjustment. `OBSERVACAO` deletion does not adjust stock.
 
 ### Users and RFID
 
 - `criarUsuario` and user editing require an email-format `login` (older accounts with another format can still sign in). The API prevents deactivating or demoting yourself and leaving the system without an active administrator.
-- **Teacher account:** an `EDITOR` user with `responsavelId`. Its loans always carry that responsible party and the user's name as requester; it changes only that responsible party's loans and the occurrences it created, cannot resolve occurrences, and receives other people's records with the Guest Mode mask. An immediate loan's expected return is capped at the end of the day's last lesson (timetable in `backend/src/config/gradeHoraria.ts`). See the [API Reference](API_REFERENCE.md#teacher-accounts).
+- **Teacher account:** an `EDITOR` user with `responsavelId`. Its loans always carry that responsible party and the user's name as requester; it changes only that responsible party's loans and the occurrences it created, cannot resolve occurrences, and receives other people's records with the Guest Mode mask. A schedule starts and ends on the same school day, with at most 40 units per model and 5 future reservations. An immediate loan's expected return is capped at the end of the day's last lesson (timetable in `backend/src/config/gradeHoraria.ts`). See the [API Reference](API_REFERENCE.md#teacher-accounts).
 - `criarUsuario` rejects an existing `login`, hashes the supplied password with bcrypt (cost `12`), and stores the hash in `passwordHash`; the plaintext password is not a model field.
+- Without a password the account starts with a pending invitation and the person receives a link by email, valid for 7 days. Responsible-party names do not repeat, and one with a pending loan or schedule cannot be deactivated.
 - User listing exposes `possuiCartaoRfid` as a boolean derived from `rfidTokenHash`, rather than returning the stored hash. The schema stores only the hash value, which is nullable.
 - RFID provisioning first requires the bridge to be enabled and the user to exist, then sends a generated token to the local bridge. Only after a successful bridge response does it store `hashRfidToken(token)` in `rfidTokenHash`; the generated token is returned by that service operation. A disabled bridge returns a service error, and bridge failures/timeouts return service errors.
 - Revoking an RFID card sets `rfidTokenHash` to `null`.
@@ -228,18 +261,23 @@ The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Empre
 ### Push notifications
 
 - Loans (including schedules, via the "Novo agendamento" event), returns and occurrences trigger notifications only after the transaction commits; sending never delays or fails the original operation.
-- Recipients: active accounts with `nivelAcesso = ADMINISTRADOR` that have a subscription with the matching preference enabled (`notificarEmprestimo`, `notificarDevolucao` or `notificarOcorrencia`), checked at send time. `EDITOR` accounts never receive notifications, and the user who registered the operation does not receive their own notification.
+- Recipients: active accounts with `nivelAcesso = ADMINISTRADOR` that have a subscription with the matching preference enabled (`notificarEmprestimo`, `notificarDevolucao` or `notificarOcorrencia`), checked at send time. `EDITOR` accounts do not receive these operation notices, and the user who registered the operation does not receive their own notification.
 - An occurrence request produces a single notification, even with several patrimony numbers.
-- `PUT` upserts the subscription by `endpoint`; `DELETE` removes only the caller's own subscription. Logout removes the device's subscription, and changing or resetting the password removes all of the user's subscriptions.
+- Time reminders (`notificarPrazo`): a teacher account is told about its own loans and reservations, and administrators receive the end-of-shift summary.
+- `PUT` upserts the subscription by `endpoint`; `DELETE` removes only the caller's own subscription. Logout removes the device's subscription, "sign out everywhere" removes all of them, and changing or resetting the password removes all of the user's subscriptions.
 - A `404` or `410` response from the push service removes the affected subscription.
 
 ## Guest Mode public projections
 
 Anonymous `GET /equipamentos`, `/emprestimos`, and `/ocorrencias` responses use explicit backend allowlist serializers. Loans omit requester, responsible party, and note; occurrences omit serial number, issue, description, and remediation; equipment exposes only dashboard-required fields (no foreign-key/audit fields). `GET /responsaveis` and `/usuarios` require authentication. These application projections minimize payloads but are not equivalent to database-provider grants or RLS policies.
 
+## Name retention
+
+At API start and once a day, `DEVOLVIDO` or `NAO_RETIRADO` loans closed more than 12 months ago have `solicitanteNome` replaced with "Aluno" (kept when it is the responsible party), `observacao` and `notaResolucao` erased and `anonimizadoEm` set. Equipment, quantities, dates and responsible party stay. `RETENCAO_NOMES_MESES` changes the period (0 to 120); `0` turns it off.
+
 ## Constraints and audit boundaries
 
-Migration `20261022090000_stock_checks_and_fk_indexes` adds database `CHECK` constraints for non-negative equipment counts, `quantidadeDisponivel + quantidadeQuebrada <= quantidadeTotal`, and positive loan-item quantities. Migration `20261022110000_user_session_version` adds `Usuario.sessionVersion` with default `0`; authentication compares it on each request and logout/password change increments it to revoke prior sessions. The session-version change preserves existing users but requires re-login for JWTs issued before it. Migration `20260725225116_add_password_hash_to_usuario` adds required `passwordHash` without a default, so it cannot be applied to an already-populated `Usuario` table without a reviewed backfill strategy. Check constraints are maintained in SQL because the installed Prisma 6 schema language does not support a `CHECK` attribute. The stock migration intentionally fails rather than rewriting legacy rows that violate a check; validate migrations against a disposable/staging database before any production release. Cross-table checks for open loans/incidents remain enforced by transactional services. Migration `20261123120000_loan_scheduling` adds the scheduling checks: `dataPrevistaDevolucao IS NULL OR dataPrevistaDevolucao > dataRetirada`, and an `AGENDADO` loan requires both `dataAgendada` and `dataPrevistaDevolucao`. No check covers the 15-day horizon or other status/date consistency; those rules stay in the transactional services. Grants, RLS policies, PostgREST policies, and other external database/security controls are not represented in the Prisma schema; the actual verification is recorded below.
+Migration `20261022090000_stock_checks_and_fk_indexes` adds database `CHECK` constraints for non-negative equipment counts, `quantidadeDisponivel + quantidadeQuebrada <= quantidadeTotal`, and positive loan-item quantities. Migration `20261022110000_user_session_version` adds `Usuario.sessionVersion` with default `0`; authentication compares it on each request and "sign out everywhere" and password change or reset increment it to revoke prior sessions (signing out on one device stores the `jti` in `SessaoEncerrada`). The session-version change preserves existing users but requires re-login for JWTs issued before it. Migration `20260725225116_add_password_hash_to_usuario` adds required `passwordHash` without a default, so it cannot be applied to an already-populated `Usuario` table without a reviewed backfill strategy. Check constraints are maintained in SQL because the installed Prisma 6 schema language does not support a `CHECK` attribute. The stock migration intentionally fails rather than rewriting legacy rows that violate a check; validate migrations against a disposable/staging database before any production release. Cross-table checks for open loans/incidents remain enforced by transactional services. Migration `20261123120000_loan_scheduling` adds the scheduling checks: `dataPrevistaDevolucao IS NULL OR dataPrevistaDevolucao > dataRetirada`, and an `AGENDADO` loan requires both `dataAgendada` and `dataPrevistaDevolucao`. No check covers the 15-day horizon or other status/date consistency; those rules stay in the transactional services. Grants, RLS policies, PostgREST policies, and other external database/security controls are not represented in the Prisma schema; the actual verification is recorded below.
 
 ## Database grants and RLS (verified)
 
@@ -249,4 +287,4 @@ Verified on 2026-11-12 in the Neon SQL Editor (primary branch, `neondb` database
 - **RLS:** disabled (`relrowsecurity = false`) on every table. This is expected: the database is not exposed directly to clients and authorization is enforced by the API.
 - **Consequence:** since only `neondb_owner` can access the tables, the API connects as the schema owner, which can also run DDL (`DROP`, `ALTER`). Optional least-privilege improvement: create an application role limited to `SELECT/INSERT/UPDATE/DELETE` and reserve `neondb_owner` for migrations.
 
-Repeat the check after role changes or after enabling Neon features that create roles (such as the Data API). The `PushSubscription` table was created after this check, by the migration applied with the same schema-owner role; include it in the next review.
+Repeat the check after role changes or after enabling Neon features that create roles (such as the Data API). The `PushSubscription` table was created after this check, by the migration applied with the same schema-owner role; include it, along with `SessaoEncerrada`, in the next review.

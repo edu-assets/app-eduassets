@@ -2,7 +2,7 @@
 
 ## 1. Overview
 
-eduAssets manages school-equipment inventory and loans. The interface covers **Home**, **New loan**, **Returns**, **Dashboard**, **Incidents**, **Records**, **Export**, **Settings**, **Security**, and **My account**.
+eduAssets manages school-equipment inventory and loans. The interface covers **Home**, **New loan**, **Returns**, **Dashboard**, **Incidents**, **Records**, **Export**, **Settings** and **My account**.
 
 The screenshots in this manual use fictitious data.
 
@@ -14,10 +14,10 @@ The current data model tracks quantities by **category/model**. It does not prov
 
 | Role | Operational capabilities | Restricted actions |
 | --- | --- | --- |
-| **Guest** | View anonymized stock, categories, loan summaries and issue summaries; use searches/exports derived from those views. | Cannot create, update, resolve, return, or delete records. Requester/responsible identities, notes and issue details are omitted/masked. Responsible-party listing, **Records**, **Security** and **My account** require authentication. |
-| **Editor** | Sign in, register loans and schedules, edit items in open loans, confirm returns and scheduled pickups, delete schedules, delete in-progress loans registered by mistake (up to 24 hours after registration), create/edit/resolve **Incidents** records, and change the account's own password. | Cannot use **Records**, provision/revoke RFID, delete issues, or resolve expired schedules. |
-| **Administrator** | Everything an Editor can do, plus **Records**, user and RFID-card management, deleting **Incidents** records, deleting in-progress loans at any time, and resolving expired schedules (section 5). | Still subject to stock, format, and required-field validation. |
-| **Teacher** (Editor linked to a responsible party) | Register loans and schedules in their own name, choose how long to keep the equipment in lessons (**Return by**), extend the time, return, edit and delete their own loans, and record incidents. | Cannot pick another responsible party or requester. Other people's loans and incidents appear without names and without actions. Cannot resolve incidents or use **Records**. |
+| **Guest** | View anonymized stock, categories, loan summaries and issue summaries; use searches/exports derived from those views. | Cannot create, update, resolve, return, or delete records. Requester/responsible identities, notes and issue details are omitted/masked. Responsible-party listing, **Records** and **My account** require authentication. |
+| **Editor** | Sign in, register loans and schedules, edit items in open loans, correct a loan's details (up to 24 hours after registration), confirm returns (also with a problem) and scheduled pickups, edit and delete schedules, delete in-progress loans registered by mistake (up to 24 hours after registration), create/edit/resolve **Incidents** records, and change the account's own password. | Cannot use **Records** (including the **Activity** log), provision/revoke RFID, delete issues, write off equipment, or resolve expired schedules. Can backdate a pickup by at most 7 days. |
+| **Administrator** | Everything an Editor can do, plus **Records**, the **Activity** log, user and RFID-card management, writing off equipment, correcting details at any time, deleting **Incidents** records, deleting in-progress loans at any time, and resolving expired schedules (section 5). | Still subject to stock, format, and required-field validation. |
+| **Teacher** (Editor linked to a responsible party) | Register loans and schedules in their own name, choose how long to keep the equipment in lessons (**Return by**), extend the time, return, edit and delete their own loans, record incidents, and get reminders. | Cannot pick another responsible party or requester, and has reservation limits (section 4). Other people's loans and incidents appear without names and without actions. Cannot resolve incidents or use **Records**. |
 
 > **Important:** menus, indicators, and UI guards improve usability, but **they are not the security control**. The backend is the security boundary: it requires authentication/JWTs and enforces permissions on its routes. Do not treat a hidden button as proof of authorization.
 
@@ -25,28 +25,28 @@ The current data model tracks quantities by **category/model**. It does not prov
 
 A teacher account is an **Editor** user linked to a **Responsible Party** record (the **Linked teacher** field under **Records → Users**, section 8). With it, the teacher picks up equipment on their own, without anyone else registering the loan:
 
-- **New loan** shows only **Date and Time**, the items, **Return by** and the **Note**. The responsible party and the requester are always the teacher; the server enforces this even when the request comes from somewhere else.
+- **New loan** shows only **Date and time**, the items, **Return by** and the **Note**. The responsible party and the requester are always the teacher; the server enforces this even when the request comes from somewhere else.
 - **Return by** counts the time in lessons, using the school timetable (section 4).
 - In **Returns**, other people's loans and schedules appear as **In use** or **Reserved**, with **Not visible** in place of the names, without actions and without overdue marks. The teacher's own loans have every Editor action, plus **Extend time** (section 5).
-- In **Incidents**, the teacher records problems and edits only the ones they recorded; resolving stays with the staff.
+- In **Incidents**, the teacher records problems and edits only the ones they recorded; resolving and putting the unit back in stock stay with the staff.
 
 ### Log in and Guest Mode
 
 ![Entry screen with login, password and Continue as guest](manual/en/01-entrada.png)
 
-1. On the entry screen, enter **E-mail / Login** and **Password**; for limited read-only access, choose **Continue as guest**. Switch the language at the top right, with **PT** or **EN**.
+1. On the entry screen, enter **E-mail or username** and **Password**; for limited read-only access, choose **Continue as guest**. Switch the language at the top right, with **PT** or **EN**.
 2. Click **Sign in**. After sign-in, the user menu shows the account avatar, name and role (each user always gets the same avatar; Guest Mode shows the guest avatar). In Guest Mode, the menu footer shows **Guest** and **Read-only** with a **Sign in** button (on phones, **Sign in** sits at the top of the screen); **New loan** shows the notice "Sign in to save changes." and unavailable actions are announced as such.
-3. To end the session, open the user menu and click **Log out**. The system requests revocation from the backend, removes this device's notification subscription (if any) and returns to the login screen.
+3. To end the session, open the user menu and click **Log out**. The session ends on this device, its notification subscription is removed (if any) and the login screen returns. To end it everywhere, use **Sign out of all devices** under **My account** (section 12).
 
-**Privacy and cookies:** the entry screen links to the **Terms of Use** and the **Privacy Policy**, which explains which data eduAssets processes, who it is shared with, how long it is kept and how to exercise your rights. On the first visit, a card in the bottom-right corner asks whether you accept **statistics cookies** (Google Analytics); choose **Accept** or **Decline**. Without consent, nothing from Google is loaded and the system works normally. To change your choice, open the Privacy Policy and click **Cookie preferences**.
+**Privacy and cookies:** the entry screen links to the **Terms of use** and the **Privacy policy**, which explains which data eduAssets processes, who it is shared with, how long it is kept and how to exercise your rights. On the first visit, a card in the bottom-right corner asks whether you accept **statistics cookies** (Google Analytics); choose **Accept** or **Decline**. Without consent, nothing from Google is loaded and the system works normally. To change your choice, open the Privacy Policy and click **Cookie preferences**.
 
 **Password recovery:** if you forgot your password and your login is an email address, click **Forgot my password** on the entry screen, enter the email and select **Send link**. For security, the same message is shown whether or not the account exists. The email comes from `nao-responda@eduassets.tech` with the subject **Reset your eduAssets password** (check the spam folder if it does not arrive within a few minutes) and contains a **Set a new password** button, the full link and the request details; the link is valid for 30 minutes and a single use, and only the most recent request is valid. On the screen opened by the link, fill in **New password** and **Confirm new password** (12+ characters with uppercase, lowercase, number and symbol) and click **Save new password**: every open session of the account is ended and you sign in with the new password. If you did not request the reset, ignore the email: your current password keeps working. If the link is not shown on the entry screen (installation without email configured) or your login is not an email address, ask an **Administrator** to reset it in **Records → Users** (section 8).
 
-The browser uses cookie-only sessions with an `HttpOnly` cookie and a JWT lifetime of up to 8 hours; page JavaScript cannot read that cookie. On production HTTPS, the cookie is also `Secure`. If the API cannot confirm cookie support, login fails closed without a Bearer fallback or a JWT written to `localStorage`. **Administrator** sessions expire after 30 minutes of inactivity; 2 minutes before, a warning with a countdown offers **Stay signed in** or **Sign out now**. Activity in one tab counts for all open tabs. After expiry you return to the login screen and, after signing in again, to the panel you were on. **Editor** sessions do not expire by default; Editors can turn on an optional limit in **Settings → Session** (section 10). Backend activity state is process-local and assumes a single instance; horizontal scaling requires shared state.
+The browser uses cookie-only sessions with an `HttpOnly` cookie and a JWT lifetime of up to 8 hours; page JavaScript cannot read that cookie. On production HTTPS, the cookie is also `Secure`. If the API cannot confirm cookie support, login fails closed without a Bearer fallback or a JWT written to `localStorage`. **Administrator** sessions expire after 30 minutes of inactivity and **teacher** sessions after 60 minutes; 2 minutes before, a warning with a countdown offers **Stay signed in** or **Sign out now**. Activity in one tab counts for all open tabs. After expiry you return to the login screen and, after signing in again, to the panel you were on. Other **Editor** sessions do not expire by default; Editors can turn on an optional limit in **Settings → Session** (section 10). Backend activity state is process-local and assumes a single instance; horizontal scaling requires shared state.
 
 **Panel addresses:** each panel has its own address (for example, `#app/devolucoes` or `#app/dashboard/historico`). Reloading keeps the panel open, the browser back and forward buttons work and the tab title shows the current panel. Administrator-only panels (such as **Records**) redirect users without access. After an explicit **Sign out**, the next user starts at **Home** and other tabs are signed out too.
 
-**Security note:** **Log out** asks the server to revoke the account's session version and remove the cookie. A successful password change also revokes earlier sessions while keeping this browser signed in with a renewed session. If the API is unavailable during logout, the browser records the logout as pending: the session is not restored when the app is reopened, and server-side revocation is retried automatically when connectivity returns or the next time the app opens. Use trusted devices and contact the installation administrator if you suspect the account was exposed. The current browser app has no Bearer fallback.
+**Security note:** **Log out** ends only this device's session; **Sign out of all devices** (section 12) ends the others. A password change also revokes the other sessions while keeping this browser signed in. When the password or the login email changes, the account gets a short email notice. If the API is unavailable during logout, the browser records the logout as pending: the session is not restored when the app is reopened, and server-side revocation is retried when connectivity returns. Use trusted devices and contact the installation administrator if you suspect the account was exposed. The current browser app has no Bearer fallback.
 
 ### RFID (optional)
 
@@ -58,7 +58,7 @@ RFID is an alternative login path, not a system requirement or a replacement for
 4. Once linked, the screen shows **Card linked**. **Generate new token** replaces the current token; **Revoke card** invalidates that card for automatic login.
 5. For browser-side tap login, the installation must also enable the RFID listener. While in Guest Mode, tap the card; the bridge sends a one-time code that the browser exchanges for an `HttpOnly` session cookie, without receiving a raw JWT.
 
-The flow works only when configuration, networking, the local bridge, dependencies, and compatible hardware are correct. The backend requires loopback communication for `/auth/rfid` and `/ws/rfid`; a Raspberry Pi on the same LAN is not automatically sufficient. If it fails, use **Log in** with **E-mail / Login** and **Password**.
+The flow works only when configuration, networking, the local bridge, dependencies, and compatible hardware are correct. The backend requires loopback communication for `/auth/rfid` and `/ws/rfid`; a Raspberry Pi on the same LAN is not automatically sufficient. If it fails, use **Log in** with **E-mail or username** and **Password**.
 
 ## 3. Home
 
@@ -83,13 +83,13 @@ The sidebar item is **Lend**; the panel title is **New loan**. It requires an **
 
 ![New loan with two items added and the Loan summary beside it](manual/en/03-novo-emprestimo.png)
 
-1. Under **Loan Details**, select the **Responsible** person and check the **Requester** (it starts as **Aluno**, the default for a student; replace it with the student's name if you know it; for signed-in users the field suggests names already used).
-2. Check **Date and Time** (the start of the pickup). It is filled automatically; click it to choose a different date or time when needed.
-3. Under **Loan Items**, choose **Equipment**, enter **Qty.**, and click **Add**. Repeat for each model; items appear under **Added items** as compact chips with the equipment icon and only the model name on one line (the category appears on hover and for screen readers).
+1. Under **Loan details**, select the **Responsible** person and check the **Requester** (it starts as **Aluno**, the default for a student; replace it with the student's name if you know it; for signed-in users the field suggests names already used).
+2. Check **Date and time** (the start of the pickup). It is filled automatically; click it to choose a different date or time when needed.
+3. Under **Loan items**, choose **Equipment**, enter **Qty.**, and click **Add**. Repeat for each model; items appear under **Added items** as compact chips with the equipment icon and only the model name on one line (the category appears on hover and for screen readers).
 4. Optionally fill in **Note**.
 
 The **Loan summary**, beside the form (on phones, with the register button fixed at the bottom of the screen), shows what is already filled in; anything still missing appears in orange with an icon (for example, **Not chosen yet** for the responsible person).
-5. Click **Register loan** (or Ctrl+Enter). When **Date and Time** is in the future, the button reads **Schedule**.
+5. Click **Register loan** (or Ctrl+Enter). When **Date and time** is in the future, the button reads **Schedule**.
 
 **Shortcuts:** **/** jumps to the search of the open screen (on a computer the search field shows the **/** key); Ctrl+Enter registers the loan (reminder below the button). The full list is in **Help › Keyboard shortcuts**. **Add** is enabled only after choosing the equipment, and Enter also adds.
 
@@ -103,7 +103,7 @@ At least one item is required. The UI and backend check availability in a transa
 
 **Reservations by time window:** each schedule reserves units between the pickup and the expected return. Schedules that do not overlap share the same units: with 20 notebooks, 15 reserved from 10:30 to 11:20 and another 15 from 14:00 to 15:00 fit together. Open loans occupy units until their expected return; overdue loans, or older loans without an expected return, keep occupying units until they are returned. Reserved units cannot be lent immediately to someone else. A schedule does not change the **Available** stock counter; only confirming the pickup does.
 
-While **Date and Time** is untouched, the field follows the server clock and the record uses the server time at the moment of saving. If you change the field, your chosen time is kept. Dates more than 5 minutes in the future become schedules, as long as they fall within the 15-day limit.
+While **Date and time** is untouched, the field follows the server clock and the record uses the server time at the moment of saving. If you change the field, your chosen time is kept. Dates more than 5 minutes in the future become schedules, as long as they fall within the 15-day limit.
 
 ### Loans from a teacher account
 
@@ -112,30 +112,38 @@ On a teacher account, **Responsible** and **Requester** are not shown: the loan 
 ![New loan on a teacher account, with Return by set to 2 lessons and the Loan summary](manual/en/16-professor-emprestimo.png)
 
 - **1 lesson**, **2 lessons** (default) or **3 lessons**: each button shows the return time ("until 15:30"). The count follows the shift's lessons from the pickup: the lesson in progress is the first one, and the break does not count as a lesson.
-- **Other time**: opens the calendar to pick the time. For a loan starting now, the limit is the last lesson of the day; for a schedule, up to 15 days.
+- **Other time**: opens the calendar to pick the time. The limit is the last lesson of the day of the loan or reservation.
 - When the shift does not have enough lessons left, the options that do not fit are disabled; with no lessons left in the day, the form says "No lessons left today: choose another time."
 
-The **Loan summary** shows the chosen return. With **Date and Time** in the future, the loan becomes a schedule and the lessons count from the chosen start. The timetable (morning 07:00–12:20, afternoon 13:00–18:20 and evening 19:00–22:40, with their breaks) is configured by the installation (section 13).
+The **Loan summary** shows the chosen return. With **Date and time** in the future, the loan becomes a schedule and the lessons count from the chosen start. The timetable (morning 07:00–12:20, afternoon 13:00–18:20 and evening 19:00–22:40, with their breaks) is configured by the installation (section 13).
+
+### Teacher reservation limits
+
+- A reservation starts and ends on the same school day.
+- At most 5 future reservations per account.
+- At most 40 units of each model per reservation.
+
+Need more? Ask the staff.
 
 ## 5. Returns
 
 1. Open **Returns**. The screen has two tabs, each with its own count: **In progress** (open loans) and **Schedules** (see the subsection below).
 ![Returns, In progress tab, with a partial return at the top](manual/en/04-devolucoes.png)
 
-2. On the **In progress** tab, click a row/card to open **Loan Details**. Review **Responsible**, **Requester**, items, and any note.
-3. To correct items before returning, use **Edit items**. Select **Equipment**, enter **Quantity**, click **Add**, remove items when necessary, and finish with **Save Changes**. Use **Cancel** to abandon the edit. At least one item must remain.
-4. Click **Return** in the list or **Confirm Return** in the detail panel.
-5. Review the **Confirm Return** modal and click **Confirm Return**; **Cancel** closes it without completing the return.
+2. On the **In progress** tab, click a row/card to open **Loan details**. Review **Responsible**, **Requester**, items, and any note.
+3. To correct items before returning, use **Edit items** (the pencil next to **Items on loan**). Select **Equipment**, enter **Quantity**, click **Add**, remove items when necessary, and finish with **Save changes**. At least one item must remain. More than 24 hours after registration, only an Administrator can lower quantities; everyone else uses a partial return.
+4. Click **Return** in the list or **Confirm return** in the detail panel.
+5. Review the **Confirm return** window, adjust **Items returned** if only part came back, and click **Confirm return**; **Cancel** closes it without completing the return.
 
-![Loan details open beside the list, with Confirm return, Report a problem and Delete loan](manual/en/05-detalhe-emprestimo.png)
+![Loan details open beside the list, with the items and the Confirm return, Extend time, Return with a problem and Delete loan buttons](manual/en/05-detalhe-emprestimo.png)
 
-Each loan card has a **Details** button (also keyboard accessible). Signed-in users see in **Details** who registered and who returned the loan. Use the search box (requester, responsible, equipment and who registered it) and the sort control, two buttons **Oldest first** / **Newest first**, to find a loan. On mobile, the search field ("Search requester, equipment…") takes the full width. With no results the screen says "No results for x" and offers **Clear search** or **Clear filters**.
+Each loan card has a **Details** button (also keyboard accessible). Signed-in users see in **Details** who registered and who returned the loan. Use the search box (requester, responsible, equipment and who registered it) and the sort control, two buttons **Oldest** / **Newest**, to find a loan. On mobile, the search field ("Search requester, equipment…") takes the full width. With no results the screen says "No results for x" and offers **Clear search** or **Clear filters**.
 
 **Return several at once:** tick the box next to each loan's **Return** button. A bar shows how many are selected, with **Clear selection** and **Return selected**; after you confirm, everything still pending on those loans goes back to stock.
 
-Items become available again after confirmation. **Return Date and Time** is filled automatically and can be edited; on confirmation the UI sends the selected offset-aware ISO timestamp, which the backend validates and persists. Older clients that omit the field continue to use server-current time.
+Items become available again after confirmation. **Return date and time** is filled automatically and can be edited; on confirmation the UI sends the selected offset-aware ISO timestamp, which the backend validates and persists. Older clients that omit the field continue to use server-current time.
 
-If **Return Date and Time** is untouched, the record uses the server time at the moment of confirmation. A return cannot be earlier than the loan's checkout, and dates more than 5 minutes in the future are not accepted.
+If **Return date and time** is untouched, the record uses the server time at the moment of confirmation. A return cannot be earlier than the loan's checkout, and dates more than 5 minutes in the future are not accepted.
 
 ### Other people's loans and Extend time
 
@@ -143,7 +151,7 @@ On a teacher account, the list shows all equipment in use, but only the teacher'
 
 ![Returns on a teacher account: someone else's loan as Not visible and In use, and the details of the teacher's own loan with Extend time](manual/en/17-professor-devolucoes.png)
 
-In **Loan Details**, the "return by" line shows the expected return. **Extend time** opens a dialog with **+1 lesson**, **+2 lessons**, **+3 lessons** and **Other time**, counted from the current deadline; **Extend** confirms. The button appears for whoever can change the loan (teachers on their own loans; staff on all of them).
+In **Loan details**, the "return by" line shows the expected return. **Extend time** opens a dialog with **+1 lesson**, **+2 lessons**, **+3 lessons** and **Other time**, counted from the current deadline; **Extend** confirms. The button appears for whoever can change the loan (teachers on their own loans; staff on all of them).
 
 ![Extend time dialog with the lesson options counted from the expected return](manual/en/18-estender-prazo.png)
 
@@ -151,7 +159,7 @@ The system refuses an extension when the new time runs into a reservation of the
 
 ### Deleting a loan registered by mistake
 
-In the **Loan Details** panel, **Delete loan** removes an in-progress loan that was registered by mistake. Its units go back to the **Available** count and the loan leaves the history. If the equipment came back, use **Return**: a return keeps the history.
+In the **Loan details** panel, **Delete loan** removes an in-progress loan that was registered by mistake. Its units go back to the **Available** count and the loan leaves the history. If the equipment came back, use **Return**: a return keeps the history.
 
 - **Editor:** up to 24 hours after registration (or after pickup, for a picked-up schedule). After that, the button is not shown.
 - **Administrator:** at any time.
@@ -170,7 +178,7 @@ On the **Schedules** tab, the sort becomes **Soonest first** / **Latest first**.
 
 Actions (the row's main button; the others in the **⋯** menu):
 
-1. **Confirm pickup:** enabled from 30 minutes before the start until the end of the window. It records the actual pickup time; the history shows, for example, "Scheduled for 10:30 · Picked up at 10:50". The schedule becomes an open loan and its units leave the **Available** counter. If some units have not been returned yet, the confirmation fails and the message lists the pending loans, with requester and expected return.
+1. **Confirm pickup:** enabled from 30 minutes before the start until the end of the window. It records the actual pickup time; the history shows, for example, "Scheduled for 10:30 · Picked up at 10:50". The schedule becomes an open loan and its units leave the **Available** counter. If some units have not been returned yet, the confirmation fails and the message lists the pending loans. An early pickup is also refused when another reservation uses those units before your start time.
 2. **Resolve** (**Administrator** only, expired schedules): opens **Resolve expired schedule**. Choose what happened and write the **Note** (required, 5 to 500 characters):
    - **Not picked up:** nobody took the equipment. The schedule is closed with the **Not picked up** status and stays in the history, with the note.
    - **Picked up without confirmation:** the equipment left. Enter the **Real pickup time** (from 30 minutes before the start up to now); the schedule becomes an open loan from that time and the units leave **Available**. If some unit has not come back from another loan yet, the system refuses and lists the pending loans.
@@ -180,7 +188,34 @@ Actions (the row's main button; the others in the **⋯** menu):
    ![Resolve expired schedule window with Not picked up chosen and the note filled in](manual/en/07-resolver-expirado.png)
 3. **Delete schedule** (**⋯** menu): only for a schedule registered by mistake; it removes the record permanently. When the person did not come, use **Resolve → Not picked up**, which keeps the record. A **Not picked up** schedule cannot be deleted.
 
-Schedules cannot be edited: to change one, delete it and create it again. A schedule also cannot be returned; its pickup must be confirmed first.
+A schedule cannot be returned; its pickup must be confirmed first. To change the time or the items, use **Edit schedule** (below).
+
+### Editing a loan or a schedule
+
+**Edit details** (the pencil next to **Responsible**, in the details) corrects **Responsible**, **Requester** and **Note** without deleting the record. Editors have 24 hours after registration; Administrators, any time. On a teacher account the button works only on the teacher's own loans and changes just the note (**Edit note**).
+
+![Edit details window with Responsible, Requester and Note](manual/en/20-editar-dados.png)
+
+**Edit schedule** (in the details of a schedule that has not expired) changes **Schedule start**, **Expected return**, the quantities and the items (**Add equipment**). Each item shows how many are free at that time, for example "19 of 57 free". Click **Save changes**. The reservation keeps its place: availability is checked without counting the reservation itself.
+
+![Edit schedule window with the times, the items and the free units](manual/en/21-editar-agendamento.png)
+
+### Returning with a problem
+
+When equipment comes back damaged, the return and the issue are recorded together.
+
+1. In the loan details, click **Return with a problem** (or, inside the return window, **Report a problem**).
+2. Under **Unit with a problem**, choose **Equipment**, **Number** (optional), **Type**, **Issue** and **Description**.
+3. For more than one unit, click **Another unit with a problem**.
+4. Click **Confirm return**.
+
+Units with a problem stay out of stock until the issue is resolved (section 7), and the issue shows who had the equipment. While it is open, the return cannot be undone.
+
+![Confirm return window with a unit with a problem filled in](manual/en/22-devolver-problema.png)
+
+### Backdated pickups
+
+A pickup can be registered with a past date: up to 24 hours for a teacher, 7 days for an Editor, and without limit for an Administrator.
 
 ## 6. Dashboard
 
@@ -192,6 +227,7 @@ The **Dashboard** shows **Total**, **Available**, **On Loan**, **In maintenance*
 - In **History**, review loan dates, items, and status. Schedules appear with the **Scheduled** badge; those past their window without a pickup appear as **Expired** (orange), and those resolved as not picked up as **Not picked up**. The detail shows the scheduled and actual pickup times, the expected return and, when there is one, the resolution note. Guest Mode masks/unavailable requester/responsible identities and notes; authenticated users see fields permitted by their authorization. Signed-in users also see authorship (who registered and who returned); Guests never receive this data. Records that existed before authorship was recorded show no authorship line (instead of "Registered by —"). Stock details show who created and changed the equipment. On phones the History cards have a clearer hierarchy (title, status and details separated, like the **Stock** cards). On first load the Dashboard shows loading skeletons and "—" counters; if loading fails, an in-panel error with **Try again** appears. Click **Details** when available.
 ![Dashboard, History tab, with the status and period filters](manual/en/09-dashboard-historico.png)
 
+- **Shortcuts:** in a record's details, the **↑** and **↓** arrows move to the previous or next record, and **/** jumps to the search.
 - Use **Search by information...**. In **Stock**, it searches the category; in **History**, it searches number, requester, and responsible party.
 - **History filters:** History loads 50 loans at a time; use **Load more** and follow **Showing N loans** (guests too). The status chips (**All**, **Open**, **Scheduled**, **Returned**, **Not picked up**) and period chips (**Today**, **7 days**, **This month**, **All time**) combine with search, which for signed-in users runs on the server over the whole history. **Clear filters** returns to the full view.
 - In **Stock**, **Export** immediately downloads a CSV of the current stock. In **History**, **Export** takes you to the **Export** panel for more options.
@@ -210,25 +246,29 @@ Displayed stock is derived from open loans and maintenance/broken issues; schedu
 2. In the form, select **Category** and **Model**, enter **Number**, choose the **Issue**, and optionally fill in **Description**; an empty description is stored as “—”. Available issue choices include **Screen**, **Audio**, **Battery**, **Cable**, **Touchscreen**, **Keyboard**, **Button**, **Casing**, and **Other**.
 3. Click **Save**. For an existing row, select it, click **Edit**, change the fields, and save. Required fields show the error inline, and save, resolve and delete ignore double clicks.
 
-Choosing the **Model** fills in the **Category**, and the **Number** field suggests numbers already recorded for that model. Clicking a row opens its menu (**Resolve**, **Edit**, **Delete**). A problem found at return time can be recorded straight from the loan detail with **Report a problem**: the model is pre-filled when the loan has only one.
+Choosing the **Model** fills in the **Category**, and the **Number** field suggests numbers already recorded for that model. Clicking a row opens its menu (**Resolve**, **Edit**, **Delete**). A problem found at return time is recorded in the return itself, with **Return with a problem** (section 5).
 
 The **Incidents** tabs and menus work with the keyboard: arrows and Home/End to navigate and Esc to close.
+
+The same **Number** cannot have two open **Maintenance** or **Broken** issues for one model, and deactivated equipment cannot receive them. When editing a record, the **Type** field lets you change, for example, an Observation into Maintenance. An issue opened at return time shows **Came back from** and the name of who had the equipment.
 
 **Observation** is a note and does not change stock. **Maintenance** removes the affected quantity from available stock until resolution. **Broken** also removes it from available stock and increments the broken count. Registering a **Maintenance** or **Broken** issue never fails because of schedules: if the affected units are needed by future schedules, the system shows a warning listing the schedules that no longer fit.
 
 ### Resolve and delete
 
 1. Select an issue in **Maintenance** or **Broken** and click **Resolve**.
-2. Fill in **Measures taken** and click **Confirm resolution**. The record moves to **Resolved** and the quantity becomes available again; for **Broken**, the broken count is adjusted as well.
+2. An **Administrator** chooses what happened: **Fixed** (the unit becomes available again) or **Write off** (beyond repair: the unit leaves the total stock). For **Editors**, the issue is always resolved as fixed. Fill in **Measures taken** and click **Confirm resolution** (or **Write off**). The record moves to **Resolved**; a written-off one shows the **Written off** badge.
 
    To resolve several at once, tick the box on each row and use **Resolve selected** in the bar that appears; the **Measures taken** apply to all of them.
 3. To permanently remove an issue, open the row's menu, click **Delete**, and confirm. This is irreversible and restricted to **Administrator**.
+
+![Resolve record window with Write off chosen](manual/en/23-resolver-baixa.png)
 
 Creating, editing, and resolving require authentication (**Editor** or **Administrator**). The backend enforces these rules too; the UI must not be used as a security mechanism.
 
 ## 8. Records (Administrator)
 
-**Records** is administrative. The screen has four tabs, **Equipment**, **Responsible Parties**, **Users**, and **Categories**, and each has its own address (for example, `#app/cadastros/categorias`). Each tab shows the search, the **New …** button and the list. In every list, each row has **Edit** and **Deactivate** (or **Reactivate**) on the right; rarer actions sit in the **⋯** menu. Deactivated items are dimmed, with the **Deactivated** badge (or **Inactive**, for people). Nothing is deleted: deactivating keeps the history.
+**Records** is administrative. The screen has five tabs, **Equipment**, **Responsible Parties**, **Users**, **Categories**, and **Activity**, and each has its own address (for example, `#app/cadastros/categorias`). The first four show the search, the **New …** button and the list. Each row has **Edit** and **Deactivate** (or **Reactivate**) on the right; rarer actions sit in the **⋯** menu. Deactivated items are dimmed, with the **Deactivated** badge (or **Inactive**, for people). Nothing is deleted: deactivating keeps the history.
 
 ![Records, Equipment tab, with Edit and Deactivate on each row and one deactivated model](manual/en/11-cadastros-equipamentos.png)
 
@@ -239,17 +279,44 @@ Creating, editing, and resolving require authentication (**Editor** or **Adminis
   ![Edit equipment with the Model and New total fields](manual/en/12-editar-equipamento.png)
 
   **Deactivate** removes the model from **New loan**, from schedules and from the **Dashboard** and **Home** totals; the history stays the same and **Reactivate** brings it back. Deactivation is refused while units are on loan or scheduled (including expired schedules not yet resolved) or while **Maintenance** or **Broken** incidents are open.
-- **Responsible Parties:** **Name** and **Role**. They can be edited, deactivated and reactivated; inactive responsible parties do not appear in the **New loan** form, but older loans stay in the history.
-- **Users:** **Name**, **Email / Login** (must be an email), **Password**, and **Access level** (**Administrator** or **Editor**). Name, access level and login can be edited, and the user can be deactivated or reactivated (with confirmation); deactivated users show an **Inactive** badge, and logins that are not valid emails show the orange **No e-mail** badge (without an email, password recovery does not work). **Reset password** and **Access card** sit in the row's **⋯** menu; the **Card linked** badge appears when there is a card. The email stays on one line (when it does not fit it ends with an ellipsis and shows in full on hover). You cannot deactivate or demote your own account (the form says so below **Access level**), nor remove the last active administrator. Password recovery only works if the login's mailbox really exists.
+- **Responsible Parties:** **Name** and **Role**. A name cannot repeat another person's. They can be edited, deactivated and reactivated; inactive people do not appear in **New loan**, but older loans stay in the history. The system refuses to deactivate someone with a pending loan or schedule, and warns when the person still has an active account.
+- **Users:** **Name**, **E-mail or username**, **Password (optional)**, and **Access level** (**Administrator** or **Editor**). With the password left blank, the person gets an email invitation (see the subsection below). Name, access level and login can be edited, and the user can be deactivated or reactivated (with confirmation); deactivated users show an **Inactive** badge, and logins that are not valid emails show the orange **No e-mail** badge (without an email, password recovery does not work). **Resend invitation**, **Reset password** and **Access card** sit in the row's **⋯** menu; the **Card linked** badge appears when there is a card. You cannot deactivate or demote your own account, nor remove the last active administrator.
 
   **Linked teacher** turns the user into a teacher account (section 2): choose the teacher's **Responsible Party** record, with the **Editor** **Access level**. **None (staff account)** keeps a regular account. Each responsible party is linked to one account only, and the system refuses the combination with **Administrator** ("A teacher account must have the Editor level."). In the list, the account shows the **Teacher** badge.
 
   ![Edit user with the Editor level and the Linked teacher field filled in](manual/en/19-usuario-professor.png)
-- **Categories:** **Category Name**, with the icon of that category's equipment. **Edit** renames it (the name cannot repeat another's, ignoring case and spaces). **Deactivate** removes the category from the **Category** field when registering equipment and is only possible when it has no active equipment.
+- **Categories:** **Category name**, with the icon of that category's equipment. **Edit** renames it (the name cannot repeat another's, ignoring case and spaces). **Deactivate** removes the category from the **Category** field when registering equipment and is only possible when it has no active equipment.
 
 In a user's **⋯** menu, **Access card** opens the linking screen. After linking, use **Generate new token** (replaces the current one), **Copy token** when available, or **Revoke card**. Treat the token as sensitive; do not publish it or include it in reports.
 
-**Reset password**, in each user's **⋯** menu, opens the screen to set a temporary password. Fill in **New password** and **Confirm new password**: at least 12 characters with an uppercase letter, a lowercase letter, a number and a symbol are required (72 bytes maximum). On confirmation, all of the user's open sessions are ended and the action is recorded in the audit log as `PASSWORD_RESET`. Hand over the temporary password through a secure channel and ask the user to change it in **Security**. For your own account, use **Security** (the menu shows a notice instead of opening the screen).
+### Email invitation and teacher list
+
+When a user is created without a password, eduAssets sends an invitation to the email. The person opens the link and creates their own password; the link is valid for 7 days and stops working if the account is deactivated. Meanwhile the list shows **Invitation pending**, and the **⋯** menu offers **Resend invitation**. Invitations need email configured on the installation; without it, type a password.
+
+![New user with the Password (optional) field blank](manual/en/25-novo-usuario.png)
+
+![Users tab with a pending invitation and the menu with Resend invitation](manual/en/24-usuarios-convite.png)
+
+To create several teacher accounts at once:
+
+1. On the **Users** tab, click **Add a list of teachers**.
+2. Type one teacher per line, with name and email (you can paste from a spreadsheet; up to 60 at a time).
+3. Click **Create accounts and invite**.
+4. Check the result. If a line failed, click **Fix the ones left out**, adjust and send again.
+
+Each line creates the **Responsible Party** record, the teacher account and the invitation.
+
+![Add a list of teachers with three lines filled in](manual/en/26-lista-professores.png)
+
+![List result: two accounts created and one refused, with the Fix the ones left out button](manual/en/27-lista-resultado.png)
+
+### Activity
+
+The **Activity** tab shows who did what and when, newest first: loans, returns, issues, records and sign-ins, with what changed (quantities, dates and status). Typed text, such as notes, is not stored in this log. Filter by **Type**, **Done by** and **Period**, and use **Load more**. Only Administrators see the tab.
+
+![Records, Activity tab, with the Type, Done by and Period filters](manual/en/28-atividade.png)
+
+**Reset password**, in each user's **⋯** menu, opens the screen to set a temporary password. Fill in **New password** and **Confirm new password**: at least 12 characters with an uppercase letter, a lowercase letter, a number and a symbol are required (72 bytes maximum). On confirmation, all of the user's open sessions are ended, the account gets an email notice and the action is recorded in the audit log. Hand over the temporary password through a secure channel and ask the user to change it under **My account**. For your own account, use **My account**.
 
 **Records** lists have search and, for signed-in users, show who created each record.
 
@@ -263,18 +330,25 @@ Open **Export** and choose one of the cards:
 | --- | --- |
 | **Loans and returns** | Set **Start date** and **End date**; the current month is selected by default. The period filters records by the loan checkout date, and the export includes every loan in the period, even if there are more than 50. |
 | **Equipment** | The report reflects the current inventory. Use **Select all** or choose equipment individually; at least one must be selected. |
+| **Usage report** | Summary of a period (see the subsection below). Shown to Editors and Administrators, not to teachers or guests. |
 
 Then:
 
 1. Under **Export format**, choose **CSV**, **Excel**, or **PDF**.
 2. Optionally add a note in **Note**; it appears in the report.
-3. Review **Export summary** and click **Export Data**.
+3. Review **Export summary** and click **Export data**.
 
 When signed in, exports include **Registered by** and **Returned by** (loans) and **Created by** (occurrences).
 
 The **Loans and returns** export includes the **Scheduled for** and **Expected return** columns, and the status text is translated.
 
 Confirmed formats are `.csv`, `.xlsx` (Excel), and `.pdf`. CSV and Excel contain the main table and, when applicable, issue sections; PDF produces the equivalent report. If no record matches the filters, the application refuses the export instead of creating an empty file.
+
+### Usage report
+
+Choose **Usage report**, set **Start date** and **End date** (up to one year) and the **Excel** or **PDF** format; then click **Export data**. The file has the totals (loans, units, late returns, not picked up, average duration), issues and write-offs, and use by model, by person in charge and by hour. It helps justify purchases and maintenance. With no loans in the period, no file is generated.
+
+![Export with Usage report chosen](manual/en/29-relatorio-uso.png)
 
 ## 10. Settings
 
@@ -284,29 +358,35 @@ In **Settings**:
 
 - **Appearance → Theme:** choose **Light**, **Dark**, or **System**.
 - **Language:** choose **Português** or **English**; the interface switches immediately.
-- **Notifications:** per-device activation, with switches for loans, returns and issues (see the subsection below).
+- **Notifications:** per-device activation, for administrators and teachers (see the subsection below).
 
 Theme and language apply immediately and are saved as preferences in this browser; there is no save button.
 
 ### Session (Editors)
 
-In **Settings → Session**, an Editor can turn on **Sign out after inactivity** and choose the idle time (15, 30 or 60 minutes). It is off by default, applies to this browser only and, before signing out, a warning lets you **Stay signed in**. For Administrators the 30-minute limit always applies.
+In **Settings → Session**, an Editor can turn on **Sign out after inactivity** and choose the idle time (15, 30 or 60 minutes). It is off by default, applies to this browser only and, before signing out, a warning lets you **Stay signed in**. For Administrators (30 minutes) and teachers (60 minutes) the limit always applies; a teacher can choose a shorter time.
 
-### Push notifications for administrators
+### Push notifications
 
-Administrators receive a system notification, on the computer or the phone, whenever another user registers a **loan**, a **schedule**, a **return** or an **issue**. Schedules follow the **loans** preference. The notification arrives even with the app closed or the phone locked. It is sent only to active **Administrator** accounts that enabled the feature on that device; **Editor** accounts never receive it, and the user who registered the operation does not get their own alert.
+Administrators and teachers can receive system notifications, on the computer or the phone, even with the app closed. **Editor** accounts that are not teacher accounts do not get them. Each device is turned on separately.
+
+**Administrators** are told when someone else registers a **loan**, a **schedule**, a **return** or an **Issue** (schedules follow the **loans** preference), and get the **Shift summary**: at the end of each shift, Monday to Friday, what is still in use or overdue (only when something is out).
+
+**Teachers** get **Schedule and return reminders** for their own loans: 15 minutes before a reservation starts, 10 minutes before the time to return, and when the return is overdue.
+
+![Teacher settings with the Schedule and return reminders switch](manual/en/30-professor-lembretes.png)
 
 To enable it:
 
-1. Click **Turn on notifications** in the banner at the top of the app or, in **Settings**, on the **Notifications** card, **Turn on notifications on this device**. The banner appears for administrators without notifications on this device; **Not now** hides it for 7 days on that device.
+1. Click **Turn on notifications** in the banner at the top of the app or, in **Settings**, on the **Notifications** card, **Turn on notifications on this device**. **Not now** hides the banner for 7 days on that device.
 2. When the browser asks, click **Allow**.
 3. Click **Send test notification** to confirm that it arrives.
-4. Use the switches for **loans**, **returns** and **issues** to choose what reaches this device. They apply immediately.
+4. Use the switches to choose what reaches this device. An administrator has loans, returns, issues and **Shift summary**; a teacher has **Schedule and return reminders**. They apply immediately.
 
 To turn it off on this device, click **Turn off on this device**.
 
 - **Android:** Chrome works directly.
-- **iPhone and iPad:** require iOS 16.4 or later and the app installed on the home screen. In Safari, tap **Share → Add to Home Screen**, open the app from its icon, sign in as an administrator and then enable notifications.
+- **iPhone and iPad:** require iOS 16.4 or later and the app installed on the home screen. In Safari, tap **Share → Add to Home Screen**, open the app from its icon, sign in to your account and then enable notifications.
 - **Permission prompt does not appear:** click the icon next to the site address (crossed-out bell, padlock or site settings) › **Notifications** › **Allow**. The app finishes the activation by itself, provided you asked for it in this session or the banner is showing. If you allow the permission after the prompt disappeared, the activation finishes on its own and the banner goes away.
 - **Activation error messages:** only one activation runs at a time (also across tabs and the installed app) and a transient failure is retried once automatically. If the message says the browser's notification service did not respond, check your connection and try again in a moment. If it says the browser rejected the server's notification key, try again and, if it persists, tell the administrator of the installation. If the permission prompt was closed without an answer, tap **Turn on notifications** and choose **Allow**. Subscriptions created with an old server key are replaced automatically.
 - **Blocked by the browser:** in the same place, change it to **Allow** and reload the page.
@@ -321,7 +401,7 @@ To turn it off on this device, click **Turn off on this device**.
 
 ## 11. Account Security
 
-Open **Security** from the user menu and click **Change password**. Fill in **Current password**, **New password**, and **Confirm new password**; the new password must contain at least 12 characters with an uppercase letter, a lowercase letter, a number and a symbol (maximum 72 bytes), must differ from the current password, and the confirmation must match. Password fields have a button to show or hide the text and a checklist that ticks off the requirements as you type (the same applies when resetting a password, recovering access and creating users); the form also submits with Enter. Click **Update password** or **Cancel**. **Last change** shows the date of the last password change (**No record** if none).
+Open **My account** from the user menu and, on the **Password** card, click **Change password**. Fill in **Current password**, **New password**, and **Confirm new password**; the new password must contain at least 12 characters with an uppercase letter, a lowercase letter, a number and a symbol (maximum 72 bytes), must differ from the current password, and the confirmation must match. Password fields have a button to show or hide the text and a checklist that ticks off the requirements as you type; the form also submits with Enter. Click **Update password** or **Cancel**. **Last change** shows the date of the last change (**No record** if none). The account gets an email notice when the password changes.
 
 Changing a password is available only to the authenticated account and requires the current password. If the password is lost, use **Forgot my password** on the entry screen (section 2) or **Contact the administrator**: an administrator can reset it in **Records → Users** (section 8).
 
@@ -329,9 +409,13 @@ Changing a password is available only to the authenticated account and requires 
 
 ## 12. My account
 
-In the user menu, open **My account**; while it is open, your name in the sidebar is highlighted as the active screen. The panel shows the avatar, name, access level and login of the account, the **Log out** button and **Your activity**: your counts of open loans, open incidents and resolved incidents, and your most recent loans. When you have more open loans than are listed, a line says how many more and leads to **Returns**. The data is read-only; to change your password, use **Security** (section 11). In Guest Mode, blocked actions show "Sign in to save changes."
+In the user menu, open **My account**; while it is open, your name in the sidebar is highlighted as the active screen. The panel shows the avatar, name, access level and login of the account, the **Log out** button, **Your activity** (open loans, open and resolved incidents, and your most recent loans), the password change (section 11) and **Connected devices**. In Guest Mode, blocked actions show "Sign in to save changes."
 
 ![My account with the account details and Your activity](manual/en/15-minha-conta.png)
+
+**Connected devices → Sign out of all devices** ends the session on this device and on every other one where the account is open, after a confirmation. Use it when you left the account open somewhere else.
+
+![My account with the Password and Connected devices cards](manual/en/31-sair-todos.png)
 
 ## 13. Data and installation reference
 
@@ -350,16 +434,18 @@ Anyone preparing an installation should follow the README and provide local valu
 ## 14. Confirmed limitations
 
 - **Return date:** the selected offset-aware timestamp is persisted; older clients may omit it and use server time. Changing the field does not rewrite existing historical records.
-- **Schedules:** cannot be edited (delete and create again), cannot be returned before the pickup is confirmed, and are accepted only up to 15 days ahead. An expired schedule never closes on its own: an administrator resolves it (section 5).
-- **Teacher account:** loans starting now last at most until the last lesson of the day; to keep equipment longer, the teacher schedules it or asks the staff. The timetable is the same for the whole school.
+- **Schedules:** can be edited until they expire, cannot be returned before the pickup is confirmed, and are accepted only up to 15 days ahead. An expired schedule never closes on its own: an administrator resolves it (section 5).
+- **Teacher account:** loans and reservations end on the same school day, with at most 5 future reservations per account and 40 units of each model per reservation. The timetable is the same for the whole school.
 - **Records:** nothing is deleted; equipment, categories, responsible parties and users are deactivated. Renaming equipment or a category also changes the name on past records.
 - **RFID:** optional and dependent on configuration (`RFID_BRIDGE_ENABLED`/`VITE_RFID_BRIDGE_ENABLED`), network/loopback reachability, bridge, dependencies, and compatible hardware. The same LAN alone does not guarantee operation.
 - **Deployment:** the official instance runs at `app.eduassets.tech` with the API at `api.eduassets.tech` (dated records in the [Hosting Guide](Hosting.md)). Daily encrypted backups with retention, external monitoring and a restore drill are described in the same guide; the operator records when each item is enabled on the VM.
-- **Password:** each user changes their own in **Security** and can recover it by email through **Forgot my password** (when the installation has email configured); administrators can also reset passwords in **Records → Users**.
+- **Password:** each user changes their own under **My account** and can recover it by email through **Forgot my password** (when the installation has email configured); administrators can also reset passwords in **Records → Users**. Invitations also depend on configured email.
 - **UI security:** guestGate, permissions, and `data-requires-*` attributes guide the interface. Effective authorization is enforced by backend routes/controllers.
 - **Push notifications:** the text is shown in Portuguese in this version, and the sound is the device default because browsers do not allow a custom sound.
 - **Inventory granularity:** the system tracks quantities by model/category, not individual serial numbers.
 - **Data:** this manual contains no real data; use only accounts, people, equipment, and tokens authorized by your installation.
+
+- **Student names:** 12 months after closing, a loan loses the requester's name (it becomes "Aluno", unless it is the responsible person), the note and the resolution note. Dates, equipment and counts stay; that record can no longer be edited. The installation can change the period.
 
 ## 15. Quick troubleshooting
 
@@ -367,10 +453,10 @@ Anyone preparing an installation should follow the README and provide local valu
 
 **The loan is rejected.** Check **Available** on the **Dashboard**; items already on loan or in **Maintenance** cannot be checked out right now. If the request does not fit the free stock at this moment, the form offers to schedule it at the next free time; if it exceeds the model's total capacity, the loan is rejected for insufficient stock. Confirm that at least one item is in the form.
 
-**On a teacher account, the loan or the extension is refused.** "The return must be by the last lesson of the day.": choose fewer lessons or schedule it. "Can't extend to that time: these items are reserved.": choose an earlier time or return the equipment before the reservation. "You can only change your own loans.": the loan belongs to someone else; ask the staff.
+**On a teacher account, the loan, the reservation or the extension is refused.** "The return must be by the last lesson of the day.": choose fewer lessons. A reservation must start and end on the same school day; an account can hold 5 future reservations; a teacher can reserve up to 40 units of each model. Shorten it, ask for fewer units or talk to the staff. "Can't extend to that time: these items are reserved.": choose an earlier time or return the equipment before the reservation. "You can only change your own loans.": the loan belongs to someone else; ask the staff.
 
 **The RFID card does not work.** Check both flags, the shared secret, bridge process, loopback connection, reader, and card link. Use password login while troubleshooting.
 
 **The export is not generated.** Review the type, period, selected equipment, and format. The application does not create a file when no record matches the filters.
 
-**I do not receive push notifications.** Confirm that your account is an **Administrator** and that notifications are enabled on this device under **Settings → Notifications**; use **Send test notification**. On iPhone or iPad, the app must be installed on the home screen (iOS 16.4 or later). If the browser blocked the prompt, allow notifications in the site settings and reload the page. If a message says the browser's notification service did not respond or that the browser rejected the server key, try again in a moment; if the **server key** message persists, contact the administrator of the installation.
+**I do not receive push notifications.** Only **Administrator** and teacher accounts get them. Confirm that notifications are enabled on this device under **Settings → Notifications**; use **Send test notification**. On iPhone or iPad, the app must be installed on the home screen (iOS 16.4 or later). If the browser blocked the prompt, allow notifications in the site settings and reload the page. If a message says the browser's notification service did not respond or that the browser rejected the server key, try again in a moment; if the **server key** message persists, contact the administrator of the installation.

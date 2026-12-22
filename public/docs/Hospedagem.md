@@ -78,12 +78,12 @@ VITE_RFID_BRIDGE_ENABLED=false
 O navegador carrega o Markdown por um commit imutável fixado em `src/core/docs/docsService.ts`, via `raw.githubusercontent.com`. `docs.eduassets.tech` continua como site público dos guias, mas não é a origem de busca padrão do app. O arquivo `public/_headers` é copiado para `dist/_headers`. A CSP de produção deve permitir a API, a origem fixada dos guias, o beacon oficial do Cloudflare Web Analytics e o Google Analytics:
 
 ```text
-script-src 'self' https://static.cloudflareinsights.com https://*.googletagmanager.com
+script-src 'self' 'sha256-zszF9BkmIb4CSPGPnlyHiqhWyE2+GkdOKzGF1EB0Jkk=' https://static.cloudflareinsights.com https://*.googletagmanager.com
 img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com
 connect-src 'self' https://api.eduassets.tech https://docs.eduassets.tech https://raw.githubusercontent.com https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com
 ```
 
-O beacon do Analytics era bloqueado quando a política continha apenas `script-src 'self'`. A política não permite scripts inline: o Google Analytics (`G-9LJ1MQRCEV`) é carregado por um módulo do próprio app (`src/core/analytics/analyticsConsent.ts`) **somente depois do aceite** no banner de cookies; sem aceite, nenhum script do Google é requisitado. O endereço enviado ao Google nunca inclui fragmentos com valores, como o link de recuperação de senha. O site `eduassets.tech` usa o mesmo mecanismo (`src/scripts/analytics-consent.ts`) e uma CSP equivalente. A CI do app falha se a CSP deixar de permitir o Google Analytics ou passar a aceitar `'unsafe-inline'`. As políticas de privacidade e de cookies descrevem esse tratamento (§16). Depois de alterar `_headers`, é necessário aguardar um novo deploy do Pages e fazer um recarregamento completo no navegador.
+O beacon do Analytics era bloqueado quando a política continha apenas `script-src 'self'`. A política não permite scripts inline, exceto o script de entrada do `index.html`, liberado pelo hash (`src/tests/cspScript.test.ts` confere): o Google Analytics (`G-9LJ1MQRCEV`) é carregado por um módulo do próprio app (`src/core/analytics/analyticsConsent.ts`) **somente depois do aceite** no banner de cookies; sem aceite, nenhum script do Google é requisitado. O endereço enviado ao Google nunca inclui fragmentos com valores, como o link de recuperação de senha. O site `eduassets.tech` usa o mesmo mecanismo (`src/scripts/analytics-consent.ts`) e uma CSP equivalente. A CI do app falha se a CSP deixar de permitir o Google Analytics ou passar a aceitar `'unsafe-inline'`. As políticas de privacidade e de cookies descrevem esse tratamento (§16). Depois de alterar `_headers`, é necessário aguardar um novo deploy do Pages e fazer um recarregamento completo no navegador.
 
 ## 4. DNS e TLS
 
@@ -190,7 +190,7 @@ Para pausar o deploy automático: `systemctl disable --now eduassets-deploy.time
 
 ### 5.2 E-mail de recuperação de senha (Brevo)
 
-A recuperação de senha self-service envia o link por SMTP. Sem as quatro variáveis obrigatórias abaixo a funcionalidade fica desativada (o link **Esqueci minha senha** não aparece e o endpoint responde `503`); configuração parcial impede a API de iniciar. A API não depende de um provedor específico: qualquer servidor SMTP com TLS funciona (porta `465` usa TLS implícito; as demais usam STARTTLS obrigatório). Em produção o envio é feito pelo **Brevo** (plano gratuito) e a caixa do domínio continua no **Zoho Mail**, usada só para receber. Em `.env.production`:
+A recuperação de senha self-service envia o link por SMTP. O mesmo envio é usado nos convites de conta (link válido por 7 dias) e nos avisos de mudança de senha ou login. Sem as quatro variáveis obrigatórias abaixo a funcionalidade fica desativada (o link **Esqueci minha senha** não aparece e o endpoint responde `503`); configuração parcial impede a API de iniciar. A API não depende de um provedor específico: qualquer servidor SMTP com TLS funciona (porta `465` usa TLS implícito; as demais usam STARTTLS obrigatório). Em produção o envio é feito pelo **Brevo** (plano gratuito) e a caixa do domínio continua no **Zoho Mail**, usada só para receber. Em `.env.production`:
 
 ```bash
 APP_PUBLIC_URL=https://app.eduassets.tech
@@ -229,7 +229,7 @@ A Oracle Cloud bloqueia apenas a porta 25 de saída; 465/587 funcionam.
 
 ### 5.3 Notificações push para administradores (Web Push)
 
-As notificações push para administradores usam Web Push (Push API, service worker e chaves VAPID) e são opcionais. Em `.env.production`:
+As notificações push (avisos de operação para administradores; avisos de horário para professores e resumo de turno para administradores) usam Web Push (Push API, service worker e chaves VAPID) e são opcionais. Em `.env.production`:
 
 ```bash
 VAPID_PUBLIC_KEY=<chave pública VAPID>
@@ -430,7 +430,7 @@ Ajuste `User=` em `eduassets-backup.service` se a conta dona de `/etc/eduassets/
 ```bash
 export AGE_IDENTITY="$HOME/.config/eduassets/age-identity.txt"   # modo 0600
 export RCLONE_SOURCE='r2:eduassets-postgres-backups/postgres'
-export EXPECTED_MIGRATION='20261112130000_password_reset_tokens'  # opcional: a migration mais recente em backend/prisma/migrations
+export EXPECTED_MIGRATION='20261222120000_release_2_0'  # opcional: a migration mais recente em backend/prisma/migrations
 bash deploy/scripts/verify-backup-restore.sh
 ```
 
@@ -509,8 +509,10 @@ Essas alterações são feitas no painel do Cloudflare pelo dono da conta; regis
 
 ## 16. Privacidade, cookies e Google Analytics
 
-Desde 12/11/2026, o app tem **Política de Privacidade** própria, em `https://app.eduassets.tech/#privacidade`, aberta pelo link na tela de entrada e pelo banner de cookies; o item 9 dos Termos de Uso aponta para ela. O conteúdo fica em `index.html` (modal `#modal-privacy`) e nas chaves `privacy.*` de `src/core/i18n/pt.json`/`en.json`. Ela identifica o responsável, os dados tratados (contas, registros de operação, auditoria, recuperação de senha e dados técnicos), o modo convidado, as bases legais da LGPD, os fornecedores (Cloudflare, Oracle Cloud, Neon, Cloudflare R2, Brevo, Zoho Mail, GitHub e Google Analytics), a retenção, os cookies e o armazenamento do navegador, a segurança e os direitos do titular. O site `eduassets.tech` mantém políticas de privacidade e de cookies próprias, restritas à landing page.
+Desde 12/11/2026, o app tem **Política de Privacidade** própria, em `https://app.eduassets.tech/#privacidade`, aberta pelo link na tela de entrada e pelo banner de cookies; o item 9 dos Termos de Uso aponta para ela. O conteúdo fica em `src/features/auth/TelasLegais.tsx` (modal `#modal-privacy`) e nas chaves `privacy.*` de `src/core/i18n/pt.json`/`en.json`. Ela identifica o responsável, os dados tratados (contas, registros de operação, auditoria, recuperação de senha e dados técnicos), o modo convidado, as bases legais da LGPD, os fornecedores (Cloudflare, Oracle Cloud, Neon, Cloudflare R2, Brevo, Zoho Mail, GitHub e Google Analytics), a retenção, os cookies e o armazenamento do navegador, a segurança e os direitos do titular. O site `eduassets.tech` mantém políticas de privacidade e de cookies próprias, restritas à landing page.
 
 O Google Analytics só é carregado depois do aceite no banner (app e site). A escolha fica em `eduassets_analytics_consent` no armazenamento local, com versão (`CONSENT_VERSION`); ao recusar, os cookies `_ga*` são apagados. O botão **Preferências de cookies** (rodapé da política no app; rodapé e política de cookies no site) reabre o banner.
+
+A API apaga o nome do solicitante e os textos de empréstimos encerrados há mais de 12 meses. O prazo vem de `RETENCAO_NOMES_MESES` no `.env.production` (0 a 120; `0` desliga), repassado pelo Compose; se mudar, atualize a política.
 
 Ao mudar a forma de tratar dados, atualize a política e a data de "Última atualização" no app e no site; se mudarem as finalidades das estatísticas, incremente `CONSENT_VERSION` nos dois módulos para que o banner peça a escolha de novo. Ao trocar de fornecedor (por exemplo, o provedor de e-mail), atualize a seção 5 da política do app.
