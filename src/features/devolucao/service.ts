@@ -4,7 +4,7 @@ import { calcularDisponivelEfetivo, unidadesPendentes } from '../../core/utils/e
 import { adicionarOuIncrementarItem, removerItemPorId, atualizarQuantidadeItem } from '../../core/utils/listaItens.js';
 import { extrairAgendamentosAfetados } from '../../core/utils/agendamentosAfetados.js';
 import type { AgendamentoAfetado, ItemEmprestimoPayload, LoanItemUI, ProblemaDevolucao } from '../../types/index.js';
-import { t } from '../../core/state/i18nStore.js';
+import { contar, t } from '../../core/state/i18nStore.js';
 
 export { removerItemPorId };
 
@@ -58,7 +58,7 @@ export function atualizarQuantidadeComValidacao(
         return {
             ok: false,
             itens: itensAtuais,
-            erro: t('feedback.estoque_insuficiente_quantidade').replace('{disponivel}', String(disponivelEfetivo))
+            erro: contar('feedback.estoque_insuficiente_quantidade', disponivelEfetivo)
         };
     }
 

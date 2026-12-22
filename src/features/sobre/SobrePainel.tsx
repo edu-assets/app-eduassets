@@ -9,7 +9,7 @@ import { Icone } from '../../shared/react/Icone.js';
 import { abrirDocumentacao } from './leitor.js';
 
 const TECNOLOGIAS: Array<[icone: string, nome: string]> = [
-    ['typescript', 'TypeScript'], ['vite', 'Vite'], ['css', 'CSS'], ['nodedotjs', 'Node.js'], ['express', 'Express 5'],
+    ['typescript', 'TypeScript'], ['react', 'React'], ['tailwindcss', 'Tailwind CSS'], ['vite', 'Vite'], ['nodedotjs', 'Node.js'], ['express', 'Express 5'],
     ['prisma', 'Prisma'], ['zod', 'Zod'], ['postgresql', 'PostgreSQL'], ['neon', 'Neon'], ['python', 'Python'],
     ['raspberrypi', 'Raspberry Pi'], ['arduino', 'Arduino Nano'], ['cloudflarepages', 'Cloudflare Pages'], ['docker', 'Docker'], ['nginx', 'Nginx']
 ];

@@ -93,7 +93,7 @@ describe('Devoluções: lista, busca e ordem', () => {
         expect(document.activeElement).toBe(botao('recentes'));
         expect(botao('recentes').getAttribute('aria-pressed')).toBe('true');
         expect(botao('antigos').getAttribute('aria-pressed')).toBe('false');
-        expect(botao('antigos').textContent).toContain('Mais antigos primeiro');
+        expect(botao('antigos').textContent).toContain('Mais antigos');
         clicar('#devolucao-tab-agendamentos');
         expect(botao('antigos').textContent).toContain('Mais próximos primeiro');
         expect($('.panel-subtitle').textContent).toBe('Retiradas marcadas para os próximos dias.');

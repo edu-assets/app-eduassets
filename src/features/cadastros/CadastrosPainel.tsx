@@ -203,7 +203,7 @@ export function CadastrosPainel() {
     };
 
     const abrirAba = (tipo: Aba): void => {
-        if (bloquearSeNaoAdmin('Cadastros disponível apenas para administradores.')) return;
+        if (bloquearSeNaoAdmin(t('feedback.cadastros_so_admin'))) return;
         setAba(tipo);
         // The router clicks the tab and then announces the panel in the same task: load once.
         abertoAgora.current = true;
@@ -247,7 +247,7 @@ export function CadastrosPainel() {
             if (tipo === 'responsaveis') await carregarResponsaveis();
             const convidado = tipo === 'usuarios' ? criado as Usuario : null;
             if (convidado?.convitePendente) avisarConvite(convidado.conviteEnviado === true, convidado.login);
-            else showToast('Registro criado com sucesso', 'success');
+            else showToast(t('feedback.registro_criado'), 'success');
             // Back to the list, which now includes the new record.
             voltar();
             await recarregar(true);
@@ -427,7 +427,7 @@ export function CadastrosPainel() {
             await gerarCartaoRfid(usuario.id);
             mostrarRfid(usuario.id, 'gravacao');
             atualizarUsuarioNaLista({ ...usuario, possuiCartaoRfid: true });
-            showToast('Leitor pronto para gravar.', 'success');
+            showToast(t('feedback.leitor_pronto'), 'success');
         } catch (erro) {
             showToast(traduzirErro(erro, 'feedback.erro_gerar_token'), 'error');
         } finally {
@@ -438,9 +438,9 @@ export function CadastrosPainel() {
     const revogarCartao = async (usuario: Usuario): Promise<void> => {
         if (bloquearSeNaoAdmin()) return;
         const confirmado = await confirmarExclusao({
-            titulo: 'Revogar cartão RFID',
-            mensagem: 'O cartão físico deixará de permitir login automático para este usuário.',
-            textoAtencao: 'Esta ação não pode ser desfeita — será necessário gerar um novo token e regravar o cartão.',
+            titulo: t('feedback.revogar_cartao'),
+            mensagem: t('feedback.revogar_cartao_mensagem'),
+            textoAtencao: t('feedback.revogar_cartao_atencao'),
         });
         if (!confirmado) return;
         setRfidOcupado((o) => [...o, 'revogar']);
@@ -448,7 +448,7 @@ export function CadastrosPainel() {
             await revogarCartaoRfid(usuario.id);
             mostrarRfid(usuario.id, 'vazio');
             atualizarUsuarioNaLista({ ...usuario, possuiCartaoRfid: false });
-            showToast('Cartão revogado com sucesso.', 'success');
+            showToast(t('feedback.cartao_revogado'), 'success');
         } catch (erro) {
             showToast(traduzirErro(erro, 'feedback.erro_revogar_cartao'), 'error');
         } finally {

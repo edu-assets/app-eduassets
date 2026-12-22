@@ -1,5 +1,6 @@
 import { exchangeRfidLoginCode, fetchMe, getAuthSessionCapabilities } from '../api/auth.js';
 import { isAutenticado } from '../state/authStore.js';
+import { t } from '../state/i18nStore.js';
 import { showToast } from '../ui/index.js';
 import { API_BASE_URL } from '../api/apiConfig.js';
 
@@ -41,7 +42,7 @@ function conectar(): void {
       await fetchMe();
       window.location.reload();
     } catch {
-      showToast('Falha ao validar login por cartão.', 'error');
+      showToast(t('feedback.falha_cartao'), 'error');
     }
   });
 

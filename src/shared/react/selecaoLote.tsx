@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { t } from '../../core/state/i18nStore.js';
+import { contar, t } from '../../core/state/i18nStore.js';
 import { Icone } from './Icone.js';
 
 export interface SelecaoLote {
@@ -50,7 +50,7 @@ export function BarraLote({ selecao, rotulo, icone, aoExecutar }: BarraProps) {
     };
     return (
         <div className="lote-barra" role="region" aria-label={t(rotulo)} hidden={!selecao.ids.length}>
-            <span className="lote-contagem mr-auto font-semibold tabular-nums text-ink" aria-live="polite">{t('lote.n_selecionados').replace('{n}', String(selecao.ids.length))}</span>
+            <span className="lote-contagem mr-auto font-semibold tabular-nums text-ink" aria-live="polite">{contar('lote.n_selecionados', selecao.ids.length)}</span>
             <button type="button" className="btn btn-neutral btn-sm lote-limpar" onClick={selecao.limpar}>{t('lote.limpar')}</button>
             <button type="button" className="btn btn-primary btn-sm lote-acao" disabled={ocupada} onClick={() => { void executar(); }}>
                 <Icone nome={icone} />{t(rotulo)}

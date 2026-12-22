@@ -3,7 +3,7 @@ import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
 import { LAYOUT_EMPILHADO_BREAKPOINT } from '../../core/constants/breakpoints.js';
 import { subscribe as subscribeAuth } from '../../core/state/authStore.js';
 import { subscribe as subscribeEquipamentos } from '../../core/state/equipamentoStore.js';
-import { t } from '../../core/state/i18nStore.js';
+import { contar, t } from '../../core/state/i18nStore.js';
 import { getAgendamentos, getLoansAbertos, returnLoans, subscribe as subscribeLoans } from '../../core/state/loanStore.js';
 import { aoTrocarSessao } from '../../core/state/sessionChange.js';
 import { agora } from '../../core/time/serverClock.js';
@@ -39,7 +39,7 @@ async function devolverLote(ids: string[]): Promise<boolean> {
     const loans = getLoansAbertos().filter((l) => ids.includes(String(l.id)));
     if (!loans.length) return true;
     const ok = await confirmarAcao({
-        titulo: t('lote.devolver_titulo').replace('{n}', String(loans.length)),
+        titulo: contar('lote.devolver_titulo', loans.length),
         mensagem: t('lote.devolver_mensagem'),
         detalhes: <ul className="lote-resumo">{loans.map((l) => <li key={l.id}>{`${l.responsavel} · ${l.aluno}`}</li>)}</ul>,
         rotuloConfirmar: 'lote.devolver',
@@ -49,8 +49,8 @@ async function devolverLote(ids: string[]): Promise<boolean> {
     if (!ok) return false;
     loans.forEach((l) => marcarConcluido(l.id));
     const { devolvidos, falhas } = await returnLoans(loans.map((l) => l.id));
-    if (devolvidos.length) showToast(t('lote.devolvidos').replace('{n}', String(devolvidos.length)), 'success');
-    if (falhas.length) showToast(t('lote.falhas').replace('{n}', String(falhas.length)), 'error');
+    if (devolvidos.length) showToast(contar('lote.devolvidos', devolvidos.length), 'success');
+    if (falhas.length) showToast(contar('lote.falhas', falhas.length), 'error');
     return true;
 }
 

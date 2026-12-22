@@ -78,6 +78,11 @@ export function t(chave: string): string {
 }
 
 /** A dictionary text (Portuguese or English) in the current language; any other text comes back as it is. */
+/** Counted text: `chave_um` for one, `chave` with {n} for the others. */
+export function contar(chave: string, n: number): string {
+    return t(n === 1 ? `${chave}_um` : chave).replace('{n}', String(n));
+}
+
 export function traduzirTexto(texto: string): string {
     return t(CHAVE_POR_TEXTO.get(texto) ?? texto);
 }

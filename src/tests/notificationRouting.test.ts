@@ -67,6 +67,12 @@ describe('abrirPainelDaNotificacao', () => {
         expect(navegarPara.mock.calls).toEqual([['controle', {}], ['controle', {}]]);
     });
 
+    it('an app route keeps its own tab: #app/dashboard is Estoque', () => {
+        abrirPainelDaNotificacao('/#app/dashboard');
+        abrirPainelDaNotificacao('/#app/dashboard/historico');
+        expect(navegarPara.mock.calls).toEqual([['dashboard', {}], ['dashboard', { aba: 'historico' }]]);
+    });
+
     it('does nothing for unknown URLs', () => {
         abrirPainelDaNotificacao('/#panel-config');
         expect(navegarPara).not.toHaveBeenCalled();

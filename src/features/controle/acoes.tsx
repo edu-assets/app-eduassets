@@ -1,5 +1,5 @@
 import { bloquearSeConvidado, bloquearSeNaoAdmin } from '../../core/auth/guestGate.js';
-import { t, traduzirErro } from '../../core/state/i18nStore.js';
+import { contar, t, traduzirErro } from '../../core/state/i18nStore.js';
 import { resolveOcorrencias } from '../../core/state/ocorrenciasStore.js';
 import { confirmarAcao, confirmarExclusao, showToast } from '../../core/ui/index.js';
 import { limparErroCampo, sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
@@ -53,7 +53,7 @@ const campoMedidas = (container: HTMLElement) => container.querySelector<HTMLTex
 export async function resolverEmLote(ids: string[]): Promise<boolean> {
     if (bloquearSeConvidado()) return false;
     const resultado = await confirmarAcao<{ medidas: string }>({
-        titulo: t('lote.resolver_titulo').replace('{n}', String(ids.length)),
+        titulo: contar('lote.resolver_titulo', ids.length),
         mensagem: t('lote.resolver_mensagem'),
         rotuloConfirmar: 'lote.resolver',
         variante: 'info',
@@ -78,7 +78,7 @@ export async function resolverEmLote(ids: string[]): Promise<boolean> {
     });
     if (!resultado) return false;
     const { resolvidas, falhas } = await resolveOcorrencias(ids.map(Number), resultado.medidas);
-    if (resolvidas.length) showToast(t('lote.resolvidas').replace('{n}', String(resolvidas.length)), 'success');
-    if (falhas.length) showToast(t('lote.falhas_resolver').replace('{n}', String(falhas.length)), 'error');
+    if (resolvidas.length) showToast(contar('lote.resolvidas', resolvidas.length), 'success');
+    if (falhas.length) showToast(contar('lote.falhas_resolver', falhas.length), 'error');
     return true;
 }

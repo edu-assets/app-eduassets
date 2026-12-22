@@ -93,7 +93,7 @@ export function LeitorDocumentacao() {
                             {doc
                                 ? <div key={doc.meta.id} id="doc-content-body" ref={corpo} onClick={copiarCodigo} dangerouslySetInnerHTML={{ __html: doc.html }} />
                                 : <div id="doc-content-body">
-                                    {falhou ? <div className="doc-error">{t('docs.nao_foi_possivel_carregar')}</div> : <div className="doc-loading">Carregando documento...</div>}
+                                    {falhou ? <div className="doc-error">{t('docs.nao_foi_possivel_carregar')}</div> : <div className="doc-loading">{t('docs.carregando')}</div>}
                                 </div>}
                         </article>
                         <aside className="doc-toc-wrap">

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
-import { t, traduzirErro } from '../../core/state/i18nStore.js';
+import { contar, t, traduzirErro } from '../../core/state/i18nStore.js';
 import { atualizarAgora } from '../../core/state/liveSync.js';
 import { criarDataAutoPicker, definirAgora, showToast } from '../../core/ui/index.js';
 import type { FlatpickrInstance } from '../../core/ui/datepicker.js';
@@ -108,7 +108,7 @@ export function ConfirmarDevolucao({ pedido, aberto, aoFechar, aoConcluir }: Pro
             const p = picker.current;
             const dataExibida = gravada && p ? p.formatDate(gravada, p.config.dateFormat) : inputData().value;
             const texto = faltam > 0
-                ? t('feedback.devolucao_parcial_registrada').replace('{n}', String(faltam))
+                ? contar('feedback.devolucao_parcial_registrada', faltam)
                 : t('feedback.devolucao_registrada').replace('{data}', dataExibida);
             // An open occurrence blocks the undo (the unit is no longer on the shelf): it is resolved in its own screen.
             if (unidades.length) showToast(`${texto} ${t('feedback.problema_registrado')}`, 'success');
@@ -166,7 +166,7 @@ export function ConfirmarDevolucao({ pedido, aberto, aoFechar, aoConcluir }: Pro
                             <span className="icon-badge icon-badge--sm icon-badge--info"><Icone nome="info" /></span>
                             <span id="modal-devolucao-aviso-total" className={cx(parcial && 'is-hidden')}>{t(unidades.some((u) => u.tipo !== 'observacao') ? 'devolucao.aviso_problema' : 'shell.os_itens_ficarao_disponiveis_novamente_a')}</span>
                             <span id="modal-devolucao-aviso-parcial" className={cx(!parcial && 'is-hidden')} aria-live="polite">
-                                {parcial && t('devolucao.aviso_parcial').replace('{n}', String(escolha.faltam))}
+                                {parcial && contar('devolucao.aviso_parcial', escolha.faltam)}
                             </span>
                         </div>
                     </div>

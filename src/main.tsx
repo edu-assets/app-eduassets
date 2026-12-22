@@ -31,7 +31,8 @@ async function iniciar(): Promise<void> {
     flushSync(() => raiz.render(<App pronto={false} />));
     await initAuth();
     flushSync(() => raiz.render(<App pronto />));
-    await initAuthDataSync();
+    // Not awaited: the menu and the URL answer at once, and each screen shows its own loading state.
+    void initAuthDataSync();
 
     // initNavigation runs last: every feature listens before the route in the URL (reload) opens its panel.
     for (const init of [initSessionTimeout, initRfidListener, initNotificacoes, initFaixaCabecalho, initAtalhos, initNavigation]) {

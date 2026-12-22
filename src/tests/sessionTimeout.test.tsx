@@ -87,19 +87,24 @@ function entrarComo(usuario: UsuarioTeste, origem: 'login' | 'restaurada' = 'log
 }
 
 /**
- * jsdom marks every script-dispatched event as untrusted (and resets the flag on dispatch). User input is simulated
- * by flipping the internal flag in a window capture listener, which runs before the module's own listeners.
+ * jsdom marks every script-dispatched event as untrusted, with no way to change it from outside. The module's activity
+ * listeners receive simulated user input through a proxy that answers `isTrusted: true`.
  */
 const eventosConfiaveis = new WeakSet<Event>();
 const TIPOS_CONFIAVEIS = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'];
 
-function marcarConfiavel(evento: Event): void {
-    if (!eventosConfiaveis.has(evento)) return;
-    const interno = Object.getOwnPropertySymbols(evento)
-        .map((simbolo) => (evento as unknown as Record<symbol, { isTrusted?: boolean }>)[simbolo])
-        .find((valor) => valor && 'isTrusted' in valor);
-    if (!interno) throw new Error('jsdom internals changed');
-    interno.isTrusted = true;
+function entregarComoConfiavel(): void {
+    const ouvintes = new Map<unknown, (e: Event) => void>();
+    const { addEventListener: adicionar, removeEventListener: remover } = document;
+    vi.spyOn(document, 'addEventListener').mockImplementation((tipo: string, ouvinte: any, opcoes?: any) => {
+        if (!TIPOS_CONFIAVEIS.includes(tipo)) return adicionar.call(document, tipo, ouvinte, opcoes);
+        const chamar = ouvintes.get(ouvinte) ?? ((e: Event) => ouvinte(eventosConfiaveis.has(e)
+            ? new Proxy(e, { get: (alvo, chave) => (chave === 'isTrusted' ? true : Reflect.get(alvo, chave, alvo)) }) : e));
+        ouvintes.set(ouvinte, chamar);
+        adicionar.call(document, tipo, chamar, opcoes);
+    });
+    vi.spyOn(document, 'removeEventListener').mockImplementation((tipo: string, ouvinte: any, opcoes?: any) =>
+        remover.call(document, tipo, ouvintes.get(ouvinte) ?? ouvinte, opcoes));
 }
 
 function confiavel<T extends Event>(evento: T): T {
@@ -155,12 +160,11 @@ beforeEach(() => {
     vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body);
     montarDom();
     definirIdioma('pt');
-    TIPOS_CONFIAVEIS.forEach((tipo) => window.addEventListener(tipo, marcarConfiavel, true));
+    entregarComoConfiavel();
 });
 
 afterEach(() => {
     cleanup();
-    TIPOS_CONFIAVEIS.forEach((tipo) => window.removeEventListener(tipo, marcarConfiavel, true));
     __resetSessionTimeoutForTests();
     __resetNavigationForTests();
     vi.restoreAllMocks();

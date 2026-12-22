@@ -28,7 +28,8 @@ const ABA_POR_PAINEL: Record<string, string> = {
     'panel-dashboard': 'historico'
 };
 
-let painelPendente: string | null = null;
+/** `aba`: the tab in an app route. The router opens those URLs too, so the notification rule must not replace their tab. */
+let pendente: { painel: string; aba?: string } | null = null;
 
 export function painelDaUrlNotificacao(url: unknown): string | null {
     if (typeof url !== 'string' || !url) return null;
@@ -50,29 +51,35 @@ export function painelDaUrlNotificacao(url: unknown): string | null {
     return PAINEIS_PERMITIDOS.has(painel) ? painel : null;
 }
 
+function destinoDaUrl(url: unknown): { painel: string; aba?: string } | null {
+    const painel = painelDaUrlNotificacao(url);
+    if (!painel) return null;
+    const hash = String(url).match(/#app\/.*$/)?.[0];
+    return { painel, aba: hash ? parseRota(hash)?.aba : ABA_POR_PAINEL[painel] };
+}
+
 /** Remembers the panel from the URL the app was opened with, before the entry route rewrites the hash. */
 export function capturarPainelDaUrlInicial(): void {
-    painelPendente = painelDaUrlNotificacao(window.location.hash || window.location.search);
+    pendente = destinoDaUrl(window.location.hash || window.location.search);
 }
 
 /** Opens the pending panel once the session of someone who gets notifications is available. */
 export function aplicarPainelPendente(): void {
-    if (!painelPendente || !recebeNotificacoes()) return;
-    const painel = painelPendente;
-    painelPendente = null;
+    if (!pendente || !recebeNotificacoes()) return;
+    const { painel, aba } = pendente;
+    pendente = null;
     const rota = rotaDoPainel(painel);
     if (!rota) return;
-    const aba = ABA_POR_PAINEL[painel];
     navegarPara(rota.slug, aba ? { aba } : {});
 }
 
 export function abrirPainelDaNotificacao(url: unknown): void {
-    const painel = painelDaUrlNotificacao(url);
-    if (!painel) return;
-    painelPendente = painel;
+    const destino = destinoDaUrl(url);
+    if (!destino) return;
+    pendente = destino;
     aplicarPainelPendente();
 }
 
 export function descartarPainelPendente(): void {
-    painelPendente = null;
+    pendente = null;
 }
