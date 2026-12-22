@@ -2,7 +2,7 @@
 
 [English](README.md) · [Repositório da API/backend](https://github.com/edu-assets/api-eduassets)
 
-> **Status: Versão oficial 1.10.0.** Este repositório contém a aplicação web do eduAssets. É uma aplicação single-page em React e TypeScript, compilada com Vite; a API e o banco de dados são mantidos separadamente.
+> **Status: Versão oficial 2.0.0.** Este repositório contém a aplicação web do eduAssets. É uma aplicação single-page em React e TypeScript, compilada com Vite; a API e o banco de dados são mantidos separadamente.
 
 ## Visão geral
 

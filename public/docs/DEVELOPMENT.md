@@ -30,6 +30,7 @@ npm run typecheck
 npm test
 npm run build
 npm run preview
+npm run test:e2e   # browser tests (Playwright); run npx playwright install chromium once
 ```
 
 The Vite development server listens on port **5173** and proxies the configured API routes, `/ready`, and the supported WebSocket path to the local API on port 3000. A production Cloudflare Pages build uses repository root `/`, build command `npm run build`, and output directory `dist`. `public/_headers` is copied to the output. These commands do not deploy or connect to production services.
@@ -47,7 +48,9 @@ The first command updates the app, API and site package files, the README status
 
 ## Structure and conventions
 
-`src/core/` contains application-wide services, API client, authentication, routing, state, localization, and theme. `src/features/` owns screen workflows; `src/shared/` contains reusable UI; `src/types/` centralizes TypeScript contracts. `src/core/docs/registry.ts` is the single source of truth for documents shown in About; the canonical Markdown and PDF assets are in the docs repository under `public/docs/`. The copy in the frontend repository is a transition fallback and should not become a second editing source.
+`src/app/` contains the React shell. `src/core/` contains application-wide services, API client, authentication, routing, state, localization, and theme. `src/features/` owns the screens (React components); `src/shared/` contains reusable UI and hooks; `src/types/` centralizes TypeScript contracts. `src/core/docs/registry.ts` is the single source of truth for documents shown in About; the canonical Markdown and PDF assets are in the docs repository under `public/docs/`. The copy in the frontend repository is a transition fallback and should not become a second editing source.
+
+Style new screens with the Tailwind utilities of `src/styles/base/tema.css`, which only knows the project's own colors, scales and breakpoints. Recurring components keep their CSS classes. `src/tests/designTokens.test.ts` rejects raw colors, arbitrary values (`p-[13px]`) and `style=`.
 
 Do not treat UI guards as authorization: the backend remains the security boundary. Use synthetic fixtures and never commit `.env` files, cookies, JWTs, database dumps, or real personal data.
 

@@ -30,6 +30,7 @@ npm run typecheck
 npm test
 npm run build
 npm run preview
+npm run test:e2e   # testes no navegador (Playwright); rode npx playwright install chromium uma vez
 ```
 
 O servidor Vite escuta na porta **5173** e encaminha as rotas de API configuradas, `/ready` e o caminho WebSocket suportado para a API local na porta 3000. O build Cloudflare Pages de produção usa a raiz `/`, comando `npm run build` e diretório de saída `dist`. `public/_headers` é copiado para a saída. Esses comandos não fazem deploy nem se conectam a serviços de produção.
@@ -47,7 +48,9 @@ O primeiro comando atualiza os arquivos de pacote do app, da API e do site, as l
 
 ## Estrutura e convenções
 
-`src/core/` contém serviços globais, cliente de API, autenticação, rotas, estado, localização e tema. `src/features/` é responsável pelos fluxos das telas; `src/shared/` contém UI reutilizável; `src/types/` centraliza contratos TypeScript. `src/core/docs/registry.ts` é a fonte única dos documentos exibidos em Sobre; o Markdown e os PDFs canônicos estão em `public/docs/` no repositório de documentação. A cópia no frontend é fallback temporário e não deve virar uma segunda fonte de edição.
+`src/app/` contém a casca React. `src/core/` contém serviços globais, cliente de API, autenticação, rotas, estado, localização e tema. `src/features/` é responsável pelas telas (componentes React); `src/shared/` contém UI e hooks reutilizáveis; `src/types/` centraliza contratos TypeScript. `src/core/docs/registry.ts` é a fonte única dos documentos exibidos em Sobre; o Markdown e os PDFs canônicos estão em `public/docs/` no repositório de documentação. A cópia no frontend é fallback temporário e não deve virar uma segunda fonte de edição.
+
+Estilize telas novas com os utilitários do Tailwind definidos em `src/styles/base/tema.css`, que só conhece as cores, as escalas e os breakpoints do projeto. Os componentes recorrentes mantêm as classes CSS. O `src/tests/designTokens.test.ts` recusa cores soltas, valores arbitrários (`p-[13px]`) e `style=`.
 
 Não trate proteções de interface como autorização: a fronteira de segurança é o backend. Use fixtures sintéticas e nunca faça commit de `.env`, cookies, JWTs, dumps do banco ou dados pessoais reais.
 

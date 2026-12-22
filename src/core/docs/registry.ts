@@ -47,8 +47,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'account_tree',
         file: { pt: '/docs/ARQUITETURA.md', en: '/docs/ARCHITECTURE.md' },
         category: 'tecnico',
-        version: '1.10.0',
-        updatedAt: '2026-12-16'
+        version: '2.0.0',
+        updatedAt: '2026-12-22'
     },
     {
         id: 'hosting',
@@ -74,8 +74,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'route',
         file: { pt: '/docs/ROADMAP.md', en: '/docs/ROADMAP_EN.md' },
         category: 'geral',
-        version: '1.10.0',
-        updatedAt: '2026-12-16'
+        version: '2.0.0',
+        updatedAt: '2026-12-22'
     },
     {
         id: 'changelog',
@@ -83,8 +83,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'history',
         file: { pt: '/docs/CHANGELOG.md', en: '/docs/CHANGELOG_EN.md' },
         category: 'geral',
-        version: '1.10.0',
-        updatedAt: '2026-12-16'
+        version: '2.0.0',
+        updatedAt: '2026-12-22'
     },
     {
         id: 'api-reference',
@@ -101,8 +101,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'code',
         file: { pt: '/docs/DESENVOLVIMENTO.md', en: '/docs/DEVELOPMENT.md' },
         category: 'tecnico',
-        version: '1.3.0',
-        updatedAt: '2026-11-13'
+        version: '2.0.0',
+        updatedAt: '2026-12-22'
     },
     {
         id: 'deployment',

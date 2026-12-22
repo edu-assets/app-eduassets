@@ -1,6 +1,20 @@
 # Changelog — eduAssets
 
-This changelog preserves dated development and deployment records. The current project version is **official 1.10.0**, released on December 16, 2026; earlier entries remain historical.
+This changelog preserves dated development and deployment records. The current project version is **official 2.0.0**, released on December 22, 2026; earlier entries remain historical.
+
+## v2.0.0 — App on React — December 22, 2026
+
+Rebuild release: the app was rewritten in React and Tailwind CSS, with the same screens, texts and rules as 1.10.0. The API does not change and there is no database migration.
+
+- **App:** every screen now uses React 19 and Tailwind CSS 4, with the same color, spacing and type tokens. The old code was removed.
+- **Contained failures:** an error in a panel or dialog shows a notice only there; the rest of the app keeps working.
+- **Shortcuts:** **/** goes to the search field, and **↑**/**↓** switch the open record in the Dashboard details.
+- **Language:** switching languages also translates error messages already on screen and the date in the loan summary.
+- **Contrast:** warning buttons, error messages and the calendar are easier to read, mainly in the dark theme.
+- **Phones:** Settings and Returns fit 320 px screens, and the menu, close and edit buttons are larger for touch.
+- **Browsers:** the app requires Chrome or Edge 111, Safari 16.4, Firefox 128 or later.
+- **Tests:** browser tests cover the main flows, accessibility and the look of every screen.
+- **Documentation:** Architecture; Development; Roadmap; Changelog.
 
 ## v1.10.0 — Teacher accounts and lesson-based return times — December 16, 2026
 

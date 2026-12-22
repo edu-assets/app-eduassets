@@ -1,10 +1,10 @@
 # Roadmap — eduAssets
 
-> **Official version 1.10.0, released 2026-12-16.** This page describes project scope and future directions; it is not a live infrastructure-availability dashboard.
+> **Official version 2.0.0, released 2026-12-22.** This page describes project scope and future directions; it is not a live infrastructure-availability dashboard.
 
 ## Current scope
 
-From 1.3 to 1.8 the project added the push-notification banner and guided activation with a single version source (1.3), record authorship and user management (1.4), filtered history, per-panel routes and a safer session (1.5), the Home operations summary, the visual kit and avatars (1.6), and equipment scheduling with time-window reservations (1.7), and deleting loans registered by mistake, with their units returned to stock (1.8). Release 1.9 brought the new interface, complete records management and the quick guide; 1.10 added teacher accounts, with loans in the teacher's own name, return times counted in lessons from the school timetable, time extensions and other people's records masked. Each release is detailed in the changelog.
+From 1.3 to 1.8 the project added the push-notification banner and guided activation with a single version source (1.3), record authorship and user management (1.4), filtered history, per-panel routes and a safer session (1.5), the Home operations summary, the visual kit and avatars (1.6), and equipment scheduling with time-window reservations (1.7), and deleting loans registered by mistake, with their units returned to stock (1.8). Release 1.9 brought the new interface, complete records management and the quick guide; 1.10 added teacher accounts, with loans in the teacher's own name, return times counted in lessons from the school timetable, time extensions and other people's records masked. Release 2.0 rewrote the frontend in React and Tailwind CSS, with the same screens and the same look. Each release is detailed in the changelog.
 
 ### 1.2 baseline
 
@@ -20,4 +20,4 @@ The API is the authorization boundary; interface controls are usability measures
 
 ## Future directions
 
-For teacher accounts, the planned next steps are push reminders of the return time for the teacher and a per-account unit limit to prevent excessive reservations. Other possible areas include serial-number tracking of physical units, more granular access roles, functional notifications, periodic reports, and a mobile companion or QR alternative to RFID. A frontend migration to React may also be considered; the current client uses TypeScript with native DOM rendering.
+For teacher accounts, the planned next steps are push reminders of the return time for the teacher and a per-account unit limit to prevent excessive reservations. Other possible areas include serial-number tracking of physical units, more granular access roles, functional notifications, periodic reports, and a mobile companion or QR alternative to RFID.

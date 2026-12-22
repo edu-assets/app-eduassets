@@ -1,6 +1,20 @@
 # Changelog — eduAssets
 
-Este changelog preserva registros datados de desenvolvimento e implantação. A versão atual do projeto é a **1.10.0 oficial**, publicada em 16/12/2026; entradas anteriores permanecem como histórico.
+Este changelog preserva registros datados de desenvolvimento e implantação. A versão atual do projeto é a **2.0.0 oficial**, publicada em 22/12/2026; entradas anteriores permanecem como histórico.
+
+## v2.0.0 — App em React — 22 de dezembro de 2026
+
+Versão de reconstrução: o app foi reescrito em React e Tailwind CSS, com as mesmas telas, textos e regras da 1.10.0. A API não muda e não há migration de banco.
+
+- **App:** todas as telas passam a usar React 19 e Tailwind CSS 4, com os mesmos tokens de cor, espaço e tipografia. O código antigo foi removido.
+- **Falhas isoladas:** um erro em um painel ou janela mostra um aviso só naquele lugar; o resto do app continua funcionando.
+- **Atalhos:** **/** leva à busca e **↑**/**↓** trocam o registro aberto nos detalhes do Dashboard.
+- **Idioma:** ao trocar o idioma, as mensagens de erro já visíveis e a data do resumo do empréstimo também são traduzidas.
+- **Contraste:** botões de alerta, mensagens de erro e o calendário ficam mais legíveis, principalmente no tema escuro.
+- **Celular:** Configurações e Devoluções cabem em telas de 320 px, e os botões de menu, fechar e editar ficam maiores para o toque.
+- **Navegadores:** o app requer Chrome ou Edge 111, Safari 16.4, Firefox 128 ou mais recentes.
+- **Testes:** testes de navegador cobrem os fluxos principais, a acessibilidade e o visual de cada tela.
+- **Documentação:** Arquitetura; Desenvolvimento; Roadmap; Changelog.
 
 ## v1.10.0 — Contas de professor e prazo por aulas — 16 de dezembro de 2026
 
