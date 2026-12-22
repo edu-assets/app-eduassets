@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 interface UsuarioTeste { id: number; nome: string; login: string; nivelAcesso: 'ADMINISTRADOR' | 'EDITOR' }
@@ -55,7 +57,7 @@ import {
 } from '../core/auth/sessionTimeout.js';
 import { CHAVE_ROTA_POS_LOGIN, restaurarRotaPosLogin } from '../core/auth/rotaPosLogin.js';
 import { __resetNavigationForTests, getRotaAtual, initNavigation, navegarPara } from '../core/layout/navigation.js';
-import { initSessaoConfig } from '../features/config/sessao.js';
+import { CardSessao } from '../features/config/CardSessao.js';
 import { definirIdioma } from '../core/state/i18nStore.js';
 
 const MIN = 60_000;
@@ -84,14 +86,6 @@ function montarDom(): void {
                 <button id="sessao-aviso-sair" type="button">Sair agora</button>
                 <button id="sessao-aviso-continuar" type="button">Continuar conectado</button>
             </div>
-        </div>
-        <div class="config-card" id="config-sessao-card" hidden>
-            <button type="button" class="config-switch" id="config-sessao-switch" data-sessao-switch role="switch" aria-checked="false">
-                <span class="config-switch-label">Desativado</span>
-            </button>
-            <select id="config-sessao-duracao" disabled>
-                <option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">60 minutos</option>
-            </select>
         </div>`;
 }
 
@@ -172,6 +166,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+    cleanup();
     TIPOS_CONFIAVEIS.forEach((tipo) => window.removeEventListener(tipo, marcarConfiavel, true));
     __resetSessionTimeoutForTests();
     __resetNavigationForTests();
@@ -697,26 +692,25 @@ describe('editor client-only inactivity timeout', () => {
 
     it('settings card: visible to editors only, switch and duration select update the stored preference', () => {
         initSessionTimeout();
-        initSessaoConfig();
+        render(createElement(CardSessao));
         const card = document.getElementById('config-sessao-card')!;
         const switchEl = document.getElementById('config-sessao-switch')!;
         const duracao = document.getElementById('config-sessao-duracao') as HTMLSelectElement;
         expect(card.hidden).toBe(true);
 
-        entrarComo(ADMIN);
+        act(() => entrarComo(ADMIN));
         expect(card.hidden).toBe(true);
-        entrarComo(EDITOR);
+        act(() => entrarComo(EDITOR));
         expect(card.hidden).toBe(false);
         expect(switchEl.getAttribute('aria-checked')).toBe('false');
         expect(duracao.disabled).toBe(true);
         expect(duracao.value).toBe('30');
 
-        switchEl.click();
+        fireEvent.click(switchEl);
         expect(switchEl.getAttribute('aria-checked')).toBe('true');
         expect(switchEl.querySelector('.config-switch-label')!.textContent).toBe('Ativado');
         expect(duracao.disabled).toBe(false);
-        duracao.value = '60';
-        duracao.dispatchEvent(new Event('change'));
+        fireEvent.change(duracao, { target: { value: '60' } });
         expect(getPreferenciaInatividadeEditor()).toEqual({ ativo: true, minutos: 60 });
         expect(JSON.parse(localStorage.getItem(CHAVE_INATIVIDADE_EDITOR)!)).toEqual({ ativo: true, minutos: 60 });
     });
