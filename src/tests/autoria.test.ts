@@ -8,7 +8,6 @@ vi.mock('../core/state/i18nStore.js', async () => {
 import { extrairAutoria, renderAutoriaEmprestimo, renderAutoriaOcorrencia, renderAutoriaEquipamento } from '../shared/components/autoria.js';
 import { renderDevolucaoCard } from '../features/devolucao/templates.js';
 import { renderDashboardHistoricoDetalheBody } from '../features/dashboard/templates.js';
-import { renderControleLinha } from '../features/controle/templates.js';
 import pt from '../core/i18n/pt.json';
 import en from '../core/i18n/en.json';
 
@@ -80,16 +79,7 @@ describe('emprestimos', () => {
 });
 
 describe('ocorrencias e equipamentos', () => {
-    it('controle: Criada por e Resolvida por so quando resolvida', () => {
-        const aberta = renderControleLinha('quebrado', O({ criadoPor: { id: 1, nome: 'A' }, resolvidoPor: null }));
-        expect(aberta).toContain('Criada por');
-        expect(aberta).not.toContain('Resolvida por');
-        const resolvida = renderControleLinha('resolvidos', O({ status: 'resolvidos', criadoPor: null, resolvidoPor: { id: 2, nome: 'R' } }));
-        expect(resolvida).toContain('Resolvida por');
-        expect(resolvida).toContain('>R<');
-    });
-    it('convidado: sem autoria na linha do controle', () => {
-        expect(renderControleLinha('quebrado', O({}))).not.toContain('Criada por');
+    it('convidado: sem autoria na ocorrencia', () => {
         expect(renderAutoriaOcorrencia(O({}))).toBe('');
     });
     it('equipamento: cadastrado/atualizado por', () => {

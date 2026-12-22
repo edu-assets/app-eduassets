@@ -50,7 +50,8 @@ export function Modal({ id, aberto, aoFechar, children, caixaClass, className, r
     });
 
     return (
-        <div ref={fundo} id={id} className={cx('modal-overlay', className, aberto && 'active')}
+        // data-close-on-overlay="false" keeps initModals' Escape handler off: it would hide the dialog behind React's back.
+        <div ref={fundo} id={id} className={cx('modal-overlay', className, aberto && 'active')} data-close-on-overlay="false"
             onKeyDown={(e) => {
                 if (e.key !== 'Tab') return;
                 const lista = focaveis();

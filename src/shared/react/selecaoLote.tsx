@@ -14,6 +14,8 @@ export function useSelecaoLote(presentes: Array<string | number>): SelecaoLote {
     const [marcados, setMarcados] = useState<ReadonlySet<string>>(new Set());
     const naLista = new Set(presentes.map(String));
     const ids = [...marcados].filter((id) => naLista.has(id));
+    // A row that left the list is forgotten: it does not come back selected.
+    if (ids.length !== marcados.size) setMarcados(new Set(ids));
     return {
         ids,
         tem: (id) => marcados.has(String(id)) && naLista.has(String(id)),
