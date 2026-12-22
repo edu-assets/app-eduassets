@@ -163,3 +163,8 @@ PRODUCT.md
 .impeccable/
 .omc/
 docs/design/
+
+# End-to-end tests: local reference shots and reports
+e2e/.referencia/
+test-results/
+playwright-report/
