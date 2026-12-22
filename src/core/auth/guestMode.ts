@@ -15,26 +15,10 @@ function openLogin(): void {
     document.dispatchEvent(new CustomEvent(EVENTO_ABRIR_LOGIN));
 }
 
-function buildBanner(id: string, className: string, textKey: string): HTMLElement {
-    const el = document.createElement('div');
-    el.id = id;
-    el.className = className;
-    el.setAttribute('role', 'status');
-    el.innerHTML =
-        `<span class="material-symbols-outlined" aria-hidden="true">visibility</span>` +
-        `<span class="guest-banner__text"></span>` +
-        `<button type="button" class="btn btn-primary guest-banner__login" data-i18n-key="shell.entrar">${t('shell.entrar')}</button>`;
-    const textEl = el.querySelector('.guest-banner__text') as HTMLElement;
-    textEl.dataset.i18nKey = textKey;
-    textEl.textContent = t(textKey);
-    el.querySelector('.guest-banner__login')!.addEventListener('click', openLogin);
-    return el;
-}
-
 /**
  * Guest notices stay out of the screens' layout: the sidebar footer says "Convidado · Somente leitura" next to
  * Entrar, phones get Entrar in the top bar (the sidebar is hidden there), and only Novo empréstimo (the screen
- * where a guest tries to write) carries an inline notice.
+ * where a guest tries to write) carries an inline notice, rendered by the screen itself.
  */
 function syncBanners(guest: boolean): void {
     document.getElementById('guest-banner')?.remove();
@@ -45,18 +29,6 @@ function syncBanners(guest: boolean): void {
             entrarCelular.dataset.ligado = '1';
             entrarCelular.addEventListener('click', openLogin);
         }
-    }
-    const notice = document.getElementById('guest-loan-notice');
-    if (!guest) {
-        notice?.remove();
-        return;
-    }
-    const panel = document.getElementById('panel-emprestimo');
-    if (panel && !notice) {
-        const sub = panel.querySelector('.panel-subtitle');
-        const aviso = buildBanner('guest-loan-notice', 'guest-banner guest-banner--inline', 'convidado.aviso');
-        if (sub) sub.after(aviso);
-        else panel.prepend(aviso);
     }
 }
 

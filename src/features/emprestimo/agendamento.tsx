@@ -7,8 +7,8 @@ import { t } from '../../core/state/i18nStore.js';
 import { agora } from '../../core/time/serverClock.js';
 import { DURACAO_MAXIMA_AGENDAMENTO_MS, inicioMaximoAgendamento, inicioMinimoAgendamento, type ItemDisponibilidade } from '../../core/utils/estoque.js';
 import { formatarErroEstoque, formatarItensEstoqueInsuficiente } from '../../core/utils/erroEstoque.js';
-import { html, raw } from '../../core/utils/html.js';
 import { limparErroCampo, sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
+import { Icone } from '../../shared/react/Icone.js';
 import type { ItemEstoqueInsuficiente, LoanDraft, LoanItemUI, PayloadEstoqueInsuficiente } from '../../types/index.js';
 
 /**
@@ -81,12 +81,34 @@ export function sugerirInicio(itens: LoanItemUI[], duracaoMs: number): Date | nu
 
 /* ===== Modal de agendamento ===== */
 
-function chipsItensHtml(itens: LoanItemUI[]): string {
-    return itens.map((item) => html`
-        <span class="modal-summary-item">
-            <span class="material-symbols-outlined" aria-hidden="true">inventory_2</span>
-            <span class="modal-summary-item-text">${item.quantidade}x ${item.nome}</span>
-        </span>`).join('');
+/** The dates are uncontrolled: flatpickr owns them, linked in `aoAbrir`. */
+function CamposAgendamento({ itens }: { itens: LoanItemUI[] }) {
+    return (
+        <div className="modal-fields">
+            <div className="modal-callout modal-callout-info">
+                <span className="icon-badge icon-badge--sm icon-badge--info"><Icone nome="info" /></span>
+                <span>{t('agendamento.aviso')}</span>
+            </div>
+            <div className="form-row">
+                <div className="form-group">
+                    <label htmlFor="agendamento-inicio">{t('agendamento.inicio')}</label>
+                    <input type="text" id="agendamento-inicio" autoComplete="off" />
+                </div>
+                <div className="form-group">
+                    <label htmlFor="agendamento-fim">{t('agendamento.devolucao_prevista')}</label>
+                    <input type="text" id="agendamento-fim" autoComplete="off" />
+                </div>
+            </div>
+            <div className="modal-summary-items-list">
+                {itens.map((item) => (
+                    <span key={item.id} className="modal-summary-item">
+                        <Icone nome="inventory_2" />
+                        <span className="modal-summary-item-text">{`${item.quantidade}x ${item.nome}`}</span>
+                    </span>
+                ))}
+            </div>
+        </div>
+    );
 }
 
 /** Por que o modal abre: retirada futura escolhida no formulário, ou sem unidades suficientes agora. */
@@ -108,27 +130,6 @@ export function solicitarAgendamento(
     let inputInicio: HTMLInputElement | null = null;
     let inputFim: HTMLInputElement | null = null;
 
-    const conteudoHtml = html`
-        <div class="modal-fields">
-            <div class="modal-callout modal-callout-info">
-                <span class="icon-badge icon-badge--sm icon-badge--info">
-                    <span class="material-symbols-outlined" aria-hidden="true">info</span>
-                </span>
-                <span>${t('agendamento.aviso')}</span>
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="agendamento-inicio">${t('agendamento.inicio')}</label>
-                    <input type="text" id="agendamento-inicio" autocomplete="off">
-                </div>
-                <div class="form-group">
-                    <label for="agendamento-fim">${t('agendamento.devolucao_prevista')}</label>
-                    <input type="text" id="agendamento-fim" autocomplete="off">
-                </div>
-            </div>
-            <div class="modal-summary-items-list">${raw(chipsItensHtml(itens))}</div>
-        </div>`;
-
     const inicioSelecionado = (): Date | null => pickerInicio?.selectedDates[0] ?? null;
     const fimSelecionado = (): Date | null => pickerFim?.selectedDates[0] ?? null;
 
@@ -139,7 +140,7 @@ export function solicitarAgendamento(
         variante: motivo === 'futuro' ? 'info' : 'warning',
         icone: motivo === 'futuro' ? 'event_available' : 'event_busy',
         conteudo: {
-            html: conteudoHtml,
+            elemento: <CamposAgendamento itens={itens} />,
             aoAbrir: (container) => {
                 inputInicio = container.querySelector<HTMLInputElement>('#agendamento-inicio');
                 inputFim = container.querySelector<HTMLInputElement>('#agendamento-fim');

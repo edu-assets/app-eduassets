@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { obterGradeHoraria } from '../../core/api/apiClient.js';
 import { t } from '../../core/state/i18nStore.js';
 import { agora } from '../../core/time/serverClock.js';
@@ -44,8 +45,9 @@ export function usePrazoAulas(retirada: Date, limite?: () => Date | undefined) {
         minDate: () => atual.current.retirada,
         maxDate: () => (atual.current.limite ? atual.current.limite() : limitePrazo(atual.current.retirada, atual.current.grade ?? null, agora())),
         escolher: (escolha: Escolha): void => {
-            setPreferida(escolha);
-            if (escolha === 'outro' && !outro) window.setTimeout(() => picker.current?.open());
+            // On screen before open(), and still inside the click: phones only open the native picker from a gesture.
+            flushSync(() => setPreferida(escolha));
+            if (escolha === 'outro' && !outro) picker.current?.open();
         },
         reset: (): void => {
             setPreferida(PADRAO);
