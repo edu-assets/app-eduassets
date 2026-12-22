@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, render } from '@testing-library/react';
 import type { Equipamento, LoanUI, OcorrenciaUI } from '../types/index.js';
 
 const dados = vi.hoisted(() => ({
@@ -10,16 +11,18 @@ const dados = vi.hoisted(() => ({
     status: { equipamentos: 'pronto', emprestimos: 'pronto', ocorrencias: 'pronto' } as Record<string, string>
 }));
 
-vi.mock('../core/state/equipamentoStore.js', () => ({ getEquipamentos: () => dados.equipamentos, subscribe: vi.fn() }));
-vi.mock('../core/state/loanStore.js', () => ({ getLoansAbertos: () => dados.abertos, getAgendamentos: () => dados.agendados, subscribe: vi.fn() }));
-vi.mock('../core/state/ocorrenciasStore.js', () => ({ getOcorrencias: () => dados.ocorrencias, subscribe: vi.fn() }));
+vi.mock('../core/state/equipamentoStore.js', () => ({ getEquipamentos: () => dados.equipamentos, subscribe: () => () => {} }));
+vi.mock('../core/state/loanStore.js', () => ({ getLoansAbertos: () => dados.abertos, getAgendamentos: () => dados.agendados, subscribe: () => () => {} }));
+vi.mock('../core/state/ocorrenciasStore.js', () => ({ getOcorrencias: () => dados.ocorrencias, subscribe: () => () => {} }));
 vi.mock('../core/state/loadStatus.js', () => ({
     getLoadStatus: (chave: string) => ({ status: dados.status[chave] }),
-    subscribeLoadStatus: vi.fn()
+    subscribeLoadStatus: () => () => {}
 }));
 
 import { definirIdioma } from '../core/state/i18nStore.js';
-import { calcularResumoOperacoes, renderResumoOperacoes, textosIndicadores } from '../features/inicio/resumo.js';
+import { calcularResumoOperacoes, textosIndicadores } from '../features/inicio/resumo.js';
+import { InicioPainel } from '../features/inicio/InicioPainel.js';
+import { ResumoAgora } from '../features/inicio/ResumoAgora.js';
 
 const eq = (id: number, modelo: string, total: number, disponivel: number): Equipamento =>
     ({ id, modelo, categoriaId: 1, quantidadeTotal: total, quantidadeDisponivel: disponivel, quantidadeQuebrada: 0, createdAt: '', updatedAt: '' });
@@ -31,14 +34,7 @@ const loan = (id: number, hora: string, itens: Array<[number, number]>): LoanUI 
 const oc = (id: number, tipo: string, status: 'aberto' | 'resolvidos' = 'aberto'): OcorrenciaUI =>
     ({ id, tipo, status, equipamentoId: 1 } as unknown as OcorrenciaUI);
 
-function montarDom(): void {
-    const card = (chave: string) => `<a class="inicio-resumo-card" data-resumo="${chave}">
-        <span class="icon-badge inicio-resumo-icone"></span>
-        <span data-resumo-numero>—</span><span data-resumo-unidade></span>
-        <dl data-resumo-linhas></dl></a>`;
-    document.body.innerHTML = `<section class="inicio-resumo" aria-busy="true"><span id="inicio-resumo-atualizado" hidden></span>
-        ${['abertos', 'disponiveis', 'ocorrencias', 'estoque'].map(card).join('')}</section>`;
-}
+const renderResumoOperacoes = () => render(<ResumoAgora />);
 const card = (chave: string) => document.querySelector<HTMLElement>(`[data-resumo="${chave}"]`)!;
 const texto = (chave: string, sel: string) => card(chave).querySelector(sel)!.textContent;
 /** Rows as "label=value" (value marked with ! for errors and ? for warnings); a lone sentence comes back as is. */
@@ -61,8 +57,9 @@ describe('resumo de operações do Início', () => {
         dados.agendados = [];
         dados.ocorrencias = [oc(1, 'manutencao'), oc(2, 'manutencao'), oc(3, 'quebrado'), oc(4, 'quebrado', 'resolvidos')];
         dados.status = { equipamentos: 'pronto', emprestimos: 'pronto', ocorrencias: 'pronto' };
-        montarDom();
+        vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 404 })));
     });
+    afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
     it('calcula os indicadores com as regras do Dashboard', () => {
         const r = calcularResumoOperacoes(dados.equipamentos, dados.abertos, dados.ocorrencias);
@@ -149,6 +146,23 @@ describe('resumo de operações do Início', () => {
             expect(texto('abertos', '[data-resumo-numero]')).toBe('2');
             expect(linhas('abertos')).toEqual(['Mais antigo=Hoje 08:10', 'Agendados hoje=1']);
         });
+    });
+
+    it('mostra o guia rápido só quando o PDF existe, no idioma da tela', async () => {
+        const { container } = render(<InicioPainel />);
+        await act(async () => {});
+        const guia = () => container.querySelector<HTMLAnchorElement>('#inicio-guia-rapido')!;
+        expect(guia().hidden).toBe(true);
+        cleanup();
+
+        vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { headers: { 'content-type': 'application/pdf' } })));
+        const outro = render(<InicioPainel />).container;
+        await act(async () => {});
+        const visivel = outro.querySelector<HTMLAnchorElement>('#inicio-guia-rapido')!;
+        expect(visivel.hidden).toBe(false);
+        expect(visivel.getAttribute('href')).toBe('/docs/guia-rapido/pt.html');
+        act(() => definirIdioma('en'));
+        expect(visivel.getAttribute('href')).toBe('/docs/guia-rapido/en.html');
     });
 
     it('textos seguem o idioma escolhido', () => {
