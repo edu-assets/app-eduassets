@@ -2,16 +2,17 @@
 
 [English](README.md) · [Repositório da API/backend](https://github.com/edu-assets/api-eduassets)
 
-> **Status: Versão oficial 1.10.0.** Este repositório contém a aplicação web do eduAssets. É uma aplicação single-page em Vite/TypeScript; a API e o banco de dados são mantidos separadamente.
+> **Status: Versão oficial 1.10.0.** Este repositório contém a aplicação web do eduAssets. É uma aplicação single-page em React e TypeScript, compilada com Vite; a API e o banco de dados são mantidos separadamente.
 
 ## Visão geral
 
 O frontend oferece fluxos de inventário e empréstimo de equipamentos escolares, incluindo consultas de equipamentos e estoque, registro de empréstimos e devoluções, gerenciamento de ocorrências, telas administrativas, exportações CSV/Excel/PDF, acesso de convidado somente leitura e interface para recursos opcionais relacionados a RFID. Também oferece interface em português e inglês e persistência do tema claro/escuro.
 
-A aplicação usa módulos TypeScript organizados por funcionalidade e renderização nativa do DOM. O backend continua sendo a fronteira de segurança: proteções de rotas e controles desabilitados no frontend são medidas de usabilidade, não autorização. Em produção, o app se comunica com `https://api.eduassets.tech` por sessões exclusivamente em cookie (`HttpOnly`, `SameSite=Lax` e `Secure` em HTTPS); o navegador nunca armazena JWT em `localStorage`. Se não for possível confirmar suporte a cookie de sessão, o login falha fechado.
+A aplicação usa React 19, Tailwind CSS 4 limitado aos tokens de design do próprio projeto e módulos TypeScript organizados por funcionalidade. O backend continua sendo a fronteira de segurança: proteções de rotas e controles desabilitados no frontend são medidas de usabilidade, não autorização. Em produção, o app se comunica com `https://api.eduassets.tech` por sessões exclusivamente em cookie (`HttpOnly`, `SameSite=Lax` e `Secure` em HTTPS); o navegador nunca armazena JWT em `localStorage`. Se não for possível confirmar suporte a cookie de sessão, o login falha fechado.
 
 ## Estrutura do repositório
 
+- `src/app/` — a casca React: barra lateral, barra inferior do celular e o painel em tela;
 - `src/core/` — serviços globais, cliente de API, rotas, estado, tema e localização;
 - `src/features/` — telas e fluxos específicos de cada funcionalidade;
 - `src/shared/` — interface e utilitários compartilhados;
@@ -46,8 +47,9 @@ Execute a API separadamente. Seu código-fonte está atualmente no diretório `b
 ```bash
 npm run dev        # Servidor Vite em http://localhost:5173
 npm run typecheck  # Verificação TypeScript
-npm test           # Testes do frontend
-npm run build      # Build de produção em dist/
+npm test           # Testes unitários do frontend
+npm run test:e2e   # Testes no navegador (rode npx playwright install chromium uma vez)
+npm run build      # Tipos, testes unitários e build de produção em dist/
 npm run preview    # Pré-visualização local da build de produção
 ```
 

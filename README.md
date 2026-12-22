@@ -2,16 +2,17 @@
 
 [Português](README_PT.md) · [Backend API repository](https://github.com/edu-assets/api-eduassets)
 
-> **Status: Official version 1.10.0.** This repository contains the browser application for eduAssets. It is a Vite/TypeScript single-page application; the API and database are maintained separately.
+> **Status: Official version 1.10.0.** This repository contains the browser application for eduAssets. It is a React and TypeScript single-page application built with Vite; the API and database are maintained separately.
 
 ## Overview
 
 The frontend supports school-equipment inventory and loan workflows, including equipment and stock views, loan registration and returns, occurrence management, administrative screens, CSV/Excel/PDF exports, guest read-only access, and optional RFID-related UI. It also provides Portuguese and English interfaces and persistent light/dark theme selection.
 
-The application uses feature-first TypeScript modules and native DOM rendering. The backend remains the security boundary: frontend route guards and disabled controls are usability measures, not authorization. In production, the app communicates with `https://api.eduassets.tech` using cookie-only sessions (`HttpOnly`, `SameSite=Lax`, and `Secure` on HTTPS); the browser never stores a JWT in `localStorage`. If cookie-session capability cannot be confirmed, login fails closed.
+The application uses React 19, Tailwind CSS 4 limited to the project's own design tokens, and feature-first TypeScript modules. The backend remains the security boundary: frontend route guards and disabled controls are usability measures, not authorization. In production, the app communicates with `https://api.eduassets.tech` using cookie-only sessions (`HttpOnly`, `SameSite=Lax`, and `Secure` on HTTPS); the browser never stores a JWT in `localStorage`. If cookie-session capability cannot be confirmed, login fails closed.
 
 ## Repository layout
 
+- `src/app/` — the React shell: sidebar, phone bottom bar and the panel on screen;
 - `src/core/` — application-wide services, API client, routing, state, theme and localization;
 - `src/features/` — feature-specific screens and workflows;
 - `src/shared/` — shared UI and utilities;
@@ -46,8 +47,9 @@ Run the API separately. Its source currently lives in the `backend/` directory o
 ```bash
 npm run dev        # Vite development server at http://localhost:5173
 npm run typecheck  # TypeScript check
-npm test           # Frontend test suite
-npm run build      # Production build to dist/
+npm test           # Frontend unit tests
+npm run test:e2e   # Browser tests (run npx playwright install chromium once)
+npm run build      # Typecheck, unit tests and production build to dist/
 npm run preview    # Preview the production build locally
 ```
 
