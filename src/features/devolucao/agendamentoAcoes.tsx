@@ -21,7 +21,7 @@ const ERRO_UNIDADES_NAO_DEVOLVIDAS = 'backend.emprestimos.unidades_nao_devolvida
 
 function LinhaResumo({ icone, texto }: { icone: string; texto: string }) {
     return (
-        <span className="modal-summary-row">
+        <span className="modal-summary-row flex items-center gap-2.25 text-sm leading-cozy text-muted">
             <span className="icon-badge icon-badge--sm icon-badge--neutral"><Icone nome={icone} /></span>
             {' '}
             <span>{texto}</span>
@@ -36,12 +36,12 @@ function ResumoAgendamento({ loan }: { loan: LoanUI }) {
         <div className="modal-summary-panel">
             <LinhaResumo icone="person" texto={`${loan.aluno} · ${loan.responsavel}`} />
             <LinhaResumo icone="event" texto={formatarJanela(inicio, fim)} />
-            <div className="modal-summary-items">
-                <span className="modal-summary-label">{t('agendamento.itens')}</span>
-                <div className="modal-summary-items-list">
+            <div className="flex flex-col gap-2 pt-0.5 max-440:gap-1.5">
+                <span className="font-inherit text-sm font-medium normal-case tracking-normal text-muted">{t('agendamento.itens')}</span>
+                <div className="flex flex-wrap gap-2 max-640:gap-1.5 baixa-1024:max-h-17.5 baixa-1024:overflow-y-auto">
                     {loan.itens.map((item, i) => (
-                        <span key={`${item.id}-${i}`} className="modal-summary-item">
-                            <Icone nome="inventory_2" /><span className="modal-summary-item-text">{`${item.quantidade}x ${item.nome}`}</span>
+                        <span key={`${item.id}-${i}`} className="inline-flex items-center gap-1.5 min-w-0 py-1.25 px-2 border border-line rounded-sm bg-surface text-ink text-xs font-medium leading-tight">
+                            <Icone nome="inventory_2" /><span className="min-w-0 whitespace-nowrap overflow-hidden text-ellipsis">{`${item.quantidade}x ${item.nome}`}</span>
                         </span>
                     ))}
                 </div>
@@ -218,7 +218,7 @@ function CamposResolver({ loan, inicio, ref }: { loan: LoanUI; inicio: Date; ref
                     <button key={valor} type="button" className={cx('exportar-tipo-card', resolucao === valor && 'active')} data-resolucao={valor}
                         aria-pressed={resolucao === valor} onClick={() => { setResolucao(valor); setFaltaEscolha(false); }}>
                         <span className="exportar-tipo-icon"><Icone nome={icone} /></span>
-                        <span className="exportar-tipo-texto">
+                        <span className="flex flex-col gap-0.5 min-w-0 wrap-anywhere">
                             <span className="exportar-tipo-titulo">{t(titulo)}</span>
                             <span className="exportar-tipo-desc">{t(descricao)}</span>
                         </span>

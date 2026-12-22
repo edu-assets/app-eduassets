@@ -93,13 +93,6 @@
 }
 
 /* Section titles read as ink; the step number (01 / 02 / 03, as in Exportar and on the site) is the only brand mark. */
-.form-label-number {
-    min-width: 24px;
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    font-weight: 400;
-    color: var(--brand-ink);
-}
 
 .form-label-optional {
     font-size: 0.85rem;
@@ -225,28 +218,6 @@
     white-space: nowrap;
 }
 
-.item-emprestimo-icone {
-    flex: 0 0 auto;
-    font-size: 16px;
-    width: 16px;
-    height: 16px;
-    color: var(--primary-color);
-}
-
-.item-emprestimo-nome {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.item-emprestimo-qtd {
-    flex: 0 0 auto;
-    font-weight: 700;
-    color: var(--primary-color);
-}
-
 /* The hover fill stays inside the chip (right end, same corners); the ::before keeps a ~44 px touch target. */
 .item-emprestimo-remover {
     position: relative;
@@ -277,8 +248,7 @@
     color: var(--error-color);
 }
 
-.item-emprestimo-remover:focus-visible,
-.itens-emprestimo-mais:focus-visible {
+.item-emprestimo-remover:focus-visible {
     outline: 2px solid var(--primary-color);
     outline-offset: 2px;
 }
@@ -287,26 +257,6 @@
     font-size: 13px;
     width: 13px;
     height: 13px;
-}
-
-.itens-emprestimo-mais {
-    flex-basis: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px 14px;
-    background: transparent;
-    border: 1.5px dashed var(--primary-color);
-    border-radius: var(--radius-sm);
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--primary-color);
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-.itens-emprestimo-mais:hover {
-    background-color: var(--hover-light);
 }
 
 #panel-emprestimo .form-group.col-sm {
@@ -373,12 +323,6 @@
 
 /* The submit stays in reach: the action bar sticks to the bottom of the screen while the form scrolls. */
 /* End of the form, in flow (not sticky): the section divider above already closes the last step. */
-#panel-emprestimo .form-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 0;
-    padding-top: 0;
-}
 
 #panel-emprestimo .registrar-emprestimo {
     width: 100%;
@@ -537,10 +481,6 @@
         min-height: 32px;
     }
 
-    .form-actions {
-        margin-top: 6px;
-    }
-
     #panel-emprestimo .registrar-emprestimo {
         padding: 6px 16px;
         font-size: 0.85rem;
@@ -657,10 +597,6 @@
         min-width: 220px;
     }
 
-    #panel-emprestimo .select-equipamento {
-        width: 100%;
-    }
-
     #panel-emprestimo .form-row:has(#equipamento) {
         display: grid;
         grid-template-columns: 1fr 84px;
@@ -693,11 +629,6 @@
         min-width: 160px;
         justify-content: center;
         height: 42px;
-    }
-
-    #panel-emprestimo .form-actions {
-        justify-content: stretch;
-        margin-top: 8px;
     }
 
     #panel-emprestimo .registrar-emprestimo {
@@ -752,19 +683,11 @@
     border: 0;
 }
 
-.form-counter {
-    text-align: right;
-}
-
 .form-error {
     display: block;
     margin-top: 4px;
     font-size: 0.8125rem;
     color: var(--error-color);
-}
-
-.form-error[hidden] {
-    display: none;
 }
 
 /* Aviso não bloqueante (ex.: "Só 2 disponíveis agora"): mesma forma do .form-error, na cor de atenção. */
@@ -773,10 +696,6 @@
     margin-top: 4px;
     font-size: 0.8125rem;
     color: var(--warning-color);
-}
-
-.form-aviso[hidden] {
-    display: none;
 }
 
 /* O estado inválido dos campos (borda/anel em --error-color) vem de forms.css. */
@@ -824,14 +743,6 @@
 .prazo-aulas .exportar-formato-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-}
-
-.prazo-aulas-outro {
-    margin-top: 8px;
-}
-
-.prazo-aulas-outro[hidden] {
-    display: none;
 }
 
 /* In a modal (Estender) the cards are narrower: two by two, like on phones. */

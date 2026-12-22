@@ -125,7 +125,7 @@ export function DevolucaoPainel() {
             <ConfirmarDevolucao pedido={pedido} aberto={devolvendo} aoFechar={() => setDevolvendo(false)}
                 aoConcluir={(feito) => { if (feito === pedidoAtual.current) setDevolvendo(false); }} />
             <div className="devolucao-layout">
-                <div className="devolucao-lista-wrap">
+                <div className="flex-auto min-w-0 flex flex-col">
                     <div className="controle-tabs-row devolucao-abas-row">
                         <div className="controle-tabs" id="devolucao-abas" role="tablist" aria-label={t('shell.devolucoes')} onKeyDown={teclasDasAbas}>
                             {/* F20: one tab spec on every screen, icon + name (+ count). */}
@@ -140,7 +140,7 @@ export function DevolucaoPainel() {
                             ))}
                         </div>
                     </div>
-                    <div id="devolucao-ferramentas" className="devolucao-ferramentas">
+                    <div id="devolucao-ferramentas" className="flex flex-wrap items-center gap-y-2 gap-x-2.5 pb-2.5 max-600:flex-col max-600:items-stretch">
                         <div className="controle-busca-wrap devolucao-busca-wrap">
                             <Icone nome="search" />
                             <input type="text" id="devolucao-busca" ref={campoBusca} value={filtro.termo} placeholder={t('devolucao.buscar_placeholder')}
@@ -155,8 +155,8 @@ export function DevolucaoPainel() {
                         <Carga chave="emprestimos" linhas={5}>
                             {!visiveis.length
                                 ? base.length > 0 && filtro.termo.trim()
-                                    ? <SemResultados consulta={filtro.termo} aoLimpar={limparBusca} className="devolucao-vazia" tituloClass="devolucao-vazia-texto" />
-                                    : <EstadoVazio className="devolucao-vazia" ilustracao="tudoDevolvido" tituloClass="devolucao-vazia-texto" subtituloClass="devolucao-vazia-sub"
+                                    ? <SemResultados consulta={filtro.termo} aoLimpar={limparBusca} className="devolucao-vazia flex flex-col items-center justify-center gap-4.5 py-17.5 px-5 w-full" tituloClass="devolucao-vazia-texto" />
+                                    : <EstadoVazio className="devolucao-vazia flex flex-col items-center justify-center gap-4.5 py-17.5 px-5 w-full" ilustracao="tudoDevolvido" tituloClass="devolucao-vazia-texto" subtituloClass="devolucao-vazia-sub"
                                         titulo={t(agendamentos ? 'devolucao.agendamentos_vazio' : 'devolucao.emprestimos_aparecerao_aqui')}
                                         subtitulo={t(agendamentos ? 'devolucao.agendamentos_vazio_sub' : 'devolucao.registre_um_novo_emprestimo_para_comecar')} />
                                 : agendamentos
@@ -186,7 +186,7 @@ function Ordem({ agendamentos, filtro, aoMudar }: { agendamentos: boolean; filtr
         ['recentes', 'arrow_downward', agendamentos ? 'devolucao.mais_distantes_primeiro' : 'devolucao.mais_recentes_primeiro']
     ];
     return (
-        <div className="devolucao-ordem" id="devolucao-ordem" role="group" aria-label={t('devolucao.ordenar')}>
+        <div className="devolucao-ordem flex-none inline-flex p-0.75 gap-0.5 min-h-10 box-border bg-input border border-input-line rounded-md max-600:flex max-600:w-full" id="devolucao-ordem" role="group" aria-label={t('devolucao.ordenar')}>
             {opcoes.map(([ordem, icone, chave]) => (
                 <button key={ordem} type="button" className={cx('devolucao-ordem-opcao', filtro.ordem === ordem && 'is-active')} data-ordem={ordem}
                     aria-pressed={filtro.ordem === ordem} onClick={(e) => { e.currentTarget.focus(); aoMudar(ordem); }}>

@@ -457,7 +457,7 @@ export function CadastrosPainel() {
             </h2>
             <p className="panel-subtitle">{t('shell.selecione_um_modulo_para_visualizar_adic')}</p>
             {/* F43/F20: the four modules are tabs on the page; the list (the "sheet") renders inline below them. */}
-            <div className="controle-tabs-row cadastros-abas-row">
+            <div className="controle-tabs-row max-w-page mt-6">
                 <div className="controle-tabs" id="cadastros-abas" role="tablist" aria-label={t('shell.cadastros')} onKeyDown={teclasDasAbas}>
                     {ABAS.flatMap(({ tipo, icone, rotulo }) => [
                         <button key={tipo} {...propsAba(tipo === aba)} className={cx('controle-tab-link cadastro-aba', tipo === aba && 'active')}
@@ -487,11 +487,11 @@ export function CadastrosPainel() {
                         </span>
                         <div className="modal-header-titles">
                             <h3 id="cadastro-modal-title">{t(config?.titulo ?? 'shell.titulo')}</h3>
-                            <p className="modal-subtitle" id="cadastro-modal-subtitle">{config && t(config.descricao)}</p>
+                            <p className="text-sm font-normal text-muted leading-cozy" id="cadastro-modal-subtitle">{config && t(config.descricao)}</p>
                         </div>
                     </div>
                     <div className="modal-body" hidden={!!detalhe}>
-                        <div className="cadastro-modal-list-wrap">
+                        <div className="mt-0 flex flex-col gap-2 min-w-0">
                             <div className="cadastro-lista-ferramentas">
                                 <div className="controle-busca-wrap cadastro-busca-wrap">
                                     <Icone nome="search" />
@@ -533,9 +533,9 @@ export function CadastrosPainel() {
                                 <Icone nome="arrow_back" />
                                 <span className="cadastro-detalhe-voltar-texto">{t('cadastros.voltar')}</span>
                             </button>
-                            <div className="cadastro-detalhe-titulos">
+                            <div className="flex flex-col gap-0.75 min-w-0 max-w-full">
                                 <h3 className="cadastro-detalhe-titulo" id="cadastro-detalhe-titulo" tabIndex={-1}>{titulo}</h3>
-                                <p className="modal-subtitle cadastro-detalhe-subtitulo" id="cadastro-detalhe-subtitulo" hidden={!subtitulo}>{subtitulo}</p>
+                                <p className="text-sm font-normal text-muted leading-cozy wrap-anywhere" id="cadastro-detalhe-subtitulo" hidden={!subtitulo}>{subtitulo}</p>
                             </div>
                         </div>
                         {detalhe ? conteudoDetalhe(detalhe) : (

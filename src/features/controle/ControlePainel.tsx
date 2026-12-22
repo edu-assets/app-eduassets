@@ -102,11 +102,11 @@ export function ControlePainel() {
             <p className="panel-subtitle">{t('shell.gerenciamento_e_registro_de_aparelhos_el')}</p>
             <RegistroModal valor={formulario} aoMudar={setFormulario} />
             <ResolverModal valor={resolucao} aoMudar={setResolucao} />
-            <div className="controle-container">
-                <div className="controle-registros-container" ref={container}>
+            <div className="w-full max-w-page mt-6 mx-0 mb-0 flex flex-col gap-6 baixa-1024:mt-1 baixa-1024:gap-2">
+                <div className="w-full flex flex-col border border-line bg-surface rounded-lg p-6 baixa-1024:py-3 baixa-1024:px-4 max-640:py-4 max-640:px-3.5" ref={container}>
                     <div className="controle-registros-header-row">
                         <div className="controle-registros-toolbar">
-                            <div className="novo-registro-dropdown">
+                            <div className="relative">
                                 <button className="btn btn-primary btn-sm" id="btn-novo-registro" data-requires-auth="" type="button" ref={btnNovo}
                                     aria-haspopup="menu" aria-expanded={menuNovo} aria-controls="novo-registro-menu"
                                     onClick={(e) => { e.stopPropagation(); if (!bloquearSeConvidado()) setMenuNovo(!menuNovo); }}>
@@ -155,7 +155,7 @@ export function ControlePainel() {
                             aoAlternarMenu={(id) => setMenuLinha((aberto) => (aberto === id ? null : id))} aoEscolher={escolher} />
                     ))}
                     {/* With no rows the empty state already says so; the count line stays blank instead of repeating it. */}
-                    <div className="controle-paginacao">
+                    <div className="flex items-center justify-between mt-4 baixa-1024:mt-2">
                         <span className="controle-paginacao-texto" id="controle-paginacao-texto">
                             {total > 0 && t('controle.mostrando_registros').replace(/\{total\}/g, String(total))}
                         </span>

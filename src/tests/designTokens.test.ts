@@ -4,10 +4,13 @@ import indexHtml from '../../index.html?raw';
 /**
  * Design-system guard (see the local DESIGN.md): colors come only from the palette and roles,
  * layers only from the --z-* names, radii only on the 4/6/10/16 scale, and no pill radius. The palette files are the only ones allowed raw values.
+ * Components may use only the utilities of base/tema.css: no arbitrary values, no Tailwind palette, no inline style.
  * PENDING lists the files not yet moved to the roles; it may only shrink, and it must be empty when the
  * redesign is done. EXCEPTIONS are owner-approved, counted per file.
  */
 const STYLE_SOURCES = import.meta.glob<string>('../styles/**/*.css', { query: '?raw', import: 'default', eager: true });
+
+const COMPONENT_SOURCES = import.meta.glob<string>(['../**/*.tsx', '!./**'], { query: '?raw', import: 'default', eager: true });
 
 const PALETTE_FILES = new Set(['base/variables.css', 'base/semantic.css']);
 
@@ -20,7 +23,7 @@ const EXCEPTIONS: Record<string, Partial<Record<RuleName, number>>> = {
     'panels/config.css': { pill: 2 },
 };
 
-type RuleName = 'raw color' | 'numeric z-index' | 'pill' | 'off-scale radius' | 'inline style';
+type RuleName = 'raw color' | 'numeric z-index' | 'pill' | 'off-scale radius' | 'inline style' | 'arbitrary value' | 'Tailwind palette';
 
 const CSS_RULES: [RuleName, RegExp][] = [
     ['raw color', /#[0-9a-fA-F]{3,8}\b(?![\w-])|\b(?:rgba?|hsla?|oklch)\(/],
@@ -28,6 +31,13 @@ const CSS_RULES: [RuleName, RegExp][] = [
     ['pill', /border-radius:\s*(?:999|9999|50)px/],
     // Pill sizes are left to the pill rule; any other px radius must be 4, 6, 10 or 16 (prefer the --radius-* names).
     ['off-scale radius', /border-radius:[^;]*?(?<![\d.])(?!(?:0|4|6|10|16|50|999|9999)px)\d+(?:\.\d+)?px/],
+];
+
+const COMPONENT_RULES: [RuleName, RegExp][] = [
+    ['inline style', /\sstyle=/],
+    ['arbitrary value', /(?:^|[\s"'`])!?-?[a-z][\w:-]*-\[[^\]]+\]/],
+    ['Tailwind palette', /\b(?:bg|text|border|outline|shadow|fill|stroke|decoration)-(?:[a-z]+-\d{2,3}|white|black)\b/],
+    ['numeric z-index', /(?:^|[\s"'`:])z-\d/],
 ];
 
 function stripComments(css: string): string {
@@ -68,6 +78,7 @@ function scan(): { byFile: Map<string, string[]>; unusedExceptions: string[] } {
         if (PALETTE_FILES.has(file)) continue;
         add(file, violationsIn(stripComments(css), CSS_RULES));
     }
+    for (const [path, tsx] of Object.entries(COMPONENT_SOURCES)) add(path.replace('../', ''), violationsIn(stripComments(tsx), COMPONENT_RULES));
     add('index.html', violationsIn(indexHtml, [['inline style', /\sstyle="/]]));
     return { byFile, unusedExceptions };
 }
@@ -89,12 +100,14 @@ describe('design tokens', () => {
         expect(unusedExceptions).toEqual([]);
     });
 
-    it('reads every stylesheet', () => {
+    it('reads every stylesheet and component', () => {
         expect(Object.keys(STYLE_SOURCES).length).toBeGreaterThan(30);
+        expect(Object.keys(COMPONENT_SOURCES).length).toBeGreaterThan(30);
+        expect(Object.keys(COMPONENT_SOURCES).some((path) => path.includes('test'))).toBe(false);
     });
 
     it('rules catch known bad samples', () => {
-        const rule = (name: RuleName): RegExp => CSS_RULES.find(([n]) => n === name)![1];
+        const rule = (name: RuleName, rules = CSS_RULES): RegExp => rules.find(([n]) => n === name)![1];
         expect(rule('raw color').test('color: #1f2d3d;')).toBe(true);
         expect(rule('raw color').test('background: rgba(0, 0, 0, 0.5);')).toBe(true);
         expect(rule('raw color').test('color: var(--ink);')).toBe(false);
@@ -106,5 +119,10 @@ describe('design tokens', () => {
         expect(rule('off-scale radius').test('border-radius: 6px 6px 0 2px;')).toBe(true);
         expect(rule('off-scale radius').test('border-radius: 10px 10px 0 0;')).toBe(false);
         expect(rule('off-scale radius').test('border-radius: var(--radius-md);')).toBe(false);
+        expect(rule('arbitrary value', COMPONENT_RULES).test('className="p-[13px]"')).toBe(true);
+        expect(rule('arbitrary value', COMPONENT_RULES).test('className="max-640:p-3.5"')).toBe(false);
+        expect(rule('Tailwind palette', COMPONENT_RULES).test('className="text-red-500"')).toBe(true);
+        expect(rule('Tailwind palette', COMPONENT_RULES).test('className="bg-neutral-bg"')).toBe(false);
+        expect(rule('numeric z-index', COMPONENT_RULES).test('className="z-50"')).toBe(true);
     });
 });

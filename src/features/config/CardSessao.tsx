@@ -18,8 +18,8 @@ export function CardSessao() {
     const pref = getPreferenciaInatividadeEditor();
     return (
         <div className="config-card" id="config-sessao-card" hidden={getUsuario()?.nivelAcesso !== 'EDITOR'}>
-            <div className="config-card-header">
-                <span className="config-icon config-icon-secondary"><Icone nome="timer" /></span>
+            <div className="flex items-start gap-3.5 pb-5 mb-5 border-b border-b-line baixa-1024:pb-3 baixa-1024:mb-3 max-640:pb-3.5 max-640:mb-3.5">
+                <span className="config-icon text-brand-ink"><Icone nome="timer" /></span>
                 <div>
                     <h3 className="config-card-title">{t('sessao.config_titulo')}</h3>
                     <p className="config-card-desc">{t('sessao.config_desc')}</p>

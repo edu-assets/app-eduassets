@@ -24,13 +24,6 @@
     box-sizing: border-box;
 }
 
-.devolucao-lista-wrap {
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-}
-
 .devolucao-tabela-header {
     padding-top: 0;
     padding-bottom: 8px;
@@ -76,21 +69,6 @@
     align-items: center;
     gap: 12px;
     min-width: 0;
-}
-
-.devolucao-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: var(--radius-full);
-    background-color: var(--soft);
-    border: 1px solid var(--soft-line);
-    color: var(--brand-ink);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-    font-size: var(--text-sm);
-    flex-shrink: 0;
 }
 
 .devolucao-textos-resp {
@@ -148,14 +126,6 @@
     align-items: flex-start;
 }
 
-.devolucao-itens-icons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    align-items: center;
-    width: 100%;
-}
-
 .devolucao-col-data {
     display: flex;
     flex-direction: column;
@@ -177,41 +147,10 @@
     white-space: normal;
 }
 
-.info-data-relativa {
-    font-size: var(--text-xs);
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    max-width: 100%;
-    min-width: 0;
-    white-space: nowrap;
-}
-
 .info-data-texto {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.info-value {
-    font-size: 1rem;
-    color: var(--text-primary);
-    font-weight: 500;
-    display: inline-block;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-
-.info-resp {
-    font-size: var(--text-lg);
-    color: var(--ink);
-    display: inline-block;
-    font-weight: 600;
-    letter-spacing: var(--tracking-tight);
-    line-height: 1.2;
-    min-width: 0;
-    overflow-wrap: anywhere;
 }
 
 .devolucao-col-acao {
@@ -235,16 +174,6 @@
     white-space: nowrap;
     width: 100%;
     text-align: center;
-}
-
-.devolucao-vazia {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    padding: 70px 20px;
-    width: 100%;
 }
 
 .devolucao-vazia-texto {
@@ -292,12 +221,6 @@
     font-size: 20px;
     width: 20px;
     height: 20px;
-}
-
-.devolucao-itens-icons {
-    display: flex;
-    gap: 8px;
-    width: 100%;
 }
 
 .devolucao-item-icon-pill {
@@ -480,19 +403,7 @@
     height: 18px;
 }
 
-.devolucao-detalhe-pessoa,
-.devolucao-detalhe-secao {
-    padding-bottom: 16px;
-    margin-bottom: 16px;
-    border-bottom: 1px solid var(--line);
-}
-
 /* Who holds the equipment is what the desk checks first: the responsável leads the panel. */
-.devolucao-detalhe-pessoa {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
 
 .devolucao-detalhe-resp {
     display: flex;
@@ -509,14 +420,6 @@
     color: var(--brand-ink);
 }
 
-.devolucao-detalhe-pessoa-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-    flex: 1;
-}
-
 /* F36: sentence-case muted labels, not mono caps eyebrows. */
 .devolucao-detalhe-rotulo {
     font-family: inherit;
@@ -529,14 +432,6 @@
 
 .devolucao-detalhe-resp .devolucao-detalhe-rotulo {
     color: var(--brand-ink);
-}
-
-.devolucao-detalhe-solicitante {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 4px 10px;
-    padding: 0 2px;
 }
 
 .devolucao-detalhe-pessoa-data {
@@ -557,10 +452,6 @@
     text-transform: none;
     letter-spacing: normal;
     color: var(--ink);
-}
-
-.devolucao-detalhe-contagem {
-    font-variant-numeric: tabular-nums;
 }
 
 .devolucao-detalhe-editar-btn {
@@ -646,12 +537,6 @@
     border-top: 1px solid var(--line);
 }
 
-.detalhe-item-qtd-num {
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-}
-
 .detalhe-emprestimo-lista .icon-badge {
     width: auto;
     height: auto;
@@ -672,17 +557,6 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.detalhe-emprestimo-obs-label {
-    display: block;
-    font-family: inherit;
-    font-size: var(--text-sm);
-    text-transform: none;
-    letter-spacing: normal;
-    font-weight: 600;
-    color: var(--ink);
-    margin-bottom: 4px;
 }
 
 .detalhe-emprestimo-obs p {
@@ -885,19 +759,12 @@
         align-self: flex-start;
     }
 
-    .devolucao-col-status {
-        grid-area: status;
-        justify-self: end;
-        align-self: center;
-    }
-
     .devolucao-col-acao {
         grid-area: acao;
         display: flex !important;
     }
 
-    .devolucao-col-equip,
-    .devolucao-itens-icons {
+    .devolucao-col-equip {
         min-width: 0;
     }
 
@@ -905,8 +772,7 @@
         max-width: 100%;
     }
 
-    .info-data-completa,
-    .info-data-relativa {
+    .info-data-completa {
         white-space: normal;
     }
 
@@ -930,19 +796,8 @@
         font-size: 0.98rem;
     }
 
-    .devolucao-detalhe-pessoa {
-        gap: 8px;
-        padding-bottom: 12px;
-        margin-bottom: 12px;
-    }
-
     .devolucao-detalhe-pessoa-data {
         font-size: var(--text-xs);
-    }
-
-    .devolucao-detalhe-secao {
-        padding-bottom: 14px;
-        margin-bottom: 14px;
     }
 
     .devolucao-detalhe-acoes {
@@ -960,10 +815,6 @@
         width: 18px;
         height: 18px;
     }
-
-    .devolucao-detalhe-pessoa-info {
-        padding-top: 1px;
-    }
 }
 
 @media (min-width: 1024px) and (max-height: 650px) {
@@ -975,11 +826,6 @@
     .devolucao-item {
         padding: 8px 12px;
         gap: 8px;
-    }
-    .devolucao-avatar {
-        width: 28px;
-        height: 28px;
-        font-size: var(--text-xs);
     }
     .info-resp-nome {
         font-size: 0.82rem;
@@ -1004,11 +850,6 @@
     }
     .devolucao-detalhe-header h3 {
         font-size: 0.88rem;
-    }
-    .devolucao-detalhe-pessoa,
-    .devolucao-detalhe-secao {
-        padding-bottom: 6px;
-        margin-bottom: 6px;
     }
     .devolucao-detalhe-pessoa-data {
         font-size: var(--text-xs);
@@ -1045,13 +886,6 @@
 }
 
 /* ===== Devoluções: busca e ordenação ===== */
-.devolucao-ferramentas {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 10px;
-    padding-bottom: 10px;
-}
 
 /* Compact search: up to 400px, on the same row as the sort control, never the whole row. */
 .devolucao-busca-wrap {
@@ -1065,18 +899,6 @@
     min-height: 40px;
     box-sizing: border-box;
     text-overflow: ellipsis;
-}
-
-.devolucao-ordem {
-    flex: 0 0 auto;
-    display: inline-flex;
-    padding: 3px;
-    gap: 2px;
-    min-height: 40px;
-    box-sizing: border-box;
-    background-color: var(--input-bg);
-    border: 1px solid var(--input-border);
-    border-radius: var(--radius-md);
 }
 
 .devolucao-ordem-opcao {
@@ -1120,20 +942,11 @@
 }
 
 @media (max-width: 600px) {
-    .devolucao-ferramentas {
-        flex-direction: column;
-        align-items: stretch;
-    }
 
     .devolucao-busca-wrap {
         flex: 0 0 auto;
         width: 100%;
         max-width: none;
-    }
-
-    .devolucao-ordem {
-        display: flex;
-        width: 100%;
     }
 
     .devolucao-ordem-opcao {
@@ -1148,26 +961,6 @@
 /* ===== Devoluções: aba Agendamentos ===== */
 /* "Quando" is one line: the day leads (ink, bold), the hour window follows in mono.
    Only a state that needs action adds a second line, in red. */
-.agendamento-quando {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 8px;
-    row-gap: 2px;
-    min-width: 0;
-}
-
-.agendamento-dia {
-    font-weight: 600;
-    color: var(--ink);
-}
-
-.agendamento-janela {
-    font-variant-numeric: tabular-nums; /* F19: dates in the body font everywhere */
-    font-size: var(--text-sm);
-    color: var(--ink);
-    white-space: nowrap;
-}
 
 .agendamento-alerta {
     font-size: var(--text-xs);
@@ -1278,13 +1071,6 @@
     }
 }
 
-.devolucao-menu-btn {
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-md);
-}
-
 /* Painel de detalhes aberto num agendamento: troca as ações de devolução pelas de agendamento. */
 .detalhe-agendamento-acao,
 .detalhe-agendamento-hint {
@@ -1390,13 +1176,6 @@
 
 .devolucao-qtd-de {
     min-width: 3.5rem;
-    font-size: var(--text-sm);
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-}
-
-.detalhe-item-devolvidos {
-    flex-shrink: 0;
     font-size: var(--text-sm);
     color: var(--muted);
     font-variant-numeric: tabular-nums;
@@ -1540,12 +1319,6 @@ body.guest-mode .devolucao-tabela-header > span:last-child {
     width: 100%;
 }
 
-/* .form-group is display:flex, which beats the hidden attribute: keep "Horário real" and the error line hidden until used. */
-.resolver-expirado-hora[hidden],
-.resolver-expirado-erro-opcao[hidden] {
-    display: none;
-}
-
 /* F42: the selection box sits just before Devolver. */
 .devolucao-col-acao .lote-selecionar {
     margin-right: 6px;
@@ -1564,11 +1337,6 @@ body.guest-mode .devolucao-tabela-header > span:last-child {
 }
 
 /* Teacher accounts: another teacher's loan shows only its state (in use, reserved), never an action. */
-.devolucao-restrito-status {
-    font-size: var(--text-xs);
-    color: var(--text-secondary);
-    white-space: nowrap;
-}
 
 .devolucao-detalhe-painel.is-restrito .devolucao-detalhe-acoes,
 .devolucao-detalhe-painel.is-restrito #btn-detalhe-editar {

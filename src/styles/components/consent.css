@@ -16,10 +16,6 @@
     line-height: 1.5;
 }
 
-.cookie-consent[hidden] {
-    display: none;
-}
-
 .cookie-consent__text p {
     margin: 0;
 }
@@ -39,12 +35,6 @@
     color: var(--brand-ink);
     text-decoration: underline;
     text-underline-offset: 2px;
-}
-
-.cookie-consent__actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 12px;
 }
 
 .cookie-consent__btn {

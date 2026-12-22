@@ -161,7 +161,7 @@ function ChipsItens({ itens }: { itens: LoanItemUI[] }) {
                 <span key={i} className="historico-item-chip" title={`${item.quantidade}x ${item.nome}`}>
                     <span className="icon-badge icon-badge--sm icon-badge--primary"><Icone nome={getEquipamentoIcon(item.id)} /></span>
                     <span className="historico-item-qtd">{item.quantidade}</span>
-                    <span className="historico-item-nome">{item.nome}</span>
+                    <span className="block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{item.nome}</span>
                 </span>
             ))}
             {itens.length > LIMITE_CHIPS && <span className="historico-item-chip historico-item-chip-mais">{`+${itens.length - LIMITE_CHIPS}`}</span>}

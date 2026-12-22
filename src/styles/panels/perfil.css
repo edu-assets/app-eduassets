@@ -1,84 +1,6 @@
-.perfil-container {
-    width: 100%;
-    max-width: var(--page-w-read);
-    margin: var(--space-section) 0 0;
-}
-
-@media (min-width: 1024px) and (max-height: 650px) {
-    .perfil-container {
-        margin-top: 12px;
-    }
-}
-
-@media (max-width: 640px) {
-    .perfil-container {
-        margin-top: 16px;
-        padding: 0 12px;
-    }
-}
 /* ===== Minha conta (Perfil + Segurança) =====
    One reading column: who you are (avatar, name, role and what it allows, login), then the password section.
    No icon tile per row and no card header repeating the page title. */
-.conta-container {
-    width: 100%;
-    max-width: 640px;
-    margin: var(--space-section) 0 0;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.conta-identidade {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 20px;
-    border: 1px solid var(--soft-line);
-    border-radius: var(--radius-lg);
-    background-color: var(--soft);
-}
-
-.conta-avatar {
-    flex: 0 0 auto;
-    width: 56px;
-    height: 56px;
-}
-
-.conta-avatar-img {
-    display: block;
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-}
-
-.conta-identidade-texto {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-}
-
-.conta-nome {
-    margin: 0;
-    font-size: var(--text-lg);
-    font-weight: 700;
-    color: var(--ink);
-    overflow-wrap: anywhere;
-}
-
-.conta-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 8px;
-    margin: 0;
-    font-size: var(--text-sm);
-}
-
-.conta-nivel {
-    font-weight: 600;
-    color: var(--brand-ink);
-}
 
 .conta-login {
     font-family: var(--font-mono);
@@ -115,12 +37,6 @@
     margin: 0;
 }
 
-.conta-senha-data {
-    margin: 4px 0 0;
-    font-size: var(--text-sm);
-    color: var(--muted);
-}
-
 /* A date in the body font (mono stays for the login, an identifier). */
 #seguranca-senha-alterada-em {
     color: var(--ink);
@@ -137,22 +53,10 @@
 }
 
 @media (max-width: 640px) {
-    .conta-container {
-        margin-top: 16px;
-    }
-
-    .conta-identidade {
-        padding: 16px;
-    }
 
     .conta-senha-topo .btn {
         width: 100%;
     }
-}
-
-/* With the form open, Cancelar closes it: the toggle steps aside (the .btn display would override [hidden]). */
-#seguranca-toggle-senha[hidden] {
-    display: none;
 }
 
 /* Both form actions share one height (44px touch target) and sit on the right. */
@@ -168,10 +72,6 @@
 }
 
 /* Sair sits at the end of the identity card: the account's one exit, quiet until needed. */
-.conta-sair {
-    margin-left: auto;
-    align-self: flex-start;
-}
 
 /* ===== Sua atividade ===== */
 .conta-atividade {
@@ -185,12 +85,6 @@
 }
 
 /* Three counts side by side: the number leads, the label names it. */
-.conta-numeros {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    margin: 0;
-}
 
 .conta-numero {
     display: flex;
@@ -212,14 +106,6 @@
     font-weight: 700;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
-}
-
-.conta-recentes {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
 }
 
 .conta-recente {
@@ -261,13 +147,6 @@
     white-space: nowrap;
 }
 
-.conta-recentes-vazio {
-    padding: 10px 0;
-    border-top: 1px solid var(--line);
-    font-size: var(--text-sm);
-    color: var(--muted);
-}
-
 .conta-link {
     display: inline-flex;
     align-items: center;
@@ -293,21 +172,9 @@
 /* Phone: the three counts stay side by side (labels wrap), the login drops to its own
    line without a dangling separator, and each loan's date moves under its items. */
 @media (max-width: 640px) {
-    .conta-numeros {
-        gap: 8px;
-    }
 
     .conta-numero {
         padding: 10px;
-    }
-
-    .conta-identidade {
-        align-items: flex-start;
-    }
-
-    .conta-meta {
-        flex-direction: column;
-        row-gap: 2px;
     }
 
     .conta-login::before {

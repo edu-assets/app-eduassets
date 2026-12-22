@@ -8,7 +8,6 @@
     color: var(--text-muted);
     overflow-wrap: anywhere;
 }
-.autoria-detalhe { margin-top: 8px; }
 .autoria-rotulo { font-weight: 600; }
 .autoria-data { opacity: 0.85; }
 /* One summary line in a table cell: never wraps; the full record is in the title. */

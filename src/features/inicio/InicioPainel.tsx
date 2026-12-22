@@ -34,12 +34,11 @@ function Acao({ painel, cor, icone, titulo, descricao, principal }: AcaoProps) {
     return (
         <a href={hrefDoPainel(painel)} className={cx('inicio-acao-card', principal && 'inicio-acao-card--principal', 'nav-link')} data-panel={painel}>
             <span className={`inicio-acao-icon inicio-acao-icon-${cor}`}><Icone nome={icone} /></span>
-            <div className="inicio-acao-texto">
-                <span className="inicio-acao-titulo">{titulo}</span>
+            <div className="flex-auto min-w-0 flex flex-col gap-0.5">
+                <span className="overflow-hidden text-base font-semibold text-ellipsis whitespace-nowrap text-ink max-640:text-sm">{titulo}</span>
                 {' '}
-                <span className="inicio-acao-desc">{descricao}</span>
+                <span className="text-xs leading-cozy text-muted max-640:hidden">{descricao}</span>
             </div>
-            <Icone nome="chevron_right" className="inicio-acao-chevron" />
         </a>
     );
 }
@@ -50,15 +49,15 @@ export function InicioPainel() {
         <>
             <h2 className="visually-hidden">{t('shell.inicio')}</h2>
             <div className="inicio-hero-card">
-                <div className="inicio-hero-grid">
-                    <div className="inicio-hero-textos">
-                        <span className="inicio-tag">{t('shell.bem_vindo_ao')}</span>
+                <div className="flex items-center gap-12">
+                    <div className="flex-auto min-w-0 flex flex-col gap-2">
+                        <span className="text-xs font-bold tracking-label uppercase text-band-accent">{t('shell.bem_vindo_ao')}</span>
                         {' '}
                         <img className="inicio-logo-img logo-tema-claro" src="/assets/logos/eduAssets_logo-light.svg" alt={t('shell.eduassets')} width="1806" height="256" />
                         {' '}
                         <img className="inicio-logo-img logo-tema-escuro" src="/assets/logos/eduAssets_logo-dark.svg" alt="" aria-hidden="true" width="1806" height="256" />
                         <p className="inicio-descricao">{t('shell.utilize_o_menu_lateral_para_registrar_em')}</p>
-                        <div className="inicio-botoes">
+                        <div className="flex items-center flex-wrap gap-3">
                             <a href={hrefDoPainel('panel-emprestimo')} className="btn btn-primary inicio-cta nav-link" data-panel="panel-emprestimo">
                                 <Icone nome="open_in_new" />
                                 {` ${t('shell.comecar')}`}
@@ -70,10 +69,10 @@ export function InicioPainel() {
                 </div>
             </div>
             <div className="inicio-acoes">
-                <h3 className="inicio-acoes-titulo">{t('shell.acoes_rapidas')}</h3>
+                <h3 className="m-0 font-sans text-md font-semibold text-ink mb-3">{t('shell.acoes_rapidas')}</h3>
                 <div className="inicio-acoes-grid">
                     <Acao painel="panel-emprestimo" cor="primary" icone="open_in_new" principal descricao={t('shell.registrar_um_novo_emprestimo_de_equipame')}
-                        titulo={<><span className="inicio-rotulo-longo">{t('shell.comecar')}</span><span className="inicio-rotulo-curto">{t('inicio.acao_emprestimo_curto')}</span></>} />
+                        titulo={<><span className="max-640:hidden">{t('shell.comecar')}</span><span className="hidden max-640:inline">{t('inicio.acao_emprestimo_curto')}</span></>} />
                     {' '}
                     <Acao painel="panel-devolucao" cor="success" icone="assignment_return" titulo={t('shell.devolucoes')} descricao={t('shell.ver_emprestimos_em_aberto_e_registrar_de')} />
                     {' '}

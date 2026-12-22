@@ -59,15 +59,7 @@
         color: var(--text-secondary);
     }
 
-    .itens-emprestimo-mais:hover {
-        background-color: transparent;
-    }
-
     /* ===== Cards ===== */
-    .controle-resumo-card:hover {
-        transform: none;
-        box-shadow: var(--shadow-sm);
-    }
 
     .inicio-acao-card:hover {
         transform: none;

@@ -194,7 +194,7 @@ function FormEmprestimo() {
             <div className="form-emprestimo">
                 <div className="form-section">
                     <p className="form-label">
-                        <span className="form-label-number" aria-hidden="true">01</span>
+                        <span className="min-w-6 font-mono text-sm font-normal text-brand-ink" aria-hidden="true">01</span>
                         <span>{t('emprestimo.dados_do_emprestimo')}</span>
                     </p>
                     <span className="form-label-description" data-oculto-professor="">{t('shell.informe_quem_esta_solicitando_e_os_detal')}</span>
@@ -228,14 +228,14 @@ function FormEmprestimo() {
 
                 <div className="form-section">
                     <p className="form-label">
-                        <span className="form-label-number" aria-hidden="true">02</span>
+                        <span className="min-w-6 font-mono text-sm font-normal text-brand-ink" aria-hidden="true">02</span>
                         {t('shell.itens_do_emprestimo')}
                     </p>
                     <span className="form-label-description">{t('shell.itens_emprestimo_desc')}</span>
                     <div className="form-row">
                         <div className="form-group">
                             <label htmlFor="equipamento">{t('shell.equipamento')}</label>
-                            <select className="select-equipamento" name="equipamento" id="equipamento" ref={equipamentoRef} value={equipamentoId}
+                            <select className="max-640:w-full" name="equipamento" id="equipamento" ref={equipamentoRef} value={equipamentoId}
                                 onKeyDown={adicionarComEnter} onChange={(e) => {
                                     setEquipamentoId(e.target.value);
                                     quantidadeRef.current!.focus();
@@ -264,7 +264,7 @@ function FormEmprestimo() {
 
                 <div className="form-section">
                     <p className="form-label">
-                        <span className="form-label-number" aria-hidden="true">03</span>
+                        <span className="min-w-6 font-mono text-sm font-normal text-brand-ink" aria-hidden="true">03</span>
                         {t('devolucao.resolver_nota')}
                         <span className="form-label-optional">{t('shell.opcional')}</span>
                     </p>
@@ -275,15 +275,15 @@ function FormEmprestimo() {
                             <textarea id="observacao" name="observacao" rows={3} placeholder={t('shell.adicione_observacoes_sobre_o_emprestimo')}
                                 maxLength={LIMITE_OBSERVACAO} aria-describedby="observacao-contador" value={observacao}
                                 onChange={(e) => setObservacao(e.target.value)} />
-                            <span className="form-hint form-counter" id="observacao-contador" aria-live="polite">{`${observacao.length}/${LIMITE_OBSERVACAO}`}</span>
+                            <span className="form-hint text-right" id="observacao-contador" aria-live="polite">{`${observacao.length}/${LIMITE_OBSERVACAO}`}</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <aside className="exportar-resumo emprestimo-resumo" aria-labelledby="emprestimo-resumo-titulo">
-                <h3 className="exportar-resumo-titulo" id="emprestimo-resumo-titulo">{t('shell.resumo_emprestimo')}</h3>
-                <p className="exportar-resumo-desc">{t('shell.confira_antes_registrar')}</p>
+            <aside className="sticky top-6 flex flex-col gap-4 min-w-0 p-6 border border-band-line rounded-lg bg-band text-band-text max-1100:static emprestimo-resumo" aria-labelledby="emprestimo-resumo-titulo">
+                <h3 className="m-0 text-lg font-semibold text-band-text" id="emprestimo-resumo-titulo">{t('shell.resumo_emprestimo')}</h3>
+                <p className="-mt-3 mx-0 mb-0 text-sm text-band-muted">{t('shell.confira_antes_registrar')}</p>
                 <ListaResumo responsavel={professor ? usuario?.nome ?? '' : responsavel?.label ?? ''} solicitante={solicitante} itens={itens}
                     data={retirada === null ? '' : formatarRetirada(retirada ?? agora())} prazo={prazo.fim} />
                 <Botao ref={botaoRef} type="submit" className="btn btn-primary registrar-emprestimo exportar-resumo-btn" carregando={enviando}

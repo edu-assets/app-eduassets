@@ -66,17 +66,17 @@ export function LeitorDocumentacao() {
                 <div className="modal-header-titles"><h3 id={`${ID}-titulo`}>{t('shell.central_documentacao')}</h3></div>
                 <BotaoFecharModal aoFechar={fecharDocumentacao} />
             </div>
-            <div className="doc-layout">
+            <div className="flex flex-1 min-h-0 max-768:flex-col">
                 <nav className="doc-sidebar">
                     {aberto && getAllDocuments().map((item) => (
                         <button key={item.id} type="button" className={cx('doc-sidebar-item', item.id === docId && 'active')} data-doc-id={item.id}
                             onClick={() => abrirDocumentacao(item.id)}>
                             <Icone nome={item.icon} />
-                            <span className="doc-sidebar-item-label">{item.title}</span>
+                            <span className="max-768:whitespace-nowrap max-440:hidden">{item.title}</span>
                         </button>
                     ))}
                 </nav>
-                <div className="doc-main">
+                <div className="flex-1 min-w-0 min-h-0 flex flex-col max-768:flex-auto">
                     <div className="doc-search-wrap">
                         <Icone nome="search" className="doc-search-icon" />
                         <input type="text" id="doc-search-input" name="doc-search-input" autoComplete="off" placeholder={t('shell.buscar_documentacao')}
@@ -87,7 +87,7 @@ export function LeitorDocumentacao() {
                             </div>
                         )}
                     </div>
-                    <div className="doc-body-row">
+                    <div className="flex-1 min-h-0 flex max-768:flex-col max-768:overflow-hidden">
                         <article className="doc-content">
                             <h2 id="doc-content-title">{doc?.meta.title}</h2>
                             {doc

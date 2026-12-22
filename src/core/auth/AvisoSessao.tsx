@@ -39,14 +39,14 @@ export function AvisoSessao() {
                 <span className="modal-header-icon modal-header-icon-warning"><Icone nome="timer" /></span>
                 <div className="modal-header-titles">
                     <h3 id="sessao-aviso-titulo">{t('sessao.aviso_titulo')}</h3>
-                    <p className="modal-subtitle" id="sessao-aviso-descricao">{t('sessao.aviso_descricao')}</p>
+                    <p className="text-sm font-normal text-muted leading-cozy" id="sessao-aviso-descricao">{t('sessao.aviso_descricao')}</p>
                 </div>
             </div>
             <div className="modal-body">
                 <p className="sessao-aviso-contagem">
-                    <span className="sessao-aviso-rotulo">{t('sessao.aviso_tempo_restante')}</span>
+                    <span className="font-mono text-xs font-medium uppercase tracking-label text-muted">{t('sessao.aviso_tempo_restante')}</span>
                     {' '}
-                    <span className="sessao-aviso-tempo" id="sessao-aviso-contagem" role="timer" aria-atomic="true">{formatarContagem(expiraEm - Date.now())}</span>
+                    <span className="font-mono text-xl font-medium tabular-nums text-warn" id="sessao-aviso-contagem" role="timer" aria-atomic="true">{formatarContagem(expiraEm - Date.now())}</span>
                 </p>
                 <p className="modal-callout modal-callout-error sessao-aviso-erro" id="sessao-aviso-erro" role="alert" hidden={!erro}>{erro && t('sessao.erro_continuar')}</p>
             </div>

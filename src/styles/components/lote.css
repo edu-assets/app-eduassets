@@ -51,17 +51,6 @@
     animation: lote-entra var(--dur-ui) var(--ease-soft);
 }
 
-.lote-barra[hidden] {
-    display: none;
-}
-
-.lote-contagem {
-    margin-right: auto;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
-}
-
 .lote-resumo {
     margin: 0;
     padding-left: 18px;

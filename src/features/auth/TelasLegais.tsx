@@ -69,7 +69,7 @@ function Pagina({ tela, secoes, acoes }: { tela: TelaLegal; secoes: Secao[]; aco
                     <Icone nome="close" />
                 </button>
             </header>
-            <div className="terms-screen__body">
+            <div className="min-h-0 pt-6 px-8 pb-7 overflow-y-auto max-720:p-5">
                 <p className="terms-screen__updated">{t(`${tela}.updated`)}</p>
                 <div className="terms-screen__sections">
                     {secoes.map(({ titulo, texto, itens, depois, larga }) => (

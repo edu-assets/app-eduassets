@@ -50,7 +50,7 @@ export function BarraLote({ selecao, rotulo, icone, aoExecutar }: BarraProps) {
     };
     return (
         <div className="lote-barra" role="region" aria-label={t(rotulo)} hidden={!selecao.ids.length}>
-            <span className="lote-contagem" aria-live="polite">{t('lote.n_selecionados').replace('{n}', String(selecao.ids.length))}</span>
+            <span className="lote-contagem mr-auto font-semibold tabular-nums text-ink" aria-live="polite">{t('lote.n_selecionados').replace('{n}', String(selecao.ids.length))}</span>
             <button type="button" className="btn btn-neutral btn-sm lote-limpar" onClick={selecao.limpar}>{t('lote.limpar')}</button>
             <button type="button" className="btn btn-primary btn-sm lote-acao" disabled={ocupada} onClick={() => { void executar(); }}>
                 <Icone nome={icone} />{t(rotulo)}

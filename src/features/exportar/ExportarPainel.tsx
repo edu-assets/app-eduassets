@@ -74,20 +74,20 @@ export function ExportarPainel() {
                 {` ${t('shell.exportar')}`}
             </h2>
             <p className="panel-subtitle">{t('shell.exportar_subtitulo')}</p>
-            <div className="exportar-container">
+            <div className="w-full max-w-page mt-6 mx-0 mb-0 min-w-0 box-border">
                 <form id="form-exportar" className="exportar-layout" onSubmit={(e) => { void exportar(e); }}>
-                    <div className="exportar-passos">
+                    <div className="min-w-0 border border-line rounded-lg bg-surface">
                         <section className="exportar-passo" aria-labelledby="exportar-passo-dados">
                             <header className="exportar-passo-header">
-                                <span className="exportar-passo-num" aria-hidden="true">01</span>
-                                <h3 className="exportar-passo-titulo" id="exportar-passo-dados">{t('shell.tipo_de_dados')}</h3>
+                                <span className="font-mono text-sm text-brand-ink" aria-hidden="true">01</span>
+                                <h3 className="m-0 text-base font-semibold text-ink" id="exportar-passo-dados">{t('shell.tipo_de_dados')}</h3>
                             </header>
-                            <div className="exportar-tipo-row">
+                            <div className="grid grid-cols-2 gap-3 max-640:grid-cols-1">
                                 {TIPOS.map(([id, icone, titulo, desc]) => (
                                     <button key={id} type="button" className={cx('exportar-tipo-card', tipo === id && 'active')}
                                         data-tipo={id} aria-pressed={tipo === id} onClick={() => setTipo(id)}>
                                         <span className="exportar-tipo-icon"><Icone nome={icone} /></span>
-                                        <div className="exportar-tipo-texto">
+                                        <div className="flex flex-col gap-0.5 min-w-0 wrap-anywhere">
                                             <span className="exportar-tipo-titulo">{t(titulo)}</span>
                                             {' '}
                                             <span className="exportar-tipo-desc">{t(desc)}</span>
@@ -102,21 +102,21 @@ export function ExportarPainel() {
                         </section>
                         <section className="exportar-passo exportar-card-periodo" aria-labelledby="exportar-passo-periodo">
                             <header className="exportar-passo-header">
-                                <span className="exportar-passo-num" aria-hidden="true">02</span>
-                                <h3 className="exportar-passo-titulo" id="exportar-passo-periodo">{t('shell.periodo')}</h3>
+                                <span className="font-mono text-sm text-brand-ink" aria-hidden="true">02</span>
+                                <h3 className="m-0 text-base font-semibold text-ink" id="exportar-passo-periodo">{t('shell.periodo')}</h3>
                                 <p className="exportar-passo-desc" id="exportar-periodo-desc">
                                     {t(ehEquipamentos ? 'exportar.estado_atual_do_inventario' : 'shell.mes_atual_selecionado_por_padrao_ajuste_')}
                                 </p>
                             </header>
-                            <div className={cx('form-row exportar-periodo-wrap', ehEquipamentos && 'exportar-periodo-disabled')} id="exportar-periodo-wrap">
+                            <div className={cx('form-row exportar-periodo-wrap', ehEquipamentos && 'hidden')} id="exportar-periodo-wrap">
                                 <CamposPeriodo periodo={periodo} desativado={ehEquipamentos}
                                     aoMudar={(campo, valor) => setPeriodo((atual) => ({ ...atual, [campo]: valor }))} />
                             </div>
                         </section>
                         <section className="exportar-passo exportar-card-formato" aria-labelledby="exportar-passo-formato">
                             <header className="exportar-passo-header">
-                                <span className="exportar-passo-num" aria-hidden="true">03</span>
-                                <h3 className="exportar-passo-titulo" id="exportar-passo-formato">{t('shell.formato_de_exportacao')}</h3>
+                                <span className="font-mono text-sm text-brand-ink" aria-hidden="true">03</span>
+                                <h3 className="m-0 text-base font-semibold text-ink" id="exportar-passo-formato">{t('shell.formato_de_exportacao')}</h3>
                             </header>
                             <div className="exportar-formato-opcoes">
                                 {FORMATOS.map(({ id, icone, nome, ext }) => (
@@ -134,8 +134,8 @@ export function ExportarPainel() {
                         </section>
                         <section className="exportar-passo exportar-card-observacao" aria-labelledby="exportar-passo-obs">
                             <header className="exportar-passo-header">
-                                <span className="exportar-passo-num" aria-hidden="true">04</span>
-                                <h3 className="exportar-passo-titulo" id="exportar-passo-obs">
+                                <span className="font-mono text-sm text-brand-ink" aria-hidden="true">04</span>
+                                <h3 className="m-0 text-base font-semibold text-ink" id="exportar-passo-obs">
                                     {`${t('devolucao.resolver_nota')} `}
                                     <span className="form-label-optional">{t('shell.opcional')}</span>
                                 </h3>
@@ -150,10 +150,10 @@ export function ExportarPainel() {
                             </div>
                         </section>
                     </div>
-                    <aside className="exportar-resumo exportar-card-resumo" aria-labelledby="exportar-resumo-titulo">
-                        <h3 className="exportar-resumo-titulo" id="exportar-resumo-titulo">{t('shell.resumo_da_exportacao')}</h3>
-                        <p className="exportar-resumo-desc">{t('shell.confira_antes_baixar')}</p>
-                        <dl className="exportar-resumo-lista">
+                    <aside className="sticky top-6 flex flex-col gap-4 min-w-0 p-6 border border-band-line rounded-lg bg-band text-band-text max-1100:static exportar-card-resumo" aria-labelledby="exportar-resumo-titulo">
+                        <h3 className="m-0 text-lg font-semibold text-band-text" id="exportar-resumo-titulo">{t('shell.resumo_da_exportacao')}</h3>
+                        <p className="-mt-3 mx-0 mb-0 text-sm text-band-muted">{t('shell.confira_antes_baixar')}</p>
+                        <dl className="flex flex-col m-0">
                             <div className="exportar-resumo-item">
                                 <dt>{t('shell.tipo_de_dados')}</dt>
                                 <dd id="resumo-tipo">

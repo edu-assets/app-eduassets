@@ -171,7 +171,7 @@ export function ConfirmarDevolucao({ pedido, aberto, aoFechar, aoConcluir }: Pro
 function Resumo({ loan }: { loan: LoanUI | undefined }) {
     return (
         <div className="modal-summary-panel" id="modal-confirmar-devolucao-resumo">
-            <span className="modal-summary-label">{t('devolucao.emprestimo')}</span>
+            <span className="font-inherit text-sm font-medium normal-case tracking-normal text-muted">{t('devolucao.emprestimo')}</span>
             <div className="modal-summary-person">
                 <span className="modal-summary-avatar" data-summary="iniciais">{loan && gerarIniciais(loan.responsavel)}</span>
                 <div>
@@ -179,17 +179,17 @@ function Resumo({ loan }: { loan: LoanUI | undefined }) {
                     <div className="modal-summary-sub" data-summary="aluno">{loan?.aluno}</div>
                 </div>
             </div>
-            <span className="modal-summary-row">
+            <span className="modal-summary-row flex items-center gap-2.25 text-sm leading-cozy text-muted">
                 <span className="icon-badge icon-badge--sm icon-badge--neutral"><Icone nome="schedule" /></span>
                 {' '}
                 <span data-summary="data">{loan && t('devolucao.retirado_em').replace('{data}', formatarDataCard(loan.createdAt))}</span>
             </span>
-            <div className="modal-summary-items" data-summary="itens-lista">
-                <span className="modal-summary-label">{t('dashboard.itens_emprestados')}</span>
-                <div className="modal-summary-items-list">
+            <div className="flex flex-col gap-2 pt-0.5 max-440:gap-1.5" data-summary="itens-lista">
+                <span className="font-inherit text-sm font-medium normal-case tracking-normal text-muted">{t('dashboard.itens_emprestados')}</span>
+                <div className="flex flex-wrap gap-2 max-640:gap-1.5 baixa-1024:max-h-17.5 baixa-1024:overflow-y-auto">
                     {loan?.itens.map((item, i) => (
-                        <span key={`${item.id}-${i}`} className="modal-summary-item">
-                            <Icone nome={getEquipamentoIcon(item.id)} /><span className="modal-summary-item-text">{textoQuantidade(item)}</span>
+                        <span key={`${item.id}-${i}`} className="inline-flex items-center gap-1.5 min-w-0 py-1.25 px-2 border border-line rounded-sm bg-surface text-ink text-xs font-medium leading-tight">
+                            <Icone nome={getEquipamentoIcon(item.id)} /><span className="min-w-0 whitespace-nowrap overflow-hidden text-ellipsis">{textoQuantidade(item)}</span>
                         </span>
                     ))}
                 </div>

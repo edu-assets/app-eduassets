@@ -41,7 +41,7 @@ describe('motion layer', () => {
     });
 
     it('is loaded by the app stylesheet', () => {
-        expect(styles).toContain('@import "utils/motion.css";');
+        expect(styles).toContain('@import "utils/motion.css" layer(components);');
     });
 });
 

@@ -144,8 +144,8 @@ export function CardNotificacoes() {
 
     return (
         <div className="config-card" id="config-notif-card" data-requires-admin="" hidden={!admin}>
-            <div className="config-card-header">
-                <span className="config-icon config-icon-info"><Icone nome="notifications" /></span>
+            <div className="flex items-start gap-3.5 pb-5 mb-5 border-b border-b-line baixa-1024:pb-3 baixa-1024:mb-3 max-640:pb-3.5 max-640:mb-3.5">
+                <span className="config-icon text-brand-ink"><Icone nome="notifications" /></span>
                 <div>
                     <h3 className="config-card-title">{t('shell.notificacoes')}</h3>
                     <p className="config-card-desc">{t('shell.configure_como_voce_deseja_receber_alert')}</p>
@@ -170,7 +170,7 @@ export function CardNotificacoes() {
                         : <><Icone nome="notifications_active" />{' '}<span className="btn-label">{rotuloAtivar}</span></>}
                 </Botao>
             </div>
-            <p className="config-notif-help" id="config-notif-ajuda" role="status" aria-live="polite" hidden={!chaveAjuda}>
+            <p className="mt-0 mx-0 mb-4.5 py-3 px-3.5 bg-soft border border-soft-line rounded-md text-ink text-sm leading-body" id="config-notif-ajuda" role="status" aria-live="polite" hidden={!chaveAjuda}>
                 {chaveAjuda && t(chaveAjuda)}
             </p>
             {/* A switch only reads "on" while push is active here. A blocked browser is explained once, in the

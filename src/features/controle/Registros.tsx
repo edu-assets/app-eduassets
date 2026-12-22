@@ -78,7 +78,7 @@ function Linha({ registro, ...comum }: Comum & { registro: OcorrenciaUI }) {
             {/* Category and asset number share the line under the model. */}
             <span className="registros-sublinha">
                 <span data-col="categoria">{registro.categoria}</span>
-                {registro.numero && <span className="registros-numero" data-col="numero">{registro.numero}</span>}
+                {registro.numero && <span className="font-mono wrap-anywhere" data-col="numero">{registro.numero}</span>}
             </span>
             <span className="controle-problema-badge"><Icone nome={problema.icon} />{t(problema.label)}</span>
             <span data-col="descricao">{registro.descricao}</span>
@@ -102,7 +102,7 @@ function Autoria({ registro, ehResolvido }: { registro: OcorrenciaUI; ehResolvid
         .filter(([campo]) => registro[campo]?.nome)
         .map(([campo, chave]) => `${t(chave)} ${registro[campo]!.nome}`)
         .join('\n');
-    return <div className="autoria-bloco autoria-bloco--linha" title={titulo}><span className="registros-autor">{autor}</span></div>;
+    return <div className="autoria-bloco autoria-bloco--linha" title={titulo}><span className="registros-autor text-sm font-semibold text-ink">{autor}</span></div>;
 }
 
 function Menu({ id, registro, tipo, menuAberto, lote, aoAlternarMenu, aoEscolher }: Comum & { id: number; registro: OcorrenciaUI }) {

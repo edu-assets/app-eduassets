@@ -1,0 +1,2 @@
+/* Loaded with the calendar (core/ui/datepicker.ts), in the same layer as our own rules so they still win over it. */
+@import "flatpickr/dist/flatpickr.min.css" layer(components);

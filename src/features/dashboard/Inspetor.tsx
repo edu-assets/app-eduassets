@@ -96,7 +96,7 @@ export function Inspetor({ inspecao, anterior, proximo, aoNavegar, aoFechar }: P
             <aside ref={gaveta} className={cx('dashboard-detalhe-drawer', aberto && 'open')} id="dashboard-detalhe-drawer"
                 aria-labelledby="dashboard-detalhe-titulo" tabIndex={-1}>
                 <div className="devolucao-detalhe-conteudo" id="dashboard-detalhe-conteudo">
-                    <div className="devolucao-detalhe-header dashboard-detalhe-header">
+                    <div className="devolucao-detalhe-header items-start">
                         <div className="dashboard-detalhe-titulos">
                             <h3 id="dashboard-detalhe-titulo">
                                 {equipamento ? equipamento.modelo || t('dashboard.detalhes_do_equipamento')

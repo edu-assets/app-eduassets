@@ -105,15 +105,15 @@ export function LinhaUsuario({ usuario, ...props }: { usuario: Usuario } & Props
     return (
         <div className={cx('cadastro-registro cadastro-usuario-row', !ativo && 'cadastro-usuario-row--inativo')}>
             <AvatarUsuario id={usuario.id} className="cadastro-registro-midia cadastro-usuario-avatar" />
-            <div className="cadastro-registro-info cadastro-usuario-info">
-                <span className="cadastro-registro-titulo-linha">
+            <div className="flex flex-col gap-0.75 min-w-0 cadastro-usuario-info">
+                <span className="flex flex-wrap items-center gap-y-1 gap-x-2 min-w-0">
                     <span className="cadastro-registro-titulo cadastro-usuario-nome">{usuario.nome}</span>
                     <span className={`cadastro-badge cadastro-badge--${usuario.nivelAcesso === 'ADMINISTRADOR' ? 'admin' : 'editor'}`}
                         title={(professor && usuario.responsavel?.nome) || undefined}>{t(papel)}</span>
-                    {!ativo && <span className="cadastro-badge cadastro-badge--inativo">{t('cadastros.inativo')}</span>}
+                    {!ativo && <span className="cadastro-badge cadastro-badge--inativo text-muted">{t('cadastros.inativo')}</span>}
                     {usuario.possuiCartaoRfid && <span className="cadastro-badge cadastro-badge--info"><Icone nome="contactless" />{t('cadastros.cartao_vinculado')}</span>}
                     {!loginPareceEmail(usuario.login) && (
-                        <span className="cadastro-badge cadastro-badge--aviso" title={t('cadastros.sem_email_valido')}>
+                        <span className="cadastro-badge cadastro-badge--aviso text-warn" title={t('cadastros.sem_email_valido')}>
                             <Icone nome="warning" />{t('cadastros.sem_email')}<span className="visually-hidden">{`: ${t('cadastros.sem_email_valido')}`}</span>
                         </span>
                     )}
@@ -194,10 +194,10 @@ export function LinhaEquipamento({ eq, ...props }: { eq: Equipamento } & PropsLi
     return (
         <div className={classeItem(ativo)}>
             <Midia categoria={eq.categoria?.nome} reserva="devices_other" />
-            <div className="cadastro-registro-info cadastro-item-texto">
-                <span className="cadastro-registro-titulo-linha">
+            <div className="flex flex-col gap-0.75 min-w-0 cadastro-item-texto">
+                <span className="flex flex-wrap items-center gap-y-1 gap-x-2 min-w-0">
                     <span className="cadastro-registro-titulo">{eq.modelo}</span>
-                    {!ativo && <span className="cadastro-badge cadastro-badge--inativo">{t('cadastros.desativado')}</span>}
+                    {!ativo && <span className="cadastro-badge cadastro-badge--inativo text-muted">{t('cadastros.desativado')}</span>}
                 </span>
                 <span className="cadastro-registro-sub">{eq.categoria?.nome ? `${eq.categoria.nome} · ${disponiveis}` : disponiveis}</span>
                 <Autoria item={eq} criado="autoria.cadastrado_por" atualizado="autoria.atualizado_por" />
@@ -216,10 +216,10 @@ export function LinhaCategoria({ categoria, ...props }: { categoria: Categoria }
         <div className={classeItem(ativo)}>
             {/* Same picture the category's equipment gets (Equipamentos tab, loans). */}
             <Midia categoria={categoria.nome} reserva="category" />
-            <div className="cadastro-registro-info cadastro-item-texto">
-                <span className="cadastro-registro-titulo-linha">
+            <div className="flex flex-col gap-0.75 min-w-0 cadastro-item-texto">
+                <span className="flex flex-wrap items-center gap-y-1 gap-x-2 min-w-0">
                     <span className="cadastro-registro-titulo">{categoria.nome}</span>
-                    {!ativo && <span className="cadastro-badge cadastro-badge--inativo">{t('cadastros.desativado')}</span>}
+                    {!ativo && <span className="cadastro-badge cadastro-badge--inativo text-muted">{t('cadastros.desativado')}</span>}
                 </span>
                 <Autoria item={categoria} criado="autoria.cadastrado_por" />
             </div>
@@ -237,10 +237,10 @@ export function LinhaResponsavel({ responsavel: r, acoes, carregando }: { respon
     return (
         <div className={classeItem(ativo)}>
             <span className="cadastro-registro-midia icon-badge icon-badge--md icon-badge--neutral cadastro-iniciais" aria-hidden="true">{gerarIniciais(r.nome)}</span>
-            <div className="cadastro-registro-info cadastro-item-texto">
-                <span className="cadastro-registro-titulo-linha">
+            <div className="flex flex-col gap-0.75 min-w-0 cadastro-item-texto">
+                <span className="flex flex-wrap items-center gap-y-1 gap-x-2 min-w-0">
                     <span className="cadastro-registro-titulo">{r.nome}</span>
-                    {!ativo && <span className="cadastro-badge cadastro-badge--inativo">{t('cadastros.inativo')}</span>}
+                    {!ativo && <span className="cadastro-badge cadastro-badge--inativo text-muted">{t('cadastros.inativo')}</span>}
                 </span>
                 {/* 1.10 translated a role that matches an app text ("Professor" reads "Teacher" in English). */}
                 {cargo && <span className="cadastro-registro-sub">{traduzirTexto(cargo)}</span>}

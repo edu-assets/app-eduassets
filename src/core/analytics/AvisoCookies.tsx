@@ -17,7 +17,7 @@ export function AvisoCookies() {
                 <p className="cookie-consent__title" id="cookie-consent-title">{t('consent.title')}</p>
                 <p><span>{t('consent.text')}</span> <LinkLegal tela="privacy">{t('consent.policy_link')}</LinkLegal></p>
             </div>
-            <div className="cookie-consent__actions">
+            <div className="flex gap-2 mt-3">
                 <button type="button" className="cookie-consent__btn" data-consent-choice="denied" onClick={() => applyConsent('denied')}>{t('consent.reject')}</button>
                 {' '}
                 <button type="button" className="cookie-consent__btn cookie-consent__btn--primary" data-consent-choice="granted" ref={aceitar} onClick={() => applyConsent('granted')}>

@@ -1,72 +1,76 @@
+/* Tailwind: theme, variants and utilities. Everything else lives in the components layer, so a utility always wins. */
+@import "base/tema.css";
+
 /* base */
-@import "base/reset.css";
-@import "base/variables.css";
-@import "base/semantic.css";
-@import "base/fonts.css";
+@import "base/reset.css" layer(components);
+@import "base/variables.css" layer(components);
+@import "base/semantic.css" layer(components);
+@import "base/fonts.css" layer(components);
 
 /* components */
-@import "components/forms.css";
-@import "components/password-field.css";
-@import "components/buttons.css";
-@import "components/modal.css";
-@import "components/icons.css";
-@import "components/status-badge.css";
-@import "components/auth.css";
-@import "components/login-entry.css";
-@import "components/terms.css";
-@import "components/consent.css";
-@import "components/push-banner.css";
-@import "components/scrollbar.css";
-@import "components/toast.css";
-@import "components/load-state.css";
-@import "components/autoria.css";
-@import "components/lote.css";
-@import "components/logo.css";
+@import "components/forms.css" layer(components);
+@import "components/password-field.css" layer(components);
+@import "components/buttons.css" layer(components);
+@import "components/modal.css" layer(components);
+@import "components/icons.css" layer(components);
+@import "components/status-badge.css" layer(components);
+@import "components/auth.css" layer(components);
+@import "components/login-entry.css" layer(components);
+@import "components/terms.css" layer(components);
+@import "components/consent.css" layer(components);
+@import "components/push-banner.css" layer(components);
+@import "components/scrollbar.css" layer(components);
+@import "components/toast.css" layer(components);
+@import "components/load-state.css" layer(components);
+@import "components/autoria.css" layer(components);
+@import "components/lote.css" layer(components);
+@import "components/logo.css" layer(components);
 
 /* layout */
-@import "layout/footer.css";
-@import "layout/sidebar.css";
-@import "layout/mobile-nav.css";
-@import "layout/panels-shell.css";
+@import "layout/footer.css" layer(components);
+@import "layout/sidebar.css" layer(components);
+@import "layout/mobile-nav.css" layer(components);
+@import "layout/panels-shell.css" layer(components);
 
-@import "panels/controle.css";
-@import "panels/dashboard.css";
-@import "panels/devolucao.css";
-@import "panels/emprestimo.css";
-@import "panels/exportar.css";
-@import "panels/sobre.css";
-@import "panels/inicio.css";
-@import "panels/cadastros.css";
-@import "panels/config.css";
-@import "panels/seguranca.css";
-@import "panels/perfil.css";
-@import "panels/notFound.css";
-@import "panels/documentationStyles.css";
+@import "panels/controle.css" layer(components);
+@import "panels/dashboard.css" layer(components);
+@import "panels/devolucao.css" layer(components);
+@import "panels/emprestimo.css" layer(components);
+@import "panels/exportar.css" layer(components);
+@import "panels/sobre.css" layer(components);
+@import "panels/inicio.css" layer(components);
+@import "panels/cadastros.css" layer(components);
+@import "panels/config.css" layer(components);
+@import "panels/seguranca.css" layer(components);
+@import "panels/perfil.css" layer(components);
+@import "panels/notFound.css" layer(components);
+@import "panels/documentationStyles.css" layer(components);
 
 /* 60-30-10 accent, after the panels so it wins over their own selection styles. */
-@import "base/destaque.css";
-
+@import "base/destaque.css" layer(components);
 
 /* utils */
-@import "utils/motion.css";
-@import "utils/touch-reset.css";
+@import "utils/motion.css" layer(components);
+@import "utils/touch-reset.css" layer(components);
 
-/* Keep protected app content out of the first paint until the entry route is resolved. */
-html[data-entry-state="pending"] .app-container,
-html[data-entry-state="login"] .app-container,
-html[data-entry-state="terms"] .app-container,
-html[data-entry-state="privacy"] .app-container {
-    visibility: hidden;
-}
+@layer components {
+    /* Keep protected app content out of the first paint until the entry route is resolved. */
+    html[data-entry-state="pending"] .app-container,
+    html[data-entry-state="login"] .app-container,
+    html[data-entry-state="terms"] .app-container,
+    html[data-entry-state="privacy"] .app-container {
+        visibility: hidden;
+    }
 
-html[data-entry-state="login"] #modal-login {
-    display: flex;
-}
+    html[data-entry-state="login"] #modal-login {
+        display: flex;
+    }
 
-html[data-entry-state="terms"] #modal-terms {
-    display: flex;
-}
+    html[data-entry-state="terms"] #modal-terms {
+        display: flex;
+    }
 
-html[data-entry-state="privacy"] #modal-privacy {
-    display: flex;
+    html[data-entry-state="privacy"] #modal-privacy {
+        display: flex;
+    }
 }

@@ -29,18 +29,18 @@ export function SobrePainel() {
                 {' '}{t('shell.sobre')}
             </h2>
             <p className="panel-subtitle">{t('shell.informacoes_do_sistema_tecnologias_utili')}</p>
-            <div className="sobre-container">
-                <div className="sobre-secoes">
-                    <div className="sobre-card sobre-card-documentacao">
+            <div className="w-full max-w-page mt-6 mx-0 mb-0 flex flex-col gap-6 baixa-1024:mt-3 baixa-1024:gap-3.5 max-1024:max-w-full max-1024:py-0 max-1024:px-4 max-640:mt-4 max-640:gap-4 max-440:py-0 max-440:px-2">
+                <div className="flex flex-col gap-5 baixa-1024:gap-3">
+                    <div className="bg-surface-white border border-line rounded-lg py-6 px-6.5 flex flex-col min-w-0 baixa-1024:py-4 baixa-1024:px-5 max-640:p-4.5 sobre-card-documentacao">
                         <div className="sobre-card-header">
-                            <span className="sobre-card-icon sobre-card-icon-primary"><Icone nome="menu_book" /></span>
+                            <span className="sobre-card-icon text-brand-ink"><Icone nome="menu_book" /></span>
                             <div><h3>{t('shell.documentacao')}</h3></div>
                         </div>
-                        <div className="sobre-doc-grid" id="sobre-doc-grid" aria-live="polite"><Documentos /></div>
+                        <div className="flex flex-col gap-5.5" id="sobre-doc-grid" aria-live="polite"><Documentos /></div>
                     </div>
-                    <div className="sobre-card sobre-card-atalhos">
+                    <div className="bg-surface-white border border-line rounded-lg py-6 px-6.5 flex flex-col min-w-0 baixa-1024:py-4 baixa-1024:px-5 max-640:p-4.5 sobre-card-atalhos">
                         <div className="sobre-card-header">
-                            <span className="sobre-card-icon sobre-card-icon-neutral"><Icone nome="keyboard" /></span>
+                            <span className="sobre-card-icon text-muted"><Icone nome="keyboard" /></span>
                             <div><h3>{t('atalhos.titulo')}</h3></div>
                         </div>
                         <dl className="sobre-atalhos">
@@ -56,13 +56,13 @@ export function SobrePainel() {
                             <div><dt><kbd className="atalho-tecla">Esc</kbd></dt><dd>{t('atalhos.fechar')}</dd></div>
                         </dl>
                     </div>
-                    <div className="sobre-card sobre-card-sistema">
+                    <div className="bg-surface-white border border-line rounded-lg py-6 px-6.5 flex flex-col min-w-0 baixa-1024:py-4 baixa-1024:px-5 max-640:p-4.5 sobre-card-sistema">
                         <div className="sobre-card-header">
-                            <span className="sobre-card-icon sobre-card-icon-neutral"><Icone nome="info" /></span>
+                            <span className="sobre-card-icon text-muted"><Icone nome="info" /></span>
                             <div><h3>{t('shell.sistema')}</h3></div>
                         </div>
-                        <div className="sobre-sistema-topo">
-                            <span className="sobre-status-badge" id="sobre-versao">{`v${APP_VERSION}`}</span>
+                        <div className="flex items-center gap-2.5 mb-2.5">
+                            <span className="inline-flex items-center p-0 font-mono text-ink text-xs font-bold shrink-0 whitespace-nowrap" id="sobre-versao">{`v${APP_VERSION}`}</span>
                             {' '}
                             <span className="sobre-sistema-status">{t('shell.release_oficial')}</span>
                         </div>
@@ -71,7 +71,7 @@ export function SobrePainel() {
                             <summary>{t('shell.tecnologias_utilizadas')}</summary>
                             <div className="sobre-tech-row" aria-label={t('shell.tecnologias_utilizadas')}>
                                 {TECNOLOGIAS.map(([icone, nome]) => (
-                                    <span key={icone} className="sobre-tech-item" title={nome}>
+                                    <span key={icone} className="min-w-19 max-w-29 flex flex-col items-center gap-2 py-0.5 px-0 text-ink baixa-1024:min-w-17 max-640:min-w-17 max-640:max-w-22" title={nome}>
                                         <svg className="sobre-tech-icon" data-tech={icone} viewBox="0 0 24 24" aria-hidden="true"><use href={`/assets/tech-icons.svg#${icone}`} /></svg>
                                         <span className="sobre-tech-label">{nome}</span>
                                     </span>
@@ -81,14 +81,14 @@ export function SobrePainel() {
                     </div>
                 </div>
                 <div className="sobre-hero">
-                    <img src="/assets/img/eduAssets_laptop.webp" className="sobre-img" alt={t('shell.eduassets_2')} width="1200" height="768" />
+                    <img src="/assets/img/eduAssets_laptop.webp" className="flex-none w-full max-w-100 h-auto baixa-1024:max-w-55 max-768:max-w-70" alt={t('shell.eduassets_2')} width="1200" height="768" />
                     <div className="sobre-textos">
                         <h3>{t('shell.gestao_de_equipamentos')}</h3>
                         <p>{t('shell.o_eduassets_nasceu_para_resolver_um_prob')}</p>
                         <p>{t('shell.o_sistema_foi_desenvolvido_para_digitali')}</p>
                     </div>
                 </div>
-                <div className="sobre-footer">
+                <div className="justify-center flex self-center bg-surface-white border border-line rounded-lg py-5.5 px-6.5 w-fit flex-wrap items-center gap-3 baixa-1024:py-3 baixa-1024:px-5 max-640:w-full max-640:p-4">
                     <div className="sobre-footer-links">
                         <a href="mailto:dasilva-thiago@eduassets.tech" className="sobre-footer-link">
                             <span className="icon-badge icon-badge--sm icon-badge--neutral"><Icone nome="mail" /></span>
@@ -110,7 +110,7 @@ export function SobrePainel() {
                             GitHub
                         </a>
                     </div>
-                    <a href={URL_SITE[idioma]} className="btn btn-primary btn-sm sobre-site-btn" data-link-site="">
+                    <a href={URL_SITE[idioma]} className="btn btn-primary btn-sm py-2.25 px-4 rounded-md no-underline max-640:w-full max-640:justify-center" data-link-site="">
                         <Icone nome="open_in_new" />
                         {' '}
                         <span>{t('sobre.visitar_site')}</span>
@@ -127,7 +127,7 @@ function Tile({ doc }: { doc: DocRegistryItem }) {
             <span className={`sobre-doc-tile-icon sobre-doc-tile-icon-${doc.category === 'geral' ? 'primary' : 'secondary'}`} aria-hidden="true">
                 <Icone nome={doc.icon} />
             </span>
-            <span className="sobre-doc-tile-nome">{doc.title}</span>
+            <span className="sobre-doc-tile-nome min-w-0 wrap-break-word text-sm font-semibold text-ink">{doc.title}</span>
         </button>
     );
 }
@@ -137,12 +137,12 @@ function Documentos() {
     const tiles = (categoria: DocRegistryItem['category']) => docs.filter((d) => d.category === categoria).map((doc) => <Tile key={doc.id} doc={doc} />);
     return (
         <>
-            <section className="sobre-doc-grupo" aria-labelledby="sobre-doc-grupo-geral">
+            <section className="flex flex-col gap-2.5" aria-labelledby="sobre-doc-grupo-geral">
                 <h5 id="sobre-doc-grupo-geral" className="sobre-doc-grupo-titulo">{t('docs.categoria_geral')}</h5>
                 <div className="sobre-doc-grupo-grid">{tiles('geral')}</div>
             </section>
             {/* F24: the school staff sees the everyday docs; the technical guides stay one click away, folded. */}
-            <details className="sobre-doc-grupo sobre-doc-grupo--tecnico">
+            <details className="flex flex-col gap-2.5 sobre-doc-grupo--tecnico">
                 <summary className="sobre-doc-grupo-titulo">{t('docs.categoria_tecnica')}</summary>
                 <div className="sobre-doc-grupo-grid">{tiles('tecnico')}</div>
             </details>

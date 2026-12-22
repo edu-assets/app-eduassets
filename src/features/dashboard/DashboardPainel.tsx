@@ -104,13 +104,13 @@ export function DashboardPainel() {
                     </h2>
                     <p className="panel-subtitle">{t('shell.visao_geral_do_estoque_com_estatisticas_')}</p>
                 </div>
-                <div className="btn-group">
+                <div className="shrink-0">
                     <button className="btn btn-neutral" id="btn-dashboard-exportar" type="button" onClick={exportar}>
                         <Icone nome="download" />{` ${t('shell.exportar')}`}
                     </button>
                 </div>
             </div>
-            <div className="dashboard-container">
+            <div className="w-full max-w-page mt-6 mx-0 mb-0 flex flex-col gap-4 baixa-1024:mt-2 baixa-1024:gap-2">
                 <div className="dashboard-resumo-grid">
                     {CARTOES.map(({ campo, tom, icone, rotulo }) => (
                         <div key={campo} className={`dashboard-resumo-card dashboard-resumo-card-${tom}`} aria-busy={indisponivel || undefined}>
@@ -123,9 +123,9 @@ export function DashboardPainel() {
                         </div>
                     ))}
                 </div>
-                <div className="dashboard-main">
-                    <div className="dashboard-tabs">
-                        <div className="dashboard-tablist" role="tablist" onKeyDown={teclasDasAbas}>
+                <div className="w-full bg-surface border border-line rounded-lg p-6 box-border overflow-hidden min-w-0 max-640:py-4 max-640:px-3 max-360:py-3 max-360:px-2 baixa-1024:p-3">
+                    <div className="flex flex-wrap gap-y-0 gap-x-2 mb-5 border-b border-b-line items-end max-640:gap-y-2.5 baixa-1024:mb-2.5">
+                        <div className="flex gap-2 items-end flex-wrap" role="tablist" onKeyDown={teclasDasAbas}>
                             {ABAS.map(({ aba: nome, icone, rotulo }) => (
                                 <button key={nome} {...propsAba(aba === nome)} className={cx('dashboard-tab-link', aba === nome && 'active')}
                                     id={`tab-btn-${nome}`} aria-controls={`tab-${nome}`} data-tab={nome} onClick={() => { setAba(nome); fechar(); }}>

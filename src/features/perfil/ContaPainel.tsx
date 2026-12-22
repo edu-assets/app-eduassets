@@ -33,29 +33,29 @@ export function ContaPainel() {
                 <span className="icon-badge icon-badge--lg icon-badge--primary"><Icone nome="account_circle" /></span> {t('conta.titulo')}
             </h2>
             <p className="panel-subtitle">{t('conta.subtitulo')}</p>
-            <div className="conta-container">
-                <div className="conta-identidade">
-                    <span className="conta-avatar" aria-hidden="true">{usuario && <AvatarUsuario id={usuario.id} className="conta-avatar-img" />}</span>
-                    <div className="conta-identidade-texto">
-                        <p className="conta-nome">{usuario?.nome ?? '—'}</p>
-                        <p className="conta-meta">
-                            <span className="conta-nivel">{usuario ? t(NIVEL[usuario.nivelAcesso]) : '—'}</span>
+            <div className="w-full max-w-160 mt-6 mx-0 mb-0 flex flex-col gap-4 max-640:mt-4">
+                <div className="flex items-center gap-4 p-5 border border-soft-line rounded-lg bg-soft max-640:p-4 max-640:items-start">
+                    <span className="flex-none w-14 h-14" aria-hidden="true">{usuario && <AvatarUsuario id={usuario.id} className="block w-14 h-14 rounded-full" />}</span>
+                    <div className="flex flex-col gap-1 min-w-0">
+                        <p className="m-0 text-lg font-bold text-ink wrap-anywhere">{usuario?.nome ?? '—'}</p>
+                        <p className="flex flex-wrap items-baseline gap-x-2 m-0 text-sm max-640:flex-col max-640:gap-y-0.5">
+                            <span className="font-semibold text-brand-ink">{usuario ? t(NIVEL[usuario.nivelAcesso]) : '—'}</span>
                             <span className="conta-login">{usuario?.login ?? '—'}</span>
                         </p>
                         <p className="conta-papel">{usuario && t(PAPEL[usuario.nivelAcesso])}</p>
                     </div>
-                    <button type="button" className="btn btn-neutral btn-sm conta-sair" id="conta-sair" onClick={() => { void sairExplicitamente(); }}>
+                    <button type="button" className="btn btn-neutral btn-sm ml-auto self-start" id="conta-sair" onClick={() => { void sairExplicitamente(); }}>
                         <Icone nome="logout" /> {t('auth.sair')}
                     </button>
                 </div>
                 <section className="config-card conta-atividade" aria-labelledby="conta-atividade-titulo">
                     <h3 className="config-card-title" id="conta-atividade-titulo">{t('conta.sua_atividade')}</h3>
-                    <dl className="conta-numeros">
+                    <dl className="grid grid-cols-3 gap-3 m-0 max-640:gap-2">
                         <Numero rotulo="conta.emprestimos_abertos" valor={atividade?.emprestimosAbertos.length} />
                         <Numero rotulo="conta.ocorrencias_abertas" valor={atividade?.ocorrenciasAbertas} />
                         <Numero rotulo="conta.ocorrencias_resolvidas" valor={atividade?.ocorrenciasResolvidas} />
                     </dl>
-                    <ul className="conta-recentes">{atividade && <Recentes loans={atividade.emprestimosAbertos} />}</ul>
+                    <ul className="list-none m-0 p-0 flex flex-col">{atividade && <Recentes loans={atividade.emprestimosAbertos} />}</ul>
                     <a href="#app/devolucoes" className="conta-link nav-link" data-panel="panel-devolucao">
                         {t('conta.ver_devolucoes')} <Icone nome="arrow_forward" />
                     </a>
@@ -72,7 +72,7 @@ function Numero({ rotulo, valor }: { rotulo: string; valor: number | undefined }
 
 /** The three oldest open loans this person registered: who has them, what, since when; then how many more. */
 export function Recentes({ loans, limite = 3 }: { loans: LoanUI[]; limite?: number }) {
-    if (!loans.length) return <li className="conta-recentes-vazio">{t('conta.sem_emprestimos')}</li>;
+    if (!loans.length) return <li className="conta-recentes-vazio py-2.5 px-0 border-t border-t-line text-sm text-muted">{t('conta.sem_emprestimos')}</li>;
     // F9: the count above includes every open loan; say how many are not listed here.
     const restantes = loans.length - limite;
     return (
@@ -88,7 +88,7 @@ export function Recentes({ loans, limite = 3 }: { loans: LoanUI[]; limite?: numb
                     </li>
                 );
             })}
-            {restantes > 0 && <li className="conta-recentes-vazio">{t(restantes === 1 ? 'conta.mais_emprestimo' : 'conta.mais_emprestimos').replace('{n}', String(restantes))}</li>}
+            {restantes > 0 && <li className="conta-recentes-vazio py-2.5 px-0 border-t border-t-line text-sm text-muted">{t(restantes === 1 ? 'conta.mais_emprestimo' : 'conta.mais_emprestimos').replace('{n}', String(restantes))}</li>}
         </>
     );
 }
@@ -167,7 +167,7 @@ function Senha({ usuario }: { usuario: AuthUser | null }) {
             <div className="conta-senha-topo">
                 <div>
                     <h3 className="config-card-title" id="conta-senha-titulo">{t('shell.senha')}</h3>
-                    <p className="conta-senha-data">
+                    <p className="mt-1 mx-0 mb-0 text-sm text-muted">
                         <span>{t('shell.ultima_alteracao')}</span>{' '}
                         <span id="seguranca-senha-alterada-em" className={cx(!alteradaEm && 'is-vazio')}>{formatarDataHoraCurta(alteradaEm) || t('shell.sem_registro')}</span>
                     </p>

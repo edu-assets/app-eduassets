@@ -43,22 +43,6 @@ body[data-painel="panel-conta"] .user-menu-trigger :is(.user-menu-name, .user-me
 }
 
 /* Avatar do kit visual (img): sem fundo nem iniciais. */
-.user-menu-avatar--img {
-    display: block;
-    background: none;
-    object-fit: cover;
-}
-
-.user-menu-avatar-guest {
-    background-color: color-mix(in srgb, var(--band-text) 10%, transparent);
-    color: var(--band-muted);
-}
-
-.user-menu-avatar-guest .material-symbols-outlined {
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
-}
 
 .user-menu-info {
     flex: 1 1 auto;
@@ -131,15 +115,6 @@ body[data-painel="panel-conta"] .user-menu-trigger :is(.user-menu-name, .user-me
 
 .user-menu-item:hover {
     background-color: var(--hover-light);
-}
-
-.user-menu-item-danger {
-    color: var(--error-color);
-    border-top: 1px solid var(--border-color);
-}
-
-.user-menu-item-danger:hover {
-    background-color: var(--error-bg);
 }
 
 .auth-status-action {
@@ -240,20 +215,7 @@ body.editor-mode [data-requires-admin] {
     flex: 1 1 200px;
 }
 
-.guest-banner__close {
-    border: 0;
-    background: none;
-    cursor: pointer;
-    color: inherit;
-    padding: 4px;
-}
-
 /* Self-service password recovery (forgot password / new password views inside the login card) */
-.login-gate-form[hidden],
-.login-gate-link[hidden],
-.login-gate-notice[hidden] {
-    display: none;
-}
 
 .login-gate-link {
     align-self: center;
@@ -275,11 +237,6 @@ body.editor-mode [data-requires-admin] {
     outline: 2px solid var(--primary-color);
     outline-offset: 2px;
     border-radius: 4px;
-}
-
-.login-gate-forgot {
-    align-self: flex-end;
-    margin-top: -6px;
 }
 
 .login-gate-recovery-heading h2 {

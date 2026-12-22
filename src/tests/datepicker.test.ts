@@ -7,7 +7,7 @@ const UA_IPHONE =
 // Navegadores normalizam datetime-local com segundos 0 para HH:MM
 const SEM_SEGUNDOS = /T\d\d:\d\d(:00(\.000)?)?$/;
 
-vi.mock('flatpickr/dist/flatpickr.min.css', () => ({}));
+vi.mock('../styles/components/flatpickr.css', () => ({}));
 
 async function carregar(userAgent: string) {
     vi.resetModules();

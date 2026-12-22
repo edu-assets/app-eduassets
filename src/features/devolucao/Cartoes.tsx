@@ -63,7 +63,7 @@ function ColunaResponsavel({ loan }: { loan: LoanUI }) {
     const titulo = (valor: string) => (restrito || isAcessoConvidadoAutorizado() ? undefined : valor);
     return (
         <div className="devolucao-col-resp">
-            <div className="devolucao-avatar"><IniciaisProtegidas valor={gerarIniciais(loan.responsavel)} restrito={restrito} /></div>
+            <div className="w-10 h-10 rounded-full bg-soft border border-soft-line text-brand-ink flex items-center justify-center font-semibold text-sm shrink-0 baixa-1024:w-7 baixa-1024:h-7 baixa-1024:text-xs"><IniciaisProtegidas valor={gerarIniciais(loan.responsavel)} restrito={restrito} /></div>
             <div className="devolucao-textos-resp">
                 <span className="info-resp-nome" title={titulo(loan.responsavel)}><PessoaProtegida valor={loan.responsavel} restrito={restrito} /></span>
                 {!restrito && <span className="info-aluno-nome" title={titulo(loan.aluno)}><PessoaProtegida valor={loan.aluno} /></span>}
@@ -81,7 +81,7 @@ function ColunaEquipamentos({ itens: todos }: { itens: LoanItemUI[] }) {
     const restantes = itens.length - visiveis.length;
     return (
         <div className="devolucao-col-equip">
-            <div className="devolucao-itens-icons">
+            <div className="flex-wrap items-center flex gap-2 w-full max-640:min-w-0">
                 {visiveis.map((item, i) => {
                     const texto = textoQuantidade(item);
                     return (
@@ -101,7 +101,7 @@ function ColunaEquipamentos({ itens: todos }: { itens: LoanItemUI[] }) {
 
 /** Another teacher's loan seen from a teacher account: no actions, only whether the units are out or reserved. */
 function AcaoRestrita({ chave }: { chave: string }) {
-    return <span className="devolucao-restrito-status">{t(chave)}</span>;
+    return <span className="text-xs text-muted whitespace-nowrap">{t(chave)}</span>;
 }
 
 interface CartaoEmprestimoProps extends CartaoProps {
@@ -131,7 +131,7 @@ export function CartaoEmprestimo({ loan, selecionado, aoAbrir, lote, aoDevolver 
                     {formatarHora(loan.createdAt)}
                 </span>
                 {loan.observacao && (
-                    <span className="info-data-relativa">
+                    <span className="text-xs text-muted flex items-center gap-1 max-w-full min-w-0 whitespace-nowrap max-640:whitespace-normal">
                         <span className="icon-badge icon-badge--sm icon-badge--neutral"><Icone nome="sticky_note_2" /></span>
                         <span className="info-data-texto">{t('devolucao.com_observacao')}</span>
                     </span>
@@ -181,7 +181,7 @@ function MenuLinha({ aberto, aoMudar, children }: MenuProps) {
     });
     return (
         <span className="registros-row-menu-wrap">
-            <button type="button" className="registros-row-menu-btn devolucao-menu-btn" aria-label={t('controle.mais_opcoes')} aria-haspopup="menu" aria-expanded={aberto}
+            <button type="button" className="registros-row-menu-btn devolucao-menu-btn w-9 h-9 border border-line-strong rounded-md" aria-label={t('controle.mais_opcoes')} aria-haspopup="menu" aria-expanded={aberto}
                 ref={botao} onClick={(e) => { e.stopPropagation(); aoMudar(!aberto); }}>
                 <Icone nome="more_horiz" />
             </button>
@@ -207,7 +207,7 @@ export function CartaoAgendamento({ loan, selecionado, aoAbrir, referencia, menu
             <ColunaResponsavel loan={loan} />
             <ColunaEquipamentos itens={loan.itens} />
             <div className="devolucao-col-data">
-                <span className="agendamento-quando"><span className="agendamento-dia">{dia}</span><span className="agendamento-janela">{janela}</span></span>
+                <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0"><span className="agendamento-dia font-semibold text-ink">{dia}</span><span className="agendamento-janela tabular-nums text-sm text-ink whitespace-nowrap">{janela}</span></span>
                 {alerta && <span className={`agendamento-alerta agendamento-alerta--${estado.situacao}`}>{t(alerta)}</span>}
             </div>
             <div className="devolucao-col-acao">

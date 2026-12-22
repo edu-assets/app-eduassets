@@ -51,19 +51,19 @@ export function App({ pronto }: { pronto: boolean }) {
             <div className="app-container">
                 {/* Not a hash link: the router owns the hash. navigation.ts moves focus to the open panel's heading. */}
                 <button type="button" className="skip-link">{t('shell.pular_para_o_conteudo')}</button>
-                <header className="mobile-topbar">
+                <header className="hidden items-center gap-4 py-3 px-5 bg-band shrink-0 z-nav max-1024:flex max-1024:py-3.5 max-1024:px-6 max-640:py-2.5 max-640:px-4">
                     <button type="button" className="mobile-menu-btn" id="btn-mobile-menu" aria-label={t('shell.abrir_menu')} aria-expanded={menuAberto} aria-controls="sidebar"
                         onClick={() => setMenuAberto(true)}>
                         <Icone nome="menu" />
                     </button>
                     <img src="/assets/logos/eduAssets_logo-dark.svg" alt="eduAssets" className="mobile-topbar-logo" width="1806" height="256" />
                     {/* Guest on a phone: the sidebar (and its Entrar) is hidden, so sign-in sits in the top bar. */}
-                    <button type="button" className="btn btn-primary mobile-topbar-entrar" id="btn-mobile-entrar" hidden={Boolean(usuario)} onClick={mostrarTelaLogin}>
+                    <button type="button" className="btn btn-primary ml-auto shrink-0 whitespace-nowrap min-h-9 py-1.5 px-3 text-sm" id="btn-mobile-entrar" hidden={Boolean(usuario)} onClick={mostrarTelaLogin}>
                         <Icone nome="login" />{t('shell.entrar')}
                     </button>
                 </header>
                 <div className={cx('sidebar-backdrop', menuAberto && 'active')} id="sidebar-backdrop" onClick={() => setMenuAberto(false)} />
-                <div className="app-body">
+                <div className="flex flex-1 min-h-0 w-full cursor-default">
                     <Sidebar aberta={menuAberto} aoFechar={() => setMenuAberto(false)} />
                     <main className="main-content">
                         <BannerNotificacoes />

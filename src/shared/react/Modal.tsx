@@ -103,7 +103,7 @@ export function ModalCabecalho({ modalId, titulo, subtitulo, icone, tom = 'succe
             {icone || subtitulo
                 ? <div className="modal-header-titles">
                     <h3 id={`${modalId}-titulo`}>{titulo}</h3>
-                    {subtitulo && <p className="modal-subtitle">{subtitulo}</p>}
+                    {subtitulo && <p className="text-sm font-normal text-muted leading-cozy">{subtitulo}</p>}
                 </div>
                 : <h3 id={`${modalId}-titulo`}>{titulo}</h3>}
             <BotaoFecharModal aoFechar={aoFechar} />

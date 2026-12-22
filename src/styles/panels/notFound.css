@@ -10,39 +10,12 @@
     text-align: center;
 }
 
-.notfound-hero {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-}
-
-.notfound-ilustracao {
-    display: block;
-    width: 220px;
-    max-width: 100%;
-    height: auto;
-    margin-bottom: 4px;
-}
-
 .notfound-code {
     font-size: 5rem;
     font-weight: 700;
     line-height: 1;
     color: var(--text-primary);
     font-family: var(--font-heading);
-}
-
-
-
-.notfound-acoes-card {
-    width: 100%;
-    background-color: var(--surface-white);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-    padding: 26px;
-    text-align: left;
 }
 
 .notfound-acoes-titulo {
@@ -98,13 +71,6 @@
 .notfound-acao-icon-secondary,
 .notfound-acao-icon-success { color: var(--brand-ink); }
 
-.notfound-acao-texto {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-}
-
 .notfound-acao-titulo {
     font-size: 0.9rem;
     font-weight: 700;
@@ -115,15 +81,6 @@
     font-size: 0.78rem;
     color: var(--text-secondary);
     line-height: 1.4;
-}
-
-.notfound-acao-chevron {
-    margin-left: auto;
-    flex-shrink: 0;
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
-    color: var(--text-muted);
 }
 
 .notfound-info-banner {
@@ -154,14 +111,8 @@
         margin-top: 12px;
         gap: 16px;
     }
-    .notfound-ilustracao {
-        width: 150px;
-    }
     .notfound-code {
         font-size: 3.5rem;
-    }
-    .notfound-acoes-card {
-        padding: 16px 20px;
     }
     .notfound-acoes-titulo {
         font-size: 0.95rem;
@@ -188,7 +139,6 @@
     .notfound-container { margin-top: 16px; gap: 18px; }
     .notfound-code { font-size: 3.6rem; }
     .notfound-acoes-grid { grid-template-columns: 1fr; }
-    .notfound-acoes-card { padding: 18px; }
 }
 
 /* F34: administrators are the people to contact, so the "contact the administrator" note is not for them. */

@@ -32,7 +32,7 @@ export function TelaLogin() {
         <Modal id="modal-login" className="login-gate" caixaClass="login-gate-card" tituloId="login-title" descricaoId="login-instruction"
             aberto={aberto} fechaSozinho={false} aoFechar={() => undefined}>
             <section className="login-gate-aside" aria-label={t('auth.marca_eduassets')}>
-                <div className="login-gate-top">
+                <div className="relative z-raised flex items-center justify-between gap-3 self-stretch">
                     <a className="login-gate-brand" href="index.html" aria-label={t('auth.marca_eduassets')}>
                         <img className="logo-tema-claro" src="/assets/logos/eduAssets_logo-light.svg" alt={t('auth.marca_eduassets')} width="1806" height="256" />
                         {' '}
@@ -138,7 +138,7 @@ function FormLogin({ oculto, login, setLogin }: { oculto: boolean; login: string
                 <CampoSenha id="login-senha" name="password" autoComplete="current-password" required ocultarQuando={aberto}
                     value={senha} onChange={(e) => { setSenha(e.target.value); setErro(''); }} />
             </div>
-            <button type="button" className="login-gate-link login-gate-forgot" id="login-esqueci-senha" hidden={!recupera} onClick={() => trocarVistaLogin('recuperar')}>
+            <button type="button" className="login-gate-link self-end -mt-1.5" id="login-esqueci-senha" hidden={!recupera} onClick={() => trocarVistaLogin('recuperar')}>
                 {t('auth.esqueci_senha')}
             </button>
             <p className="login-erro" id="login-erro" role="alert" aria-live="polite">{erro}</p>
@@ -150,7 +150,7 @@ function FormLogin({ oculto, login, setLogin }: { oculto: boolean; login: string
                 onClick={() => { entrarComoConvidado(); setErro(''); entrarNoApp(); }}>
                 <Icone nome="visibility" /> <span>{t('auth.continuar_convidado')}</span>
             </button>
-            <p className="login-gate-guest-note" id="login-guest-note">{t('auth.convidado_somente_leitura')}</p>
+            <p className="-mt-2 mx-0 mb-0 text-muted text-xs leading-body text-center baixa-721:-mt-1.25" id="login-guest-note">{t('auth.convidado_somente_leitura')}</p>
             <p className="login-gate-footnote">
                 <Icone nome="gavel" />
                 <span>

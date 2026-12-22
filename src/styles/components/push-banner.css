@@ -13,10 +13,6 @@
     line-height: 1.45;
 }
 
-.push-banner[hidden] {
-    display: none;
-}
-
 .push-banner__icon {
     flex: 0 0 auto;
     color: var(--brand-ink);
@@ -38,10 +34,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-}
-
-.push-banner__actions .btn[hidden] {
-    display: none;
 }
 
 .push-banner__actions .btn {

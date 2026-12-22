@@ -50,7 +50,7 @@ interface Props {
 
 export function ListaResumo({ responsavel, solicitante, itens, data, prazo }: Props) {
     return (
-        <dl className="exportar-resumo-lista">
+        <dl className="flex flex-col m-0">
             <div className="exportar-resumo-item">
                 <dt>{t('devolucao.responsavel')}</dt>
                 <Valor id="emprestimo-resumo-responsavel" valor={responsavel.trim()} falta="emprestimo.resumo_falta_escolher" />

@@ -43,8 +43,8 @@ export function CardAparencia() {
     const tema = getPreferenciaTema();
     return (
         <div className="config-card">
-            <div className="config-card-header">
-                <span className="config-icon config-icon-secondary"><Icone nome="palette" /></span>
+            <div className="flex items-start gap-3.5 pb-5 mb-5 border-b border-b-line baixa-1024:pb-3 baixa-1024:mb-3 max-640:pb-3.5 max-640:mb-3.5">
+                <span className="config-icon text-brand-ink"><Icone nome="palette" /></span>
                 <div>
                     <h3 className="config-card-title">{t('shell.aparencia')}</h3>
                     <p className="config-card-desc">{t('shell.personalize_como_o_sistema_e_exibido_par')}</p>
@@ -59,7 +59,7 @@ export function CardAparencia() {
                         <span className="config-item-desc">{t('shell.alterne_entre_temas_ou_siga_dispositivo')}</span>
                     </div>
                 </div>
-                <div className="config-theme-controls" id="config-tema-group" role="group" aria-label={t('shell.tema')}>
+                <div className="inline-flex items-center gap-2 shrink-0 max-640:self-end" id="config-tema-group" role="group" aria-label={t('shell.tema')}>
                     {TEMAS.map(([id, icone, chave]) => (
                         <button key={id} type="button" className={cx('config-tema-btn', tema === id && 'active')}
                             data-tema={id} aria-pressed={tema === id} onClick={() => definirTema(id)}>

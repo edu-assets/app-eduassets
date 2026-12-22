@@ -18,7 +18,7 @@ function ListaAfetados({ afetados }: { afetados: AgendamentoAfetado[] }) {
     return (
         <div className="modal-summary-panel">
             {afetados.map((a) => (
-                <span className="modal-summary-row" key={a.id}>
+                <span className="modal-summary-row flex items-center gap-2.25 text-sm leading-cozy text-muted" key={a.id}>
                     <span className="icon-badge icon-badge--sm icon-badge--neutral"><Icone nome="event_busy" /></span>{' '}
                     <span>{t('controle.agendamento_afetado_item')
                         .replace('{solicitante}', a.solicitanteNome)

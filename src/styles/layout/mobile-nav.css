@@ -1,13 +1,3 @@
-.mobile-topbar {
-    display: none;
-    align-items: center;
-    gap: 16px;
-    padding: 12px 20px;
-    background-color: var(--band);
-    flex-shrink: 0;
-    z-index: var(--z-nav);
-}
-
 .mobile-menu-btn {
     display: inline-flex;
     align-items: center;
@@ -69,10 +59,6 @@
 
 /* ===== Tablet: 1024px ===== */
 @media (max-width: 1024px) {
-    .mobile-topbar {
-        display: flex;
-        padding: 14px 24px;
-    }
 
     .sidebar {
         position: fixed;
@@ -135,9 +121,6 @@
 
 /* ===== Mobile: 640px ===== */
 @media (max-width: 640px) {
-    .mobile-topbar {
-        padding: 10px 16px;
-    }
 
     .main-content {
         padding: 24px 16px;
@@ -219,15 +202,3 @@
 
 
 /* Guest on a phone: Entrar in the top bar (guestMode.ts), compact, pushed to the right. */
-.mobile-topbar-entrar {
-    margin-left: auto;
-    flex-shrink: 0;
-    white-space: nowrap;
-    min-height: 36px;
-    padding: 6px 12px;
-    font-size: var(--text-sm);
-}
-
-.mobile-topbar-entrar[hidden] {
-    display: none;
-}

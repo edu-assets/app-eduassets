@@ -100,7 +100,7 @@ export function Sidebar({ aberta, aoFechar }: { aberta: boolean; aoFechar: () =>
                     {SECOES.map(({ titulo, links }) => (
                         <div key={titulo} className="nav-section">
                             <span className="nav-section-title">{t(titulo)}</span>
-                            <ul className="nav-menu">
+                            <ul className="list-none flex flex-col">
                                 {links.map(({ painel, icone, nome, admin }) => (
                                     <li key={painel}>
                                         <a href={hrefDoPainel(painel)} className={cx('nav-link', ativo === painel && 'active')} data-panel={painel}
@@ -151,7 +151,7 @@ function Rodape({ recolhida, ativo }: { recolhida: boolean; ativo: string }) {
     if (!usuario) {
         return (
             <div className="sidebar-footer" id="sidebar-footer">
-                <img src={AVATAR_CONVIDADO} alt="" className="user-menu-avatar user-menu-avatar--img" width="40" height="40" />
+                <img src={AVATAR_CONVIDADO} alt="" className="user-menu-avatar block bg-transparent object-cover" width="40" height="40" />
                 <span className="user-menu-info">
                     <span className="user-menu-name">{t('auth.modo_convidado')}</span>
                     <span className="user-menu-role">{t('convidado.somente_leitura')}</span>
@@ -167,7 +167,7 @@ function Rodape({ recolhida, ativo }: { recolhida: boolean; ativo: string }) {
             {/* Minha conta has no nav link: this button is its entry, so it carries the active state (F10). */}
             <button type="button" className="user-menu-trigger" id="user-menu-trigger" aria-expanded={aberto} aria-haspopup="true" aria-controls="user-menu-dropdown"
                 aria-current={ativo === 'panel-conta' ? 'page' : undefined} data-legenda={recolhida ? usuario.nome : undefined} onClick={() => setAberto(!aberto)}>
-                <AvatarUsuario id={usuario.id} className="user-menu-avatar user-menu-avatar--img" />
+                <AvatarUsuario id={usuario.id} className="user-menu-avatar block bg-transparent object-cover" />
                 <span className="user-menu-info">
                     <span className="user-menu-name">{usuario.nome}</span>
                     <span className="user-menu-role">{t(usuario.nivelAcesso === 'ADMINISTRADOR' ? 'cadastros.administrador' : 'cadastros.editor')}</span>
@@ -182,7 +182,7 @@ function Rodape({ recolhida, ativo }: { recolhida: boolean; ativo: string }) {
                 <button type="button" className="user-menu-item" id="btn-user-menu-ajuda" onClick={() => { fechar(); abrirAjudaDaTela(); }}>
                     <span className="icon-badge icon-badge--sm icon-badge--neutral"><Icone nome="help" /></span>{` ${t('conta.ajuda_desta_tela')}`}
                 </button>
-                <button type="button" className="user-menu-item user-menu-item-danger" id="btn-user-menu-sair" onClick={() => { fechar(); void sairExplicitamente(); }}>
+                <button type="button" className="user-menu-item text-error border-t border-t-line hover:bg-bad-bg" id="btn-user-menu-sair" onClick={() => { fechar(); void sairExplicitamente(); }}>
                     <span className="icon-badge icon-badge--sm icon-badge--error"><Icone nome="logout" /></span>{` ${t('auth.sair')}`}
                 </button>
             </div>

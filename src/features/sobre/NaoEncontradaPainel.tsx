@@ -19,21 +19,21 @@ export function NaoEncontradaPainel() {
             </h2>
             <p className="panel-subtitle">{t('shell.a_pagina_que_voce_esta_procurando_pode_t')}</p>
             <div className="notfound-container">
-                <div className="notfound-hero">
-                    <img className="notfound-ilustracao" src="/assets/kit/ilustracoes/pagina-nao-encontrada.svg" alt="" width="240" height="180" />
+                <div className="flex flex-col items-center gap-1.5">
+                    <img className="block w-55 max-w-full h-auto mb-1 baixa-1024:w-37.5" src="/assets/kit/ilustracoes/pagina-nao-encontrada.svg" alt="" width="240" height="180" />
                     <span className="notfound-code" aria-hidden="true">404</span>
                 </div>
-                <div className="notfound-acoes-card">
+                <div className="w-full bg-surface-white border border-line rounded-lg shadow-sm p-6.5 text-left baixa-1024:py-4 baixa-1024:px-5 max-640:p-4.5">
                     <h3 className="notfound-acoes-titulo">{t('shell.o_que_voce_pode_fazer')}</h3>
                     <div className="notfound-acoes-grid">
                         {ACOES.map(({ painel, tom, icone, titulo, texto }) => (
                             <a key={painel} href={hrefDoPainel(painel)} className="notfound-acao-item nav-link" data-panel={painel}>
                                 <span className={`notfound-acao-icon notfound-acao-icon-${tom}`}><Icone nome={icone} /></span>
-                                <div className="notfound-acao-texto">
+                                <div className="flex flex-col gap-0.5 min-w-0">
                                     <span className="notfound-acao-titulo">{t(titulo)}</span>
                                     <span className="notfound-acao-desc">{t(texto)}</span>
                                 </div>
-                                <Icone nome="arrow_forward" className="notfound-acao-chevron" />
+                                <Icone nome="arrow_forward" className="ml-auto shrink-0 text-md w-4.5 h-4.5 text-muted" />
                             </a>
                         ))}
                     </div>

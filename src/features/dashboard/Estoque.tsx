@@ -48,8 +48,8 @@ export function Estoque({ equipamentos, consulta = '', marcado, aoAbrir, aoLimpa
                         data-id={id} data-equipamento-id={id} role="button" tabIndex={0} aria-current={marcado === id || undefined}
                         onClick={() => aoAbrir(id)} onKeyDown={(e) => teclaDaLinha(e, () => aoAbrir(id))}>
                         <span data-col="categoria">
-                            <IconeEquipamento categoria={equipamento.categoria?.nome} className="estoque-icone" />
-                            <span className="estoque-textos">
+                            <IconeEquipamento categoria={equipamento.categoria?.nome} className="shrink-0 w-8 h-8 max-640:w-7 max-640:h-7" />
+                            <span className="flex flex-col gap-0.5 min-w-0">
                                 <span className="estoque-modelo">{equipamento.modelo}</span>
                                 <span className="estoque-categoria">{equipamento.categoria?.nome ?? ''}</span>
                             </span>

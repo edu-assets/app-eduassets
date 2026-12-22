@@ -67,10 +67,10 @@ export function Detalhe({ loan, rascunho, aoEditar, sobreposto, referencia, refC
                         </div>
                         <Pessoas loan={loan} />
                         <AvisoParcial itens={rascunho ?? loan.itens} />
-                        <div className="devolucao-detalhe-secao">
+                        <div className="pb-4 mb-4 border-b border-b-line max-640:pb-3.5 max-640:mb-3.5 baixa-1024:pb-1.5 baixa-1024:mb-1.5">
                             <div className="devolucao-detalhe-secao-header">
                                 <span>{t('dashboard.itens_emprestados')}</span>
-                                <span className="devolucao-detalhe-contagem" id="detalhe-itens-contagem">{`(${(rascunho ?? loan.itens).length})`}</span>
+                                <span className="tabular-nums" id="detalhe-itens-contagem">{`(${(rascunho ?? loan.itens).length})`}</span>
                                 {!rascunho && !agendamento && !loan.restrito && (
                                     <button type="button" className="devolucao-detalhe-editar-btn" id="btn-detalhe-editar" data-requires-auth="" aria-label={t('shell.editar_itens')}
                                         onClick={() => { if (!bloquearSeConvidado()) aoEditar(loan.itens); }}>
@@ -83,8 +83,8 @@ export function Detalhe({ loan, rascunho, aoEditar, sobreposto, referencia, refC
                                 : <ListaItens itens={loan.itens} />}
                         </div>
                         {loan.observacao && (
-                            <div className="devolucao-detalhe-secao devolucao-detalhe-obs" id="detalhe-emprestimo-obs">
-                                <span className="detalhe-emprestimo-obs-label">{t('devolucao.observacao')}</span><p>{loan.observacao}</p>
+                            <div className="pb-4 mb-4 border-b border-b-line max-640:pb-3.5 max-640:mb-3.5 baixa-1024:pb-1.5 baixa-1024:mb-1.5 devolucao-detalhe-obs" id="detalhe-emprestimo-obs">
+                                <span className="block font-inherit text-sm normal-case tracking-normal font-semibold text-ink mb-1">{t('devolucao.observacao')}</span><p>{loan.observacao}</p>
                             </div>
                         )}
                         {!loan.restrito && (
@@ -117,20 +117,20 @@ function textoData(loan: LoanUI): string {
 function Pessoas({ loan }: { loan: LoanUI }) {
     const nome = (valor: string) => (loan.restrito ? <PessoaProtegida valor={valor} restrito /> : valor);
     return (
-        <div className="devolucao-detalhe-pessoa">
+        <div className="pb-4 mb-4 border-b border-b-line flex flex-col gap-2.5 max-640:gap-2 max-640:pb-3 max-640:mb-3 baixa-1024:pb-1.5 baixa-1024:mb-1.5">
             <div className="devolucao-detalhe-resp">
                 <span className="devolucao-papel-icon" id="detalhe-papel-icon"><Icone nome="badge" /></span>
-                <div className="devolucao-detalhe-pessoa-info">
+                <div className="flex flex-col gap-0.5 min-w-0 flex-1 max-640:pt-0.25">
                     <span className="devolucao-detalhe-rotulo">{t('devolucao.responsavel')}</span>
-                    <span className="info-resp" id="detalhe-emprestimo-resp">{nome(loan.responsavel)}</span>
+                    <span className="text-lg text-ink inline-block font-semibold tracking-tight leading-tight min-w-0 wrap-anywhere" id="detalhe-emprestimo-resp">{nome(loan.responsavel)}</span>
                 </div>
             </div>
-            <div className="devolucao-detalhe-solicitante">
+            <div className="flex items-baseline flex-wrap gap-y-1 gap-x-2.5 py-0 px-0.5">
                 <span className="devolucao-detalhe-rotulo">{t('shell.solicitante')}</span>
-                <span className="info-value" id="detalhe-emprestimo-aluno">{nome(loan.aluno)}</span>
+                <span className="text-base text-ink font-medium inline-block min-w-0 wrap-anywhere" id="detalhe-emprestimo-aluno">{nome(loan.aluno)}</span>
             </div>
             <span className="devolucao-detalhe-pessoa-data" id="detalhe-emprestimo-data">{textoData(loan)}</span>
-            <BlocoAutoria obj={loan} linhas={autoriaEmprestimo(loan.status)} className="autoria-bloco autoria-detalhe" />
+            <BlocoAutoria obj={loan} linhas={autoriaEmprestimo(loan.status)} className="autoria-bloco mt-2" />
         </div>
     );
 }
@@ -160,7 +160,7 @@ function ListaItens({ itens }: { itens: LoanItemUI[] }) {
                 <li key={`${item.id}-${i}`}>
                     <span className="icon-badge icon-badge--sm icon-badge--primary"><Icone nome={getEquipamentoIcon(item.id)} /></span>
                     <span className="detalhe-item-nome" title={`${item.quantidade}x ${item.nome}`}>
-                        <span className="detalhe-item-qtd-num">{`${item.quantidade}x`}</span>{` ${item.nome}`}
+                        <span className="font-mono font-medium tabular-nums">{`${item.quantidade}x`}</span>{` ${item.nome}`}
                     </span>
                     <UnidadesDevolvidas item={item} />
                 </li>

@@ -9,9 +9,9 @@ export function LinhaItem({ item, aoRemover }: { item: LoanItemUI; aoRemover: ()
     const rotulo = `${item.quantidade}x ${item.nome}${categoria ? ` — ${categoria}` : ''}`;
     return (
         <div className="item-emprestimo-row" title={rotulo}>
-            <Icone nome={getEquipamentoIcon(item.id)} className="item-emprestimo-icone" />
-            <span className="item-emprestimo-qtd">{`${item.quantidade}x`}</span>
-            <span className="item-emprestimo-nome">{item.nome}</span>
+            <Icone nome={getEquipamentoIcon(item.id)} className="item-emprestimo-icone flex-none text-base w-4 h-4 text-primary" />
+            <span className="item-emprestimo-qtd flex-none font-bold text-primary">{`${item.quantidade}x`}</span>
+            <span className="item-emprestimo-nome flex-auto min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">{item.nome}</span>
             <button type="button" className="item-emprestimo-remover" data-id={item.id} aria-label={`${t('devolucao.remover')}: ${rotulo}`}
                 title={t('devolucao.remover')} onClick={aoRemover}>
                 <Icone nome="close" />

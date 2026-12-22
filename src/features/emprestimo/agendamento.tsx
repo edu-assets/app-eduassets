@@ -99,11 +99,11 @@ function CamposAgendamento({ itens }: { itens: LoanItemUI[] }) {
                     <input type="text" id="agendamento-fim" autoComplete="off" />
                 </div>
             </div>
-            <div className="modal-summary-items-list">
+            <div className="flex flex-wrap gap-2 max-640:gap-1.5 baixa-1024:max-h-17.5 baixa-1024:overflow-y-auto">
                 {itens.map((item) => (
-                    <span key={item.id} className="modal-summary-item">
+                    <span key={item.id} className="inline-flex items-center gap-1.5 min-w-0 py-1.25 px-2 border border-line rounded-sm bg-surface text-ink text-xs font-medium leading-tight">
                         <Icone nome="inventory_2" />
-                        <span className="modal-summary-item-text">{`${item.quantidade}x ${item.nome}`}</span>
+                        <span className="min-w-0 whitespace-nowrap overflow-hidden text-ellipsis">{`${item.quantidade}x ${item.nome}`}</span>
                     </span>
                 ))}
             </div>

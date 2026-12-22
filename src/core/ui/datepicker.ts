@@ -24,7 +24,7 @@ function carregarFlatpickr(idioma: Idioma): Promise<FlatpickrModulo> {
         modulePromises[idioma] = (async () => {
             const [flatpickrMod] = await Promise.all([
                 import('flatpickr'),
-                import('flatpickr/dist/flatpickr.min.css')
+                import('../../styles/components/flatpickr.css')
             ]);
 
             if (idioma === 'pt') {

@@ -39,8 +39,6 @@
     color: var(--muted);
 }
 
-.icon-badge--circle { border-radius: var(--radius-full); }
-
 /* Sizes */
 .icon-badge--sm { width: 28px; height: 28px; }
 .icon-badge--sm .material-symbols-outlined { font-size: 16px; width: 16px; height: 16px; }
@@ -54,7 +52,6 @@
 /* Meaning */
 .icon-badge--primary   { color: var(--brand-ink); }
 .icon-badge--info      { color: var(--brand-ink); }
-.icon-badge--secondary { color: var(--muted); }
 .icon-badge--neutral   { color: var(--muted); }
 .icon-badge--success   { color: var(--state-ok); }
 .icon-badge--warning   { color: var(--state-warn); }

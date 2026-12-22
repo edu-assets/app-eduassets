@@ -2,15 +2,6 @@
    SOBRE
 ========================================================== */
 
-.sobre-container {
-    width: 100%;
-    max-width: var(--page-w);
-    margin: var(--space-section) 0 0;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-}
-
 /* ===== Hero ===== */
 .sobre-hero {
     display: flex;
@@ -22,13 +13,6 @@
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     padding: 36px 44px;
-}
-
-.sobre-img {
-    flex: 0 0 auto;
-    width: 100%;
-    max-width: 400px;
-    height: auto;
 }
 
 .sobre-textos {
@@ -54,21 +38,6 @@
 }
 
 /* ===== Seções (Documentação + Sistema) ===== */
-.sobre-secoes {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
-.sobre-card {
-    background-color: var(--surface-white);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    padding: 24px 26px;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
 
 .sobre-card-header {
     display: flex;
@@ -92,10 +61,6 @@
     height: 20px;
 }
 
-.sobre-card-icon-primary { color: var(--brand-ink); }
-.sobre-card-icon-info { color: var(--brand-ink); }
-.sobre-card-icon-neutral { color: var(--muted); }
-
 .sobre-card-header h3 {
     font-size: 1rem;
     font-weight: 700;
@@ -104,17 +69,6 @@
 }
 
 /* ===== Documentação: grid de tiles em destaque ===== */
-.sobre-doc-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-}
-
-.sobre-doc-grupo {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
 
 .sobre-doc-grupo-titulo {
     margin: 0;
@@ -166,21 +120,7 @@
 .sobre-doc-tile-icon-primary { color: var(--brand-ink); }
 .sobre-doc-tile-icon-secondary { color: var(--brand-ink); }
 
-.sobre-doc-tile-nome {
-    min-width: 0;
-    overflow-wrap: break-word;
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--ink);
-}
-
 /* ===== Sistema: versão + descrição + tecnologias ===== */
-.sobre-sistema-topo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-}
 
 .sobre-sistema-status {
     font-size: 0.85rem;
@@ -204,17 +144,6 @@
     margin-top: 20px;
     padding: 22px 12px 6px;
     border-top: 1px solid var(--line);
-}
-
-.sobre-tech-item {
-    min-width: 76px;
-    max-width: 116px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding: 2px 0;
-    color: var(--text-primary);
 }
 
 .sobre-tech-icon {
@@ -245,63 +174,8 @@
 }
 
 /* ===== Informações do sistema / Sobre (reutilizado por Perfil e Segurança) ===== */
-.sobre-info-list {
-    display: flex;
-    flex-direction: column;
-}
-
-.sobre-info-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border-color);
-}
-
-.sobre-info-item:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-}
-
-.sobre-info-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.85rem;
-    color: var(--text-secondary);
-}
-
-.sobre-info-valor {
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    flex-shrink: 0;
-}
-
-.sobre-status-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 0;
-    font-family: var(--font-mono);
-    color: var(--ink);
-    font-size: var(--text-xs);
-    font-weight: 700;
-    flex-shrink: 0;
-    white-space: nowrap;
-}
 
 /* ===== Footer: Contato e links ===== */
-.sobre-footer {
-    justify-content: center;
-    display: flex;
-    align-self: center;
-    background-color: var(--surface-white);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg);
-    padding: 22px 26px;
-    width: fit-content;
-}
 
 .sobre-footer-links {
     display: flex;
@@ -310,17 +184,6 @@
 }
 
 /* Footer: contacts, then the one action that leaves the app (the public website). */
-.sobre-footer {
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-}
-
-.sobre-site-btn {
-    padding: 9px 16px;
-    border-radius: 6px;
-    text-decoration: none;
-}
 
 .sobre-footer-link {
     display: inline-flex;
@@ -354,16 +217,9 @@
 /* RESPONSIVENESS */
 
 @media (min-width: 1024px) and (max-height: 650px) {
-    .sobre-container {
-        margin-top: 12px;
-        gap: 14px;
-    }
     .sobre-hero {
         padding: 20px 24px;
         gap: 24px;
-    }
-    .sobre-img {
-        max-width: 220px; /* Redução crítica para salvar altura */
     }
     .sobre-textos {
         gap: 8px;
@@ -374,12 +230,6 @@
     .sobre-textos p {
         font-size: 0.85rem;
         line-height: 1.5;
-    }
-    .sobre-secoes {
-        gap: 12px;
-    }
-    .sobre-card {
-        padding: 16px 20px;
     }
     .sobre-card-header {
         padding-bottom: 10px;
@@ -403,9 +253,6 @@
         padding: 16px 8px 2px;
         gap: 14px 18px;
     }
-    .sobre-tech-item {
-        min-width: 68px;
-    }
     .sobre-tech-icon {
         flex-basis: 38px;
         width: 38px;
@@ -416,12 +263,6 @@
     .sobre-tech-label {
         font-size: 0.7rem;
     }
-    .sobre-info-item {
-        padding: 8px 0;
-    }
-    .sobre-footer {
-        padding: 12px 20px;
-    }
     .sobre-footer-link {
         padding: 6px 12px;
         font-size: 0.8rem;
@@ -429,10 +270,6 @@
 }
 
 @media (max-width: 1024px) {
-    .sobre-container {
-        max-width: 100%;
-        padding: 0 16px;
-    }
 
     .sobre-hero {
         padding: 24px;
@@ -450,37 +287,20 @@
         max-width: 100%;
     }
 
-    .sobre-img {
-        max-width: 280px;
-    }
-
     .sobre-doc-grupo-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
 @media (max-width: 640px) {
-    .sobre-container {
-        margin-top: 16px;
-        gap: 16px;
-    }
 
     .sobre-hero {
         padding: 16px;
     }
 
-    .sobre-card {
-        padding: 18px;
-    }
-
     .sobre-tech-row {
         gap: 18px 14px;
         padding-inline: 0;
-    }
-
-    .sobre-tech-item {
-        min-width: 68px;
-        max-width: 88px;
     }
 
     .sobre-tech-icon {
@@ -505,11 +325,6 @@
         height: 22px;
     }
 
-    .sobre-footer {
-        width: 100%;
-        padding: 16px;
-    }
-
     .sobre-footer-links {
         display: grid;
         grid-template-columns: 1fr;
@@ -517,17 +332,13 @@
         width: 100%;
     }
 
-    .sobre-footer-link,
-    .sobre-site-btn {
+    .sobre-footer-link {
         width: 100%;
         justify-content: center;
     }
 }
 
 @media (max-width: 440px) {
-    .sobre-container {
-        padding: 0 8px;
-    }
 
     .sobre-doc-grupo-grid {
         grid-template-columns: 1fr;

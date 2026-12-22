@@ -39,7 +39,8 @@ body {
     }
 }
 
-/* `:not(#_)` lifts it to id specificity so a component's own `display: flex` cannot show it. */
-.is-hidden:not(#_) {
-    display: none;
+/* Hidden wins over any display, a component's or a utility's. */
+[hidden],
+.is-hidden {
+    display: none !important;
 }

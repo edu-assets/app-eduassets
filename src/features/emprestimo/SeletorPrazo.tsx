@@ -82,7 +82,7 @@ export function SeletorPrazo({ prazo, modal = false }: { prazo: PrazoAulas; moda
                 })}
                 {opcao('outro', 'schedule', 'emprestimo.outro_horario', outro ? textoAte(outro, retirada) : t('emprestimo.prazo_escolher'))}
             </div>
-            <span className="campo-data prazo-aulas-outro" hidden={efetiva !== 'outro'}>
+            <span className="campo-data prazo-aulas-outro mt-2" hidden={efetiva !== 'outro'}>
                 <CampoData id={modal ? undefined : 'prazo-outro'} {...(modal ? { 'aria-label': t('emprestimo.outro_horario') } : rotulo)} refPicker={prazo.picker}
                     criar={(input) => criarDataHoraPicker(input, { minDate: prazo.minDate, maxDate: prazo.maxDate, estatico: modal, aoMudar: prazo.setOutro })} />
             </span>
