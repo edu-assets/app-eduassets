@@ -1,24 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
-import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // package.json is the single source of truth for the project version (see scripts/set-version.mjs).
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 
-/** Replaces %APP_VERSION% in index.html at build/serve time so the static HTML is right before any JS runs. */
-function appVersionHtml(): Plugin {
-    return {
-        name: 'eduassets-app-version-html',
-        transformIndexHtml: {
-            order: 'pre',
-            handler: (html) => html.replaceAll('%APP_VERSION%', pkg.version)
-        }
-    };
-}
-
 export default defineConfig({
-  plugins: [react(), appVersionHtml()],
+  plugins: [react()],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },

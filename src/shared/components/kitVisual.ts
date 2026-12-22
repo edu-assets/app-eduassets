@@ -1,4 +1,3 @@
-import { html } from '../../core/utils/html.js';
 
 /**
  * Peças do kit visual (public/assets/kit). As ilustrações são decorativas (alt vazio): o texto ao lado
@@ -22,12 +21,6 @@ export type NomeIlustracao = keyof typeof ILUSTRACOES;
 
 export function caminhoIlustracao(nome: NomeIlustracao): string {
     return `${BASE}/ilustracoes/${ILUSTRACOES[nome]}.svg`;
-}
-
-/** `<img>` decorativo de ilustração; `pequena` para listas e modais com pouco espaço. */
-export function renderIlustracao(nome: NomeIlustracao, pequena = false): string {
-    const classe = pequena ? 'estado-ilustracao estado-ilustracao--sm' : 'estado-ilustracao';
-    return html`<img src="${caminhoIlustracao(nome)}" alt="" class="${classe}" width="240" height="180" loading="lazy" decoding="async">`;
 }
 
 /**
@@ -72,14 +65,3 @@ export function caminhoAvatarUsuario(id: number | null | undefined): string {
 }
 
 export const AVATAR_CONVIDADO = `${BASE}/avatares/papel-convidado.svg`;
-
-/** `<img>` do avatar; decorativo porque o nome da pessoa sempre aparece ao lado. */
-export function renderAvatarUsuario(id: number | null | undefined, classe: string): string {
-    return html`<img src="${caminhoAvatarUsuario(id)}" alt="" class="${classe}" width="40" height="40" decoding="async">`;
-}
-
-/** `<img>` decorativo do ícone da categoria, ou '' quando a categoria não tem ícone correspondente. */
-export function renderIconeEquipamento(categoria: string | null | undefined, classe: string): string {
-    const src = caminhoIconeEquipamento(categoria);
-    return src ? html`<img src="${src}" alt="" class="${classe}" width="32" height="32" loading="lazy" decoding="async">` : '';
-}

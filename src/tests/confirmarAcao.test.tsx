@@ -1,22 +1,21 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => localStorage.setItem('eduassets_lang', 'pt'));
-import { initConfirm, confirmarAcao, confirmarExclusao } from '../core/ui/confirm.js';
-
-const MODAL = '<div id="raiz-confirmacao"></div>';
+import { cleanup, render } from '@testing-library/react';
+import { Confirmacao, confirmarAcao, confirmarExclusao } from '../core/ui/confirm.js';
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const icone = (): HTMLElement => document.querySelector<HTMLElement>('#modal-confirmar-exclusao .modal-header-icon')!;
 const aberto = (): boolean => $('modal-confirmar-exclusao').classList.contains('active');
 
 beforeEach(() => {
-    document.body.innerHTML = MODAL;
-    initConfirm();
+    cleanup();
+    render(<Confirmacao />);
 });
 
 describe('confirmarExclusao (atalho)', () => {
     it('abre com a variante de erro, resolve true ao confirmar e fecha', async () => {
-        const promessa = confirmarExclusao({ titulo: 'Excluir ocorrência', mensagem: 'Esta ação não pode ser desfeita.', detalhesHtml: '<b id="d">x</b>', textoAtencao: 'Cuidado' });
+        const promessa = confirmarExclusao({ titulo: 'Excluir ocorrência', mensagem: 'Esta ação não pode ser desfeita.', detalhes: <b id="d">x</b>, textoAtencao: 'Cuidado' });
         expect(aberto()).toBe(true);
         expect($('modal-confirmar-exclusao-titulo').textContent).toBe('Excluir ocorrência');
         expect(icone().classList.contains('modal-header-icon-error')).toBe(true);
@@ -42,14 +41,6 @@ describe('confirmarExclusao (atalho)', () => {
             expect(aberto()).toBe(false);
         }
     });
-
-    it('sem o modal no DOM cai no window.confirm', async () => {
-        document.body.innerHTML = '';
-        initConfirm();
-        const confirmar = vi.spyOn(window, 'confirm').mockReturnValue(true);
-        await expect(confirmarExclusao({ mensagem: 'Certeza?' })).resolves.toBe(true);
-        expect(confirmar).toHaveBeenCalledWith('Certeza?');
-    });
 });
 
 describe('confirmarAcao', () => {
@@ -72,7 +63,7 @@ describe('confirmarAcao', () => {
     });
 
     it('depois de uma ação com variante, confirmarExclusao volta ao visual de exclusão', async () => {
-        const a = confirmarAcao({ titulo: 'T', mensagem: 'M', rotuloConfirmar: 'agendamento.sim', variante: 'info', icone: 'event', conteudo: { html: '<input id="x">' } });
+        const a = confirmarAcao({ titulo: 'T', mensagem: 'M', rotuloConfirmar: 'agendamento.sim', variante: 'info', icone: 'event', conteudo: { elemento: <input id="x" /> } });
         $('confirmar-exclusao-btn').click();
         await a;
         const e = confirmarExclusao();
@@ -89,7 +80,7 @@ describe('confirmarAcao', () => {
         const promessa = confirmarAcao({
             titulo: 'T', mensagem: 'M', rotuloConfirmar: 'agendamento.sim', variante: 'warning', icone: 'event_busy',
             conteudo: {
-                html: '<input id="campo">',
+                elemento: <input id="campo" />,
                 aoAbrir: () => limpeza,
                 validar: (c) => c.querySelector<HTMLInputElement>('#campo')!.value !== '',
                 coletar: (c) => ({ valor: c.querySelector<HTMLInputElement>('#campo')!.value })
@@ -111,7 +102,7 @@ describe('confirmarAcao', () => {
     it('com coletar, cancelar resolve null', async () => {
         const promessa = confirmarAcao({
             titulo: 'T', mensagem: 'M', rotuloConfirmar: 'agendamento.sim', variante: 'info', icone: 'event',
-            conteudo: { html: '', coletar: () => 1 }
+            conteudo: { elemento: null, coletar: () => 1 }
         });
         $('confirmar-exclusao-cancelar').click();
         await expect(promessa).resolves.toBeNull();

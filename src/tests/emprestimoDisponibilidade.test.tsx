@@ -32,7 +32,7 @@ import { EVENTO_ABRIR_LOGIN } from '../core/auth/guestMode.js';
 import { definirIdioma } from '../core/state/i18nStore.js';
 import { EmprestimoPainel } from '../features/emprestimo/EmprestimoPainel.js';
 import { capacidadeRestante, disponivelRestante, opcoesEquipamentos } from '../features/emprestimo/logic.js';
-import { renderDevolucaoCard } from '../features/devolucao/templates.js';
+import { CartaoEmprestimo } from '../features/devolucao/Cartoes.js';
 import { instalarValidacaoTematica } from '../shared/forms/fieldErrors.js';
 
 const eqs = [
@@ -359,10 +359,10 @@ describe('conta de professor: "Devolver até"', () => {
 
 describe('card de devolução', () => {
     it('abre pelo cartão focável, sem botão Detalhes e sem aninhar role=button', () => {
-        document.body.innerHTML = renderDevolucaoCard({
+        render(<CartaoEmprestimo loan={{
             id: 7, responsavel: 'Ana', aluno: 'Beto', itens: [], createdAt: new Date(), observacao: ''
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        } as any);
+        } as any} />);
         const card = document.querySelector('.devolucao-item') as HTMLElement;
         expect(card.querySelector('.detalhes-btn')).toBeNull();
         expect(card.getAttribute('tabindex')).toBe('0');

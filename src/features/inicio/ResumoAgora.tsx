@@ -3,6 +3,7 @@ import { getEquipamentos, subscribe as subscribeEquipamentos } from '../../core/
 import { getLoansAbertos, getAgendamentos, subscribe as subscribeEmprestimos } from '../../core/state/loanStore.js';
 import { getOcorrencias, subscribe as subscribeOcorrencias } from '../../core/state/ocorrenciasStore.js';
 import { getLoadStatus, subscribeLoadStatus, type ChaveCarga } from '../../core/state/loadStatus.js';
+import { hrefDoPainel } from '../../core/layout/navigation.js';
 import { t } from '../../core/state/i18nStore.js';
 import { cx } from '../../shared/react/classes.js';
 import { useAssinatura, useIdioma } from '../../shared/react/hooks.js';
@@ -40,7 +41,7 @@ function Card({ chave, painel, rotulo, icone, badge, texto, falhou }: Omit<typeo
     const classeBadge = useRef(badge);
     if (chave === 'estoque' && texto) classeBadge.current = BADGE_ESTOQUE[texto.estado];
     return (
-        <a href="#" className={cx('inicio-resumo-card', 'nav-link', !texto && !falhou && 'is-carregando')} data-panel={painel} data-resumo={chave}>
+        <a href={hrefDoPainel(painel)} className={cx('inicio-resumo-card', 'nav-link', !texto && !falhou && 'is-carregando')} data-panel={painel} data-resumo={chave}>
             <span className="inicio-resumo-topo">
                 <span className="inicio-resumo-rotulo">{t(rotulo)}</span>
                 {' '}

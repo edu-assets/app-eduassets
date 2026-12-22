@@ -1,3 +1,4 @@
+import { cx } from '../../shared/react/classes.js';
 import { t } from '../../core/state/i18nStore.js';
 import { Botao } from '../../shared/react/Botao.js';
 import { Icone } from '../../shared/react/Icone.js';
@@ -18,14 +19,14 @@ interface Props {
 
 /** "Cartão RFID", hosted in the sheet's detail view. */
 export function CartaoRfid({ usuario, estado, ocupado, aoGerar, aoRevogar }: Props) {
-    const exibir = (deste: EstadoRfid) => ({ display: estado === deste ? 'flex' : 'none' });
+    const classe = (base: string, deste: EstadoRfid) => cx(base, estado !== deste && 'is-hidden');
     const gerando = ocupado.includes('gerar') || ocupado.includes('regerar');
     return (
         <>
             <div className="cadastro-detalhe-body" id="cadastro-detalhe-body">
                 <div className="modal-body">
                     <ResumoUsuario usuario={usuario} prefixo="rfid-modal" />
-                    <div id="rfid-estado-vazio" className="cadastro-rfid-estado" style={exibir('vazio')}>
+                    <div id="rfid-estado-vazio" className={classe('cadastro-rfid-estado', 'vazio')}>
                         <div className="modal-callout modal-callout-info">
                             <Icone nome="info" />
                             {' '}
@@ -36,12 +37,11 @@ export function CartaoRfid({ usuario, estado, ocupado, aoGerar, aoRevogar }: Pro
                             <Icone nome="add_card" />{` ${t('shell.rfid_gerar_vincular')}`}
                         </Botao>
                     </div>
-                    <div id="rfid-estado-gravacao" className="cadastro-rfid-gravacao" style={exibir('gravacao')}>
+                    <div id="rfid-estado-gravacao" className={classe('cadastro-rfid-gravacao', 'gravacao')}>
                         <Icone nome="contactless" />
-                        {/* 1.10 shows the second line twice (the DOM translator kept one key per element). */}
-                        <p>{t('shell.rfid_aproxime_cartao')}<br />{t('shell.rfid_aproxime_cartao')}</p>
+                        <p>{t('cadastros.modo_de_gravacao_ativo')}<br />{t('shell.rfid_aproxime_cartao')}</p>
                     </div>
-                    <div id="rfid-estado-vinculado" className="cadastro-rfid-estado" style={exibir('vinculado')}>
+                    <div id="rfid-estado-vinculado" className={classe('cadastro-rfid-estado', 'vinculado')}>
                         <div className="modal-callout modal-callout-success">
                             <Icone nome="verified" />
                             {' '}

@@ -33,7 +33,7 @@ vi.mock('../core/state/equipamentoStore.js', () => ({
 vi.mock('../core/state/ocorrenciasStore.js', () => ({ subscribe: () => () => undefined, getOcorrenciasPorTipo: () => [] }));
 
 import { filtrarOrdenarDevolucoes, criarFiltroDevolucoes } from '../features/devolucao/filtro.js';
-import { renderEmptyStateSemResultados } from '../shared/components/emptyState.js';
+import { SemResultados } from '../shared/react/estados.js';
 import { cleanup, render } from '@testing-library/react';
 import { createElement } from 'react';
 import { Registros, type PropsLinhas } from '../features/cadastros/Linhas.js';
@@ -67,7 +67,8 @@ describe('Devoluções: busca e ordenação', () => {
 
 describe('estado vazio compartilhado e Cadastros', () => {
     it('sem consulta fala de filtros atuais e usa Limpar filtros', () => {
-        const out = renderEmptyStateSemResultados({ limpar: 'filtros' });
+        const out = render(createElement(SemResultados, { limpar: 'filtros', aoLimpar: () => undefined })).container.textContent;
+        cleanup();
         expect(out).toContain('Nenhum resultado com os filtros atuais');
         expect(out).toContain('Limpar filtros');
     });

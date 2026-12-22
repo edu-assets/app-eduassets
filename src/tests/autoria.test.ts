@@ -8,26 +8,22 @@ vi.mock('../core/state/i18nStore.js', async () => {
     return { t: (k: string) => ptDict[k] ?? k, getIdioma: () => 'pt', formatarDataHora: (v: unknown) => (typeof v === 'string' ? v : ''), formatarDataHoraCurta: (v: unknown) => (typeof v === 'string' ? v : ''), getLocale: () => 'pt-BR' };
 });
 
-import { extrairAutoria, renderAutoriaEmprestimo, renderAutoriaOcorrencia, renderAutoriaEquipamento } from '../shared/components/autoria.js';
+import { extrairAutoria } from '../core/utils/autoria.js';
+import { AUTORIA_EQUIPAMENTO, BlocoAutoria, autoriaEmprestimo, type LinhaAutoria } from '../shared/react/Autoria.js';
 import { DetalheEmprestimo } from '../features/dashboard/Detalhes.js';
 import { CartaoEmprestimo } from '../features/devolucao/Cartoes.js';
 import pt from '../core/i18n/pt.json';
 import en from '../core/i18n/en.json';
 
+const bloco = (obj: object, linhas: LinhaAutoria[]) => renderToStaticMarkup(createElement(BlocoAutoria, { obj, linhas }));
 const renderDevolucaoCard = (loan: LoanUI) => renderToStaticMarkup(createElement(CartaoEmprestimo, { loan }));
 
 const baseLoan = {
     id: 1, numero: 1, aluno: 'Beto', responsavel: 'Ana', responsavelId: 1, status: 'aberto', data: '01/01/2026',
     dataDevolucao: null, observacao: '', createdAt: new Date(), itens: []
 };
-const baseOc = {
-    id: 5, equipamentoId: 2, tipo: 'quebrado', status: 'aberto', categoria: 'Aulas', modelo: 'T', numero: '1',
-    problema: 'tela', descricao: 'x', registradoEm: '01/01/2026', resolvidoEm: '', medidas: ''
-};
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const L = (o: object) => ({ ...baseLoan, ...o }) as any;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const O = (o: object) => ({ ...baseOc, ...o }) as any;
 
 describe('chaves i18n de autoria', () => {
     it('existem em pt e en', () => {
@@ -62,16 +58,16 @@ describe('emprestimos', () => {
     });
     it('convidado: sem linhas de autoria', () => {
         expect(renderDevolucaoCard(L({}))).not.toContain('Registrado por');
-        expect(renderAutoriaEmprestimo(L({}))).toBe('');
+        expect(bloco(L({}), autoriaEmprestimo('aberto'))).toBe('');
     });
     it('detalhe: editado por com data e devolvido por apenas quando devolvido', () => {
-        const aberto = renderAutoriaEmprestimo(L({
+        const aberto = bloco(L({
             criadoPor: { id: 1, nome: 'A' }, atualizadoPor: { id: 2, nome: 'B' }, atualizadoEm: '2026-01-02T10:00:00Z', devolvidoPor: null
-        }));
+        }), autoriaEmprestimo('aberto'));
         expect(aberto).toContain('Editado por');
         expect(aberto).toContain('autoria-data');
         expect(aberto).not.toContain('Devolvido por');
-        const devolvido = renderAutoriaEmprestimo(L({ status: 'devolvido', criadoPor: null, devolvidoPor: { id: 3, nome: 'C' } }));
+        const devolvido = bloco(L({ criadoPor: null, devolvidoPor: { id: 3, nome: 'C' } }), autoriaEmprestimo('devolvido'));
         expect(devolvido).toContain('Devolvido por');
         expect(devolvido).toContain('>C<');
     });
@@ -84,16 +80,13 @@ describe('emprestimos', () => {
     });
 });
 
-describe('ocorrencias e equipamentos', () => {
-    it('convidado: sem autoria na ocorrencia', () => {
-        expect(renderAutoriaOcorrencia(O({}))).toBe('');
-    });
+describe('equipamentos', () => {
     it('equipamento: cadastrado/atualizado por', () => {
-        const h = renderAutoriaEquipamento({ criadoPor: { id: 1, nome: 'A' }, atualizadoPor: null });
+        const h = bloco({ criadoPor: { id: 1, nome: 'A' }, atualizadoPor: null }, AUTORIA_EQUIPAMENTO);
         expect(h).toContain('Cadastrado por');
         expect(h).not.toContain('Atualizado por');
-        const editado = renderAutoriaEquipamento({ criadoPor: { id: 1, nome: 'A' }, atualizadoPor: { id: 2, nome: 'B' } });
+        const editado = bloco({ criadoPor: { id: 1, nome: 'A' }, atualizadoPor: { id: 2, nome: 'B' } }, AUTORIA_EQUIPAMENTO);
         expect(editado).toContain('Atualizado por');
-        expect(renderAutoriaEquipamento({})).toBe('');
+        expect(bloco({}, AUTORIA_EQUIPAMENTO)).toBe('');
     });
 });

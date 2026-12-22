@@ -41,6 +41,8 @@ export function Modal({ id, aberto, aoFechar, children, caixaClass, className, r
     useEffect(() => {
         if (!aberto) return undefined;
         const anterior = document.activeElement as HTMLElement | null;
+        // The content may have chosen its own first field (the login card).
+        if (caixa.current?.contains(anterior)) return undefined;
         (focaveis()[0] ?? caixa.current)?.focus();
         return () => anterior?.focus();
     }, [aberto]);
@@ -54,8 +56,7 @@ export function Modal({ id, aberto, aoFechar, children, caixaClass, className, r
     });
 
     return (
-        // data-close-on-overlay="false" keeps initModals' Escape handler off: it would hide the dialog behind React's back.
-        <div ref={fundo} id={id} className={cx('modal-overlay', className, aberto && 'active')} data-close-on-overlay="false"
+        <div ref={fundo} id={id} className={cx('modal-overlay', className, aberto && 'active')}
             onKeyDown={(e) => {
                 aoTeclar?.(e);
                 if (e.key !== 'Tab') return;

@@ -20,7 +20,6 @@ vi.mock('../core/state/i18nStore.js', () => ({ t: (key: string) => key, subscrib
 
 import { carregarEmprestimos, limparEmprestimos } from '../core/state/loanStore.js';
 import { getLoadStatus, subscribeLoadStatus, tentarNovamente } from '../core/state/loadStatus.js';
-import { aplicarEstadoCarga, ligarTentarNovamente, renderSkeletonLinhas } from '../shared/components/loadState.js';
 
 describe('estado da carga inicial dos stores', () => {
     beforeEach(() => {
@@ -60,27 +59,5 @@ describe('estado da carga inicial dos stores', () => {
         listarEmprestimos.mockRejectedValueOnce(new Error('y'));
         await expect(carregarEmprestimos({ passivo: true })).rejects.toThrow();
         expect(getLoadStatus('emprestimos').status).toBe('pronto');
-    });
-});
-
-describe('aplicarEstadoCarga', () => {
-    it('mostra esqueleto com aria-busy ao carregar e remove ao ficar pronto', () => {
-        const el = document.createElement('div');
-        expect(aplicarEstadoCarga(el, 'carregando', renderSkeletonLinhas(3))).toBe(true);
-        expect(el.getAttribute('aria-busy')).toBe('true');
-        expect(el.querySelectorAll('.skeleton-linha')).toHaveLength(3);
-
-        expect(aplicarEstadoCarga(el, 'pronto', '')).toBe(false);
-        expect(el.hasAttribute('aria-busy')).toBe(false);
-    });
-
-    it('erro mostra mensagem e botão que chama o carregador', () => {
-        const el = document.createElement('div');
-        const tentar = vi.fn();
-        ligarTentarNovamente(el, 'emprestimos', tentar);
-        expect(aplicarEstadoCarga(el, 'erro', '')).toBe(true);
-        expect(el.querySelector('[role="alert"]')).not.toBeNull();
-        el.querySelector<HTMLElement>('[data-load-retry]')!.click();
-        expect(tentar).toHaveBeenCalledWith('emprestimos');
     });
 });

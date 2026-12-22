@@ -23,7 +23,7 @@ import { cx } from '../shared/react/classes.js';
 import { useEvento, useIdioma, useSessao } from '../shared/react/hooks.js';
 import { Icone } from '../shared/react/Icone.js';
 import { Secao } from './Secao.js';
-import { Sidebar } from './Sidebar.js';
+import { BarraInferior, Sidebar } from './Sidebar.js';
 
 /** Every panel stays in the page and keeps its state (typed form, filters, open row); the router shows one. */
 const PAINEIS: Array<[id: string, Painel: ComponentType]> = [
@@ -70,6 +70,7 @@ export function App({ pronto }: { pronto: boolean }) {
                         {PAINEIS.map(([id, Painel]) => <Secao key={id} id={id}>{pronto && <Painel />}</Secao>)}
                     </main>
                 </div>
+                <BarraInferior />
             </div>
             {/* In stacking order: the last one open is the one Escape closes. */}
             <TelaLogin />

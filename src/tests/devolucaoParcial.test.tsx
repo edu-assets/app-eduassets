@@ -9,7 +9,7 @@ vi.mock('../core/state/equipamentoStore.js', () => ({
 }));
 
 const {
-    limitarQuantidade, montarEscolha, resumoParcial, linhaDevolvidos, pendentesPorEquipamento, textoQuantidade
+    limitarQuantidade, montarEscolha, resumoParcial, pendentesPorEquipamento, textoQuantidade
 } = await import('../features/devolucao/quantidades.js');
 const { contarEmprestadoPorEquipamento, intervalosOcupados, unidadesPendentes } = await import('../core/utils/estoque.js');
 const { atualizarQuantidadeComValidacao } = await import('../features/devolucao/service.js');
@@ -52,9 +52,7 @@ describe('devolução parcial: unidades pendentes', () => {
     it('says "N de Mx" only while part is still out, and how many came back', () => {
         expect(textoQuantidade(tablets)).toMatch(/^18 \S+ 28x Tablet$/);
         expect(textoQuantidade(carregadores)).toBe('4x Carregador');
-        expect(linhaDevolvidos(tablets)).toMatch(/>10 \S+ 28 \S+</);
-        expect(linhaDevolvidos(carregadores)).toBe('');
-        expect(renderToStaticMarkup(<UnidadesDevolvidas item={tablets} />)).toBe(linhaDevolvidos(tablets));
+        expect(renderToStaticMarkup(<UnidadesDevolvidas item={tablets} />)).toMatch(/>10 \S+ 28 \S+</);
         expect(renderToStaticMarkup(<UnidadesDevolvidas item={carregadores} />)).toBe('');
     });
 });

@@ -209,10 +209,10 @@ describe('Cadastros sheet: edit replaces the list (no nested modal, no inner scr
     it('Cartão RFID: generating shows the recording state and the list gets the badge; revoking asks first', async () => {
         await abrir('usuarios');
         clicar('[data-rfid-usuario-id="1"]');
-        expect(el('#rfid-estado-vazio').style.display).toBe('flex');
+        expect(el('#rfid-estado-vazio').classList.contains('is-hidden')).toBe(false);
         clicar('#btn-rfid-gerar');
         await flush();
-        expect(el('#rfid-estado-gravacao').style.display).toBe('flex');
+        expect(el('#rfid-estado-gravacao').classList.contains('is-hidden')).toBe(false);
         expect(el('#cadastro-modal-list').querySelectorAll('.cadastro-badge--info')).toHaveLength(2);
 
         clicar('.cadastro-detalhe-voltar');
@@ -225,7 +225,7 @@ describe('Cadastros sheet: edit replaces the list (no nested modal, no inner scr
         clicar('#btn-rfid-revogar');
         await flush();
         expect(mocks.revogarCartaoRfid).toHaveBeenCalledWith(2);
-        expect(el('#rfid-estado-vazio').style.display).toBe('flex');
+        expect(el('#rfid-estado-vazio').classList.contains('is-hidden')).toBe(false);
     });
 
     it('Equipamentos: Editar (total) opens its own view; unchanged value just goes back', async () => {

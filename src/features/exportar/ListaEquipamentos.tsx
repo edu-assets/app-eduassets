@@ -1,3 +1,4 @@
+import { cx } from '../../shared/react/classes.js';
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { getEquipamentos, subscribe as subscribeEquipamentos } from '../../core/state/equipamentoStore.js';
 import { t } from '../../core/state/i18nStore.js';
@@ -47,7 +48,7 @@ export function ListaEquipamentos({ equipamentos, desmarcados, aoMudar, visivel,
     }
 
     return (
-        <div className="exportar-equip-wrap is-hidden" id="exportar-equip-wrap" style={{ display: visivel ? 'flex' : 'none' }}>
+        <div className={cx('exportar-equip-wrap', !visivel && 'is-hidden')} id="exportar-equip-wrap">
             <div className="exportar-equip-header">
                 <label className="exportar-equip-selecionar-todos">
                     <input type="checkbox" id="exportar-equip-todos" ref={todos} checked={total > 0 && marcados === total}

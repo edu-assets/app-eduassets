@@ -78,7 +78,7 @@ export function Historico({ loans, marcado, aoAbrir, aoLimpar }: Props) {
                     {t('dashboard.historico_carregar_mais')}
                 </Botao>
             </div>
-            <div className="historico-vazio devolucao-detalhe-empty is-hidden" id="historico-vazio" style={{ display: vazio ? 'flex' : 'none' }}>
+            <div className={cx('historico-vazio devolucao-detalhe-empty', !vazio && 'is-hidden')} id="historico-vazio">
                 {vazio && (haFiltrosAtivos(filtros)
                     ? <SemResultados consulta={filtros.q ?? ''} limpar="filtros" aoLimpar={aoLimpar} className="estado-vazio-resultados" />
                     : <><Icone nome="history" /><p>{t('shell.nenhum_emprestimo_registrado_ainda')}</p></>)}

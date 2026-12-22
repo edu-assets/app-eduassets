@@ -2,7 +2,7 @@ import { calcularDisponivelEfetivo } from '../../core/utils/estoque.js';
 import { capacidade } from '../../core/state/disponibilidade.js';
 import { getLocale, t } from '../../core/state/i18nStore.js';
 import { fimDoDia } from '../../core/ui/datepicker.js';
-import type { OpcaoSelecionavel } from '../../shared/components/selectOptions.js';
+import type { OpcaoSelecionavel } from '../../shared/react/Opcoes.js';
 import { textoDisponivelAgora } from './service.js';
 import type { LoanItemUI, Equipamento, Responsavel } from '../../types/index.js';
 

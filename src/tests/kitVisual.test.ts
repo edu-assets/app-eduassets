@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { caminhoIconeEquipamento, caminhoIlustracao, renderIconeEquipamento, renderIlustracao } from '../shared/components/kitVisual.js';
+import { caminhoIconeEquipamento, caminhoIlustracao } from '../shared/components/kitVisual.js';
 
 describe('kit visual', () => {
     it('escolhe o ícone pela categoria, sem depender de acento ou maiúsculas', () => {
@@ -17,16 +17,10 @@ describe('kit visual', () => {
         expect(caminhoIconeEquipamento('Microscópio')).toBeNull();
         expect(caminhoIconeEquipamento('')).toBeNull();
         expect(caminhoIconeEquipamento(undefined)).toBeNull();
-        expect(renderIconeEquipamento('Microscópio', 'x')).toBe('');
     });
 
-    it('ilustrações e ícones são decorativos (alt vazio) e têm tamanho reservado', () => {
+    it('ilustração tem caminho no kit', () => {
         expect(caminhoIlustracao('tudoDevolvido')).toBe('/assets/kit/ilustracoes/tudo-devolvido.svg');
-        const ilustracao = renderIlustracao('erroConexao', true);
-        expect(ilustracao).toContain('alt=""');
-        expect(ilustracao).toContain('estado-ilustracao--sm');
-        expect(ilustracao).toContain('width="240" height="180"');
-        expect(renderIconeEquipamento('Tablet', 'estoque-icone')).toContain('class="estoque-icone"');
     });
 });
 

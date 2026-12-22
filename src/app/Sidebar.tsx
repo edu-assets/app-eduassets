@@ -7,7 +7,7 @@ import { t } from '../core/state/i18nStore.js';
 import { AVATAR_CONVIDADO } from '../shared/components/kitVisual.js';
 import { cx } from '../shared/react/classes.js';
 import { AvatarUsuario } from '../shared/react/estados.js';
-import { useAssinatura, useEvento, useSessao } from '../shared/react/hooks.js';
+import { useAssinatura, useEvento, useIdioma, useSessao } from '../shared/react/hooks.js';
 import { Icone } from '../shared/react/Icone.js';
 import { LegendaTrilho } from './LegendaTrilho.js';
 
@@ -118,6 +118,23 @@ export function Sidebar({ aberta, aoFechar }: { aberta: boolean; aoFechar: () =>
             </aside>
             <LegendaTrilho sidebar={sidebar} />
         </>
+    );
+}
+
+/** F27: on a phone the four daily screens sit under the thumb; the hamburger keeps the rest. */
+export function BarraInferior() {
+    useIdioma();
+    useAssinatura(subscribePainelAtivo);
+    const ativo = getPainelAtivo();
+    return (
+        <nav className="barra-inferior" aria-label={t('shell.navegacao_rapida')}>
+            {SECOES[0]!.links.map(({ painel, icone, nome }) => (
+                <a key={painel} href={hrefDoPainel(painel)} className={cx('nav-link barra-inferior-item', ativo === painel && 'active')} data-panel={painel}
+                    aria-current={ativo === painel ? 'page' : undefined}>
+                    <Icone nome={icone} /><span>{t(nome)}</span>
+                </a>
+            ))}
+        </nav>
     );
 }
 

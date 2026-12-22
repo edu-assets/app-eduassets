@@ -1,3 +1,4 @@
+import { hrefDoPainel } from '../../core/layout/navigation.js';
 import { t } from '../../core/state/i18nStore.js';
 import { useIdioma } from '../../shared/react/hooks.js';
 import { Icone } from '../../shared/react/Icone.js';
@@ -26,7 +27,7 @@ export function NaoEncontradaPainel() {
                     <h3 className="notfound-acoes-titulo">{t('shell.o_que_voce_pode_fazer')}</h3>
                     <div className="notfound-acoes-grid">
                         {ACOES.map(({ painel, tom, icone, titulo, texto }) => (
-                            <a key={painel} href="#" className="notfound-acao-item nav-link" data-panel={painel}>
+                            <a key={painel} href={hrefDoPainel(painel)} className="notfound-acao-item nav-link" data-panel={painel}>
                                 <span className={`notfound-acao-icon notfound-acao-icon-${tom}`}><Icone nome={icone} /></span>
                                 <div className="notfound-acao-texto">
                                     <span className="notfound-acao-titulo">{t(titulo)}</span>

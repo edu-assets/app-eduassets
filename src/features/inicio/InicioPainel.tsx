@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { hrefDoPainel } from '../../core/layout/navigation.js';
 import { t } from '../../core/state/i18nStore.js';
 import { cx } from '../../shared/react/classes.js';
 import { useIdioma } from '../../shared/react/hooks.js';
@@ -31,7 +32,7 @@ interface AcaoProps {
 
 function Acao({ painel, cor, icone, titulo, descricao, principal }: AcaoProps) {
     return (
-        <a href="#" className={cx('inicio-acao-card', principal && 'inicio-acao-card--principal', 'nav-link')} data-panel={painel}>
+        <a href={hrefDoPainel(painel)} className={cx('inicio-acao-card', principal && 'inicio-acao-card--principal', 'nav-link')} data-panel={painel}>
             <span className={`inicio-acao-icon inicio-acao-icon-${cor}`}><Icone nome={icone} /></span>
             <div className="inicio-acao-texto">
                 <span className="inicio-acao-titulo">{titulo}</span>
@@ -58,7 +59,7 @@ export function InicioPainel() {
                         <img className="inicio-logo-img logo-tema-escuro" src="/assets/logos/eduAssets_logo-dark.svg" alt="" aria-hidden="true" width="1806" height="256" />
                         <p className="inicio-descricao">{t('shell.utilize_o_menu_lateral_para_registrar_em')}</p>
                         <div className="inicio-botoes">
-                            <a href="#" className="btn btn-primary inicio-cta nav-link" data-panel="panel-emprestimo">
+                            <a href={hrefDoPainel('panel-emprestimo')} className="btn btn-primary inicio-cta nav-link" data-panel="panel-emprestimo">
                                 <Icone nome="open_in_new" />
                                 {` ${t('shell.comecar')}`}
                             </a>

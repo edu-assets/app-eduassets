@@ -4,10 +4,10 @@ import { iniciarScrollSpy, scrollParaSecao } from '../../core/docs/toc.js';
 import { t } from '../../core/state/i18nStore.js';
 import { showToast } from '../../core/ui/index.js';
 import { cx } from '../../shared/react/classes.js';
-import { useAssinatura, useEvento, useIdioma } from '../../shared/react/hooks.js';
+import { useAssinatura, useIdioma } from '../../shared/react/hooks.js';
 import { Icone } from '../../shared/react/Icone.js';
 import { BotaoFecharModal, Modal } from '../../shared/react/Modal.js';
-import { abrirAjudaDaTela, abrirDocumentacao, fecharDocumentacao, getLeitor, subscribeLeitor } from './leitor.js';
+import { abrirDocumentacao, fecharDocumentacao, getLeitor, subscribeLeitor } from './leitor.js';
 
 const ID = 'modal-documentacao';
 
@@ -29,13 +29,6 @@ export function LeitorDocumentacao() {
     const [busca, setBusca] = useState('');
     const [secaoAtiva, setSecaoAtiva] = useState('');
     const corpo = useRef<HTMLDivElement>(null);
-
-    // "Ajuda desta tela" buttons live in other panels too.
-    useEvento<Event>(document, 'click', (e) => {
-        if (!(e.target as HTMLElement).closest('[data-ajuda-tela]')) return;
-        e.preventDefault();
-        abrirAjudaDaTela();
-    });
 
     useEffect(() => {
         if (!aberto) return undefined;
@@ -88,9 +81,11 @@ export function LeitorDocumentacao() {
                         <Icone nome="search" className="doc-search-icon" />
                         <input type="text" id="doc-search-input" name="doc-search-input" autoComplete="off" placeholder={t('shell.buscar_documentacao')}
                             value={busca} onChange={(e) => setBusca(e.target.value)} />
-                        <div className="doc-search-results" style={{ display: busca.trim() ? 'block' : 'none' }}>
-                            {busca.trim() && <Resultados busca={busca} aoAbrir={(id) => { setBusca(''); abrirDocumentacao(id); }} />}
-                        </div>
+                        {busca.trim() && (
+                            <div className="doc-search-results">
+                                <Resultados busca={busca} aoAbrir={(id) => { setBusca(''); abrirDocumentacao(id); }} />
+                            </div>
+                        )}
                     </div>
                     <div className="doc-body-row">
                         <article className="doc-content">

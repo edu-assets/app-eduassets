@@ -41,9 +41,9 @@ vi.mock('../core/ui/datepicker.js', async (original) => ({
 }));
 vi.mock('../core/ui/toast.js', () => ({ showToast: m.showToast }));
 
-import { initConfirm } from '../core/ui/confirm.js';
+import { Confirmacao } from '../core/ui/confirm.js';
 import { definirIdioma } from '../core/state/i18nStore.js';
-import { initDevolucao } from '../features/devolucao/index.js';
+import { DevolucaoPainel } from '../features/devolucao/DevolucaoPainel.js';
 import { DURACAO_DESFAZER_MS } from '../features/devolucao/ConfirmarDevolucao.js';
 import { EVENTO_REGISTRAR_OCORRENCIA } from '../features/controle/registrarOcorrencia.js';
 import { CartaoEmprestimo } from '../features/devolucao/Cartoes.js';
@@ -74,8 +74,8 @@ beforeEach(async () => {
     Object.assign(m, { usuario: { id: 1, nivelAcesso: 'ADMINISTRADOR' }, convidado: false, carga: 'pronto', empilhado: false, abertos: [loan(1), loan(2)], agendados: [] });
     m.picker.selectedDates = [];
     window.matchMedia = ((q: string) => ({ matches: q.includes('max-width') && m.empilhado, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as unknown as typeof window.matchMedia;
-    document.body.innerHTML = '<div id="raiz-confirmacao"></div><section id="panel-devolucao"></section>';
-    await act(async () => { initConfirm(); initDevolucao(); });
+    render(<><section id="panel-devolucao"><DevolucaoPainel /></section><Confirmacao /></>);
+    await act(async () => {});
 });
 afterEach(cleanup);
 

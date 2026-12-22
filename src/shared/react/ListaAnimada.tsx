@@ -13,7 +13,7 @@ interface Props extends HTMLAttributes<HTMLDivElement> {
 type Antes = { medidas: MedidasLista; escondida: boolean };
 
 /**
- * List container whose rows leave, slide and arrive animated (see animarLista). A class because measuring right
+ * List container whose rows leave, slide and arrive animated (see animarMudanca). A class because measuring right
  * before the DOM changes needs getSnapshotBeforeUpdate, which hooks do not have.
  */
 export class ListaAnimada extends Component<Props> {

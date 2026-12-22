@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 vi.mock('../core/ui/index.js', () => ({ showToast: vi.fn() }));
 
-import { applyGuestMode, GUEST_MESSAGE, EVENTO_ABRIR_LOGIN } from '../core/auth/guestMode.js';
+import { applyGuestMode, GUEST_MESSAGE } from '../core/auth/guestMode.js';
 import { definirIdioma } from '../core/state/i18nStore.js';
 import { Estoque } from '../features/dashboard/Estoque.js';
 import { createElement } from 'react';
@@ -18,17 +18,6 @@ describe('guestMode', () => {
         document.body.innerHTML =
             '<main class="main-content"><button id="b" data-requires-auth title="orig">Salvar</button></main>';
         vi.clearAllMocks();
-    });
-
-    it('keeps notices out of the screens: only Entrar in the phone top bar (Novo empréstimo renders its own notice)', () => {
-        document.body.insertAdjacentHTML('afterbegin', '<button id="btn-mobile-entrar" hidden>Entrar</button>');
-        applyGuestMode(true);
-        applyGuestMode(true);
-        expect(document.getElementById('guest-banner')).toBeNull();
-        expect(document.querySelectorAll('.guest-banner')).toHaveLength(0);
-        expect(document.getElementById('btn-mobile-entrar')!.hidden).toBe(false);
-        applyGuestMode(false);
-        expect(document.getElementById('btn-mobile-entrar')!.hidden).toBe(true);
     });
 
     it('applies and restores aria-disabled and title', () => {
@@ -57,17 +46,6 @@ describe('guestMode', () => {
         definirIdioma('en');
         expect(document.getElementById('b')!.title).toBe('Sign in to save changes.');
         definirIdioma('pt');
-    });
-
-    it('"Entrar" dispatches the open-login event', () => {
-        const spy = vi.fn();
-        document.addEventListener(EVENTO_ABRIR_LOGIN, spy);
-        document.body.insertAdjacentHTML('afterbegin', '<button id="btn-mobile-entrar" hidden>Entrar</button>');
-        applyGuestMode(true);
-        applyGuestMode(true);
-        document.getElementById('btn-mobile-entrar')!.click();
-        expect(spy).toHaveBeenCalledTimes(1);
-        document.removeEventListener(EVENTO_ABRIR_LOGIN, spy);
     });
 
     it('blocks and marks gated controls added after applyGuestMode', async () => {
@@ -111,7 +89,7 @@ describe('guestMode', () => {
         expect(btn.hasAttribute('aria-disabled')).toBe(false);
     });
 
-    it('restores a translated original title in the current language', () => {
+    it('restores the original title after a language switch', () => {
         const b = document.getElementById('b')!;
         applyGuestMode(true);
         definirIdioma('en');

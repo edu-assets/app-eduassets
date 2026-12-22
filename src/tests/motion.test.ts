@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import css from '../styles/utils/motion.css?raw';
 import styles from '../styles/styles.css?raw';
-import { animarLista, animarTroca, celebrarBotao, marcarConcluido } from '../core/ui/motion.js';
+import { animarMudanca, animarTroca, celebrarBotao, marcarConcluido, medirLista } from '../core/ui/motion.js';
 
 function mockReducedMotion(reduce: boolean): void {
     window.matchMedia = vi.fn().mockReturnValue({ matches: reduce }) as unknown as typeof window.matchMedia;
@@ -45,7 +45,14 @@ describe('motion layer', () => {
     });
 });
 
-describe('animarLista', () => {
+/** What ListaAnimada does around a React update. */
+function animarLista(container: HTMLElement, seletor: string, atualizar: () => void): void {
+    const antes = medirLista(container, seletor);
+    atualizar();
+    if (antes) animarMudanca(container, seletor, antes);
+}
+
+describe('list animation', () => {
     function lista(ids: string[]): string {
         return ids.map((id) => `<div class="linha" data-id="${id}">${id}</div>`).join('');
     }

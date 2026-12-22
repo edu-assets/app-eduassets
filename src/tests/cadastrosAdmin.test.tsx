@@ -213,16 +213,3 @@ describe('autoria nas listas', () => {
         expect(html(<LinhaCategoria categoria={{ id: 1, nome: 'Notebook' }} {...linha(9)} />)).not.toContain('cadastro-autoria');
     });
 });
-
-describe('confirm button label', () => {
-    it('sets label, icon and i18n key per call', async () => {
-        document.body.innerHTML = '<button id="b"><span class="material-symbols-outlined">delete</span> Excluir registro </button>';
-        const { definirRotuloConfirmar } = await import('../core/ui/confirm.js');
-        const b = document.getElementById('b') as HTMLElement;
-        definirRotuloConfirmar(b, 'cadastros.reativar', 'person_check');
-        expect(b.dataset.i18nKey).toBe('cadastros.reativar');
-        expect(b.textContent).toContain(t('cadastros.reativar'));
-        expect(b.textContent).not.toContain('Excluir');
-        expect(b.querySelector('.material-symbols-outlined')?.textContent).toBe('person_check');
-    });
-});

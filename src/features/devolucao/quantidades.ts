@@ -20,12 +20,6 @@ export function textoDevolvidos(item: LoanItemUI): string {
     return devolvida > 0 ? t('devolucao.devolvidos_de').replace('{n}', String(devolvida)).replace('{total}', String(item.quantidade)) : '';
 }
 
-/** The same as HTML, for the Dashboard's string templates (React: UnidadesDevolvidas). Escapes nothing: numbers only. */
-export function linhaDevolvidos(item: LoanItemUI): string {
-    const texto = textoDevolvidos(item);
-    return texto && `<span class="detalhe-item-devolvidos">${texto}</span>`;
-}
-
 /** Totals of a loan that came back in part; null while nothing has come back yet. */
 export function resumoParcial(itens: LoanItemUI[]): { devolvidas: number; faltam: number; total: number } | null {
     const total = itens.reduce((soma, item) => soma + item.quantidade, 0);

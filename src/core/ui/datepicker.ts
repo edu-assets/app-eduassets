@@ -132,8 +132,8 @@ export async function aplicarIdiomaAosPickers(): Promise<void> {
     // A newer switch arrived while the locale loaded: that one applies.
     if (getIdioma() !== idioma) return;
     pickersComIdioma.forEach((picker) => {
-        // Destroyed (a closed scheduling window): flatpickr drops its link from the input.
-        if ((picker.input as InputComPicker)._flatpickr !== picker) {
+        // Destroyed (a closed scheduling window): flatpickr deletes the instance's config.
+        if (!picker.config) {
             pickersComIdioma.delete(picker);
             return;
         }
@@ -176,13 +176,6 @@ export async function criarDataPicker(input: HTMLInputElement): Promise<Flatpick
         visivel.disabled = input.disabled;
     }
     return instance;
-}
-
-/** Sets a date field's ISO value, keeping its visible twin (criarDataPicker) in step. */
-export function definirValorData(input: HTMLInputElement, valor: string): void {
-    const picker = (input as InputComPicker)._flatpickr;
-    if (picker) picker.setDate(valor || [], false);
-    else input.value = valor;
 }
 
 /** Enables/disables a date field and its visible twin together. */

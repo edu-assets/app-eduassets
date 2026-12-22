@@ -7,7 +7,6 @@ import {
     mostrarErroCampo,
     sinalizarErroCampo
 } from '../shared/forms/fieldErrors.js';
-import { setButtonLoading } from '../shared/dom/buttonLoading.js';
 import { definirIdioma } from '../core/state/i18nStore.js';
 
 function montar(html: string): HTMLFormElement {
@@ -132,28 +131,5 @@ describe('avisos de formulário inline', () => {
         Object.defineProperty(curto, 'validity', { value: { tooShort: true } });
         expect(mensagemValidacao(curto)).toBe('Use pelo menos 5 caracteres.');
         expect(mensagemValidacao(document.getElementById('o') as HTMLInputElement)).toBe('Informe um e-mail válido.');
-    });
-});
-
-describe('setButtonLoading', () => {
-    it('sobrepõe o spinner sem trocar o conteúdo e restaura o estado', () => {
-        document.body.innerHTML = '<button class="btn" id="b"><span class="material-symbols-outlined">save</span> Salvar</button>';
-        const btn = document.getElementById('b') as HTMLButtonElement;
-
-        setButtonLoading(btn, true);
-        expect(btn.classList.contains('is-loading')).toBe(true);
-        expect(btn.disabled).toBe(true);
-        expect(btn.getAttribute('aria-busy')).toBe('true');
-        expect(btn.querySelector(':scope > .btn-label')?.textContent).toContain('Salvar');
-        expect(btn.querySelectorAll(':scope > .btn-spinner')).toHaveLength(1);
-
-        setButtonLoading(btn, true);
-        expect(btn.querySelectorAll(':scope > .btn-spinner')).toHaveLength(1);
-
-        setButtonLoading(btn, false);
-        expect(btn.classList.contains('is-loading')).toBe(false);
-        expect(btn.disabled).toBe(false);
-        expect(btn.hasAttribute('aria-busy')).toBe(false);
-        expect(btn.querySelector('.btn-spinner')).toBeNull();
     });
 });

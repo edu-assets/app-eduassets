@@ -32,17 +32,6 @@ export function marcarConcluido(id: string | number | null | undefined): void {
 /** Above this many changes the update is a search, a filter or a tab: it just swaps, nothing slides. */
 const MAX_MUDANCAS_ANIMADAS = 2;
 
-/**
- * Re-renders a list so it reads as the same list changing: a row that leaves fades out to the side
- * (in green when `marcarConcluido` named it), the rows below glide into its place, and a new row arrives tinted.
- * Rows are matched by `data-id`. The container must be `position: relative` (the leaving row is laid over it).
- */
-export function animarLista(container: HTMLElement | null, seletor: string, atualizar: () => void): void {
-    const antes = medirLista(container, seletor);
-    atualizar();
-    if (container && antes) animarMudanca(container, seletor, antes);
-}
-
 export interface MedidasLista {
     linhas: Map<string, { el: HTMLElement; topo: number; esquerda: number; largura: number }>;
     aindaSaindo: HTMLElement[];
@@ -66,7 +55,11 @@ export function medirLista(container: HTMLElement | null, seletor: string): Medi
     return { linhas: antes, aindaSaindo: [...container.querySelectorAll<HTMLElement>('.is-saindo')] };
 }
 
-/** Second half of `animarLista`: the list already changed, animate from the measured positions. */
+/**
+ * The list already changed: animates it from the measured positions, so it reads as the same list changing. A row that
+ * leaves fades out to the side (in green when `marcarConcluido` named it), the rows below glide into its place, and a new
+ * row arrives tinted. Rows are matched by `data-id`; the container must be `position: relative`.
+ */
 export function animarMudanca(container: HTMLElement, seletor: string, { linhas: antes, aindaSaindo }: MedidasLista): void {
     aindaSaindo.forEach((el) => container.appendChild(el));
 

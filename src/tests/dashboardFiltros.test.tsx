@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { DashboardPainel } from '../features/dashboard/DashboardPainel.js';
 import { intervaloDoPeriodo, periodoAtivo } from '../features/dashboard/filtros.js';
 import { Filtros } from '../features/dashboard/Historico.js';
-import { initDashboard } from '../features/dashboard/index.js';
+import { DashboardPainel } from '../features/dashboard/DashboardPainel.js';
 import { definirIdioma, initI18n } from '../core/state/i18nStore.js';
 
 vi.hoisted(() => localStorage.setItem('eduassets_lang', 'pt'));
@@ -142,13 +141,13 @@ describe('Dashboard durante a carga', () => {
         expect(el('#resumo-total').textContent).toBe('—');
         expect(el('#historico-lista').getAttribute('aria-busy')).toBe('true');
         expect(document.querySelector('#historico-lista .skeleton-linha')).not.toBeNull();
-        expect(el('#historico-vazio').style.display).toBe('none');
+        expect(el('#historico-vazio').classList.contains('is-hidden')).toBe(true);
 
         mocks.carga = 'pronto';
         rerender(<DashboardPainel />);
         expect(el('#resumo-total').textContent).toBe('0');
         expect(el('#historico-lista').hasAttribute('aria-busy')).toBe(false);
-        expect(el('#historico-vazio').style.display).toBe('flex');
+        expect(el('#historico-vazio').classList.contains('is-hidden')).toBe(false);
     });
 });
 
@@ -198,9 +197,8 @@ describe('Dashboard: painel de detalhes', () => {
     it('o título do registro não é adotado pelo tradutor da página', async () => {
         Element.prototype.scrollIntoView = vi.fn();
         mocks.historico.items = [loan(1)];
-        document.body.innerHTML = '<section class="panel active" id="panel-dashboard"></section>';
         initI18n();
-        act(() => { initDashboard(); });
+        render(<section className="panel active" id="panel-dashboard"><DashboardPainel /></section>);
         const titulo = () => el('#dashboard-detalhe-titulo').textContent;
         expect(titulo()).toBe('Detalhes');
         fireEvent.click(el('.historico-row'));
