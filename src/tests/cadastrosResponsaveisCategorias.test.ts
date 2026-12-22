@@ -10,7 +10,10 @@ import {
     validarRenomearCategoria,
     validarSenhaNovoUsuario
 } from '../features/cadastros/logic.js';
-import { renderItemRegistroResponsavel, renderFormRenomearCategoria } from '../features/cadastros/templates.js';
+import { cleanup, render } from '@testing-library/react';
+import { createElement, type ReactElement } from 'react';
+import { FormCategoria } from '../features/cadastros/FormCadastro.js';
+import { LinhaResponsavel, type PropsLinhas } from '../features/cadastros/Linhas.js';
 import { popularSelectResponsaveis } from '../features/emprestimo/render.js';
 
 const CHAVES = [
@@ -110,17 +113,26 @@ describe('lógica de edição', () => {
     });
 });
 
-describe('templates', () => {
+describe('linhas e formulários', () => {
+    const linha = { acoes: {} as PropsLinhas['acoes'], carregando: [], usuarioAtualId: null, menuAberto: null, aoMenu: () => undefined };
+    function html(ui: ReactElement): string {
+        const { container } = render(ui);
+        const saida = container.innerHTML;
+        cleanup();
+        return saida;
+    }
     it('responsável inativo mostra badge e botão Reativar; ativo mostra Desativar', () => {
-        const inativo = renderItemRegistroResponsavel({ id: 1, nome: 'Ana', cargo: 'Prof', ativo: false });
+        const inativo = html(createElement(LinhaResponsavel, { responsavel: { id: 1, nome: 'Ana', cargo: 'Prof', ativo: false }, ...linha }));
         expect(inativo).toContain('cadastro-badge--inativo');
         expect(inativo).toContain('data-reativar-responsavel-id="1"');
-        const ativo = renderItemRegistroResponsavel({ id: 2, nome: 'Bia', cargo: 'Prof', ativo: true });
+        const ativo = html(createElement(LinhaResponsavel, { responsavel: { id: 2, nome: 'Bia', cargo: 'Prof', ativo: true }, ...linha }));
         expect(ativo).not.toContain('cadastro-badge--inativo');
         expect(ativo).toContain('data-desativar-responsavel-id="2"');
     });
     it('categoria em edição mostra formulário com erro inline', () => {
-        const h = renderFormRenomearCategoria({ id: 5, nome: 'Notebook' });
+        const h = html(createElement(FormCategoria, {
+            categoria: { id: 5, nome: 'Notebook' }, concluir: () => undefined, recarregar: async () => undefined, unico: async () => undefined
+        }));
         expect(h).toContain('data-renomear-categoria-form="5"');
         expect(h).toContain('edit-categoria-nome-erro');
     });

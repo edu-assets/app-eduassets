@@ -11,8 +11,9 @@ function campoEditavel(alvo: EventTarget | null): boolean {
     return alvo.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(alvo.tagName);
 }
 
-function modalAberto(): boolean {
-    return Boolean(document.querySelector('.modal-overlay.active'));
+/** A dialog is on screen. Cadastros' form is an always-active overlay in the page (--inline), not a dialog. */
+export function modalAberto(): boolean {
+    return Boolean(document.querySelector('.modal-overlay.active:not(.modal-overlay--inline)'));
 }
 
 export function tratarAtalho(e: KeyboardEvent): void {

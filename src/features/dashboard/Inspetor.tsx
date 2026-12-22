@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { getEquipamentos } from '../../core/state/equipamentoStore.js';
 import { getHistorico } from '../../core/state/loanStore.js';
 import { t } from '../../core/state/i18nStore.js';
+import { modalAberto } from '../../core/ui/atalhos.js';
 import { animarTroca } from '../../core/ui/motion.js';
 import { cx } from '../../shared/react/classes.js';
 import { useEvento } from '../../shared/react/hooks.js';
@@ -82,7 +83,7 @@ export function Inspetor({ inspecao, anterior, proximo, aoNavegar, aoFechar }: P
         if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
         // Arrows keep their own meaning inside fields, selects and tab lists.
         if ((e.target as HTMLElement).closest('input, select, textarea, [contenteditable="true"], [role="tablist"], [role="listbox"]')) return;
-        if (document.querySelector('.modal-overlay.active')) return;
+        if (modalAberto()) return;
         e.preventDefault();
         const id = e.key === 'ArrowUp' ? anterior : proximo;
         // On another screen there is no list to walk.

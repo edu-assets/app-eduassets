@@ -5,8 +5,7 @@ vi.mock('../core/state/i18nStore.js', () => ({
     t: (k: string) => ({ 'cadastros.inativo': 'Inactive', 'cadastros.editor': 'Editor', 'cadastros.administrador': 'Administrator' } as Record<string, string>)[k] ?? k
 }));
 
-import { textoBuscaUsuario } from '../features/cadastros/service.js';
-import { textoResponsavel } from '../features/cadastros/templates.js';
+import { textoBuscaUsuario, textoResponsavel } from '../features/cadastros/service.js';
 
 describe('busca de inativos localizada', () => {
     it('usa o texto traduzido', () => {

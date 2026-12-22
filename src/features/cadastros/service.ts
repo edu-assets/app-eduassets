@@ -249,6 +249,21 @@ export function textoBuscaUsuario(usuario: Usuario): string {
 }
 
 
+/* ===== Texto pesquisável (e subtítulo da edição) ===== */
+
+export function textoEquipamento(eq: Equipamento): string {
+    return `${eq.categoria?.nome ?? '—'} — ${eq.modelo} (${eq.quantidadeDisponivel}/${eq.quantidadeTotal})`;
+}
+
+export function textoCategoria(c: Categoria): string {
+    return c.nome;
+}
+
+export function textoResponsavel(r: Responsavel): string {
+    const cargo = cargoVisivel(r);
+    return `${r.nome}${cargo ? ` — ${cargo}` : ''}${r.ativo === false ? ` ${t('cadastros.inativo')}` : ''}`;
+}
+
 /* ===== Categorias e responsáveis: edição ===== */
 
 export async function renomearCategoria(categoriaId: number, nome: string): Promise<Categoria> {
