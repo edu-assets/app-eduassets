@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { calcularAtividade, renderRecentes } from '../features/perfil/atividade.js';
+import { render } from '@testing-library/react';
+import { calcularAtividade } from '../features/perfil/atividade.js';
+import { Recentes } from '../features/perfil/ContaPainel.js';
 import { t } from '../core/state/i18nStore.js';
 import type { AuthUser, LoanUI, OcorrenciaUI } from '../types/index.js';
 
@@ -14,6 +16,8 @@ const loan = (id: number, autor: number, status: LoanUI['status'], data: string)
 const oc = (status: OcorrenciaUI['status'], criador: number, resolvedor?: number): OcorrenciaUI => ({
     status, criadoPor: { id: criador, nome: 'x' }, resolvidoPor: resolvedor ? { id: resolvedor, nome: 'x' } : null
 }) as OcorrenciaUI;
+
+const recentes = (loans: LoanUI[]) => render(<ul><Recentes loans={loans} /></ul>).container;
 
 describe('Minha conta: Sua atividade', () => {
     it('counts only what this person registered or resolved, oldest open loan first', () => {
@@ -30,13 +34,13 @@ describe('Minha conta: Sua atividade', () => {
     });
 
     it('lists who has the loan and what, and says so when there is nothing open', () => {
-        expect(renderRecentes([loan(1, 1, 'aberto', '2026-12-11T10:00:00Z')])).toContain('2x Positivo · +1 item<');
-        expect(renderRecentes([])).toContain('conta-recentes-vazio');
+        expect(recentes([loan(1, 1, 'aberto', '2026-12-11T10:00:00Z')]).querySelector('.conta-recente-itens')?.textContent).toBe('2x Positivo · +1 item');
+        expect(recentes([]).querySelector('.conta-recentes-vazio')).not.toBeNull();
     });
 
     it('says how many open loans are left out of the short list (F9)', () => {
         const quatro = [1, 2, 3, 4].map((id) => loan(id, 1, 'aberto', `2026-12-1${id}T10:00:00Z`));
-        expect(renderRecentes(quatro)).toContain(t('conta.mais_emprestimo'));
-        expect(renderRecentes(quatro.slice(0, 3))).not.toContain('conta-recentes-vazio');
+        expect(recentes(quatro).textContent).toContain(t('conta.mais_emprestimo'));
+        expect(recentes(quatro.slice(0, 3)).querySelector('.conta-recentes-vazio')).toBeNull();
     });
 });

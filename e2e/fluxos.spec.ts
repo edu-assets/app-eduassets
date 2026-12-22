@@ -18,6 +18,12 @@ test('login: senha errada avisa, senha certa abre o app, sair volta ao login', a
     await expect(page.locator('#modal-login')).toHaveClass(/active/);
 });
 
+test('Minha conta: Sair volta ao login', async ({ page }) => {
+    await abrir(page, 'admin', '#app/conta');
+    await clicar(page, '#conta-sair');
+    await expect(page.locator('#modal-login')).toHaveClass(/active/);
+});
+
 test('convidado entra e não abre Cadastros', async ({ page }) => {
     await abrir(page, 'saida', '#login');
     await page.click('#login-continuar-convidado');

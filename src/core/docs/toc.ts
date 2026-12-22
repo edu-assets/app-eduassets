@@ -1,20 +1,9 @@
 import type { HeadingItem } from './markdownRenderer.js';
-import { escapeHtml } from '../utils/sanitize.js';
-
-export function renderTocHtml(headings: HeadingItem[]): string {
-    if (!headings.length) return '';
-
-    return headings.map((h) => `
-        <a href="#${h.id}" class="doc-toc-item doc-toc-item-${h.nivel}" data-toc-target="${h.id}">
-            ${escapeHtml(h.texto)}
-        </a>
-    `).join('');
-}
 
 export function iniciarScrollSpy(
     conteudoEl: HTMLElement,
-    tocEl: HTMLElement,
-    headings: HeadingItem[]
+    headings: HeadingItem[],
+    aoEntrar: (id: string) => void
 ): () => void {
     if (!headings.length) return () => { };
     const root = conteudoEl.closest<HTMLElement>('.doc-content') ?? conteudoEl;
@@ -22,12 +11,7 @@ export function iniciarScrollSpy(
     const observer = new IntersectionObserver(
         (entries) => {
             entries.forEach((entry) => {
-                if (!entry.isIntersecting) return;
-                const id = entry.target.id;
-
-                tocEl.querySelectorAll('.doc-toc-item').forEach((item) => {
-                    item.classList.toggle('active', item.getAttribute('data-toc-target') === id);
-                });
+                if (entry.isIntersecting) aoEntrar(entry.target.id);
             });
         },
         { root, rootMargin: '0px 0px -70% 0px', threshold: 0 }

@@ -16,7 +16,6 @@ import { initExportar } from './features/exportar/index.js';
 import { initConfig } from './features/config/index.js';
 import { initAuthDataSync } from './core/state/authDataSync.js';
 import { initAuth } from './features/auth/index.js';
-import { initSeguranca } from './features/seguranca/index.js';
 import { initPerfil } from './features/perfil/index.js';
 import { initRfidListener } from './core/rfid/rfidListener.js';
 import { initDocumentation } from './features/sobre/index.js';
@@ -24,7 +23,6 @@ import { initResumoOperacoes } from './features/inicio/resumo.js';
 import { initGuiaRapido } from './features/inicio/guiaRapido.js';
 import { initAnalyticsConsent } from './core/analytics/analyticsConsent.js';
 import { initNotificacoes } from './core/notifications/index.js';
-import { APP_VERSION } from './core/version.js';
 import { initAtalhos } from './core/ui/atalhos.js';
 import { initBannerNotificacoes } from './features/notificacoes/banner.js';
 import { capturarPainelDaUrlInicial } from './core/notifications/notificationRouting.js';
@@ -37,9 +35,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     initIconesDecorativos();
     // Avisos de formulário do tema no lugar do balão nativo do navegador (todos os formulários).
     instalarValidacaoTematica();
-    // The static HTML already carries the version (Vite plugin); this keeps the badge right if it was cached or edited.
-    const badgeVersao = document.getElementById('sobre-versao');
-    if (badgeVersao) badgeVersao.textContent = `v${APP_VERSION}`;
     initModals();
     // A notification click can open the app at "/#panel-...": remember the panel before the entry route rewrites the hash.
     capturarPainelDaUrlInicial();
@@ -64,7 +59,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         initDevolucao,
         initExportar,
         initConfig,
-        initSeguranca,
         initRfidListener,
         initPerfil,
         initDocumentation,

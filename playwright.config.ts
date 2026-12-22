@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
-const PORTA = 4174;
+/** E2E_PORT lets two checkouts run the suite at the same time. */
+const PORTA = Number(process.env.E2E_PORT ?? 4174);
 /** E2E_URL points the suite at another build (e.g. the baseline one) instead of this checkout. */
 const url = process.env.E2E_URL ?? `http://localhost:${PORTA}`;
 

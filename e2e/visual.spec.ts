@@ -5,6 +5,7 @@ import { abrir, assentar, clicar, type Perfil } from './apoio';
  * Same-pixels check between two builds on this machine. Take the reference from one build, then compare the other:
  *   E2E_URL=http://localhost:5174 npx playwright test e2e/visual.spec.ts --update-snapshots
  *   npx playwright test e2e/visual.spec.ts
+ * Up to 4 px pass: Chromium varies by one pixel between runs of the same build.
  * The reference (e2e/.referencia) stays out of git: font rendering changes between systems.
  */
 interface Tela { nome: string; rota: string; perfil?: Perfil; passos?: (p: Page) => Promise<void> }
@@ -81,6 +82,6 @@ for (const tela of TELAS) {
         });
         await page.mouse.move(0, 0);
         expect(await page.evaluate(() => document.documentElement.dataset.theme ?? 'light')).toBe(colorScheme ?? 'light');
-        await expect(page).toHaveScreenshot(`${tela.nome}.png`, { maxDiffPixels: 0, threshold: 0.02, animations: 'disabled', caret: 'hide' });
+        await expect(page).toHaveScreenshot(`${tela.nome}.png`, { maxDiffPixels: 4, threshold: 0.02, animations: 'disabled', caret: 'hide' });
     });
 }

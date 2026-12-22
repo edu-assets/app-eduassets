@@ -1,5 +1,5 @@
 import { closeModal, openModal, showToast } from '../../core/ui/index.js';
-import { entrar, entrarComoConvidado, sair, isAutenticado, isAcessoConvidadoAutorizado, subscribe } from '../../core/state/authStore.js';
+import { entrar, entrarComoConvidado, isAutenticado, isAcessoConvidadoAutorizado, subscribe } from '../../core/state/authStore.js';
 import { isLoginRoute, resolveEntryDestination, setEntryRoute, TERMS_ROUTE_HASH, PRIVACY_ROUTE_HASH } from '../../core/layout/entryRoute.js';
 import { renderAuthStatus, mostrarErroLogin } from './render.js';
 import type { AuthEls } from './render.js';
@@ -7,10 +7,9 @@ import { traduzirErro, t, definirIdioma, getIdioma, subscribe as subscribeI18n }
 import { setButtonLoading } from '../../shared/dom/buttonLoading.js';
 import { mostrarFormularioLogin } from './passwordRecovery.js';
 import { definirTema, getTemaResolvido, subscribe as subscribeTheme } from '../../core/state/themeStore.js';
-import { isAdmin } from '../../core/auth/permissions.js';
-import { desativarDispositivoSilenciosamente } from '../../core/notifications/pushNotifications.js';
-import { EVENTO_SAIR_SOLICITADO, registrarLogoutExplicito } from '../../core/auth/sessionTimeout.js';
+import { EVENTO_SAIR_SOLICITADO } from '../../core/auth/sessionTimeout.js';
 import { EVENTO_ABRIR_LOGIN } from '../../core/auth/guestMode.js';
+import { sairExplicitamente } from './sair.js';
 import { restaurarRotaPosLogin } from '../../core/auth/rotaPosLogin.js';
 
 export function attachAuthEvents(els: AuthEls, onInitialAccess: () => void = () => undefined): void {
@@ -26,7 +25,7 @@ export function attachAuthEvents(els: AuthEls, onInitialAccess: () => void = () 
             return;
         }
 
-        if (target.closest('#btn-user-menu-sair, #conta-sair')) {
+        if (target.closest('#btn-user-menu-sair')) {
             fecharDropdown();
             await sairExplicitamente();
             return;
@@ -84,25 +83,6 @@ export function attachAuthEvents(els: AuthEls, onInitialAccess: () => void = () 
     document.addEventListener(EVENTO_ABRIR_LOGIN, () => mostrarTelaLogin(els));
 
     subscribe(({ autenticado, usuario }) => renderAuthStatus(els, autenticado, usuario));
-}
-
-/** Explicit sign-out (user menu, "Sair agora"): the next person on this tab starts at Início. */
-async function sairExplicitamente(): Promise<void> {
-    if (!isAutenticado()) return;
-    await removerNotificacoesDoDispositivo();
-    registrarLogoutExplicito();
-    void sair();
-    setEntryRoute('login');
-    showToast(t('feedback.sessao_encerrada'), 'success');
-}
-
-/**
- * Explicit sign-out only: stop pushes to this device (a shared school computer must not keep receiving them).
- * Runs before sair() because the request needs the session. Idle expiry deliberately does not call this.
- */
-async function removerNotificacoesDoDispositivo(): Promise<void> {
-    if (!isAdmin()) return;
-    await desativarDispositivoSilenciosamente();
 }
 
 function attachEntryPreferences(): void {
