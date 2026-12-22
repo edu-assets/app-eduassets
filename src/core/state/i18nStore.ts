@@ -8,8 +8,9 @@ const STORAGE_KEY = 'eduassets_lang';
 const IDIOMAS_VALIDOS: Idioma[] = ['pt', 'en'];
 
 const DICIONARIOS: Record<Idioma, Record<string, string>> = { pt, en };
-const CHAVE_POR_TEXTO_PT = new Map(
-    Object.entries(pt).map(([chave, texto]) => [normalizarEspacos(texto), chave])
+/** Text on screen, in either language, back to its key (Portuguese wins when both use the same text). */
+const CHAVE_POR_TEXTO = new Map(
+    [...Object.entries(en), ...Object.entries(pt)].map(([chave, texto]) => [normalizarEspacos(texto), chave])
 );
 function ehIdiomaValido(valor: string | null): valor is Idioma {
     return IDIOMAS_VALIDOS.includes(valor as Idioma);
@@ -76,8 +77,9 @@ export function t(chave: string): string {
     return DICIONARIOS[idioma][chave] ?? DICIONARIOS.pt[chave] ?? chave;
 }
 
+/** A dictionary text (Portuguese or English) in the current language; any other text comes back as it is. */
 export function traduzirTexto(texto: string): string {
-    return t(CHAVE_POR_TEXTO_PT.get(texto) ?? texto);
+    return t(CHAVE_POR_TEXTO.get(texto) ?? texto);
 }
 
 export function traduzirErro(erro: unknown, chaveFallback: string): string {

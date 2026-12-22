@@ -4,7 +4,7 @@ import { redefinirSenhaComToken, solicitarRecuperacaoSenha } from '../../core/ap
 import { URL_SITE } from '../../core/layout/siteLink.js';
 import { getTelaEntrada, subscribeTelaEntrada, trocarVistaLogin } from '../../core/layout/telaEntrada.js';
 import { entrar, entrarComoConvidado, isAutenticado } from '../../core/state/authStore.js';
-import { definirIdioma, getIdioma, t, traduzirErro } from '../../core/state/i18nStore.js';
+import { definirIdioma, getIdioma, t, traduzirErro, traduzirTexto } from '../../core/state/i18nStore.js';
 import { definirTema, getTemaResolvido, subscribe as subscribeTema } from '../../core/state/themeStore.js';
 import { showToast } from '../../core/ui/index.js';
 import { sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
@@ -141,7 +141,7 @@ function FormLogin({ oculto, login, setLogin }: { oculto: boolean; login: string
             <button type="button" className="login-gate-link self-end -mt-1.5" id="login-esqueci-senha" hidden={!recupera} onClick={() => trocarVistaLogin('recuperar')}>
                 {t('auth.esqueci_senha')}
             </button>
-            <p className="login-erro" id="login-erro" role="alert" aria-live="polite">{erro}</p>
+            <p className="login-erro" id="login-erro" role="alert" aria-live="polite">{traduzirTexto(erro)}</p>
             <Botao className="btn btn-primary btn-block login-gate-submit" id="login-btn-entrar" type="submit" carregando={entrando}>
                 <span>{t('shell.entrar')}</span> <Icone nome="arrow_forward" />
             </Botao>
@@ -221,7 +221,7 @@ function FormRecuperar({ oculto, sugestao }: { oculto: boolean; sugestao: string
                 <input type="email" id="recuperar-email" name="email" autoComplete="email" maxLength={200} required ref={campo}
                     value={email} onChange={(e) => { setEmail(e.target.value); setErro(''); }} />
             </div>
-            <p className="login-erro" id="recuperar-erro" role="alert" aria-live="polite">{erro}</p>
+            <p className="login-erro" id="recuperar-erro" role="alert" aria-live="polite">{traduzirTexto(erro)}</p>
             <p className="login-gate-notice" id="recuperar-enviado" role="status" hidden={!enviado}>{t('auth.recuperar_enviado')}</p>
             <Botao className="btn btn-primary btn-block login-gate-submit" id="recuperar-enviar" type="submit" carregando={enviando}>
                 <span>{t('auth.enviar_link')}</span> <Icone nome="mail" />
@@ -292,7 +292,7 @@ function FormRedefinir({ oculto }: { oculto: boolean }) {
                     value={confirmacao} onChange={(e) => { setConfirmacao(e.target.value); setErro(''); }} />
             </div>
             <p className="login-gate-hint">{t('cadastros.reset_senha_regras')}</p>
-            <p className="login-erro" id="redefinir-erro" role="alert" aria-live="polite">{erro}</p>
+            <p className="login-erro" id="redefinir-erro" role="alert" aria-live="polite">{traduzirTexto(erro)}</p>
             <Botao className="btn btn-primary btn-block login-gate-submit" id="redefinir-salvar" type="submit" carregando={salvando}>
                 <span>{t('auth.salvar_nova_senha')}</span> <Icone nome="lock_reset" />
             </Botao>

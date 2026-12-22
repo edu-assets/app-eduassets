@@ -2,7 +2,7 @@ import { cx } from '../../shared/react/classes.js';
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { getEquipamentos, subscribe as subscribeEquipamentos } from '../../core/state/equipamentoStore.js';
 import { t } from '../../core/state/i18nStore.js';
-import { limparErroCampo, mostrarErroCampo } from '../../shared/forms/fieldErrors.js';
+import { limparErroCampo } from '../../shared/forms/fieldErrors.js';
 import { useIdioma } from '../../shared/react/hooks.js';
 import type { Equipamento } from '../../types/index.js';
 
@@ -14,7 +14,7 @@ export function ListaEquipamentos({ equipamentos, desmarcados, aoMudar, visivel,
     visivel: boolean;
     refLista: RefObject<HTMLDivElement | null>;
 }) {
-    const idioma = useIdioma();
+    useIdioma();
     const todos = useRef<HTMLInputElement>(null);
     const total = equipamentos.length;
     const marcados = equipamentos.filter((e) => !desmarcados.has(String(e.id))).length;
@@ -29,12 +29,6 @@ export function ListaEquipamentos({ equipamentos, desmarcados, aoMudar, visivel,
         const ids = new Set(getEquipamentos().map((e) => String(e.id)));
         aoMudar(new Set([...desmarcados].filter((id) => ids.has(id))));
     }), []);
-
-    // The inline warning is written outside React: translate it on a language switch.
-    useEffect(() => {
-        const lista = refLista.current!;
-        if (lista.hasAttribute('aria-invalid')) mostrarErroCampo(lista, t('feedback.selecione_equipamento_exportar'));
-    }, [idioma]);
 
     function alterar(proximos: Set<string>): void {
         limparErroCampo(refLista.current!);

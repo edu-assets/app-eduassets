@@ -7,7 +7,7 @@ import {
     mostrarErroCampo,
     sinalizarErroCampo
 } from '../shared/forms/fieldErrors.js';
-import { definirIdioma } from '../core/state/i18nStore.js';
+import { definirIdioma, t } from '../core/state/i18nStore.js';
 
 function montar(html: string): HTMLFormElement {
     document.body.innerHTML = `<form id="f">${html}<button type="submit">Enviar</button></form>`;
@@ -116,6 +116,18 @@ describe('avisos de formulário inline', () => {
         const form = montar('<input id="q" type="number" max="2" value="5"><span id="q-erro">Só 2 disponíveis.</span>');
         form.reportValidity();
         expect(document.getElementById('q-erro')?.textContent).toBe('Só 2 disponíveis.');
+    });
+
+    it('traduz o aviso já mostrado quando o idioma muda, nos dois sentidos', () => {
+        montar('<input id="a">');
+        const texto = () => document.querySelector('.field-error__text')!.textContent;
+        mostrarErroCampo(document.getElementById('a')!, t('validacao.obrigatorio'));
+        const pt = texto();
+        definirIdioma('en');
+        expect(texto()).toBe(t('validacao.obrigatorio'));
+        expect(texto()).not.toBe(pt);
+        definirIdioma('pt');
+        expect(texto()).toBe(pt);
     });
 
     it('reset do formulário limpa os avisos', () => {

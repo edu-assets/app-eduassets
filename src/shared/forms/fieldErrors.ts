@@ -1,4 +1,4 @@
-import { t } from '../../core/state/i18nStore.js';
+import { subscribe, t, traduzirTexto } from '../../core/state/i18nStore.js';
 
 /**
  * Avisos de formulário inline e tematizados (substituem o balão nativo do navegador).
@@ -145,6 +145,9 @@ export function instalarValidacaoTematica(raiz: Document = document): void {
     };
     raiz.addEventListener('input', limparSeValido, true);
     raiz.addEventListener('change', limparSeValido, true);
+
+    // Os avisos ficam fora do React: a troca de idioma os traduz aqui.
+    subscribe(() => raiz.querySelectorAll('.field-error__text').forEach((texto) => { texto.textContent = traduzirTexto(texto.textContent ?? ''); }));
 
     // `form.reset()` limpa os valores: os avisos também.
     raiz.addEventListener('reset', (e) => {

@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { getUsuario, subscribe as subscribeAuth, atualizarUsuarioLocal } from '../../core/state/authStore.js';
 import { getLoansAtivos, subscribe as subscribeLoans } from '../../core/state/loanStore.js';
 import { getOcorrencias, subscribe as subscribeOcorrencias } from '../../core/state/ocorrenciasStore.js';
-import { formatarDataHoraCurta, t, traduzirErro } from '../../core/state/i18nStore.js';
+import { formatarDataHoraCurta, t, traduzirErro, traduzirTexto } from '../../core/state/i18nStore.js';
 import { fetchMe } from '../../core/api/auth.js';
 import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
 import { showToast } from '../../core/ui/index.js';
@@ -112,6 +112,8 @@ function Senha({ usuario }: { usuario: AuthUser | null }) {
         setAberto(valor);
         setCampos(VAZIO);
         setErro('');
+        window.clearTimeout(pausa.current);
+        [atual, nova, confirmar].forEach((campo) => { if (campo.current) limparErroCampo(campo.current); });
         // After the form (or the button) is back on screen.
         window.setTimeout(() => (valor ? atual.current : alternar.current)?.focus());
     };
@@ -205,7 +207,7 @@ function Senha({ usuario }: { usuario: AuthUser | null }) {
                             onBlur={() => conferir(campos.nova, campos.confirmar, true)} />
                     </div>
                 </div>
-                <p className="login-erro" id="seguranca-senha-erro" role="alert" aria-live="polite">{erro}</p>
+                <p className="login-erro" id="seguranca-senha-erro" role="alert" aria-live="polite">{traduzirTexto(erro)}</p>
                 <div className="category-edit-actions">
                     <button type="button" className="btn btn-neutral" id="seguranca-senha-cancelar" onClick={() => abrir(false)}>{t('shell.cancelar')}</button>
                     <Botao type="submit" className="btn btn-primary" id="seguranca-senha-salvar" carregando={salvando}>

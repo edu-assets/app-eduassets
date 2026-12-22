@@ -68,6 +68,15 @@ describe('Minha conta: troca de senha', () => {
         expect(mocks.alterarSenha).not.toHaveBeenCalled();
     });
 
+    it('reopens clean after an error and Cancelar', () => {
+        abrir();
+        enviar();
+        expect(document.querySelector('.field-error')).not.toBeNull();
+        fireEvent.click(g('seguranca-senha-cancelar'));
+        fireEvent.click(g('seguranca-toggle-senha'));
+        expect(document.querySelector('.field-error, [aria-invalid="true"]')).toBeNull();
+    });
+
     it('blocks a weak password and a different confirmation', () => {
         abrir();
         preencher('x', 'fraca', 'fraca');
