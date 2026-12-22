@@ -38,7 +38,9 @@ import { renderHistorico, renderEstoque } from '../features/dashboard/render.js'
 import { filtrarOrdenarDevolucoes, criarFiltroDevolucoes } from '../features/devolucao/filtro.js';
 import { renderDevolucaoSemResultados, renderDevolucaoEmptyState } from '../features/devolucao/templates.js';
 import { renderEmptyStateSemResultados } from '../shared/components/emptyState.js';
-import { renderListaRegistros } from '../features/cadastros/render.js';
+import { cleanup, render } from '@testing-library/react';
+import { createElement } from 'react';
+import { Registros, type PropsLinhas } from '../features/cadastros/Linhas.js';
 import type { DashboardEls } from '../features/dashboard/render.js';
 
 function loan(id: number, extra: Partial<LoanUI> = {}): LoanUI {
@@ -172,10 +174,16 @@ describe('estado vazio compartilhado e Cadastros', () => {
         expect(out).toContain('Limpar filtros');
     });
     it('cadastros: lista vazia com busca mostra sem resultados', () => {
-        const listaWrap = document.createElement('div');
-        renderListaRegistros({ listaWrap }, [], undefined, 'abc');
-        expect(listaWrap.textContent).toContain('Nenhum resultado para “abc”');
-        renderListaRegistros({ listaWrap }, [], undefined, '');
-        expect(listaWrap.textContent).toContain('Nenhum registro cadastrado');
+        const vazia = (termo: string): string => {
+            const { container } = render(createElement(Registros, {
+                tipo: 'categorias', itens: [], termo, aoLimpar: () => undefined,
+                acoes: {} as PropsLinhas['acoes'], carregando: [], usuarioAtualId: null, menuAberto: null, aoMenu: () => undefined
+            }));
+            const texto = container.textContent ?? '';
+            cleanup();
+            return texto;
+        };
+        expect(vazia('abc')).toContain('Nenhum resultado para “abc”');
+        expect(vazia('')).toContain('Nenhum registro cadastrado');
     });
 });

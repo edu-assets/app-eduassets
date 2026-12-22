@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { cleanup, render } from '@testing-library/react';
+import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import pt from '../core/i18n/pt.json';
 import en from '../core/i18n/en.json';
@@ -12,8 +14,17 @@ import {
     validarEdicaoUsuario
 } from '../features/cadastros/logic.js';
 import { t } from '../core/state/i18nStore.js';
-import { renderItemRegistroUsuario } from '../features/cadastros/templates.js';
+import { LinhaCategoria, LinhaEquipamento, LinhaUsuario, type PropsLinhas } from '../features/cadastros/Linhas.js';
 import type { Usuario } from '../types/index.js';
+
+const linha = (usuarioAtualId: number): PropsLinhas => ({ acoes: {} as PropsLinhas['acoes'], carregando: [], usuarioAtualId, menuAberto: null, aoMenu: () => undefined });
+function html(ui: ReactElement): string {
+    const { container } = render(ui);
+    const saida = container.innerHTML;
+    cleanup();
+    return saida;
+}
+const usuarioHtml = (usuario: Usuario, atual: number): string => html(<LinhaUsuario usuario={usuario} {...linha(atual)} />);
 
 describe('atualizarUsuario payload', () => {
     const fetchMock = vi.fn();
@@ -151,22 +162,22 @@ describe('filtrarPorBusca', () => {
     });
 });
 
-describe('renderItemRegistroUsuario', () => {
+describe('linha de usuário', () => {
     const base: Usuario = { id: 1, nome: 'Ana', login: 'ana@escola.com', nivelAcesso: 'EDITOR', createdAt: '', possuiCartaoRfid: false };
 
     it('offers edit and deactivate for others, no self-deactivate', () => {
-        const outro = renderItemRegistroUsuario(base, { usuarioAtualId: 2 });
+        const outro = usuarioHtml(base, 2);
         expect(outro).toContain('data-editar-usuario-id="1"');
         expect(outro).toContain('data-desativar-usuario-id="1"');
-        const proprio = renderItemRegistroUsuario(base, { usuarioAtualId: 1 });
+        const proprio = usuarioHtml(base, 1);
         expect(proprio).not.toContain('data-desativar-usuario-id');
     });
 
     it('shows inactive and invalid-login badges', () => {
-        const html = renderItemRegistroUsuario({ ...base, login: 'admin', ativo: false }, { usuarioAtualId: 2 });
-        expect(html).toContain('cadastro-badge--inativo');
-        expect(html).toContain('cadastro-badge--aviso');
-        expect(html).toContain('data-reativar-usuario-id="1"');
+        const saida = usuarioHtml({ ...base, login: 'admin', ativo: false }, 2);
+        expect(saida).toContain('cadastro-badge--inativo');
+        expect(saida).toContain('cadastro-badge--aviso');
+        expect(saida).toContain('data-reativar-usuario-id="1"');
     });
 });
 
@@ -185,22 +196,21 @@ describe('autoria nas listas', () => {
     });
 
     it('renders the user line with escaped names and no line when absent', () => {
-        const com = renderItemRegistroUsuario({ ...base, criadoPor: { id: 2, nome: '<b>Bob</b>' }, atualizadoPor: null }, { usuarioAtualId: 9 });
+        const com = usuarioHtml({ ...base, criadoPor: { id: 2, nome: '<b>Bob</b>' }, atualizadoPor: null }, 9);
         expect(com).toContain('cadastro-autoria');
         expect(com).toContain('&lt;b&gt;Bob&lt;/b&gt;');
         expect(com).not.toContain('<b>Bob');
         expect(com).not.toContain('Updated by');
-        expect(renderItemRegistroUsuario(base, { usuarioAtualId: 9 })).not.toContain('cadastro-autoria');
+        expect(usuarioHtml(base, 9)).not.toContain('cadastro-autoria');
     });
 
-    it('renders equipment and simple-record lines', async () => {
-        const { renderItemRegistroEquipamento, renderItemRegistro } = await import('../features/cadastros/templates.js');
+    it('renders equipment and simple-record lines', () => {
         const eq = { id: 1, categoriaId: 1, modelo: 'M', quantidadeTotal: 2, quantidadeDisponivel: 1, quantidadeQuebrada: 0, createdAt: '', updatedAt: '', criadoPor: { id: 1, nome: 'Zed' }, atualizadoPor: { id: 2, nome: 'Yan' } };
-        const h = renderItemRegistroEquipamento(eq);
+        const h = html(<LinhaEquipamento eq={eq} {...linha(9)} />);
         expect(h).toContain('Zed');
         expect(h).toContain('Yan');
-        expect(renderItemRegistro('Notebook', { criadoPor: { id: 1, nome: 'Zed' } })).toContain('Zed');
-        expect(renderItemRegistro('Notebook')).not.toContain('cadastro-autoria');
+        expect(html(<LinhaCategoria categoria={{ id: 1, nome: 'Notebook', criadoPor: { id: 1, nome: 'Zed' } }} {...linha(9)} />)).toContain('Zed');
+        expect(html(<LinhaCategoria categoria={{ id: 1, nome: 'Notebook' }} {...linha(9)} />)).not.toContain('cadastro-autoria');
     });
 });
 
