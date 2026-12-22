@@ -1,12 +1,12 @@
-import { describe, it, expect, vi } from 'vitest';
+// @vitest-environment jsdom
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { cleanup, render } from '@testing-library/react';
 
+const mocks = vi.hoisted(() => ({ abertos: [] as unknown[], manutencao: [] as unknown[] }));
 vi.mock('../core/state/equipamentoStore.js', () => ({ getEquipamentos: () => [] }));
-vi.mock('../core/state/loanStore.js', () => ({ getLoansAbertos: () => [] }));
-vi.mock('../core/state/ocorrenciasStore.js', () => ({ getOcorrenciasPorTipo: () => [] }));
-vi.mock('../shared/components/restrictedPerson.js', () => ({ renderPessoaProtegida: (p: unknown) => String(p ?? '') }));
-vi.mock('../shared/components/autoria.js', () => ({ renderAutoriaEmprestimo: () => '', envolverAutoria: (x: unknown) => x }));
+vi.mock('../core/state/loanStore.js', () => ({ getLoansAbertos: () => mocks.abertos }));
+vi.mock('../core/state/ocorrenciasStore.js', () => ({ getOcorrenciasPorTipo: () => mocks.manutencao }));
 vi.mock('../core/state/i18nStore.js', () => ({
-    formatarDataHora: (v: unknown) => (typeof v === 'string' ? v : ''), getLocale: () => 'pt-BR',
     t: (chave: string) => ({
         'dashboard.estoque_esgotado': 'Esgotado',
         'dashboard.estoque_baixo': 'Estoque baixo'
@@ -14,8 +14,14 @@ vi.mock('../core/state/i18nStore.js', () => ({
 }));
 
 import { filtrarEquipamentos, gerarCsvEstoque } from '../features/dashboard/service.js';
-import { renderDashboardEstoqueContent, statusEstoqueEquipamento } from '../features/dashboard/templates.js';
+import { Estoque } from '../features/dashboard/Estoque.js';
+import { statusEstoqueEquipamento } from '../features/dashboard/templates.js';
 import type { Equipamento } from '../types/index.js';
+
+afterEach(cleanup);
+
+const estoque = (equipamentos: Equipamento[]) =>
+    render(<Estoque equipamentos={equipamentos} aoAbrir={vi.fn()} aoLimpar={vi.fn()} />).container;
 
 function equipamento(id: number, modelo: string, categoria: string): Equipamento {
     return {
@@ -54,13 +60,13 @@ function comEstoque(quantidadeTotal: number, quantidadeDisponivel: number): Equi
 describe('statusEstoqueEquipamento (badges da linha de estoque)', () => {
     it('disponível 0 com total > 0 → esgotado', () => {
         expect(statusEstoqueEquipamento(comEstoque(5, 0))).toBe('esgotado');
-        expect(renderDashboardEstoqueContent([comEstoque(5, 0)])).toContain('status-badge--esgotado');
-        expect(renderDashboardEstoqueContent([comEstoque(5, 0)])).toContain('Esgotado');
+        const linha = estoque([comEstoque(5, 0)]);
+        expect(linha.querySelector('.status-badge--esgotado')?.textContent).toBe('Esgotado');
     });
 
     it('1 de 20 disponível → estoque baixo', () => {
         expect(statusEstoqueEquipamento(comEstoque(20, 1))).toBe('estoque-baixo');
-        expect(renderDashboardEstoqueContent([comEstoque(20, 1)])).toContain('Estoque baixo');
+        expect(estoque([comEstoque(20, 1)]).textContent).toContain('Estoque baixo');
     });
 
     it('total pequeno (< 10): 1 disponível → estoque baixo; 2 de 5 → sem badge', () => {
@@ -72,12 +78,12 @@ describe('statusEstoqueEquipamento (badges da linha de estoque)', () => {
 
     it('5 de 20 disponível → sem badge', () => {
         expect(statusEstoqueEquipamento(comEstoque(20, 5))).toBeNull();
-        expect(renderDashboardEstoqueContent([comEstoque(20, 5)])).not.toContain('status-badge');
+        expect(estoque([comEstoque(20, 5)]).querySelector('.status-badge')).toBeNull();
     });
 
     it('total 0 → sem badge', () => {
         expect(statusEstoqueEquipamento(comEstoque(0, 0))).toBeNull();
-        expect(renderDashboardEstoqueContent([comEstoque(0, 0)])).not.toContain('status-badge');
+        expect(estoque([comEstoque(0, 0)]).querySelector('.status-badge')).toBeNull();
     });
 });
 
@@ -93,14 +99,13 @@ describe('gerarCsvEstoque', () => {
 
 describe('Estoque: colunas Emprestados e Em manutenção (F8)', () => {
     it('mostra as unidades emprestadas e em manutenção de cada equipamento, 0 quando não há', () => {
-        const html = renderDashboardEstoqueContent(
-            [equipamento(1, 'iPad 9', 'Tablet'), equipamento(2, 'Epson', 'Projetor')],
-            '',
-            { emprestado: new Map([['1', 3]]), manutencao: new Map([['2', 2]]) }
-        );
-        expect(html).toContain('dashboard.emprestados');
-        expect(html).toContain('dashboard.manutencao');
-        expect(html).toMatch(/data-id="1"[\s\S]*data-col="emprestado"[^>]*>3<[\s\S]*data-col="manutencao"[^>]*>0</);
-        expect(html).toMatch(/data-id="2"[\s\S]*data-col="emprestado"[^>]*>0<[\s\S]*data-col="manutencao"[^>]*>2</);
+        mocks.abertos = [{ itens: [{ id: 1, quantidade: 3 }] }];
+        mocks.manutencao = [{ equipamentoId: 2 }, { equipamentoId: 2 }];
+        const tela = estoque([equipamento(1, 'iPad 9', 'Tablet'), equipamento(2, 'Epson', 'Projetor')]);
+        const celula = (id: number, col: string) => tela.querySelector(`[data-id="${id}"] [data-col="${col}"]`)!;
+        expect(celula(1, 'emprestado').getAttribute('data-label')).toBe('dashboard.emprestados');
+        expect(celula(1, 'manutencao').getAttribute('data-label')).toBe('dashboard.manutencao');
+        expect([celula(1, 'emprestado').textContent, celula(1, 'manutencao').textContent]).toEqual(['3', '0']);
+        expect([celula(2, 'emprestado').textContent, celula(2, 'manutencao').textContent]).toEqual(['0', '2']);
     });
 });

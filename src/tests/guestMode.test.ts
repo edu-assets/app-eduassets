@@ -5,7 +5,9 @@ vi.mock('../core/ui/index.js', () => ({ showToast: vi.fn() }));
 
 import { applyGuestMode, GUEST_MESSAGE, EVENTO_ABRIR_LOGIN } from '../core/auth/guestMode.js';
 import { definirIdioma } from '../core/state/i18nStore.js';
-import { renderDashboardEstoqueContent } from '../features/dashboard/templates.js';
+import { Estoque } from '../features/dashboard/Estoque.js';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { showToast } from '../core/ui/index.js';
 
 describe('guestMode', () => {
@@ -124,8 +126,9 @@ describe('guestMode', () => {
     it('stock badge follows the language on re-render', () => {
         const eq = { id: 1, modelo: 'M', categoria: { nome: 'C' }, quantidadeTotal: 20, quantidadeDisponivel: 1, quantidadeQuebrada: 0 } as never;
         definirIdioma('en');
-        expect(renderDashboardEstoqueContent([eq])).toContain('Low stock');
+        const estoque = () => renderToStaticMarkup(createElement(Estoque, { equipamentos: [eq], aoAbrir: vi.fn(), aoLimpar: vi.fn() }));
+        expect(estoque()).toContain('Low stock');
         definirIdioma('pt');
-        expect(renderDashboardEstoqueContent([eq])).toContain('Estoque baixo');
+        expect(estoque()).toContain('Estoque baixo');
     });
 });

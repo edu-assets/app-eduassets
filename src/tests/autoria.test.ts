@@ -7,7 +7,9 @@ vi.mock('../core/state/i18nStore.js', async () => {
 
 import { extrairAutoria, renderAutoriaEmprestimo, renderAutoriaOcorrencia, renderAutoriaEquipamento } from '../shared/components/autoria.js';
 import { renderDevolucaoCard } from '../features/devolucao/templates.js';
-import { renderDashboardHistoricoDetalheBody } from '../features/dashboard/templates.js';
+import { DetalheEmprestimo } from '../features/dashboard/Detalhes.js';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { renderControleLinha } from '../features/controle/templates.js';
 import pt from '../core/i18n/pt.json';
 import en from '../core/i18n/en.json';
@@ -72,10 +74,11 @@ describe('emprestimos', () => {
         expect(devolvido).toContain('>C<');
     });
     it('historico do dashboard inclui autoria quando presente e nao para convidado', () => {
-        const com = renderDashboardHistoricoDetalheBody(L({ status: 'devolvido', criadoPor: { id: 1, nome: 'A' }, devolvidoPor: { id: 2, nome: 'B' } }));
+        const detalhe = (loan: ReturnType<typeof L>) => renderToStaticMarkup(createElement(DetalheEmprestimo, { loan }));
+        const com = detalhe(L({ status: 'devolvido', criadoPor: { id: 1, nome: 'A' }, devolvidoPor: { id: 2, nome: 'B' } }));
         expect(com).toContain('Registrado por');
         expect(com).toContain('Devolvido por');
-        expect(renderDashboardHistoricoDetalheBody(L({}))).not.toContain('Registrado por');
+        expect(detalhe(L({}))).not.toContain('Registrado por');
     });
 });
 

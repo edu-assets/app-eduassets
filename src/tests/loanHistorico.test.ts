@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render } from '@testing-library/react';
+import { createElement } from 'react';
 import type { Emprestimo } from '../types/index.js';
 
 const mocks = vi.hoisted(() => ({
@@ -42,6 +44,8 @@ function lote(inicio: number, quantidade: number): Emprestimo[] {
 function pagina(items: Emprestimo[], nextCursor: number | null) {
     return { items, nextCursor, limit: items.length };
 }
+
+afterEach(cleanup);
 
 beforeEach(async () => {
     vi.resetModules();
@@ -211,46 +215,41 @@ describe('sincronização ao vivo do histórico', () => {
 });
 
 describe('Dashboard › Histórico: contagem e "Carregar mais"', () => {
-    function els() {
-        const btn = document.createElement('button');
+    async function historico() {
+        const { Historico } = await import('../features/dashboard/Historico.js');
+        const desenhar = () => createElement(Historico, { loans: store.getHistorico().items, aoAbrir: vi.fn(), aoLimpar: vi.fn() });
+        const tela = render(desenhar());
+        const el = (seletor: string) => tela.container.querySelector<HTMLElement>(seletor)!;
         return {
-            historicoLista: document.createElement('div'),
-            historicoVazio: document.createElement('div'),
-            historicoPaginacao: document.createElement('div'),
-            historicoContagem: document.createElement('span'),
-            btnCarregarMais: btn
+            el,
+            linhas: () => tela.container.querySelectorAll('.historico-row').length,
+            redesenhar: () => tela.rerender(desenhar())
         };
     }
 
     it('mostra "Mostrando N empréstimos" e esconde o botão quando nextCursor é null', async () => {
-        const { renderHistorico } = await import('../features/dashboard/render.js');
-        type Els = Parameters<typeof renderHistorico>[0];
         mocks.listarPaginaEmprestimos.mockResolvedValueOnce(pagina(lote(100, 50), 51));
         await store.carregarEmprestimos();
-        const e = els();
-        renderHistorico(e as unknown as Els, store.getHistorico().items, store.getHistorico());
-        expect(e.historicoPaginacao.hidden).toBe(false);
-        expect(e.historicoContagem.textContent).toBe('Mostrando 50 empréstimos');
-        expect(e.btnCarregarMais.hidden).toBe(false);
-        expect(e.historicoLista.querySelectorAll('.historico-row').length).toBe(50);
+        const tela = await historico();
+        expect(tela.el('#historico-paginacao').hidden).toBe(false);
+        expect(tela.el('#historico-contagem').textContent).toBe('Mostrando 50 empréstimos');
+        expect(tela.el('#btn-historico-carregar-mais').hidden).toBe(false);
+        expect(tela.linhas()).toBe(50);
 
         mocks.listarPaginaEmprestimos.mockResolvedValueOnce(pagina([emprestimo(50)], null));
         await store.carregarMaisHistorico();
-        renderHistorico(e as unknown as Els, store.getHistorico().items, store.getHistorico());
-        expect(e.historicoContagem.textContent).toBe('Mostrando 51 empréstimos');
-        expect(e.btnCarregarMais.hidden).toBe(true);
+        tela.redesenhar();
+        expect(tela.el('#historico-contagem').textContent).toBe('Mostrando 51 empréstimos');
+        expect(tela.el('#btn-historico-carregar-mais').hidden).toBe(true);
     });
 
     it('troca de filtros sem itens mostra esqueleto e esconde a paginação', async () => {
-        const { renderHistorico } = await import('../features/dashboard/render.js');
-        type Els = Parameters<typeof renderHistorico>[0];
         mocks.listarPaginaEmprestimos.mockResolvedValueOnce(pagina(lote(100, 50), 51));
         await store.carregarEmprestimos();
         mocks.listarPaginaEmprestimos.mockReturnValueOnce(new Promise(() => undefined));
         void store.definirFiltrosHistorico({ status: 'ABERTO' });
-        const e = els();
-        renderHistorico(e as unknown as Els, store.getHistorico().items, store.getHistorico());
-        expect(e.historicoLista.getAttribute('aria-busy')).toBe('true');
-        expect(e.historicoPaginacao.hidden).toBe(true);
+        const tela = await historico();
+        expect(tela.el('#historico-lista').getAttribute('aria-busy')).toBe('true');
+        expect(tela.el('#historico-paginacao').hidden).toBe(true);
     });
 });

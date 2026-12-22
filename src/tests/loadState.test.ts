@@ -21,8 +21,6 @@ vi.mock('../core/state/i18nStore.js', () => ({ t: (key: string) => key, subscrib
 import { carregarEmprestimos, limparEmprestimos } from '../core/state/loanStore.js';
 import { getLoadStatus, subscribeLoadStatus, tentarNovamente } from '../core/state/loadStatus.js';
 import { aplicarEstadoCarga, ligarTentarNovamente, renderSkeletonLinhas } from '../shared/components/loadState.js';
-import { renderResumo, renderHistorico } from '../features/dashboard/render.js';
-import type { DashboardEls } from '../features/dashboard/render.js';
 
 describe('estado da carga inicial dos stores', () => {
     beforeEach(() => {
@@ -84,32 +82,5 @@ describe('aplicarEstadoCarga', () => {
         expect(el.querySelector('[role="alert"]')).not.toBeNull();
         el.querySelector<HTMLElement>('[data-load-retry]')!.click();
         expect(tentar).toHaveBeenCalledWith('emprestimos');
-    });
-});
-
-describe('dashboard durante a carga', () => {
-    function els(): DashboardEls {
-        const mk = () => { const c = document.createElement('div'); c.className = 'dashboard-resumo-card'; const s = document.createElement('span'); c.appendChild(s); return s; };
-        return {
-            historicoLista: document.createElement('div'),
-            historicoVazio: document.createElement('div'),
-            resumoTotal: mk(), resumoDisponivel: mk(), resumoEmprestado: mk(), resumoQuebrado: mk(), resumoManutencao: mk()
-        } as unknown as DashboardEls;
-    }
-
-    it('contadores mostram "—" e histórico mostra esqueleto enquanto carrega; "0" depois de pronto', async () => {
-        listarEmprestimos.mockResolvedValue([]);
-        limparEmprestimos();
-        const e = els();
-        renderHistorico(e, []);
-        expect(e.historicoLista.getAttribute('aria-busy')).toBe('true');
-        expect(e.historicoLista.querySelector('.skeleton-linha')).not.toBeNull();
-        expect(e.historicoVazio.style.display).toBe('none');
-
-        await carregarEmprestimos();
-        renderHistorico(e, []);
-        expect(e.historicoLista.hasAttribute('aria-busy')).toBe(false);
-        expect(e.historicoVazio.style.display).toBe('flex');
-        expect(renderResumo).toBeTypeOf('function');
     });
 });

@@ -1,9 +1,16 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render } from '@testing-library/react';
 import { definirIdioma } from '../core/state/i18nStore.js';
-import { renderFiltrosHistorico } from '../features/dashboard/filtros.js';
-import { renderDashboardHistoricoContent, renderDashboardHistoricoDetalheBody, textoRetiradaDetalhe } from '../features/dashboard/templates.js';
+import { DetalheEmprestimo, textoRetiradaDetalhe } from '../features/dashboard/Detalhes.js';
+import { Filtros, Historico } from '../features/dashboard/Historico.js';
 import type { LoanUI } from '../types/index.js';
+
+const mocks = vi.hoisted(() => ({ filtros: {} as Record<string, string> }));
+vi.mock('../core/state/loanStore.js', () => ({
+    getFiltrosHistorico: () => mocks.filtros,
+    getHistorico: () => ({ items: [], nextCursor: null, filtros: {}, carregando: false, erro: null })
+}));
 
 const hora = (d: Date) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const loan = (parcial: Partial<LoanUI>): LoanUI => ({
@@ -11,23 +18,26 @@ const loan = (parcial: Partial<LoanUI>): LoanUI => ({
     data: new Date(2026, 10, 25, 10, 50).toISOString(), dataAgendada: null, dataPrevistaDevolucao: null, dataDevolucao: null,
     observacao: '', createdAt: new Date(2026, 10, 25, 10, 50), itens: [{ id: 1, nome: 'Notebook', quantidade: 2 }], ...parcial
 } as LoanUI);
+const detalhe = (parcial: Partial<LoanUI>) => render(<DetalheEmprestimo loan={loan(parcial)} />).container.textContent;
 
 describe('histórico com agendamentos', () => {
     beforeEach(() => definirIdioma('pt'));
+    afterEach(cleanup);
 
     it('chip "Agendados" aplica status=AGENDADO e fica pressionado', () => {
-        const marcado = document.createElement('div');
-        marcado.innerHTML = renderFiltrosHistorico({ status: 'AGENDADO' });
-        const chip = marcado.querySelector<HTMLElement>('[data-filtro-grupo="status"][data-filtro-valor="AGENDADO"]')!;
+        mocks.filtros = { status: 'AGENDADO' };
+        const { container } = render(<Filtros aoLimpar={vi.fn()} />);
+        const chip = container.querySelector<HTMLElement>('[data-filtro-grupo="status"][data-filtro-valor="AGENDADO"]')!;
         expect(chip.textContent).toBe('Agendados');
         expect(chip.getAttribute('aria-pressed')).toBe('true');
-        expect(marcado.querySelector('[data-filtro-valor="TODOS"]')!.getAttribute('aria-pressed')).toBe('false');
+        expect(container.querySelector('[data-filtro-valor="TODOS"]')!.getAttribute('aria-pressed')).toBe('false');
     });
 
     it('a linha do histórico mostra o status Agendado', () => {
-        const linha = document.createElement('div');
-        linha.innerHTML = renderDashboardHistoricoContent([loan({ status: 'agendado', dataAgendada: new Date(2026, 10, 26, 9, 0).toISOString() })]);
-        expect(linha.querySelector('.status-badge--agendado')!.textContent).toBe('Agendado');
+        mocks.filtros = {};
+        const agendado = loan({ status: 'agendado', dataAgendada: new Date(2026, 10, 26, 9, 0).toISOString(), dataPrevistaDevolucao: '2099-01-01T00:00:00Z' });
+        const { container } = render(<Historico loans={[agendado]} aoAbrir={vi.fn()} aoLimpar={vi.fn()} />);
+        expect(container.querySelector('.status-badge--agendado')!.textContent).toBe('Agendado');
     });
 
     it('detalhe de agendamento já retirado: "Agendado para {data} · Retirado às {hora}"', () => {
@@ -46,8 +56,8 @@ describe('histórico com agendamentos', () => {
 
     it('detalhe mostra a devolução prevista quando existe', () => {
         const prevista = new Date(2026, 10, 25, 12, 0);
-        const comPrevista = renderDashboardHistoricoDetalheBody(loan({ dataPrevistaDevolucao: prevista.toISOString() }));
-        expect(comPrevista).toContain(`Devolução prevista: ${prevista.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`);
-        expect(renderDashboardHistoricoDetalheBody(loan({}))).not.toContain('Devolução prevista');
+        expect(detalhe({ dataPrevistaDevolucao: prevista.toISOString() }))
+            .toContain(`Devolução prevista: ${prevista.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}`);
+        expect(detalhe({})).not.toContain('Devolução prevista');
     });
 });
