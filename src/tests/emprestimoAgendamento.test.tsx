@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => localStorage.setItem('eduassets_lang', 'pt'));
@@ -9,25 +10,31 @@ const mocks = vi.hoisted(() => ({
     addLoan: vi.fn(),
     showToast: vi.fn(),
     confirmarAcao: vi.fn(),
-    criarDataHoraPicker: vi.fn()
+    criarDataHoraPicker: vi.fn(),
+    criarDataAutoPicker: vi.fn()
 }));
 
 vi.mock('../core/state/equipamentoStore.js', () => ({ getEquipamentos: () => mocks.equipamentos, subscribe: () => () => undefined }));
-vi.mock('../core/state/loanStore.js', () => ({ getLoansAtivos: () => mocks.loans, addLoan: mocks.addLoan }));
+vi.mock('../core/state/loanStore.js', () => ({
+    getLoansAtivos: () => mocks.loans, getLoansAbertos: () => mocks.loans, getHistorico: () => ({ items: [] }), addLoan: mocks.addLoan,
+    subscribe: () => () => undefined, subscribeHistorico: () => () => undefined
+}));
+vi.mock('../core/state/responsavelStore.js', () => ({ getResponsaveis: () => [{ id: 1, nome: 'Ana Souza', ativo: true }], subscribe: () => () => undefined }));
 vi.mock('../core/auth/guestGate.js', () => ({ bloquearSeConvidado: () => false }));
 vi.mock('../core/ui/index.js', () => ({ showToast: mocks.showToast, openModal: vi.fn() }));
 vi.mock('../core/state/ocorrenciasStore.js', () => ({ getOcorrenciasPorTipo: () => [] }));
 vi.mock('../core/ui/confirm.js', () => ({ confirmarAcao: mocks.confirmarAcao }));
 vi.mock('../core/ui/datepicker.js', async (importOriginal) => ({
     ...(await importOriginal<typeof import('../core/ui/datepicker.js')>()),
-    criarDataHoraPicker: mocks.criarDataHoraPicker
+    criarDataHoraPicker: mocks.criarDataHoraPicker,
+    criarDataAutoPicker: mocks.criarDataAutoPicker
 }));
 
 import { ApiError } from '../core/api/apiClient.js';
 import { registrarComFluxo, solicitarAgendamento, verificarDisponibilidade } from '../features/emprestimo/agendamento.js';
 import { adicionarItemComValidacao } from '../features/emprestimo/service.js';
-import { atualizarRotuloSubmit, attachEmprestimoEvents, devolucaoPrevistaImediata } from '../features/emprestimo/events.js';
-import indexHtml from '../../index.html?raw';
+import { devolucaoPrevistaImediata } from '../features/emprestimo/logic.js';
+import { EmprestimoPainel } from '../features/emprestimo/EmprestimoPainel.js';
 import type { LoanDraft } from '../types/index.js';
 
 const AGORA = new Date(2026, 10, 23, 9, 0, 0, 0);
@@ -60,60 +67,116 @@ beforeEach(() => {
     mocks.criarDataHoraPicker.mockReset().mockImplementation(async (_input: unknown, opcoes: { defaultDate?: Date | null }) => ({
         selectedDates: opcoes.defaultDate ? [opcoes.defaultDate] : [],
         setDate: vi.fn(),
+        clear: vi.fn(),
         destroy: vi.fn()
     }));
+    mocks.criarDataAutoPicker.mockReset().mockImplementation(async (input: HTMLInputElement, opcoes: { aoMudar: (data: Date | null) => void }) => {
+        escolherRetirada = (data) => act(() => { input.classList.remove('input-auto'); opcoes.aoMudar(data); });
+        input.value = '23/11/2026, 09:00';
+        return { input, setDate: vi.fn(), destroy: vi.fn() };
+    });
+    mocks.addLoan.mockReset().mockResolvedValue({});
+    mocks.showToast.mockReset();
 });
 
+/** What the user does in the pickup field (the calendar itself is flatpickr's). */
+let escolherRetirada: (data: Date | null) => void;
+const g = <T extends HTMLElement = HTMLInputElement>(id: string) => document.getElementById(id) as T;
+const mudar = (id: string, value: string) => fireEvent.change(g(id), { target: { value } });
+
+async function abrirPainel(): Promise<HTMLButtonElement> {
+    render(<EmprestimoPainel />);
+    await act(async () => undefined);
+    return document.querySelector<HTMLButtonElement>('.registrar-emprestimo')!;
+}
+function preencher(quantidade = '2'): void {
+    mudar('responsavel', '1');
+    mudar('solicitante', 'Ana');
+    mudar('equipamento', '1');
+    mudar('quantidade', quantidade);
+    fireEvent.click(g('btn-adicionar-item'));
+}
+
 afterEach(() => {
+    cleanup();
     vi.useRealTimers();
 });
 
 describe('botão de envio: Agendar', () => {
-    function montar() {
-        document.body.innerHTML = `<form><input id="data" class="input-auto"><button class="registrar-emprestimo" data-i18n-key="emprestimo.registrar_emprestimo"><span class="material-symbols-outlined">check</span>Registrar empréstimo</button></form>`;
-        const dataInput = document.getElementById('data') as HTMLInputElement;
-        const btnSubmit = document.querySelector('button') as HTMLButtonElement;
-        const picker = { selectedDates: [] as Date[] };
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        return { dataInput, btnSubmit, picker: picker as any };
-    }
+    it('retirada automática ou até 5 min à frente: rótulo normal', async () => {
+        const botao = await abrirPainel();
+        expect(botao.textContent).toContain('Registrar empréstimo');
 
-    it('retirada automática ou até 5 min à frente: rótulo normal', () => {
-        const els = montar();
-        atualizarRotuloSubmit(els);
-        expect(els.btnSubmit.textContent).toContain('Registrar empréstimo');
-
-        els.dataInput.classList.remove('input-auto');
-        els.picker.selectedDates = [new Date(AGORA.getTime() + 5 * 60_000)];
-        atualizarRotuloSubmit(els);
-        expect(els.btnSubmit.textContent).toContain('Registrar empréstimo');
-        expect(els.btnSubmit.dataset.agendar).toBe('false');
+        escolherRetirada(new Date(AGORA.getTime() + 5 * 60_000));
+        expect(botao.textContent).toContain('Registrar empréstimo');
+        expect(botao.dataset.agendar).toBe('false');
     });
 
-    it('retirada a mais de 5 min no futuro: "Agendar"; voltando ao presente, volta o rótulo', () => {
-        const els = montar();
-        els.dataInput.classList.remove('input-auto');
-        els.picker.selectedDates = [new Date(AGORA.getTime() + 6 * 60_000)];
-        atualizarRotuloSubmit(els);
-        expect(els.btnSubmit.textContent).toContain('Agendar');
-        expect(els.btnSubmit.textContent).not.toContain('Registrar');
-        expect(els.btnSubmit.dataset.i18nKey).toBe('emprestimo.agendar');
-        expect(els.btnSubmit.querySelector('.material-symbols-outlined')?.textContent).toBe('event');
+    it('retirada a mais de 5 min no futuro: "Agendar"; voltando ao presente, volta o rótulo', async () => {
+        const botao = await abrirPainel();
+        escolherRetirada(new Date(AGORA.getTime() + 6 * 60_000));
+        expect(botao.textContent).toContain('Agendar');
+        expect(botao.textContent).not.toContain('Registrar');
+        expect(botao.dataset.agendar).toBe('true');
+        expect(botao.querySelector('.material-symbols-outlined')?.textContent).toBe('event');
 
-        els.picker.selectedDates = [AGORA];
-        atualizarRotuloSubmit(els);
-        expect(els.btnSubmit.textContent).toContain('Registrar empréstimo');
-        expect(els.btnSubmit.querySelector('.material-symbols-outlined')?.textContent).toBe('check');
+        escolherRetirada(AGORA);
+        expect(botao.textContent).toContain('Registrar empréstimo');
+        expect(botao.querySelector('.material-symbols-outlined')?.textContent).toBe('check');
     });
 
-    it('funciona com o botão em estado de carregamento (rótulo dentro de .btn-label)', () => {
-        const els = montar();
-        els.btnSubmit.innerHTML = '<span class="btn-label" data-i18n-key="emprestimo.registrar_emprestimo"><span class="material-symbols-outlined">check</span>Registrar empréstimo</span><span class="btn-spinner"></span>';
-        els.dataInput.classList.remove('input-auto');
-        els.picker.selectedDates = [em(24)];
-        atualizarRotuloSubmit(els);
-        expect(els.btnSubmit.querySelector('.btn-label')?.textContent).toContain('Agendar');
-        expect(els.btnSubmit.querySelector<HTMLElement>('.btn-label')?.dataset.i18nKey).toBe('emprestimo.agendar');
+    it('acompanha o relógio: a retirada que ficou a menos de 5 min deixa de ser agendamento, sem nova edição', async () => {
+        vi.useRealTimers();
+        vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'], now: AGORA });
+        const botao = await abrirPainel();
+        const data = () => g('emprestimo-resumo-data').textContent;
+        expect(data()).toBe('23/11/2026, 09:00');
+        escolherRetirada(new Date(AGORA.getTime() + 6 * 60_000));
+        expect(data()).toBe('23/11/2026, 09:06');
+        act(() => { vi.advanceTimersByTime(90_000); });
+        expect(botao.dataset.agendar).toBe('false');
+        expect(data()).toBe('23/11/2026, 09:06');
+        cleanup();
+
+        await abrirPainel();
+        act(() => { vi.advanceTimersByTime(60_000); });
+        expect(data()).toBe('23/11/2026, 09:02');
+    });
+
+    it('durante o envio de um agendamento: rótulo "Agendar" dentro de .btn-label, botão ocupado; depois o formulário volta ao início', async () => {
+        const botao = await abrirPainel();
+        preencher();
+        escolherRetirada(em(24));
+        mudar('observacao', 'abc');
+        let concluir!: (v: unknown) => void;
+        mocks.addLoan.mockImplementation(() => new Promise((r) => { concluir = r; }));
+        mocks.confirmarAcao.mockResolvedValueOnce({ inicio: em(24), fim: em(25) });
+        await act(async () => { fireEvent.submit(g('form-emprestimo')); });
+        await vi.waitFor(() => expect(botao.querySelector('.btn-label')?.textContent).toContain('Agendar'));
+        expect(botao.disabled).toBe(true);
+        expect(botao.classList.contains('is-loading')).toBe(true);
+
+        await act(async () => concluir({}));
+        expect(mocks.showToast).toHaveBeenCalledWith(expect.stringContaining('24/11/2026, 09:00'), 'success');
+        expect(botao.classList.contains('is-sucesso')).toBe(true);
+        expect(botao.disabled).toBe(false);
+        expect(botao.textContent).toContain('Registrar empréstimo');
+        expect(g('solicitante').value).toBe('Aluno');
+        expect(g('responsavel').value).toBe('');
+        expect(g('observacao').value).toBe('');
+        expect(g('data-emprestimo').classList.contains('input-auto')).toBe(true);
+        expect(g('itens-emprestimo-count').textContent).toBe('(0)');
+    });
+
+    it('envio recusado: mostra o erro e mantém o que foi preenchido', async () => {
+        const botao = await abrirPainel();
+        preencher();
+        mocks.addLoan.mockRejectedValue(new Error('feedback.erro_registrar_emprestimo'));
+        await act(async () => { fireEvent.submit(g('form-emprestimo')); });
+        await vi.waitFor(() => expect(mocks.showToast).toHaveBeenCalledWith(expect.any(String), 'error'));
+        expect(botao.disabled).toBe(false);
+        expect(g('solicitante').value).toBe('Ana');
+        expect(g('itens-emprestimo-count').textContent).toBe('(1)');
     });
 });
 
@@ -162,11 +225,13 @@ const imediata = (quantidade = 3) => ({
     inicioFuturo: null
 });
 
+let conteudoModal = '';
+
 /** Simula o modal: abre (aoAbrir, criando os dois pickers) e devolve a janela dada (null = cancelou). */
 function simularModal(janela: { inicio: Date; fim: Date } | null) {
     mocks.confirmarAcao.mockImplementationOnce(async (opcoes) => {
-        const container = document.createElement('div');
-        container.innerHTML = opcoes.conteudo.html;
+        const { container } = render(opcoes.conteudo.elemento);
+        conteudoModal = container.innerHTML;
         opcoes.conteudo.aoAbrir(container);
         await vi.waitFor(() => expect(mocks.criarDataHoraPicker).toHaveBeenCalledTimes(2));
         return janela;
@@ -174,8 +239,9 @@ function simularModal(janela: { inicio: Date; fim: Date } | null) {
 }
 
 describe('formulário sem "Devolução prevista"', () => {
-    it('o painel de empréstimo não tem o campo', () => {
-        expect(indexHtml).not.toContain('devolucao-prevista-emprestimo');
+    it('o painel de empréstimo não tem o campo', async () => {
+        await abrirPainel();
+        expect(document.body.innerHTML).not.toContain('devolucao-prevista-emprestimo');
     });
 
     it('devolução prevista imediata = 23:59 do dia local', () => {
@@ -183,26 +249,14 @@ describe('formulário sem "Devolução prevista"', () => {
     });
 
     it('envio imediato leva o fim do dia como prevista, sem modal', async () => {
-        document.body.innerHTML = `<form id="f"><input id="data" class="input-auto"><select id="eq"><option value="1" selected>Notebook</option></select>
-            <input id="qtd" value="1"><button type="button" id="add"></button><div id="lista"></div><div id="lista-modal"></div>
-            <select id="resp"><option value="1" selected>R</option></select><input id="sol" value="Ana"><textarea id="obs"></textarea>
-            <button class="registrar-emprestimo" type="submit"><span class="material-symbols-outlined">check</span>Registrar empréstimo</button></form>`;
-        const g = (id: string) => document.getElementById(id) as HTMLElement;
-        mocks.addLoan.mockResolvedValue({});
-        const estado = { itens: [{ id: '1', nome: 'Notebook', quantidade: 2 }] };
-        attachEmprestimoEvents({
-            form: g('f') as HTMLFormElement, dataInput: g('data') as HTMLInputElement, equipamentoSelect: g('eq') as HTMLSelectElement,
-            quantidadeInput: g('qtd') as HTMLInputElement, btnAdicionar: g('add') as HTMLButtonElement, itensList: g('lista'), itensCount: null,
-            modalItensLista: g('lista-modal'), responsavelSelect: g('resp') as HTMLSelectElement, solicitanteInput: g('sol') as HTMLInputElement,
-            observacaoInput: g('obs') as HTMLTextAreaElement, btnSubmit: document.querySelector('.registrar-emprestimo') as HTMLButtonElement,
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            picker: { selectedDates: [], setDate: vi.fn() } as any
-        }, estado);
-        g('f').dispatchEvent(new Event('submit', { cancelable: true }));
+        await abrirPainel();
+        preencher();
+        await act(async () => { fireEvent.submit(g('form-emprestimo')); });
         await vi.waitFor(() => expect(mocks.addLoan).toHaveBeenCalledTimes(1));
         const enviado = mocks.addLoan.mock.calls[0][0] as LoanDraft;
         expect(enviado.dataPrevistaDevolucaoISO).toBe(FIM_DO_DIA.toISOString());
         expect(enviado.dataRetiradaISO).toBeUndefined();
+        expect(enviado).toMatchObject({ aluno: 'Ana', responsavelId: '1', itens: [{ id: '1', nome: 'Notebook', quantidade: 2 }] });
         expect(mocks.confirmarAcao).not.toHaveBeenCalled();
     });
 
@@ -228,9 +282,9 @@ describe('modal único: retirada futura', () => {
         const opcoes = mocks.confirmarAcao.mock.calls[0][0];
         expect(opcoes.titulo).toBe('Gostaria de agendar o uso desses equipamentos?');
         expect(opcoes.rotuloConfirmar).toBe('emprestimo.agendar');
-        expect(opcoes.conteudo.html).toContain('modal-callout-info');
-        expect(opcoes.conteudo.html).toContain('Os equipamentos ficarão reservados para este horário.');
-        expect(opcoes.conteudo.html).toContain('2x Notebook');
+        expect(conteudoModal).toContain('modal-callout-info');
+        expect(conteudoModal).toContain('Os equipamentos ficarão reservados para este horário.');
+        expect(conteudoModal).toContain('2x Notebook');
         const [pInicio, pFim] = mocks.criarDataHoraPicker.mock.calls.map((c) => c[1].defaultDate as Date);
         expect(pInicio.getTime()).toBe(inicio.getTime());
         expect(pFim.getTime()).toBe(inicio.getTime() + H);
@@ -273,7 +327,7 @@ describe('modal único: indisponível agora', () => {
         const opcoes = mocks.confirmarAcao.mock.calls[0][0];
         expect(opcoes.titulo).toBe('O número de equipamentos solicitado não está disponível. Gostaria de realizar um agendamento?');
         expect(opcoes.variante).toBe('warning');
-        expect(opcoes.conteudo.html).toContain('modal-callout-info');
+        expect(conteudoModal).toContain('modal-callout-info');
         expect(mocks.criarDataHoraPicker.mock.calls[0][1].defaultDate.getTime()).toBe(em(3).getTime());
         expect(mocks.criarDataHoraPicker.mock.calls[1][1].defaultDate.getTime()).toBe(em(4).getTime());
         expect(enviar).toHaveBeenCalledWith(expect.objectContaining({
@@ -342,13 +396,12 @@ describe('modal único: indisponível agora', () => {
 
 describe('validação do modal de agendamento', () => {
     it('exige início entre agora+5min e agora+15d e fim depois do início; erros mantêm o modal aberto', async () => {
-        document.body.innerHTML = '<div id="c"></div>';
         mocks.criarDataHoraPicker.mockReset();
         let validar!: (c: HTMLElement) => boolean;
+        let c!: HTMLElement;
         mocks.confirmarAcao.mockImplementationOnce((opcoes) => {
             validar = opcoes.conteudo.validar;
-            const c = document.getElementById('c') as HTMLElement;
-            c.innerHTML = opcoes.conteudo.html;
+            c = render(opcoes.conteudo.elemento).container;
             opcoes.conteudo.aoAbrir(c);
             return new Promise(() => undefined);
         });
@@ -362,7 +415,6 @@ describe('validação do modal de agendamento', () => {
         await vi.waitFor(() => expect(pickers).toHaveLength(2));
         await Promise.resolve();
         await Promise.resolve();
-        const c = document.getElementById('c') as HTMLElement;
         const [pInicio, pFim] = pickers;
 
         expect(validar(c)).toBe(false); // vazio

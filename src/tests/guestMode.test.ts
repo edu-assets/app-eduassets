@@ -14,21 +14,18 @@ describe('guestMode', () => {
         definirIdioma('pt');
         document.body.className = 'guest-mode';
         document.body.innerHTML =
-            '<main class="main-content"><section id="panel-emprestimo"><p class="panel-subtitle">x</p></section>' +
-            '<button id="b" data-requires-auth title="orig">Salvar</button></main>';
+            '<main class="main-content"><button id="b" data-requires-auth title="orig">Salvar</button></main>';
         vi.clearAllMocks();
     });
 
-    it('keeps notices out of the screens: only the loan notice, plus Entrar in the phone top bar', () => {
+    it('keeps notices out of the screens: only Entrar in the phone top bar (Novo empréstimo renders its own notice)', () => {
         document.body.insertAdjacentHTML('afterbegin', '<button id="btn-mobile-entrar" hidden>Entrar</button>');
         applyGuestMode(true);
         applyGuestMode(true);
         expect(document.getElementById('guest-banner')).toBeNull();
-        expect(document.querySelectorAll('.guest-banner')).toHaveLength(1);
-        expect(document.getElementById('guest-loan-notice')?.getAttribute('role')).toBe('status');
+        expect(document.querySelectorAll('.guest-banner')).toHaveLength(0);
         expect(document.getElementById('btn-mobile-entrar')!.hidden).toBe(false);
         applyGuestMode(false);
-        expect(document.getElementById('guest-loan-notice')).toBeNull();
         expect(document.getElementById('btn-mobile-entrar')!.hidden).toBe(true);
     });
 
@@ -53,11 +50,9 @@ describe('guestMode', () => {
         expect(showToast).toHaveBeenCalled();
     });
 
-    it('translates banner, notice and titles when switching to English', () => {
+    it('translates titles when switching to English', () => {
         applyGuestMode(true);
         definirIdioma('en');
-        expect(document.querySelector('#guest-loan-notice .guest-banner__text')?.textContent).toBe('Sign in to save changes.');
-        expect(document.querySelector('.guest-banner__login')?.textContent).toBe('Sign in');
         expect(document.getElementById('b')!.title).toBe('Sign in to save changes.');
         definirIdioma('pt');
     });
@@ -65,8 +60,10 @@ describe('guestMode', () => {
     it('"Entrar" dispatches the open-login event', () => {
         const spy = vi.fn();
         document.addEventListener(EVENTO_ABRIR_LOGIN, spy);
+        document.body.insertAdjacentHTML('afterbegin', '<button id="btn-mobile-entrar" hidden>Entrar</button>');
         applyGuestMode(true);
-        (document.querySelector('.guest-banner__login') as HTMLElement).click();
+        applyGuestMode(true);
+        document.getElementById('btn-mobile-entrar')!.click();
         expect(spy).toHaveBeenCalledTimes(1);
         document.removeEventListener(EVENTO_ABRIR_LOGIN, spy);
     });

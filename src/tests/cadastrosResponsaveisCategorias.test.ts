@@ -11,7 +11,7 @@ import {
     validarSenhaNovoUsuario
 } from '../features/cadastros/logic.js';
 import { renderItemRegistroResponsavel, renderFormRenomearCategoria } from '../features/cadastros/templates.js';
-import { popularSelectResponsaveis } from '../features/emprestimo/render.js';
+import { opcoesResponsaveis } from '../features/emprestimo/logic.js';
 
 const CHAVES = [
     'backend.categorias.nao_encontrada',
@@ -125,14 +125,10 @@ describe('templates', () => {
         expect(h).toContain('edit-categoria-nome-erro');
     });
     it('select do empréstimo omite responsáveis inativos', () => {
-        document.body.innerHTML = '<select id="s"></select>';
-        const select = document.getElementById('s') as HTMLSelectElement;
-        popularSelectResponsaveis(select, [
+        const textos = opcoesResponsaveis([
             { id: 1, nome: 'Ana', cargo: 'x', ativo: true },
             { id: 2, nome: 'Bia', cargo: 'x', ativo: false }
-        ]);
-        const textos = Array.from(select.options).map((o) => o.textContent);
-        expect(textos).toContain('Ana');
-        expect(textos).not.toContain('Bia');
+        ]).map((o) => o.label);
+        expect(textos).toEqual(['Ana']);
     });
 });

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, render } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LoanUI } from '../types/index.js';
 
 const estado = vi.hoisted(() => ({
@@ -8,27 +9,24 @@ const estado = vi.hoisted(() => ({
     historico: { items: [] as unknown[] },
     listenersAbertos: [] as Array<() => void>,
     listenersHistorico: [] as Array<() => void>,
-    aoTrocar: null as null | (() => void)
+    listenersSessao: [] as Array<() => void>
 }));
 
-vi.mock('../core/state/authStore.js', () => ({
-    isAutenticado: () => estado.autenticado
+vi.mock('../core/state/authStore.js', async (original) => ({
+    ...await original<object>(),
+    isAutenticado: () => estado.autenticado,
+    subscribe: (cb: () => void) => { estado.listenersSessao.push(cb); return () => undefined; }
 }));
-vi.mock('../core/state/loanStore.js', () => ({
+vi.mock('../core/state/loanStore.js', async (original) => ({
+    ...await original<object>(),
     getLoansAbertos: () => estado.abertos,
     getHistorico: () => estado.historico,
     subscribe: (cb: () => void) => { estado.listenersAbertos.push(cb); return () => undefined; },
     subscribeHistorico: (cb: () => void) => { estado.listenersHistorico.push(cb); return () => undefined; }
 }));
-vi.mock('../core/state/sessionChange.js', () => ({
-    aoTrocarSessao: (cb: () => void) => { estado.aoTrocar = cb; return () => undefined; }
-}));
 
-import {
-    coletarSolicitantes,
-    iniciarSugestoesSolicitante,
-    LIMITE_SOLICITANTES
-} from '../features/emprestimo/solicitantes.js';
+import { SugestoesSolicitante } from '../features/emprestimo/EmprestimoPainel.js';
+import { coletarSolicitantes, LIMITE_SOLICITANTES } from '../features/emprestimo/solicitantes.js';
 
 function loan(aluno: string, criado = 0): LoanUI {
     return { aluno, createdAt: new Date(criado) } as unknown as LoanUI;
@@ -63,43 +61,52 @@ describe('coletarSolicitantes', () => {
     });
 });
 
-describe('iniciarSugestoesSolicitante', () => {
-    let list: HTMLDataListElement;
+describe('SugestoesSolicitante', () => {
+    const abrir = () => render(<SugestoesSolicitante />).container.querySelector('datalist')!;
+    afterEach(cleanup);
 
     beforeEach(() => {
-        document.body.innerHTML = '<input id="solicitante" list="solicitantes-sugestoes"><datalist id="solicitantes-sugestoes"></datalist>';
-        list = document.getElementById('solicitantes-sugestoes') as HTMLDataListElement;
         estado.autenticado = true;
         estado.abertos = [loan('Carla', 1), loan('Ana', 2)];
         estado.historico = { items: [loan('carla', 3), loan('Diego', 4)] };
         estado.listenersAbertos = [];
         estado.listenersHistorico = [];
-        estado.aoTrocar = null;
+        estado.listenersSessao = [];
     });
 
     it('preenche com nomes distintos de abertos e histórico para usuário autenticado', () => {
-        iniciarSugestoesSolicitante(list);
+        const list = abrir();
         expect(opcoes(list)).toEqual(['Ana', 'carla', 'Diego'].sort((a, b) => a.localeCompare(b)));
     });
 
     it('convidado nunca recebe sugestões', () => {
         estado.autenticado = false;
-        iniciarSugestoesSolicitante(list);
+        const list = abrir();
         expect(list.options).toHaveLength(0);
     });
 
     it('repopula quando os stores notificam', () => {
-        iniciarSugestoesSolicitante(list);
+        const list = abrir();
         estado.abertos = [loan('Eva', 5)];
-        estado.listenersAbertos.forEach((cb) => cb());
+        act(() => estado.listenersAbertos.forEach((cb) => cb()));
         expect(opcoes(list)).toContain('Eva');
         expect(opcoes(list)).not.toContain('Ana');
     });
 
     it('esvazia o datalist ao trocar de sessão', () => {
-        iniciarSugestoesSolicitante(list);
+        const list = abrir();
         expect(list.options.length).toBeGreaterThan(0);
-        estado.aoTrocar?.();
+        // authDataSync empties the stores in the same notification that ends the session.
+        estado.abertos = [];
+        estado.historico = { items: [] };
+        act(() => estado.listenersSessao.forEach((cb) => cb()));
+        expect(list.options).toHaveLength(0);
+    });
+
+    it('ao sair, esvazia mesmo com dados ainda nos stores', () => {
+        const list = abrir();
+        estado.autenticado = false;
+        act(() => estado.listenersSessao.forEach((cb) => cb()));
         expect(list.options).toHaveLength(0);
     });
 });
