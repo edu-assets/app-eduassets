@@ -931,3 +931,17 @@
     background-color: color-mix(in srgb, var(--band-text) 8%, transparent);
     color: var(--band-text);
 }
+
+/* Who had the unit when it came back with a problem, under the description. */
+.registros-devolvido-por {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--text-xs);
+    color: var(--muted);
+}
+
+.registros-baixa {
+    display: block;
+    font-weight: 600;
+    color: var(--state-bad);
+}

@@ -1,6 +1,6 @@
 import { getEquipamentos } from '../../core/state/equipamentoStore.js';
 import { addOcorrencia, updateOcorrencia, deleteOcorrencia, resolveOcorrencia, getOcorrencias } from '../../core/state/ocorrenciasStore.js';
-import type { TipoOcorrencia, ControleRegistroDados, OcorrenciaUpdatePayload, OcorrenciaUI, AgendamentoAfetado } from '../../types/index.js';
+import type { DesfechoOcorrencia, TipoOcorrencia, ControleRegistroDados, OcorrenciaUpdatePayload, OcorrenciaUI, AgendamentoAfetado } from '../../types/index.js';
 
 const TIPO_API_MAP: Record<string, TipoOcorrencia> = {
     observacao: 'OBSERVACAO',
@@ -53,8 +53,9 @@ export async function adicionarRegistro(tipo: string, dados: ControleRegistroDad
     });
 }
 
-export async function editarRegistro(id: string | number, tipo: string, dados: ControleRegistroDados): Promise<void> {
+export async function editarRegistro(id: string | number, tipo: string, dados: ControleRegistroDados): Promise<AgendamentoAfetado[]> {
     const payload: OcorrenciaUpdatePayload = {
+        ...(tipo === 'resolvidos' ? {} : { tipo: mapTipoApi(tipo) }),
         problema: dados.problema,
         descricao: dados.descricao,
         numero: dados.numero
@@ -64,15 +65,15 @@ export async function editarRegistro(id: string | number, tipo: string, dados: C
         payload.medidasTomadas = dados.medidas;
     }
 
-    await updateOcorrencia(Number(id), payload);
+    return updateOcorrencia(Number(id), payload);
 }
 
 export async function removerRegistro(id: string | number): Promise<void> {
     await deleteOcorrencia(Number(id));
 }
 
-export async function resolverRegistro(id: string | number, medidasTomadas: string): Promise<void> {
-    await resolveOcorrencia(Number(id), medidasTomadas);
+export async function resolverRegistro(id: string | number, medidasTomadas: string, desfecho?: DesfechoOcorrencia): Promise<void> {
+    await resolveOcorrencia(Number(id), medidasTomadas, desfecho);
 }
 
 export function listarCategoriasDisponiveis(): string[] {

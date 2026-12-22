@@ -8,6 +8,7 @@ import { Icone } from '../../shared/react/Icone.js';
 import { Modal, ModalCabecalho } from '../../shared/react/Modal.js';
 import { Opcoes } from '../../shared/react/Opcoes.js';
 import { avisarAgendamentosAfetados } from './agendamentosAfetados.js';
+import { OPCOES_TIPO } from '../devolucao/ProblemasDevolucao.js';
 import { ABAS, PROBLEMAS, type Tipo } from './constantes.js';
 import { escolherCategoria, escolherModelo, type Formulario } from './formulario.js';
 import { adicionarRegistro, editarRegistro, listarCategoriasDisponiveis, listarEquipamentosPorCategoria, numerosConhecidos } from './service.js';
@@ -34,7 +35,6 @@ export function RegistroModal({ valor, aoMudar }: { valor: Formulario; aoMudar: 
     // Runs after the dialog took the focus.
     useEffect(() => {
         limparErrosModal(campos());
-        if (valor.focarNumero) numero.current?.focus();
     }, [valor.pedido]);
 
     const cabecalho = (valor.tipo && CABECALHO[valor.tipo]) || { titulo: 'shell.novo_registro', subtitulo: 'controle.subtitulo_observacao', tom: 'info' as const };
@@ -59,7 +59,7 @@ export function RegistroModal({ valor, aoMudar }: { valor: Formulario; aoMudar: 
         let afetados: AgendamentoAfetado[] = [];
         try {
             if (valor.idEditando) {
-                await editarRegistro(valor.idEditando, valor.tipo, dados);
+                afetados = await editarRegistro(valor.idEditando, valor.tipo, dados);
                 showToast('Registro atualizado com sucesso', 'success');
             } else {
                 afetados = (await adicionarRegistro(valor.tipo, dados)) ?? [];
@@ -84,19 +84,29 @@ export function RegistroModal({ valor, aoMudar }: { valor: Formulario; aoMudar: 
                 <div className="form-row">
                     <div className="form-group">
                         <label htmlFor="controle-modal-categoria">{t('dashboard.categoria')}</label>{' '}
-                        <select id="controle-modal-categoria" name="controle-modal-categoria" required ref={categoria} value={valor.categoria}
+                        <select id="controle-modal-categoria" name="controle-modal-categoria" required ref={categoria} disabled={!!valor.idEditando} value={valor.categoria}
                             onChange={(e) => { limparErroCampo(e.target); aoMudar((f) => escolherCategoria(f, e.target.value)); }}>
                             <Opcoes placeholder={t('shell.selecionar_categoria')} opcoes={listarCategoriasDisponiveis().map((c) => ({ id: c, label: c }))} />
                         </select>
                     </div>
                     <div className="form-group">
                         <label htmlFor="controle-modal-modelo">{t('shell.modelo')}</label>{' '}
-                        <select id="controle-modal-modelo" name="controle-modal-modelo" required ref={modelo} value={valor.modelo}
+                        <select id="controle-modal-modelo" name="controle-modal-modelo" required ref={modelo} disabled={!!valor.idEditando} value={valor.modelo}
                             onChange={(e) => { limparErroCampo(e.target); aoMudar((f) => escolherModelo(f, e.target.value)); }}>
                             <Opcoes placeholder={t('shell.selecionar_modelo')} opcoes={modelos.map((eq) => ({ id: eq.id, label: eq.modelo }))} />
                         </select>
                     </div>
                 </div>
+                {valor.idEditando && (
+                    <div className="form-row">
+                        <div className="form-group">
+                            <label htmlFor="controle-modal-tipo">{t('controle.tipo')}</label>{' '}
+                            <select id="controle-modal-tipo" name="controle-modal-tipo" value={valor.tipo ?? ''} onChange={(e) => mudar({ tipo: e.target.value as Tipo })}>
+                                <Opcoes opcoes={OPCOES_TIPO()} />
+                            </select>
+                        </div>
+                    </div>
+                )}
                 <div className="form-row">
                     <div className="form-group">
                         <label htmlFor="controle-modal-numero">{t('shell.numero')}</label>{' '}

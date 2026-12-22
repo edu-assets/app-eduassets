@@ -82,12 +82,18 @@ function Linha({ registro, ...comum }: Comum & { registro: OcorrenciaUI }) {
                 {registro.numero && <span className="font-mono wrap-anywhere" data-col="numero">{registro.numero}</span>}
             </span>
             <span className="controle-problema-badge"><Icone nome={problema.icon} />{t(problema.label)}</span>
-            <span data-col="descricao">{registro.descricao}</span>
+            <span data-col="descricao">
+                {registro.descricao}
+                {registro.devolvidoPorPessoa && <small className="registros-devolvido-por">{t('controle.voltou_com').replace('{pessoa}', registro.devolvidoPorPessoa)}</small>}
+            </span>
             <span className="registros-data" data-col="registrado-em">
                 <Autoria registro={registro} ehResolvido={ehResolvido} />
                 <time className="registros-data-valor" dateTime={dataReferencia}>{dataTexto}</time>
             </span>
-            {ehResolvido && <span data-col="medidas" data-label={t('shell.medidas_tomadas')}>{registro.medidas || '—'}</span>}
+            {ehResolvido && <span data-col="medidas" data-label={t('shell.medidas_tomadas')}>
+                {registro.desfecho === 'BAIXA' && <strong className="registros-baixa">{t('controle.baixa')}</strong>}
+                {registro.medidas || '—'}
+            </span>}
             <Menu id={registro.id} registro={registro} {...comum} />
         </div>
     );

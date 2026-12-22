@@ -10,7 +10,7 @@ import type { SuportePush } from './pushSupport.js';
 
 const SW_URL = '/sw.js';
 const PREFS_STORAGE_KEY = 'eduassets_push_prefs';
-const PREFS_PADRAO: PushPreferencias = { emprestimo: true, devolucao: true, ocorrencia: true };
+const PREFS_PADRAO: PushPreferencias = { emprestimo: true, devolucao: true, ocorrencia: true, prazo: true };
 
 /** Errors carry i18n keys as message (no spaces), resolved by traduzirErro(). */
 export const ERRO_PUSH_INDISPONIVEL = 'notif.erro_indisponivel';
@@ -60,7 +60,8 @@ export function normalizarPreferencias(valor: unknown): PushPreferencias {
     return {
         emprestimo: ehBoolean(origem.emprestimo) ? origem.emprestimo : PREFS_PADRAO.emprestimo,
         devolucao: ehBoolean(origem.devolucao) ? origem.devolucao : PREFS_PADRAO.devolucao,
-        ocorrencia: ehBoolean(origem.ocorrencia) ? origem.ocorrencia : PREFS_PADRAO.ocorrencia
+        ocorrencia: ehBoolean(origem.ocorrencia) ? origem.ocorrencia : PREFS_PADRAO.ocorrencia,
+        prazo: ehBoolean(origem.prazo) ? origem.prazo : PREFS_PADRAO.prazo
     };
 }
 

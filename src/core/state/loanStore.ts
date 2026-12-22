@@ -5,6 +5,8 @@ import {
     criarEmprestimo,
     atualizarItensEmprestimo,
     alterarPrazoEmprestimo,
+    alterarAgendamento as alterarAgendamentoApi,
+    corrigirDadosEmprestimo,
     devolverEmprestimo,
     confirmarRetiradaEmprestimo,
     resolverExpiradoEmprestimo,
@@ -14,12 +16,13 @@ import {
     LIMITE_PAGINA_MAXIMO,
     MAX_PAGINAS
 } from '../api/emprestimos.js';
-import type { FiltrosEmprestimos, ResolucaoExpirado } from '../api/emprestimos.js';
-import type { Emprestimo, ItemEmprestimoPayload, LoanUI, LoanDraft, LoanUpdate } from '../../types/index.js';
+import type { DadosEmprestimoPayload, FiltrosEmprestimos, ResolucaoExpirado } from '../api/emprestimos.js';
+import type { Emprestimo, ItemEmprestimoPayload, LoanUI, LoanDraft, LoanUpdate, ProblemaDevolucao } from '../../types/index.js';
 import type { OpcoesLeitura } from '../api/apiClient.js';
 import { iniciarCarga, concluirCarga, falharCarga, reiniciarCarga, registrarCarregador } from './loadStatus.js';
 import { getSessionDataVersion } from './sessionDataVersion.js';
 import { carregarEquipamentos } from './equipamentoStore.js';
+import { carregarOcorrencias } from './ocorrenciasStore.js';
 import { isAutenticado } from './authStore.js';
 import { mapEmprestimo } from './loanMapper.js';
 import { criarLeituraOrdenada, mesmoConteudo } from './leituraOrdenada.js';
@@ -374,9 +377,9 @@ export const excluirAgendamento = excluirEmprestimo;
 
 /** Sem `dataDevolucao` o servidor registra a devolução com o próprio horário. */
 /** Retorna o empréstimo devolvido (com a data gravada pelo servidor). */
-export async function returnLoan(id: number, dataDevolucao?: string, itens?: ItemEmprestimoPayload[]): Promise<Emprestimo> {
-    const devolvido = await devolverEmprestimo(id, dataDevolucao, itens);
-    await recarregarAposMutacao();
+export async function returnLoan(id: number, dataDevolucao?: string, itens?: ItemEmprestimoPayload[], problemas?: ProblemaDevolucao[]): Promise<Emprestimo> {
+    const devolvido = await devolverEmprestimo(id, dataDevolucao, itens, problemas);
+    await Promise.all([recarregarAposMutacao(), problemas?.length ? carregarOcorrencias().catch(() => undefined) : undefined]);
     return devolvido;
 }
 
@@ -402,6 +405,18 @@ export async function returnLoans(ids: number[]): Promise<{ devolvidos: number[]
 /** Desfaz uma devolução feita por engano (só `itens`, quando informados): o empréstimo volta para as listas ativas. */
 export async function reopenLoan(id: number, itens?: ItemEmprestimoPayload[]): Promise<void> {
     await reabrirEmprestimoApi(id, itens);
+    await recarregarAposMutacao();
+}
+
+/** Corrige solicitante, responsável ou observação de um empréstimo. */
+export async function corrigirDados(id: number, dados: DadosEmprestimoPayload): Promise<void> {
+    await corrigirDadosEmprestimo(id, dados);
+    await recarregarAposMutacao();
+}
+
+/** Muda horário e itens de um agendamento. */
+export async function editarAgendamento(id: number, inicio: Date, fim: Date, itens: ItemEmprestimoPayload[]): Promise<void> {
+    await alterarAgendamentoApi(id, { dataRetirada: inicio.toISOString(), dataPrevistaDevolucao: fim.toISOString(), itens });
     await recarregarAposMutacao();
 }
 

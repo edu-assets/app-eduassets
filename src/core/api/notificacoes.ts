@@ -9,6 +9,8 @@ export interface PushPreferencias {
     emprestimo: boolean;
     devolucao: boolean;
     ocorrencia: boolean;
+    /** Reminders: due and late returns, reservations about to start, end-of-shift summary. */
+    prazo: boolean;
 }
 
 export interface PushInscricaoJson {

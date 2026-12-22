@@ -2,7 +2,8 @@ import { reopenLoan, returnLoan, updateLoan } from '../../core/state/loanStore.j
 import { getEquipamentos } from '../../core/state/equipamentoStore.js';
 import { calcularDisponivelEfetivo, unidadesPendentes } from '../../core/utils/estoque.js';
 import { adicionarOuIncrementarItem, removerItemPorId, atualizarQuantidadeItem } from '../../core/utils/listaItens.js';
-import type { ItemEmprestimoPayload, LoanItemUI } from '../../types/index.js';
+import { extrairAgendamentosAfetados } from '../../core/utils/agendamentosAfetados.js';
+import type { AgendamentoAfetado, ItemEmprestimoPayload, LoanItemUI, ProblemaDevolucao } from '../../types/index.js';
 import { t } from '../../core/state/i18nStore.js';
 
 export { removerItemPorId };
@@ -71,19 +72,21 @@ export interface ResultadoDevolucao {
     devolvidosAgora: ItemEmprestimoPayload[];
     /** Unidades que ainda faltam (devolução parcial); 0 quando o empréstimo fechou. */
     faltam: number;
+    /** Agendamentos que ficaram sem unidades por causa das que voltaram com problema. */
+    afetados: AgendamentoAfetado[];
 }
 
 /**
  * Sem `dataDevolucao` (campo automático) o servidor usa o próprio horário. Sem `itens` volta tudo o que está
  * pendente; com `itens` só essas unidades (devolução parcial).
  */
-export async function confirmarDevolucao(id: number, dataDevolucao?: string, itens?: ItemEmprestimoPayload[]): Promise<ResultadoDevolucao> {
-    const devolvido = await returnLoan(id, dataDevolucao, itens);
+export async function confirmarDevolucao(id: number, dataDevolucao?: string, itens?: ItemEmprestimoPayload[], problemas?: ProblemaDevolucao[]): Promise<ResultadoDevolucao> {
+    const devolvido = await returnLoan(id, dataDevolucao, itens, problemas);
     const gravadaBruta = devolvido?.status === 'DEVOLVIDO' && devolvido.dataDevolucao ? new Date(devolvido.dataDevolucao) : null;
     const gravada = gravadaBruta && !Number.isNaN(gravadaBruta.getTime()) ? gravadaBruta : null;
     const faltam = devolvido?.status === 'DEVOLVIDO' ? 0 : (devolvido?.itens ?? [])
         .reduce((soma, item) => soma + Math.max(0, item.quantidade - (item.quantidadeDevolvida ?? 0)), 0);
-    return { gravada, devolvidosAgora: devolvido?.devolvidosAgora ?? [], faltam };
+    return { gravada, devolvidosAgora: devolvido?.devolvidosAgora ?? [], faltam, afetados: extrairAgendamentosAfetados(devolvido?.ocorrencias ?? []) };
 }
 
 /** Desfaz a devolução que acabou de ser registrada (botão "Desfazer" do aviso). */

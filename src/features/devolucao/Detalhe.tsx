@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
-import { navegarPara } from '../../core/layout/navigation.js';
 import { getUsuario } from '../../core/state/authStore.js';
 import { getEquipamentos } from '../../core/state/equipamentoStore.js';
 import { t } from '../../core/state/i18nStore.js';
@@ -9,7 +8,7 @@ import { aoTrocarSessao } from '../../core/state/sessionChange.js';
 import { showToast } from '../../core/ui/index.js';
 import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
 import { formatarErroEstoque } from '../../core/utils/erroEstoque.js';
-import { podeExcluirEmprestimo } from '../../core/utils/exclusaoEmprestimo.js';
+import { podeCorrigirEmprestimo, podeExcluirEmprestimo } from '../../core/utils/exclusaoEmprestimo.js';
 import { limparErroCampo, sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
 import { autoriaEmprestimo, BlocoAutoria } from '../../shared/react/Autoria.js';
 import { Botao } from '../../shared/react/Botao.js';
@@ -17,10 +16,10 @@ import { cx } from '../../shared/react/classes.js';
 import { Icone } from '../../shared/react/Icone.js';
 import { Opcoes } from '../../shared/react/Opcoes.js';
 import { PessoaProtegida } from '../../shared/react/Pessoa.js';
-import { EVENTO_REGISTRAR_OCORRENCIA, type RegistrarOcorrenciaDetalhe } from '../controle/registrarOcorrencia.js';
 import { estadoAgendamento, formatarJanela, textoLiberacaoAgendamento } from './agendamento.js';
-import { acaoPrincipalAgendamento, excluirAgendamentoComConfirmacao, excluirEmprestimoComConfirmacao, papelAcaoAgendamento } from './agendamentoAcoes.js';
+import { acaoPrincipalAgendamento, editarAgendamentoComModal, excluirAgendamentoComConfirmacao, excluirEmprestimoComConfirmacao, papelAcaoAgendamento } from './agendamentoAcoes.js';
 import { useAlturaDetalhe } from './alturaDetalhe.js';
+import { editarDadosComModal } from './editarDados.js';
 import { estenderPrazoComModal } from './estenderPrazo.js';
 import { resumoParcial } from './quantidades.js';
 import { adicionarItemDetalheComValidacao, atualizarQuantidadeComValidacao, removerItemPorId, salvarItensEmprestimo, type ResultadoAjusteItem } from './service.js';
@@ -39,7 +38,8 @@ interface DetalheProps {
     refConteudo: RefObject<HTMLDivElement | null>;
     aoFechar: () => void;
     aoReabrir: (loan: LoanUI) => void;
-    aoDevolver: (loan: LoanUI) => void;
+    /** `comProblema` opens the return with a unit to describe. */
+    aoDevolver: (loan: LoanUI, comProblema?: boolean) => void;
 }
 
 export function Detalhe({ loan, rascunho, aoEditar, sobreposto, referencia, refConteudo, aoFechar, aoReabrir, aoDevolver }: DetalheProps) {
@@ -67,7 +67,7 @@ export function Detalhe({ loan, rascunho, aoEditar, sobreposto, referencia, refC
                                 <Icone nome="close" />
                             </button>
                         </div>
-                        <Pessoas loan={loan} />
+                        <Pessoas loan={loan} editavel={!rascunho && !loan.restrito && podeCorrigirEmprestimo(loan, getUsuario()?.nivelAcesso, referencia)} />
                         <AvisoParcial itens={rascunho ?? loan.itens} />
                         <div className="pb-4 mb-4 border-b border-b-line max-640:pb-3.5 max-640:mb-3.5 baixa-1024:pb-1.5 baixa-1024:mb-1.5">
                             <div className="devolucao-detalhe-secao-header">
@@ -116,7 +116,7 @@ function textoData(loan: LoanUI): string {
 }
 
 /** Who has it, since when and who registered it. Another teacher's loan (masked by the API) shows the lock. */
-function Pessoas({ loan }: { loan: LoanUI }) {
+function Pessoas({ loan, editavel }: { loan: LoanUI; editavel: boolean }) {
     const nome = (valor: string) => (loan.restrito ? <PessoaProtegida valor={valor} restrito /> : valor);
     // Who holds the equipment is what the desk checks first: the responsável leads the panel.
     return (
@@ -127,6 +127,12 @@ function Pessoas({ loan }: { loan: LoanUI }) {
                     <span className="devolucao-detalhe-rotulo">{t('devolucao.responsavel')}</span>
                     <span className="text-lg text-ink inline-block font-semibold tracking-tight leading-tight min-w-0 wrap-anywhere" id="detalhe-emprestimo-resp">{nome(loan.responsavel)}</span>
                 </div>
+                {editavel && (
+                    <button type="button" className="devolucao-detalhe-editar-btn" id="btn-detalhe-editar-dados" data-requires-auth=""
+                        aria-label={t('devolucao.editar_dados')} title={t('devolucao.editar_dados')} onClick={() => { void editarDadosComModal(loan); }}>
+                        <Icone nome="edit" />
+                    </button>
+                )}
             </div>
             <div className="flex items-baseline flex-wrap gap-y-1 gap-x-2.5 py-0 px-0.5">
                 <span className="devolucao-detalhe-rotulo">{t('shell.solicitante')}</span>
@@ -269,15 +275,6 @@ function AcoesEdicao({ id, itens, aoSair }: { id: number; itens: LoanItemUI[]; a
     );
 }
 
-// Crítica F17: o problema achado na devolução vira ocorrência sem redigitar o modelo (quando o empréstimo tem um só).
-function registrarProblema(loan: LoanUI): void {
-    const ids = [...new Set(loan.itens.map((item) => String(item.id)))];
-    navegarPara('controle');
-    document.dispatchEvent(new CustomEvent<RegistrarOcorrenciaDetalhe>(EVENTO_REGISTRAR_OCORRENCIA, {
-        detail: { tipo: 'quebrado', equipamentoId: ids.length === 1 ? ids[0] : null }
-    }));
-}
-
 function AcoesEmprestimo({ loan, referencia, aoFechar, aoReabrir, aoDevolver }: Pick<DetalheProps, 'referencia' | 'aoFechar' | 'aoReabrir' | 'aoDevolver'> & { loan: LoanUI }) {
     const estender = async (): Promise<void> => {
         if (!await estenderPrazoComModal(loan)) return;
@@ -302,9 +299,9 @@ function AcoesEmprestimo({ loan, referencia, aoFechar, aoReabrir, aoDevolver }: 
                 <Icone nome="more_time" />
                 {` ${t('devolucao.estender_prazo')}`}
             </button>
-            <button type="button" className="btn btn-neutral btn-block" id="btn-detalhe-registrar-problema" data-requires-auth="" onClick={() => registrarProblema(loan)}>
+            <button type="button" className="btn btn-neutral btn-block" id="btn-detalhe-registrar-problema" data-requires-auth="" onClick={() => aoDevolver(loan, true)}>
                 <Icone nome="report" />
-                {` ${t('devolucao.registrar_problema')}`}
+                {` ${t('devolucao.devolver_com_problema')}`}
             </button>
         </>
     );
@@ -321,6 +318,13 @@ function AcoesAgendamento({ loan, referencia }: { loan: LoanUI; referencia: Date
                 <Icone nome={papel.icone} />
                 {` ${t(papel.chave)}`}
             </button>
+            {estado.situacao !== 'expirado' && (
+                <button type="button" className="btn btn-neutral btn-block detalhe-agendamento-acao" id="btn-detalhe-editar-agendamento" data-requires-auth=""
+                    onClick={() => { void editarAgendamentoComModal(loan); }}>
+                    <Icone nome="edit_calendar" />
+                    {` ${t('agendamento.editar')}`}
+                </button>
+            )}
             <button type="button" className="btn btn-neutral btn-neutral--danger btn-block detalhe-agendamento-acao" id="btn-detalhe-excluir-agendamento" data-requires-auth=""
                 onClick={() => { void excluirAgendamentoComConfirmacao(loan); }}>
                 <Icone nome="event_busy" />

@@ -68,6 +68,7 @@ export const ocorrencias = [
   oc(13, 4, 'QUEBRADO', 'CX-05', 'audio', 'Sem som em nenhum volume.', iso(12, 0, -15), admin),
   oc(14, 6, 'QUEBRADO', 'CR-09', 'cabo', 'Cabo partido rente ao conector.', iso(11, 25, -3), editor),
   // Resolvidos: closed history with the action taken and who closed it.
+  oc(19, 2, 'QUEBRADO', 'TB-040', 'tela', 'Não acende depois da troca da tela.', iso(13, 10, -7), editor, { ...resolvida(-1, 'Orçamento maior que o preço de um novo.', admin), desfecho: 'BAIXA', emprestimo: { id: 107, solicitanteNome: 'Pedro Henrique Alves', responsavel: { id: 2, nome: 'Rafael Lima' } } }),
   oc(15, 1, 'MANUTENCAO', 'NB-002', 'bateria', 'Bateria estufada.', iso(9, 0, -30), admin, resolvida(-22, 'Bateria trocada pela assistência técnica (garantia).', admin)),
   oc(16, 2, 'QUEBRADO', 'TB-027', 'tela', 'Tela trincada.', iso(14, 0, -25), editor, resolvida(-11, 'Tela substituída. Custo pago pela escola.', admin)),
   oc(17, 3, 'MANUTENCAO', 'PJ-01', 'outro', 'Imagem amarelada.', iso(10, 30, -18), editor, resolvida(-16, 'Filtro de ar limpo; cor normalizada.', editor)),
@@ -75,12 +76,43 @@ export const ocorrencias = [
 ];
 
 let ADMIN = false;
+export const usuarios = [];
 // Teacher account (ADMIN === 'professor'): Marina Souza, linked to responsável 1. The API masks everyone else's loans.
 const PROFESSOR = { id: 3, nome: 'Marina Souza', login: 'marina.souza', nivelAcesso: 'EDITOR', responsavelId: 1, senhaAlteradaEm: relogio().toISOString() };
 const mascarar = (e) => (ADMIN !== 'professor' || e.responsavelId === PROFESSOR.responsavelId ? e : {
   ...e, solicitanteNome: 'Convidado', responsavelId: null, responsavel: null, observacao: null, notaResolucao: null, criadoPor: undefined,
   dataPrevistaDevolucao: e.status === 'ABERTO' && e.dataPrevistaDevolucao && Date.parse(e.dataPrevistaDevolucao) < relogio().getTime() ? null : e.dataPrevistaDevolucao,
 });
+const CONTAS = [
+  { id: 1, nome: 'Admin Demo', login: 'admin.demo', nivelAcesso: 'ADMINISTRADOR', ativo: true, responsavelId: null, responsavel: null },
+  { id: 2, nome: 'Editor Demo', login: 'editor.demo', nivelAcesso: 'EDITOR', ativo: true, responsavelId: null, responsavel: null },
+  { ...PROFESSOR, ativo: true, responsavel: { id: 1, nome: 'Marina Souza' } },
+  { id: 4, nome: 'Rafael Lima', login: 'rafael.lima@escola.example', nivelAcesso: 'EDITOR', ativo: true, responsavelId: 2, responsavel: { id: 2, nome: 'Rafael Lima' }, convitePendente: true },
+];
+const aud = (id, horas, ator, acao, entidade, entidadeId, campos, detalhes = null) => ({ id, criadoEm: new Date(relogio().getTime() - horas * 3_600_000).toISOString(), ator, acao, entidade, entidadeId, campos, detalhes });
+const auditoria = [
+  aud(40, 0.2, admin, 'UPDATE', 'Emprestimo', 101, ['itens'], { antes: { itens: [{ equipamentoId: 2, quantidade: 30 }] }, depois: { itens: [{ equipamentoId: 2, quantidade: 28 }, { equipamentoId: 6, quantidade: 4 }] } }),
+  aud(39, 1, editor, 'RETURN', 'Emprestimo', 108, ['status'], { antes: { status: 'ABERTO' }, depois: { status: 'DEVOLVIDO' } }),
+  aud(38, 3, admin, 'WRITE_OFF', 'Equipamento', 2, ['quantidadeTotal'], { antes: { quantidadeTotal: 61 }, depois: { quantidadeTotal: 60 } }),
+  aud(37, 20, admin, 'UPDATE', 'Equipamento', 1, ['quantidadeTotal'], { antes: { quantidadeTotal: 38 }, depois: { quantidadeTotal: 40 } }),
+  aud(36, 22, admin, 'INVITE', 'Usuario', 4, []),
+  aud(35, 23, admin, 'CREATE', 'Usuario', 4, ['nome', 'login', 'nivelAcesso', 'responsavelId']),
+  aud(34, 26, editor, 'CREATE', 'Emprestimo', 107, ['itens'], { depois: { itens: [{ equipamentoId: 2, quantidade: 1 }] } }),
+  aud(33, 30, editor, 'UPDATE', 'Emprestimo', 105, ['dataRetirada', 'dataPrevistaDevolucao'], { antes: { dataRetirada: iso(8, 0, 1), dataPrevistaDevolucao: iso(9, 40, 1) }, depois: { dataRetirada: iso(10, 0, 1), dataPrevistaDevolucao: iso(11, 40, 1) } }),
+  aud(32, 49, admin, 'UPDATE', 'Responsavel', 3, ['ativo'], { antes: { ativo: false }, depois: { ativo: true } }),
+  aud(31, 52, admin, 'DELETE', 'Emprestimo', 90, []),
+  aud(30, 70, admin, 'PASSWORD_CHANGE', 'Usuario', 1, []),
+];
+const NOMES_AUDITORIA = { Emprestimo: { 101: 'Turma 2º B', 105: 'Aluno', 107: 'Pedro Henrique Alves', 108: 'Turma 2º A' }, Ocorrencia: { 19: 'Positivo T2072D · TB-040' },
+  Equipamento: { 1: 'Positivo Master N3150', 2: 'Positivo T2072D', 6: 'Carregador USB-C 45 W' }, Categoria: {}, Responsavel: { 1: 'Marina Souza', 2: 'Rafael Lima', 3: 'Coordenação' }, Usuario: { 1: 'Admin Demo', 4: 'Rafael Lima' } };
+const RELATORIO = {
+  totais: { emprestimos: 48, unidades: 612, emUso: 4, atrasos: 5, naoRetirados: 2, mediaMinutos: 96 },
+  ocorrencias: { observacoes: 4, manutencoes: 5, quebrados: 7, baixas: 1 },
+  porModelo: [[2, 21, 380, 6, 1], [1, 14, 160, 4, 0], [5, 6, 40, 0, 0], [6, 4, 22, 1, 0], [4, 2, 6, 1, 0], [3, 1, 4, 0, 0]].map(([id, e, u, p, b]) =>
+    ({ equipamentoId: id, modelo: equipamentos[id - 1].modelo, categoria: equipamentos[id - 1].categoria.nome, emprestimos: e, unidades: u, problemas: p, baixas: b })),
+  porResponsavel: [{ responsavelId: 1, nome: 'Marina Souza', emprestimos: 26, unidades: 340, atrasos: 1 }, { responsavelId: 2, nome: 'Rafael Lima', emprestimos: 18, unidades: 244, atrasos: 4 }, { responsavelId: 3, nome: 'Coordenação', emprestimos: 4, unidades: 28, atrasos: 0 }],
+  porHora: [[7, 12], [8, 9], [9, 6], [10, 5], [13, 8], [14, 4], [15, 3], [19, 1]].map(([hora, n]) => ({ hora, emprestimos: n })),
+};
 const GRADE = { fuso: 'America/Sao_Paulo', turnos: [
   { id: 'manha', aulas: [['07:00', '07:50'], ['07:50', '08:40'], ['08:40', '09:30'], ['09:30', '10:20'], ['10:40', '11:30'], ['11:30', '12:20']].map(([inicio, fim]) => ({ inicio, fim })) },
   { id: 'tarde', aulas: [['13:00', '13:50'], ['13:50', '14:40'], ['14:40', '15:30'], ['15:30', '16:20'], ['16:40', '17:30'], ['17:30', '18:20']].map(([inicio, fim]) => ({ inicio, fim })) },
@@ -94,11 +126,17 @@ function mutar(method, path, dados = {}) {
   }
   if (method === 'POST' && path === '/auth/logout') { ADMIN = false; return { status: 204, json: null }; }
   const agoraIso = relogio().toISOString();
+  const novaOcorrencia = (equipamentoId, tipo, numero, problema, descricao, extra = {}) => {
+    const novo = oc(Math.max(...ocorrencias.map((x) => x.id)) + 1, Number(equipamentoId), tipo, numero ?? null, problema, descricao, agoraIso, admin, extra);
+    ocorrencias.push(novo); return novo;
+  };
   if (method === 'PATCH' && (m = path.match(/^\/emprestimos\/(\d+)\/devolver$/))) {
     const e = emprestimos.find((x) => x.id === Number(m[1])); if (!e) return { status: 404, json: {} };
     if (e.status !== 'ABERTO') return { status: 409, json: { error: 'backend.emprestimos.ja_devolvido' } };
     const pend = (it) => it.quantidade - (it.quantidadeDevolvida || 0);
     const agora = [];
+    const abertas = (dados.problemas ?? []).map((p) => ({ ...novaOcorrencia(p.equipamentoId, p.tipo, p.numero, p.problema, p.descricao,
+      { emprestimo: { id: e.id, solicitanteNome: e.solicitanteNome, responsavel: e.responsavel } }), agendamentosAfetados: [] }));
     if (dados.itens?.length) {
       for (const pedido of dados.itens) {
         let resta = pedido.quantidade;
@@ -108,12 +146,12 @@ function mutar(method, path, dados = {}) {
         }
         agora.push({ equipamentoId: Number(pedido.equipamentoId), quantidade: pedido.quantidade - resta });
       }
-      if (e.itens.some((it) => pend(it) > 0)) return { status: 200, json: { ...e, devolvidosAgora: agora } };
+      if (e.itens.some((it) => pend(it) > 0)) return { status: 200, json: { ...e, devolvidosAgora: agora, ocorrencias: abertas } };
     } else {
       e.itens.forEach((it) => { if (pend(it) > 0) agora.push({ equipamentoId: it.equipamentoId, quantidade: pend(it) }); });
     }
     e.itens.forEach((it) => { it.quantidadeDevolvida = it.quantidade; });
-    Object.assign(e, { status: 'DEVOLVIDO', dataDevolucao: dados.dataDevolucao || agoraIso }); return { status: 200, json: { ...e, devolvidosAgora: agora } };
+    Object.assign(e, { status: 'DEVOLVIDO', dataDevolucao: dados.dataDevolucao || agoraIso }); return { status: 200, json: { ...e, devolvidosAgora: agora, ocorrencias: abertas } };
   }
   if (method === 'PATCH' && (m = path.match(/^\/emprestimos\/(\d+)\/reabrir$/))) {
     const e = emprestimos.find((x) => x.id === Number(m[1])); if (!e) return { status: 404, json: {} };
@@ -126,6 +164,42 @@ function mutar(method, path, dados = {}) {
       }
     } else e.itens.forEach((it) => { it.quantidadeDevolvida = 0; });
     Object.assign(e, { status: 'ABERTO', dataDevolucao: null }); return { status: 200, json: e };
+  }
+  if (method === 'PATCH' && (m = path.match(/^\/emprestimos\/(\d+)\/dados$/))) {
+    const e = emprestimos.find((x) => x.id === Number(m[1])); if (!e) return { status: 404, json: {} };
+    Object.assign(e, dados, dados.responsavelId ? { responsavel: responsaveis.find((r) => r.id === dados.responsavelId) } : {});
+    return { status: 200, json: e };
+  }
+  if (method === 'PATCH' && (m = path.match(/^\/emprestimos\/(\d+)\/agendamento$/))) {
+    const e = emprestimos.find((x) => x.id === Number(m[1])); if (!e) return { status: 404, json: {} };
+    Object.assign(e, { dataRetirada: dados.dataRetirada, dataAgendada: dados.dataRetirada, dataPrevistaDevolucao: dados.dataPrevistaDevolucao,
+      itens: dados.itens.map((it, n) => item(9000 + n, e.id, Number(it.equipamentoId), it.quantidade)) });
+    return { status: 200, json: e };
+  }
+  if (method === 'PATCH' && (m = path.match(/^\/ocorrencias\/(\d+)$/))) {
+    const o = ocorrencias.find((x) => x.id === Number(m[1])); if (!o) return { status: 404, json: {} };
+    Object.assign(o, dados); return { status: 200, json: { ...o, agendamentosAfetados: [] } };
+  }
+  if (method === 'POST' && path === '/usuarios') {
+    const novo = { id: Math.max(...usuarios.map((x) => x.id)) + 1, responsavelId: null, ativo: true, ...dados, convitePendente: !dados.senha };
+    novo.responsavel = responsaveis.find((r) => r.id === novo.responsavelId) ?? null;
+    usuarios.push(novo); return { status: 201, json: { ...novo, senha: undefined, conviteEnviado: !dados.senha } };
+  }
+  if (method === 'POST' && path === '/usuarios/lote') {
+    return { status: 201, json: { resultado: dados.pessoas.map(({ nome, login }) => {
+      if (usuarios.some((x) => x.login === login)) return { nome, login, usuarioId: null, conviteEnviado: false, erro: 'backend.geral.registro_duplicado' };
+      const id = Math.max(...usuarios.map((x) => x.id)) + 1;
+      usuarios.push({ id, nome, login, nivelAcesso: 'EDITOR', ativo: true, responsavelId: 100 + id, responsavel: { id: 100 + id, nome }, convitePendente: true });
+      return { nome, login, usuarioId: id, conviteEnviado: true, erro: null };
+    }) } };
+  }
+  if (method === 'POST' && /^\/usuarios\/\d+\/convite$/.test(path)) return { status: 200, json: { conviteEnviado: true } };
+  if (method === 'PATCH' && (m = path.match(/^\/responsaveis\/(\d+)$/))) {
+    const r = responsaveis.find((x) => x.id === Number(m[1])); if (!r) return { status: 404, json: {} };
+    if (dados.ativo === false && emprestimos.some((l) => (l.status === 'ABERTO' || l.status === 'AGENDADO') && l.responsavelId === r.id))
+      return { status: 409, json: { erro: 'backend.responsaveis.desativar_em_uso' } };
+    Object.assign(r, dados); const conta = usuarios.find((x) => x.responsavelId === r.id);
+    return { status: 200, json: { ...r, usuario: conta ? { id: conta.id, nome: conta.nome, ativo: conta.ativo } : null } };
   }
   if (method === 'PATCH' && (m = path.match(/^\/emprestimos\/(\d+)\/prazo$/))) {
     const e = emprestimos.find((x) => x.id === Number(m[1])); if (!e) return { status: 404, json: {} };
@@ -174,17 +248,14 @@ function mutar(method, path, dados = {}) {
   }
   if (method === 'PATCH' && (m = path.match(/^\/ocorrencias\/(\d+)\/resolver$/))) {
     const o = ocorrencias.find((x) => x.id === Number(m[1])); if (!o) return { status: 404, json: {} };
-    Object.assign(o, { status: 'RESOLVIDO', resolvidoEm: agoraIso, medidasTomadas: dados.medidasTomadas, resolvidoPor: admin }); return { status: 200, json: o };
+    Object.assign(o, { status: 'RESOLVIDO', resolvidoEm: agoraIso, medidasTomadas: dados.medidasTomadas, desfecho: dados.desfecho ?? 'CONSERTADO', resolvidoPor: admin }); return { status: 200, json: o };
   }
   if (method === 'DELETE' && (m = path.match(/^\/ocorrencias\/(\d+)$/))) {
     const i = ocorrencias.findIndex((x) => x.id === Number(m[1])); if (i >= 0) ocorrencias.splice(i, 1); return { status: 204, json: null };
   }
   if (method === 'POST' && path === '/ocorrencias') {
     const numeros = dados.numeros && dados.numeros.length ? dados.numeros : [null];
-    const criadas = numeros.map((numero) => {
-      const novo = oc(Math.max(...ocorrencias.map((x) => x.id)) + 1, Number(dados.equipamentoId), dados.tipo, numero, dados.problema, dados.descricao, agoraIso, admin);
-      ocorrencias.push(novo); return novo;
-    });
+    const criadas = numeros.map((numero) => novaOcorrencia(dados.equipamentoId, dados.tipo, numero, dados.problema, dados.descricao));
     return { status: 201, json: criadas };
   }
   return null;
@@ -199,10 +270,15 @@ function body(path, search) {
   if (path === '/auth/me') return ADMIN
     ? { status: 200, json: { id: 1, nome: 'Admin Demo', login: 'admin.demo', nivelAcesso: 'ADMINISTRADOR', senhaAlteradaEm: relogio().toISOString() } }
     : { status: 401, json: { message: 'unauthenticated' } };
-  if (path === '/usuarios') return { status: 200, json: [
-    { id: 1, nome: 'Admin Demo', login: 'admin.demo', nivelAcesso: 'ADMINISTRADOR', ativo: true, responsavelId: null, responsavel: null },
-    { id: 2, nome: 'Editor Demo', login: 'editor.demo', nivelAcesso: 'EDITOR', ativo: true, responsavelId: null, responsavel: null },
-    { ...PROFESSOR, ativo: true, responsavel: { id: 1, nome: 'Marina Souza' } }] };
+  if (path === '/usuarios') return { status: 200, json: usuarios };
+  if (path === '/auditoria') {
+    const p = new URLSearchParams(search);
+    const itens = auditoria.filter((a) => (!p.get('entidade') || a.entidade === p.get('entidade')) && (!p.get('ator') || a.ator.id === Number(p.get('ator'))));
+    const inicio = p.get('cursor') ? itens.findIndex((a) => a.id < Number(p.get('cursor'))) : 0;
+    const pagina = itens.slice(inicio, inicio + 8);
+    return { status: 200, json: { itens: pagina, proximoCursor: inicio + 8 < itens.length ? pagina.at(-1).id : null, nomes: NOMES_AUDITORIA } };
+  }
+  if (path === '/relatorios/uso') return { status: 200, json: { de: new URLSearchParams(search).get('de'), ate: new URLSearchParams(search).get('ate'), ...RELATORIO } };
   if (path === '/equipamentos') return { status: 200, json: equipamentos };
   if (path === '/categorias') return { status: 200, json: categorias };
   if (path === '/responsaveis') return { status: 200, json: ADMIN === 'professor' ? responsaveis.filter((r) => r.id === PROFESSOR.responsavelId) : responsaveis };
@@ -231,6 +307,7 @@ function reiniciarDados() {
   responsaveis.splice(0, Infinity, ...copia.responsaveis);
   emprestimos.splice(0, Infinity, ...copia.emprestimos);
   ocorrencias.splice(0, Infinity, ...copia.ocorrencias);
+  usuarios.splice(0, Infinity, ...structuredClone(CONTAS));
 }
 
 /** perfil: false (guest), true (administrator), 'editor' or 'professor' (editor linked to a responsible person). */

@@ -1,7 +1,7 @@
 import { createRef, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { marcarConcluido } from '../../core/ui/motion.js';
 import { confirmarAcao, showToast } from '../../core/ui/index.js';
-import { confirmarRetirada, excluirAgendamento, excluirEmprestimo, resolverExpirado } from '../../core/state/loanStore.js';
+import { confirmarRetirada, editarAgendamento, excluirAgendamento, excluirEmprestimo, resolverExpirado } from '../../core/state/loanStore.js';
 import type { ResolucaoExpirado } from '../../core/api/emprestimos.js';
 import { criarDataHoraPicker, type FlatpickrInstance } from '../../core/ui/datepicker.js';
 import { agora } from '../../core/time/serverClock.js';
@@ -14,6 +14,8 @@ import { isAdmin } from '../../core/auth/permissions.js';
 import { CampoData } from '../../shared/react/CampoData.js';
 import { cx } from '../../shared/react/classes.js';
 import { Icone } from '../../shared/react/Icone.js';
+import { formatarErroEstoque } from '../../core/utils/erroEstoque.js';
+import { solicitarAgendamento } from '../emprestimo/agendamento.js';
 import { ANTECEDENCIA_CONFIRMACAO_MS, estadoAgendamento, formatarJanela, type EstadoAgendamento } from './agendamento.js';
 import type { EmprestimoPendenteDevolucao, LoanUI } from '../../types/index.js';
 
@@ -109,6 +111,21 @@ export async function confirmarRetiradaAgendamento(loan: LoanUI): Promise<boolea
         // Outra pessoa pode ter confirmado/excluído antes: atualiza a lista em vez de esperar o próximo ciclo.
         void atualizarAgora();
         return false;
+    }
+}
+
+/** Changes the time and the items of a schedule that has not expired; the server checks the units again. */
+export async function editarAgendamentoComModal(loan: LoanUI): Promise<void> {
+    if (bloquearSeConvidado()) return;
+    const { inicio, fim } = estadoAgendamento(loan);
+    const novo = await solicitarAgendamento('edicao', inicio, loan.itens, fim ? fim.getTime() - inicio.getTime() : undefined, loan.id);
+    if (!novo) return;
+    try {
+        await editarAgendamento(loan.id, novo.inicio, novo.fim, novo.itens.map((item) => ({ equipamentoId: Number(item.id), quantidade: item.quantidade })));
+        showToast(t('feedback.agendamento_atualizado'), 'success');
+    } catch (erro) {
+        showToast(formatarErroEstoque(erro, 'feedback.erro_atualizar_agendamento'), 'error');
+        void atualizarAgora();
     }
 }
 

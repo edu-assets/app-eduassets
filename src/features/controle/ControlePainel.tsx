@@ -15,7 +15,6 @@ import { FORMULARIO_INICIAL, formularioEdicao, formularioNovo } from './formular
 import { focarPrimeiroItem, teclasDoMenu } from './menus.js';
 import { RegistroModal } from './RegistroModal.js';
 import { AbaRegistros, type Acao } from './Registros.js';
-import { EVENTO_REGISTRAR_OCORRENCIA, type RegistrarOcorrenciaDetalhe } from './registrarOcorrencia.js';
 import { RESOLUCAO_INICIAL, ResolverModal } from './ResolverModal.js';
 import { filtrarOcorrencias } from './service.js';
 import type { OcorrenciaUI } from '../../types/index.js';
@@ -69,12 +68,6 @@ export function ControlePainel() {
         setMenuLinha(null);
     });
 
-    useEvento<CustomEvent<RegistrarOcorrenciaDetalhe>>(document, EVENTO_REGISTRAR_OCORRENCIA, (e) => {
-        const { tipo, equipamentoId } = e.detail;
-        // Open before the dispatch returns, so the caller finds the dialog on screen.
-        flushSync(() => setFormulario((f) => formularioNovo(f, tipo as Tipo, equipamentoId)));
-    });
-
     const abrirAba = (tipo: Tipo): void => {
         setAba(tipo);
         setSelecionada(null);
@@ -89,7 +82,7 @@ export function ControlePainel() {
         }
         if (bloquearSeConvidado()) return;
         setSelecionada(registro.id);
-        if (acao === 'resolver') setResolucao({ aberto: true, registro, medidas: '' });
+        if (acao === 'resolver') setResolucao({ ...RESOLUCAO_INICIAL, aberto: true, registro });
         else setFormulario((f) => formularioEdicao(f, registro.tipo as Tipo, registro));
     };
 

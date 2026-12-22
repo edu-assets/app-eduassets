@@ -7,8 +7,6 @@ export interface Formulario {
     aberto: boolean;
     /** Grows on every opening: old errors are cleared then. */
     pedido: number;
-    /** Opened with the model already chosen: the number is what is left to type. */
-    focarNumero: boolean;
     /** Type of the last record opened; it is the one suggested by the "Registrar ocorrência" menu. */
     tipo: Tipo | null;
     idEditando: number | null;
@@ -22,7 +20,7 @@ export interface Formulario {
 }
 
 export const FORMULARIO_INICIAL: Formulario = {
-    aberto: false, pedido: 0, focarNumero: false, tipo: null, idEditando: null,
+    aberto: false, pedido: 0, tipo: null, idEditando: null,
     categoria: '', modelo: '', numero: '', problema: '', descricao: '', sugestoesDe: ''
 };
 
@@ -40,10 +38,8 @@ export function escolherModelo(f: Formulario, modelo: string): Formulario {
     return { ...f, modelo, categoria: (modelo && categoriaDoEquipamento(modelo)) || f.categoria, sugestoesDe: modelo };
 }
 
-export function formularioNovo(anterior: Formulario, tipo: Tipo, equipamentoId: string | null = null): Formulario {
-    const limpo = { ...FORMULARIO_INICIAL, aberto: true, pedido: anterior.pedido + 1, tipo };
-    if (!equipamentoId || !temModelo('', equipamentoId)) return limpo;
-    return { ...escolherModelo(limpo, equipamentoId), focarNumero: true };
+export function formularioNovo(anterior: Formulario, tipo: Tipo): Formulario {
+    return { ...FORMULARIO_INICIAL, aberto: true, pedido: anterior.pedido + 1, tipo };
 }
 
 export function formularioEdicao(anterior: Formulario, tipo: Tipo, registro: OcorrenciaUI): Formulario {
@@ -51,7 +47,6 @@ export function formularioEdicao(anterior: Formulario, tipo: Tipo, registro: Oco
     return {
         aberto: true,
         pedido: anterior.pedido + 1,
-        focarNumero: false,
         tipo,
         idEditando: registro.id,
         categoria: listarCategoriasDisponiveis().includes(registro.categoria) ? registro.categoria : '',

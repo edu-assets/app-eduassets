@@ -45,7 +45,7 @@ describe('Minha conta: troca de senha', () => {
         expect(g('seguranca-senha-alterada-em').textContent).toBe(t('shell.sem_registro'));
         preencher('SenhaAntiga#1x', 'NovaSenha#2026x', 'NovaSenha#2026x');
         enviar();
-        await waitFor(() => expect(mocks.alterarSenha).toHaveBeenCalledWith('SenhaAntiga#1x', 'NovaSenha#2026x'));
+        await waitFor(() => expect(mocks.alterarSenha).toHaveBeenCalledWith('SenhaAntiga#1x', 'NovaSenha#2026x', expect.any(String)));
         await waitFor(() => expect(g('seguranca-senha-alterada-em').textContent).not.toBe(t('shell.sem_registro')));
         expect(g('seguranca-form-senha').classList.contains('is-hidden')).toBe(true);
         expect(g('seguranca-senha-atual').value).toBe('');

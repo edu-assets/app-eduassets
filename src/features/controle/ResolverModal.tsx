@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
-import { t, traduzirErro, traduzirTexto } from '../../core/state/i18nStore.js';
+import { isAdmin } from '../../core/auth/permissions.js';
+import { t, traduzirErro } from '../../core/state/i18nStore.js';
 import { showToast } from '../../core/ui/index.js';
 import { marcarConcluido } from '../../core/ui/motion.js';
 import { sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
 import { Botao } from '../../shared/react/Botao.js';
+import { cx } from '../../shared/react/classes.js';
 import { Icone } from '../../shared/react/Icone.js';
 import { Modal, ModalCabecalho } from '../../shared/react/Modal.js';
 import { resolverRegistro } from './service.js';
 import { limparErroCampo } from './validacao.js';
-import type { OcorrenciaUI } from '../../types/index.js';
+import type { DesfechoOcorrencia, OcorrenciaUI } from '../../types/index.js';
 
 const ID = 'modal-controle-resolver';
 
@@ -18,14 +20,24 @@ export interface Resolucao {
     /** The record as it was when the dialog opened; kept while it fades out. */
     registro: OcorrenciaUI | null;
     medidas: string;
+    desfecho: DesfechoOcorrencia;
 }
 
-export const RESOLUCAO_INICIAL: Resolucao = { aberto: false, registro: null, medidas: '' };
+export const RESOLUCAO_INICIAL: Resolucao = { aberto: false, registro: null, medidas: '', desfecho: 'CONSERTADO' };
+
+// Writing a unit off changes the school's total: administrators only.
+const DESFECHOS: Array<{ valor: DesfechoOcorrencia; icone: string; titulo: string; descricao: string }> = [
+    { valor: 'CONSERTADO', icone: 'build_circle', titulo: 'controle.consertado', descricao: 'controle.consertado_desc' },
+    { valor: 'BAIXA', icone: 'delete_forever', titulo: 'controle.dar_baixa', descricao: 'controle.dar_baixa_desc' }
+];
 
 export function ResolverModal({ valor, aoMudar }: { valor: Resolucao; aoMudar: Dispatch<SetStateAction<Resolucao>> }) {
     const [salvando, setSalvando] = useState(false);
     const campo = useRef<HTMLTextAreaElement>(null);
     const { registro } = valor;
+    const admin = isAdmin();
+    const desfecho = admin ? valor.desfecho : 'CONSERTADO';
+    const baixa = desfecho === 'BAIXA';
     const fechar = (): void => aoMudar((r) => ({ ...r, aberto: false }));
 
     useEffect(() => { if (valor.aberto) limparErroCampo(campo.current!); }, [valor.aberto]);
@@ -42,8 +54,8 @@ export function ResolverModal({ valor, aoMudar }: { valor: Resolucao; aoMudar: D
         // The resolved record leaves its tab in green.
         marcarConcluido(registro.id);
         try {
-            await resolverRegistro(registro.id, medidas);
-            showToast('Registro marcado como resolvido', 'success');
+            await resolverRegistro(registro.id, medidas, desfecho);
+            showToast(baixa ? t('feedback.baixa_registrada') : 'Registro marcado como resolvido', 'success');
         } catch (erro) {
             showToast(traduzirErro(erro, 'feedback.erro_resolver_registro'), 'error');
             return;
@@ -68,6 +80,21 @@ export function ResolverModal({ valor, aoMudar }: { valor: Resolucao; aoMudar: D
                     </div>
                     <p className="controle-resolver-descricao" id="controle-resolver-descricao">{registro?.descricao}</p>
                 </div>
+                {admin && (
+                    <div className="resolver-expirado-opcoes" role="group" aria-label={t('devolucao.resolver_o_que_houve')}>
+                        {DESFECHOS.map(({ valor: opcao, icone, titulo, descricao }) => (
+                            <button key={opcao} type="button" className={cx('exportar-tipo-card', desfecho === opcao && 'active')} data-desfecho={opcao}
+                                aria-pressed={desfecho === opcao} onClick={() => aoMudar((r) => ({ ...r, desfecho: opcao }))}>
+                                <span className="exportar-tipo-icon"><Icone nome={icone} /></span>
+                                <span className="flex flex-col gap-0.5 min-w-0 wrap-anywhere">
+                                    <span className="exportar-tipo-titulo">{t(titulo)}</span>
+                                    <span className="exportar-tipo-desc">{t(descricao)}</span>
+                                </span>
+                                <Icone nome="check_circle" className="exportar-tipo-check" />
+                            </button>
+                        ))}
+                    </div>
+                )}
                 <div className="form-group form-group--flush">
                     <label htmlFor="controle-resolver-medidas">{t('shell.medidas_tomadas')}</label>{' '}
                     <textarea id="controle-resolver-medidas" name="controle-resolver-medidas" rows={4} maxLength={2000} ref={campo}
@@ -78,14 +105,14 @@ export function ResolverModal({ valor, aoMudar }: { valor: Resolucao; aoMudar: D
                     <span className="icon-badge icon-badge--sm icon-badge--info"><Icone nome="info" /></span>{' '}
                     <span>
                         <strong>{t('shell.importante')}</strong>
-                        {` ${traduzirTexto('Ao confirmar, o registro será marcado como resolvido e não poderá ser editado novamente.')}`}
+                        {` ${t('controle.resolver_callout_texto')}`}
                     </span>
                 </div>
             </div>
             <div className="modal-footer">
                 <button className="btn btn-neutral" id="controle-resolver-cancelar" type="button" onClick={fechar}>{t('shell.cancelar')}</button>{' '}
-                <Botao className="btn btn-success" id="controle-resolver-confirmar" data-requires-auth="" carregando={salvando} onClick={() => { void confirmar(); }}>
-                    <Icone nome="task_alt" />{` ${t('shell.confirmar_resolucao')}`}
+                <Botao className={cx('btn', baixa ? 'btn-danger' : 'btn-success')} id="controle-resolver-confirmar" data-requires-auth="" carregando={salvando} onClick={() => { void confirmar(); }}>
+                    <Icone nome={baixa ? 'delete_forever' : 'task_alt'} />{` ${t(baixa ? 'controle.dar_baixa' : 'shell.confirmar_resolucao')}`}
                 </Botao>
             </div>
         </Modal>

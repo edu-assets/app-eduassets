@@ -105,8 +105,8 @@ export function DevolucaoPainel() {
         animarTroca(conteudoDetalhe.current);
         setDetalhe({ id: loan.id, rascunho: null, sobreposto: ehLayoutEmpilhado(LAYOUT_EMPILHADO_BREAKPOINT) });
     };
-    const abrirDevolucao = (loan: LoanUI): void => {
-        setPedido({ loan, n: (pedido?.n ?? 0) + 1 });
+    const abrirDevolucao = (loan: LoanUI, comProblema = false): void => {
+        setPedido({ loan, n: (pedido?.n ?? 0) + 1, comProblema });
         setDevolvendo(true);
     };
     const limparBusca = (): void => {

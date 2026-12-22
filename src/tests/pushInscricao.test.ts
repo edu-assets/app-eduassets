@@ -93,7 +93,7 @@ describe('push subscription (concluirAtivacao)', () => {
     });
 
     it('subscribes with the decoded VAPID key and registers the subscription on the server', async () => {
-        await expect(m.concluirAtivacao()).resolves.toEqual({ emprestimo: true, devolucao: true, ocorrencia: true });
+        await expect(m.concluirAtivacao()).resolves.toEqual({ emprestimo: true, devolucao: true, ocorrencia: true, prazo: true });
         expect(pushManager.subscribe).toHaveBeenCalledTimes(1);
         const opcoes = pushManager.subscribe.mock.calls[0][0];
         expect(opcoes.userVisibleOnly).toBe(true);

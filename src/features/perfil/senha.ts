@@ -1,5 +1,6 @@
 import { alterarSenha } from '../../core/api/auth.js';
 import { ApiError } from '../../core/api/index.js';
+import { getIdioma } from '../../core/state/i18nStore.js';
 import { senhaAtendeRegras } from '../../shared/components/passwordField.js';
 
 export const SENHA_ATUAL_INCORRETA = 'backend.auth.senha_atual_incorreta';
@@ -18,7 +19,7 @@ export async function trocarSenha(senhaAtual: string, novaSenha: string, confirm
     if (problema) throw new Error(problema);
 
     try {
-        await alterarSenha(senhaAtual, novaSenha);
+        await alterarSenha(senhaAtual, novaSenha, getIdioma());
     } catch (erro) {
         // The wrong current password keeps its key, so the form can point at that field.
         if (erro instanceof ApiError && erro.payload?.erro === SENHA_ATUAL_INCORRETA) throw new Error(SENHA_ATUAL_INCORRETA);

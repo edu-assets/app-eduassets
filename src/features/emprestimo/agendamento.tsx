@@ -1,4 +1,6 @@
+import { createRef, useImperativeHandle, useState, type Ref } from 'react';
 import { ApiError } from '../../core/api/index.js';
+import { isProfessor } from '../../core/auth/permissions.js';
 import { confirmarAcao } from '../../core/ui/confirm.js';
 import { criarDataHoraPicker, type FlatpickrInstance } from '../../core/ui/datepicker.js';
 import { getEquipamentos } from '../../core/state/equipamentoStore.js';
@@ -8,7 +10,10 @@ import { agora } from '../../core/time/serverClock.js';
 import { DURACAO_MAXIMA_AGENDAMENTO_MS, inicioMaximoAgendamento, inicioMinimoAgendamento, type ItemDisponibilidade } from '../../core/utils/estoque.js';
 import { formatarErroEstoque, formatarItensEstoqueInsuficiente } from '../../core/utils/erroEstoque.js';
 import { limparErroCampo, sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
+import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
+import { cx } from '../../shared/react/classes.js';
 import { Icone } from '../../shared/react/Icone.js';
+import { Opcoes } from '../../shared/react/Opcoes.js';
 import type { ItemEstoqueInsuficiente, LoanDraft, LoanItemUI, PayloadEstoqueInsuficiente } from '../../types/index.js';
 
 /**
@@ -81,8 +86,31 @@ export function sugerirInicio(itens: LoanItemUI[], duracaoMs: number): Date | nu
 
 /* ===== Modal de agendamento ===== */
 
+interface FormAgendamento {
+    /** The pickers tell the list which window is chosen, so each row shows what is free in it. */
+    mudarJanela: (inicio: Date | null, fim: Date | null) => void;
+    itens: () => LoanItemUI[];
+}
+
+interface CamposProps {
+    itens: LoanItemUI[];
+    /** Schedule being edited: the items can change, and its own units do not count as taken. */
+    loanId?: number;
+    ref: Ref<FormAgendamento>;
+}
+
 /** The dates are uncontrolled: flatpickr owns them, linked in `aoAbrir`. */
-function CamposAgendamento({ itens }: { itens: LoanItemUI[] }) {
+function CamposAgendamento({ itens: iniciais, loanId, ref }: CamposProps) {
+    const [janela, setJanela] = useState<{ inicio: Date | null; fim: Date | null }>({ inicio: null, fim: null });
+    const [linhas, setLinhas] = useState(() => iniciais.map((item) => ({ ...item, valor: String(item.quantidade) })));
+    const editando = loanId !== undefined;
+    useImperativeHandle(ref, () => ({
+        mudarJanela: (inicio, fim) => setJanela({ inicio, fim }),
+        itens: () => linhas.map(({ valor, ...item }) => ({ ...item, quantidade: Math.max(1, Math.floor(Number(valor)) || 1) }))
+    }));
+    const mudar = (id: LoanItemUI['id'], valor: string): void => setLinhas((atuais) => atuais.map((l) => (l.id === id ? { ...l, valor } : l)));
+    const outros = getEquipamentos().filter((eq) => eq.ativo !== false && !linhas.some((l) => String(l.id) === String(eq.id)));
+
     return (
         <div className="modal-fields">
             <div className="modal-callout modal-callout-info">
@@ -99,32 +127,75 @@ function CamposAgendamento({ itens }: { itens: LoanItemUI[] }) {
                     <input type="text" id="agendamento-fim" autoComplete="off" />
                 </div>
             </div>
-            <div className="flex flex-wrap gap-2 max-640:gap-1.5 baixa-1024:max-h-17.5 baixa-1024:overflow-y-auto">
-                {itens.map((item) => (
-                    <span key={item.id} className="inline-flex items-center gap-1.5 min-w-0 py-1.25 px-2 border border-line rounded-sm bg-surface text-ink text-xs font-medium leading-tight">
-                        <Icone nome="inventory_2" />
-                        <span className="min-w-0 whitespace-nowrap overflow-hidden text-ellipsis">{`${item.quantidade}x ${item.nome}`}</span>
-                    </span>
-                ))}
+            <div className="form-group">
+                <div className="devolucao-qtd-lista agendamento-itens" role="group" aria-label={t('agendamento.itens')}>
+                    {linhas.map((item) => (
+                        <div key={item.id} className={cx('devolucao-qtd-linha', editando && 'is-editavel')} data-eq={item.id}>
+                            <Icone nome={getEquipamentoIcon(item.id)} />
+                            <span className="devolucao-qtd-nome" title={item.nome}>{editando ? item.nome : `${item.quantidade}x ${item.nome}`}</span>
+                            <LivreNoHorario item={item} {...janela} loanId={loanId} />
+                            {editando && <>
+                                <input type="number" className="devolucao-qtd-input" inputMode="numeric" min="1" aria-label={`${t('shell.quantidade')}: ${item.nome}`}
+                                    value={item.valor} onChange={(e) => mudar(item.id, e.target.value)} />
+                                <button type="button" className="item-emprestimo-remover" aria-label={`${t('devolucao.remover')}: ${item.nome}`} title={t('devolucao.remover')}
+                                    disabled={linhas.length === 1} onClick={() => setLinhas(linhas.filter((l) => l.id !== item.id))}>
+                                    <Icone nome="close" />
+                                </button>
+                            </>}
+                        </div>
+                    ))}
+                </div>
             </div>
+            {editando && outros.length > 0 && (
+                <div className="form-group">
+                    <label htmlFor="agendamento-adicionar">{t('agendamento.adicionar_equipamento')}</label>
+                    <select id="agendamento-adicionar" value="" onChange={(e) => {
+                        const novo = outros.find((eq) => String(eq.id) === e.target.value);
+                        if (novo) setLinhas([...linhas, { id: novo.id, nome: novo.modelo, quantidade: 1, valor: '1' }]);
+                    }}>
+                        <Opcoes placeholder={t('shell.selecionar_equipamento')} opcoes={outros.map((eq) => ({ id: eq.id, label: eq.modelo }))} />
+                    </select>
+                </div>
+            )}
         </div>
     );
 }
 
+/** "Livres neste horário: 19 de 57", in the attention color when they are not enough. */
+function LivreNoHorario({ item, inicio, fim, loanId }: { item: LoanItemUI & { valor: string }; inicio: Date | null; fim: Date | null; loanId?: number }) {
+    const equipamento = getEquipamentos().find((eq) => String(eq.id) === String(item.id));
+    if (!equipamento || !inicio || !fim || fim <= inicio) return null;
+    const livres = livreNoIntervalo(equipamento, inicio, fim, loanId);
+    return (
+        <span className={cx('agendamento-livres', livres < (Number(item.valor) || 1) && 'is-insuficiente')}>
+            {t('agendamento.livres').replace('{n}', String(livres)).replace('{total}', String(capacidade(equipamento)))}
+        </span>
+    );
+}
+
 /** Por que o modal abre: retirada futura escolhida no formulário, ou sem unidades suficientes agora. */
-export type MotivoAgendamento = 'futuro' | 'indisponivel';
+export type MotivoAgendamento = 'futuro' | 'indisponivel' | 'edicao';
+
+const CABECALHO: Record<MotivoAgendamento, { titulo: string; confirmar: string; variante: 'info' | 'warning'; icone: string }> = {
+    futuro: { titulo: 'agendamento.confirmar_titulo', confirmar: 'emprestimo.agendar', variante: 'info', icone: 'event_available' },
+    indisponivel: { titulo: 'agendamento.indisponivel_titulo', confirmar: 'emprestimo.agendar', variante: 'warning', icone: 'event_busy' },
+    edicao: { titulo: 'agendamento.editar', confirmar: 'shell.salvar_alteracoes', variante: 'info', icone: 'edit_calendar' }
+};
 
 /**
  * Modal único de agendamento: aviso, Início, Devolução prevista e o resumo dos itens. O título depende do motivo;
  * `inicio` preenche o campo (a retirada escolhida ou o próximo horário livre; null deixa os campos vazios) e o fim
- * começa em início + duração. Resolve a janela escolhida ou null ao cancelar.
+ * começa em início + duração. Com `loanId` edita um agendamento: os itens mudam e o início atual continua valendo mesmo
+ * depois de passar. Resolve a janela e os itens escolhidos ou null ao cancelar.
  */
 export function solicitarAgendamento(
     motivo: MotivoAgendamento,
     inicioSugerido: Date | null,
     itens: LoanItemUI[],
-    duracaoMs: number = DURACAO_PADRAO_MS
-): Promise<JanelaAgendamento | null> {
+    duracaoMs: number = DURACAO_PADRAO_MS,
+    loanId?: number
+): Promise<(JanelaAgendamento & { itens: LoanItemUI[] }) | null> {
+    const campos = createRef<FormAgendamento>();
     let pickerInicio: FlatpickrInstance | null = null;
     let pickerFim: FlatpickrInstance | null = null;
     let inputInicio: HTMLInputElement | null = null;
@@ -133,14 +204,19 @@ export function solicitarAgendamento(
     const inicioSelecionado = (): Date | null => pickerInicio?.selectedDates[0] ?? null;
     const fimSelecionado = (): Date | null => pickerFim?.selectedDates[0] ?? null;
 
+    const avisarJanela = (): void => campos.current?.mudarJanela(inicioSelecionado(), fimSelecionado());
+    /** The original start, to the minute (what the field shows): it stays valid after its time has passed. */
+    const manteveInicio = (inicio: Date): boolean => loanId !== undefined && !!inicioSugerido && Math.floor(inicio.getTime() / 60_000) === Math.floor(inicioSugerido.getTime() / 60_000);
+    const { titulo, confirmar, variante, icone } = CABECALHO[motivo];
+
     return confirmarAcao({
-        titulo: t(motivo === 'futuro' ? 'agendamento.confirmar_titulo' : 'agendamento.indisponivel_titulo'),
+        titulo: t(titulo),
         mensagem: '',
-        rotuloConfirmar: 'emprestimo.agendar',
-        variante: motivo === 'futuro' ? 'info' : 'warning',
-        icone: motivo === 'futuro' ? 'event_available' : 'event_busy',
+        rotuloConfirmar: confirmar,
+        variante,
+        icone,
         conteudo: {
-            elemento: <CamposAgendamento itens={itens} />,
+            elemento: <CamposAgendamento itens={itens} loanId={loanId} ref={campos} />,
             aoAbrir: (container) => {
                 inputInicio = container.querySelector<HTMLInputElement>('#agendamento-inicio');
                 inputFim = container.querySelector<HTMLInputElement>('#agendamento-fim');
@@ -149,7 +225,10 @@ export function solicitarAgendamento(
                     if (!inputInicio || !inputFim) return;
                     const criadoInicio = await criarDataHoraPicker(inputInicio, {
                         defaultDate: inicioSugerido,
-                        minDate: () => inicioMinimoAgendamento(agora()),
+                        minDate: () => {
+                            const minimo = inicioMinimoAgendamento(agora());
+                            return loanId !== undefined && inicioSugerido && inicioSugerido < minimo ? inicioSugerido : minimo;
+                        },
                         maxDate: () => inicioMaximoAgendamento(agora()),
                         aoMudar: (data) => {
                             if (inputInicio) limparErroCampo(inputInicio);
@@ -158,13 +237,14 @@ export function solicitarAgendamento(
                             if (data && (!fim || fim.getTime() <= data.getTime())) {
                                 pickerFim?.setDate(new Date(data.getTime() + duracaoMs), false);
                             }
+                            avisarJanela();
                         }
                     });
                     const criadoFim = await criarDataHoraPicker(inputFim, {
                         defaultDate: inicioSugerido ? new Date(inicioSugerido.getTime() + duracaoMs) : null,
                         minDate: () => inicioSelecionado() ?? undefined,
                         maxDate: () => { const i = inicioSelecionado(); return i ? new Date(i.getTime() + DURACAO_MAXIMA_AGENDAMENTO_MS) : undefined; },
-                        aoMudar: () => { if (inputFim) limparErroCampo(inputFim); }
+                        aoMudar: () => { if (inputFim) limparErroCampo(inputFim); avisarJanela(); }
                     });
                     if (!ativo) {
                         criadoInicio.destroy();
@@ -173,6 +253,7 @@ export function solicitarAgendamento(
                     }
                     pickerInicio = criadoInicio;
                     pickerFim = criadoFim;
+                    avisarJanela();
                 })();
                 return () => {
                     ativo = false;
@@ -190,11 +271,13 @@ export function solicitarAgendamento(
                 let erroInicio = '';
                 let erroFim = '';
                 if (!inicio) erroInicio = t('agendamento.erro_inicio_obrigatorio');
-                else if (inicio.getTime() < inicioMinimoAgendamento(referencia).getTime()) erroInicio = t('agendamento.erro_inicio_minimo');
+                else if (!manteveInicio(inicio) && inicio.getTime() < inicioMinimoAgendamento(referencia).getTime()) erroInicio = t('agendamento.erro_inicio_minimo');
                 else if (inicio.getTime() > inicioMaximoAgendamento(referencia).getTime()) erroInicio = t('agendamento.erro_inicio_maximo');
                 if (!fim) erroFim = t('agendamento.erro_fim_obrigatorio');
                 else if (inicio && fim.getTime() <= inicio.getTime()) erroFim = t('agendamento.erro_fim_antes_inicio');
                 else if (inicio && fim.getTime() - inicio.getTime() > DURACAO_MAXIMA_AGENDAMENTO_MS) erroFim = t('agendamento.erro_fim_muito_longo');
+                // Teachers reserve inside one school day; the server also checks the time of the last lesson.
+                else if (inicio && isProfessor() && inicio.toDateString() !== fim.toDateString()) erroFim = t('backend.emprestimos.reserva_mesmo_dia');
 
                 limparErroCampo(inputInicio);
                 limparErroCampo(inputFim);
@@ -202,7 +285,10 @@ export function solicitarAgendamento(
                 if (erroInicio) sinalizarErroCampo(inputInicio, erroInicio);
                 return !erroInicio && !erroFim;
             },
-            coletar: (): JanelaAgendamento => ({ inicio: inicioSelecionado() as Date, fim: fimSelecionado() as Date })
+            coletar: () => {
+                const inicio = inicioSelecionado() as Date;
+                return { inicio: manteveInicio(inicio) ? inicioSugerido as Date : inicio, fim: fimSelecionado() as Date, itens: campos.current?.itens() ?? itens };
+            }
         }
     });
 }

@@ -21,7 +21,7 @@ function ListaAfetados({ afetados }: { afetados: AgendamentoAfetado[] }) {
                 <span className="modal-summary-row flex items-center gap-2.25 text-sm leading-cozy text-muted" key={a.id}>
                     <span className="icon-badge icon-badge--sm icon-badge--neutral"><Icone nome="event_busy" /></span>{' '}
                     <span>{t('controle.agendamento_afetado_item')
-                        .replace('{solicitante}', a.solicitanteNome)
+                        .replace('{solicitante}', a.solicitanteNome ?? t('controle.agendamento_de_outra_pessoa'))
                         .replace('{inicio}', formatarDataHoraCurta(a.dataAgendada))
                         .replace('{fim}', formatarHoraFim(a.dataAgendada, a.dataPrevistaDevolucao))}</span>
                 </span>

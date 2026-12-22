@@ -51,7 +51,7 @@ describe('atualizarUsuario payload', () => {
         const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
         expect(url).toBe('https://api.example.invalid/usuarios/7');
         expect(init.method).toBe('PATCH');
-        expect(JSON.parse(String(init.body))).toEqual({ nome: 'Ana', ativo: false });
+        expect(JSON.parse(String(init.body))).toEqual({ nome: 'Ana', ativo: false, idioma: expect.any(String) });
     });
 
     it.each([

@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OcorrenciaUI } from '../types/index.js';
 
 const m = vi.hoisted(() => ({
-    adicionar: vi.fn(), editar: vi.fn(), remover: vi.fn(), resolver: vi.fn(), resolverVarios: vi.fn(),
-    confirmarAcao: vi.fn(), confirmarExclusao: vi.fn(), showToast: vi.fn(), lista: [] as unknown[]
+    adicionar: vi.fn(), editar: vi.fn().mockResolvedValue([]), remover: vi.fn(), resolver: vi.fn(), resolverVarios: vi.fn(),
+    confirmarAcao: vi.fn(), confirmarExclusao: vi.fn(), showToast: vi.fn(), lista: [] as unknown[], admin: false
 }));
 
 vi.mock('../features/controle/service.js', async (original) => ({
@@ -21,16 +21,16 @@ vi.mock('../core/state/ocorrenciasStore.js', () => ({
 vi.mock('../core/state/equipamentoStore.js', () => ({
     getEquipamentos: () => [{ id: 1, modelo: 'Dell', categoria: { nome: 'Notebook' } }, { id: 2, modelo: 'T2072D', categoria: { nome: 'Tablet' } }]
 }));
+vi.mock('../core/auth/permissions.js', () => ({ isAdmin: () => m.admin }));
 vi.mock('../core/auth/guestGate.js', () => ({ bloquearSeConvidado: () => false, bloquearSeNaoAdmin: () => false }));
 vi.mock('../core/ui/index.js', () => ({ showToast: m.showToast, confirmarAcao: m.confirmarAcao, confirmarExclusao: m.confirmarExclusao }));
 
 import { definirIdioma } from '../core/state/i18nStore.js';
 import { ControlePainel } from '../features/controle/ControlePainel.js';
-import { EVENTO_REGISTRAR_OCORRENCIA } from '../features/controle/registrarOcorrencia.js';
 
 const oc = (id: number, tipo: string, extra: Partial<OcorrenciaUI> = {}): OcorrenciaUI => ({
     id, equipamentoId: 1, tipo, status: tipo === 'resolvidos' ? 'resolvidos' : 'aberto', categoria: 'Notebook', modelo: 'Dell',
-    numero: `NB-${id}`, problema: 'tela', descricao: `desc ${id}`, registradoEm: '2026-01-01T10:00:00Z', resolvidoEm: '', medidas: '', ...extra
+    numero: `NB-${id}`, problema: 'tela', descricao: `desc ${id}`, registradoEm: '2026-01-01T10:00:00Z', resolvidoEm: '', medidas: '', desfecho: null, devolvidoPorPessoa: '', ...extra
 });
 
 const el = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
@@ -168,13 +168,27 @@ describe('painel de ocorrências', () => {
         expect(el('#controle-numeros-sugeridos').children).toHaveLength(0);
     });
 
-    it('a request from another screen opens the dialog filled in, on the number field', () => {
+    it('editing can move the record to another type; the equipment stays', async () => {
         abrirPainel();
-        act(() => { document.dispatchEvent(new CustomEvent(EVENTO_REGISTRAR_OCORRENCIA, { detail: { tipo: 'quebrado', equipamentoId: '2' } })); });
-        expect(aberto('modal-controle-novo')).toBe(true);
-        expect(valor('controle-modal-modelo')).toBe('2');
-        expect(valor('controle-modal-categoria')).toBe('Tablet');
-        expect(document.activeElement).toBe(el('#controle-modal-numero'));
+        escolher(2, 'editar');
+        expect(el<HTMLSelectElement>('#controle-modal-modelo').disabled).toBe(true);
+        mudar('controle-modal-tipo', 'quebrado');
+        await act(async () => { fireEvent.click(el('#controle-modal-salvar')); });
+        expect(m.editar).toHaveBeenCalledWith(2, 'quebrado', expect.objectContaining({ numero: 'NB-2' }));
+    });
+
+    it('only an administrator can write a unit off', async () => {
+        abrirPainel();
+        escolher(3, 'resolver');
+        expect(el('[data-desfecho="BAIXA"]')).toBeNull();
+        fireEvent.click(el('#controle-resolver-cancelar'));
+        m.admin = true;
+        escolher(3, 'resolver');
+        fireEvent.click(el('[data-desfecho="BAIXA"]'));
+        mudar('controle-resolver-medidas', 'sem conserto');
+        await act(async () => { fireEvent.click(el('#controle-resolver-confirmar')); });
+        expect(m.resolver).toHaveBeenCalledWith(3, 'sem conserto', 'BAIXA');
+        expect(m.showToast).toHaveBeenLastCalledWith('Baixa registrada. A unidade saiu do estoque.', 'success');
     });
 
     it('editing from the row menu fills the form, marks the row and saves over the record', async () => {
@@ -201,7 +215,7 @@ describe('painel de ocorrências', () => {
 
         mudar('controle-resolver-medidas', '  trocada  ');
         await act(async () => { fireEvent.click(el('#controle-resolver-confirmar')); });
-        expect(m.resolver).toHaveBeenCalledWith(3, 'trocada');
+        expect(m.resolver).toHaveBeenCalledWith(3, 'trocada', 'CONSERTADO');
         expect(aberto('modal-controle-resolver')).toBe(false);
     });
 

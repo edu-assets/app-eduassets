@@ -59,24 +59,24 @@ describe('push preferences', () => {
     afterEach(() => vi.unstubAllGlobals());
 
     it('defaults every preference to on', () => {
-        expect(lerPreferenciasLocais()).toEqual({ emprestimo: true, devolucao: true, ocorrencia: true });
+        expect(lerPreferenciasLocais()).toEqual({ emprestimo: true, devolucao: true, ocorrencia: true, prazo: true });
     });
 
     it('reads stored preferences and ignores malformed values', () => {
         store.set('eduassets_push_prefs', JSON.stringify({ emprestimo: false, devolucao: 'x', ocorrencia: false }));
-        expect(lerPreferenciasLocais()).toEqual({ emprestimo: false, devolucao: true, ocorrencia: false });
+        expect(lerPreferenciasLocais()).toEqual({ emprestimo: false, devolucao: true, ocorrencia: false, prazo: true });
         store.set('eduassets_push_prefs', '{not json');
-        expect(lerPreferenciasLocais()).toEqual({ emprestimo: true, devolucao: true, ocorrencia: true });
+        expect(lerPreferenciasLocais()).toEqual({ emprestimo: true, devolucao: true, ocorrencia: true, prazo: true });
     });
 
     it('falls back to defaults when storage throws', () => {
         vi.stubGlobal('localStorage', { getItem: () => { throw new Error('blocked'); } });
-        expect(lerPreferenciasLocais()).toEqual({ emprestimo: true, devolucao: true, ocorrencia: true });
+        expect(lerPreferenciasLocais()).toEqual({ emprestimo: true, devolucao: true, ocorrencia: true, prazo: true });
     });
 
     it('normalizes arbitrary input', () => {
-        expect(normalizarPreferencias(null)).toEqual({ emprestimo: true, devolucao: true, ocorrencia: true });
-        expect(normalizarPreferencias({ devolucao: false })).toEqual({ emprestimo: true, devolucao: false, ocorrencia: true });
+        expect(normalizarPreferencias(null)).toEqual({ emprestimo: true, devolucao: true, ocorrencia: true, prazo: true });
+        expect(normalizarPreferencias({ devolucao: false })).toEqual({ emprestimo: true, devolucao: false, ocorrencia: true, prazo: true });
     });
 });
 

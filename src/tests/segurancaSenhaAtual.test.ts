@@ -15,7 +15,7 @@ vi.mock('../core/api/index.js', () => {
     }
     return { ApiError };
 });
-vi.mock('../core/state/i18nStore.js', () => ({ t: (chave: string) => chave }));
+vi.mock('../core/state/i18nStore.js', () => ({ t: (chave: string) => chave, getIdioma: () => 'pt' }));
 
 import { ApiError } from '../core/api/index.js';
 import { SENHA_ATUAL_INCORRETA, trocarSenha } from '../features/perfil/senha.js';

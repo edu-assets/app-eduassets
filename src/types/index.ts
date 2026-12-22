@@ -4,6 +4,8 @@ export type NivelAcesso = 'ADMINISTRADOR' | 'EDITOR';
 export type StatusEmprestimo = 'AGENDADO' | 'ABERTO' | 'DEVOLVIDO' | 'NAO_RETIRADO';
 export type TipoOcorrencia = 'OBSERVACAO' | 'MANUTENCAO' | 'QUEBRADO';
 export type StatusOcorrencia = 'ABERTO' | 'RESOLVIDO';
+/** How a broken or maintenance unit was closed: back on the shelf, or written off (total −1, admin only). */
+export type DesfechoOcorrencia = 'CONSERTADO' | 'BAIXA';
 
 /* ===== Entidades ===== */
 
@@ -48,6 +50,8 @@ export interface Responsavel {
     ativo?: boolean;
     criadoPor?: Autor | null;
     atualizadoPor?: Autor | null;
+    /** Only in the response of an edit: the linked account, which keeps signing in after its person is deactivated. */
+    usuario?: { id: number; nome: string; ativo: boolean } | null;
 }
 
 export interface Usuario {
@@ -62,6 +66,10 @@ export interface Usuario {
     /** Teacher account: the responsible person this login lends as (null = operator). */
     responsavelId?: number | null;
     responsavel?: { id: number; nome: string } | null;
+    /** Invited by email and without a password yet. */
+    convitePendente?: boolean;
+    /** Only in the answer of a request that sent (or tried to send) the invitation. */
+    conviteEnviado?: boolean;
     criadoPor?: Autor | null;
     atualizadoPor?: Autor | null;
 }
@@ -87,6 +95,8 @@ export interface ItemEmprestimo {
 export interface Emprestimo extends AutoriaCampos {
     /** Only in the response of PATCH /devolver: what came back in that call (per equipment). */
     devolvidosAgora?: ItemEmprestimoPayload[];
+    /** Only in the response of PATCH /devolver: occurrences opened by "devolver com problema". */
+    ocorrencias?: Ocorrencia[];
     devolvidoPor?: Autor | null;
     atualizadoEm?: string | null;
     id: number;
@@ -121,6 +131,9 @@ export interface Ocorrencia extends AutoriaCampos {
     descricao: string;
     resolvidoEm: string | null;
     medidasTomadas: string | null;
+    desfecho?: DesfechoOcorrencia | null;
+    /** Loan the unit came back from ("devolver com problema"). */
+    emprestimo?: { id: number; solicitanteNome: string; responsavel: { id: number; nome: string } } | null;
     createdAt: string;
     equipamento?: Equipamento;
     /** Só na resposta de criação: agendamentos que ficaram sem unidades por causa desta ocorrência. */
@@ -154,8 +167,6 @@ export interface EquipamentoUpdatePayload {
     modelo?: string;
     ativo?: boolean;
     quantidadeTotal?: number;
-    quantidadeDisponivel?: number;
-    quantidadeQuebrada?: number;
 }
 
 export interface ResponsavelUpdatePayload {
@@ -172,7 +183,8 @@ export interface ResponsavelCreatePayload {
 export interface UsuarioCreatePayload {
     nome: string;
     login: string;
-    senha: string;
+    /** Without it the person is invited by email to choose one. */
+    senha?: string;
     nivelAcesso: NivelAcesso;
     responsavelId?: number | null;
 }
@@ -200,7 +212,17 @@ export interface OcorrenciaCreatePayload {
     numeros: string[];
 }
 
+/** A unit that came back with a problem (PATCH /emprestimos/:id/devolver). */
+export interface ProblemaDevolucao {
+    equipamentoId: number;
+    tipo: TipoOcorrencia;
+    numero?: string;
+    problema: string;
+    descricao: string;
+}
+
 export interface OcorrenciaUpdatePayload {
+    tipo?: TipoOcorrencia;
     problema?: string;
     descricao?: string;
     numero?: string;
@@ -274,6 +296,9 @@ export interface OcorrenciaUI extends AutoriaCampos {
     registradoEm: string;
     resolvidoEm: string;
     medidas: string;
+    desfecho: DesfechoOcorrencia | null;
+    /** Who had the unit: "responsável · solicitante", '' when it did not come from a return. */
+    devolvidoPorPessoa: string;
 }
 
 export interface AuthState {
@@ -343,7 +368,8 @@ export interface ItemEstoqueInsuficiente {
 /** Agendamento afetado por uma ocorrência (campo `agendamentosAfetados` de cada ocorrência criada em POST /ocorrencias). */
 export interface AgendamentoAfetado {
     id: number;
-    solicitanteNome: string;
+    /** null for a teacher, on someone else's schedule. */
+    solicitanteNome: string | null;
     dataAgendada: string;
     dataPrevistaDevolucao: string;
 }

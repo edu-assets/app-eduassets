@@ -13,6 +13,8 @@ import { cx } from '../../shared/react/classes.js';
 import { Icone } from '../../shared/react/Icone.js';
 import { Modal, ModalCabecalho } from '../../shared/react/Modal.js';
 import { limitarQuantidade, montarEscolha, pendentesPorEquipamento, textoQuantidade } from './quantidades.js';
+import { avisarAgendamentosAfetados } from '../controle/agendamentosAfetados.js';
+import { novaUnidade, problemasParaEnvio, ProblemasDevolucao, validarProblemas, type UnidadeComProblema } from './ProblemasDevolucao.js';
 import { confirmarDevolucao, desfazerDevolucao } from './service.js';
 import { dataDevolucaoParaEnvio, formatarDataCard, gerarIniciais } from './utils.js';
 import type { ItemEmprestimoPayload, LoanUI } from '../../types/index.js';
@@ -33,7 +35,7 @@ async function desfazer(id: number, itens: ItemEmprestimoPayload[], parcial: boo
 }
 
 /** One opening of the dialog. The loan is kept as it was then: it may leave the store while the dialog is still on screen. */
-export interface PedidoDevolucao { loan: LoanUI; n: number }
+export interface PedidoDevolucao { loan: LoanUI; n: number; comProblema?: boolean }
 
 interface Props {
     /** The last one stays while the dialog fades out; null before the first. */
@@ -49,6 +51,7 @@ export function ConfirmarDevolucao({ pedido, aberto, aoFechar, aoConcluir }: Pro
     const campoData = useRef<HTMLSpanElement>(null);
     const lista = useRef<HTMLDivElement>(null);
     const [digitado, setDigitado] = useState<{ n: number; valores: Record<number, string> }>({ n: 0, valores: {} });
+    const [comProblema, setComProblema] = useState<{ n: number; unidades: UnidadeComProblema[] }>({ n: 0, unidades: [] });
     const [enviando, setEnviando] = useState(false);
 
     // Each opening starts with everything pending coming back, now.
@@ -56,6 +59,9 @@ export function ConfirmarDevolucao({ pedido, aberto, aoFechar, aoConcluir }: Pro
     const linhas = pedido ? pendentesPorEquipamento(pedido.loan).map((l) => ({ ...l, valor: valores[l.equipamentoId] ?? String(l.pendente) })) : [];
     const escolha = montarEscolha(linhas);
     const parcial = escolha.faltam > 0 && !escolha.vazio;
+    // Only what is coming back can have a problem.
+    const modelos = linhas.filter((l) => limitarQuantidade(l.valor, l.pendente) > 0).map((l) => ({ id: l.equipamentoId, label: l.nome }));
+    const unidades = pedido && comProblema.n === pedido.n ? comProblema.unidades : pedido?.comProblema ? [novaUnidade([], modelos)] : [];
     const digitar = (equipamentoId: number, valor: string): void => {
         if (pedido) setDigitado({ n: pedido.n, valores: { ...valores, [equipamentoId]: valor } });
     };
@@ -66,6 +72,8 @@ export function ConfirmarDevolucao({ pedido, aberto, aoFechar, aoConcluir }: Pro
         if (picker.current) definirAgora(picker.current);
         inputData().classList.add('input-auto');
         limparErroCampo(inputData());
+        // Opened to describe a problem: start there (the focus also scrolls to it).
+        if (pedido.comProblema) document.getElementById('problema-1-equipamento')?.focus();
     }, [pedido]);
 
     const confirmar = async (): Promise<void> => {
@@ -87,23 +95,29 @@ export function ConfirmarDevolucao({ pedido, aberto, aoFechar, aoConcluir }: Pro
             return;
         }
 
+        const devolvidas = new Map(linhas.map((l) => [String(l.equipamentoId), limitarQuantidade(l.valor, l.pendente)]));
+        if (!validarProblemas(unidades, devolvidas)) return;
+
         setEnviando(true);
         // The returned card leaves the list in green (the list re-renders while the request settles); a partial
         // return keeps it in the list.
         if (escolha.faltam === 0) marcarConcluido(id);
         try {
-            const { gravada, devolvidosAgora, faltam } = await confirmarDevolucao(id, dataDevolucaoParaEnvio(dataAutomatica, selecionada), escolha.itens);
+            const { gravada, devolvidosAgora, faltam, afetados } = await confirmarDevolucao(id, dataDevolucaoParaEnvio(dataAutomatica, selecionada), escolha.itens, problemasParaEnvio(unidades));
             // Mostra o horário que o servidor gravou (no modo automático pode diferir do exibido no campo).
             const p = picker.current;
             const dataExibida = gravada && p ? p.formatDate(gravada, p.config.dateFormat) : inputData().value;
             const texto = faltam > 0
                 ? t('feedback.devolucao_parcial_registrada').replace('{n}', String(faltam))
                 : t('feedback.devolucao_registrada').replace('{data}', dataExibida);
-            showToast(texto, 'success', {
+            // An open occurrence blocks the undo (the unit is no longer on the shelf): it is resolved in its own screen.
+            if (unidades.length) showToast(`${texto} ${t('feedback.problema_registrado')}`, 'success');
+            else showToast(texto, 'success', {
                 duration: DURACAO_DESFAZER_MS,
                 acao: { rotulo: t('feedback.desfazer'), aoClicar: () => { void desfazer(id, devolvidosAgora, faltam > 0); } }
             });
             aoConcluir(pedido);
+            void avisarAgendamentosAfetados(afetados);
         } catch (erro) {
             showToast(traduzirErro(erro, 'feedback.erro_registrar_devolucao'), 'error');
             // Ex.: outra pessoa já devolveu este empréstimo: atualiza a lista em vez de esperar o próximo ciclo.
@@ -147,9 +161,10 @@ export function ConfirmarDevolucao({ pedido, aberto, aoFechar, aoConcluir }: Pro
                                 })}
                             </div>
                         </div>
+                        <ProblemasDevolucao key={`problemas-${pedido?.n}`} unidades={unidades} modelos={modelos} aoMudar={(novas) => { if (pedido) setComProblema({ n: pedido.n, unidades: novas }); }} />
                         <div className="modal-callout modal-callout-info">
                             <span className="icon-badge icon-badge--sm icon-badge--info"><Icone nome="info" /></span>
-                            <span id="modal-devolucao-aviso-total" className={cx(parcial && 'is-hidden')}>{t('shell.os_itens_ficarao_disponiveis_novamente_a')}</span>
+                            <span id="modal-devolucao-aviso-total" className={cx(parcial && 'is-hidden')}>{t(unidades.some((u) => u.tipo !== 'observacao') ? 'devolucao.aviso_problema' : 'shell.os_itens_ficarao_disponiveis_novamente_a')}</span>
                             <span id="modal-devolucao-aviso-parcial" className={cx(!parcial && 'is-hidden')} aria-live="polite">
                                 {parcial && t('devolucao.aviso_parcial').replace('{n}', String(escolha.faltam))}
                             </span>

@@ -27,6 +27,8 @@ vi.mock('../core/ui/index.js', () => ({
     showToast: m.showToast, confirmarAcao: m.confirmarAcao
 }));
 vi.mock('../core/state/equipamentoStore.js', () => ({ getEquipamentos: () => [], subscribe: () => () => undefined }));
+vi.mock('../core/state/ocorrenciasStore.js', () => ({ getOcorrencias: () => [], getOcorrenciasPorTipo: () => [] }));
+vi.mock('../core/state/responsavelStore.js', () => ({ getResponsaveis: () => [] }));
 vi.mock('../core/state/loadStatus.js', () => ({ getLoadStatus: () => ({ status: 'pronto' }), subscribeLoadStatus: () => () => undefined, tentarNovamente: vi.fn() }));
 vi.mock('../core/state/liveSync.js', () => ({ atualizarAgora: vi.fn() }));
 vi.mock('../core/auth/guestGate.js', () => ({ bloquearSeConvidado: () => false }));

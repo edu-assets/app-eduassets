@@ -20,6 +20,9 @@
     box-shadow: var(--shadow-lg);
     width: 100%;
     max-width: 420px;
+    /* A tall dialog scrolls inside; without it the header and the footer leave the screen. */
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
     padding: 24px;
 }
 

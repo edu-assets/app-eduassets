@@ -257,7 +257,7 @@ function FormRedefinir({ oculto }: { oculto: boolean }) {
         }
         setSalvando(true);
         try {
-            await redefinirSenhaComToken(token, nova);
+            await redefinirSenhaComToken(token, nova, getIdioma());
             esquecerTokenRecuperacao();
             setNova('');
             setConfirmacao('');

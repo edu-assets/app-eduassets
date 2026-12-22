@@ -1368,3 +1368,82 @@ body.guest-mode .devolucao-tabela-header > span:last-child {
 .devolucao-detalhe-painel.is-restrito #btn-detalhe-editar {
     display: none !important;
 }
+
+/* Agendamento: each item with what is free in the chosen window under its name; editing adds quantity and remove. */
+.agendamento-itens .devolucao-qtd-linha {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 2px;
+}
+
+.agendamento-itens .devolucao-qtd-linha.is-editavel {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.agendamento-itens .devolucao-qtd-nome {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--ink);
+}
+
+.agendamento-livres {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: var(--text-sm);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.agendamento-livres.is-insuficiente {
+    font-weight: 500;
+    color: var(--state-warn);
+}
+
+.agendamento-itens .is-editavel > :is(.devolucao-qtd-input, .item-emprestimo-remover, .material-symbols-outlined) {
+    grid-row: 1 / span 2;
+}
+
+/* Devolver com problema: one framed block per unit. */
+.devolucao-problemas {
+    display: grid;
+    gap: 12px;
+}
+
+.devolucao-problema {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+}
+
+.devolucao-problema :is(.form-row, .form-group) {
+    margin-bottom: 0;
+}
+
+/* Phone: the model name needs the whole line. */
+@media (max-width: 440px) {
+    .devolucao-problema-titulo + .form-row {
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+
+.devolucao-problema-titulo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.devolucao-problema-titulo > .material-symbols-outlined {
+    font-size: 20px;
+    color: var(--state-warn);
+}
+
+.devolucao-problema-titulo > button {
+    margin-left: auto;
+}

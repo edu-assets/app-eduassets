@@ -5,7 +5,7 @@ import {
     resolverOcorrencia,
     excluirOcorrencia
 } from '../api/ocorrencias.js';
-import type { AgendamentoAfetado, Ocorrencia, OcorrenciaUI, OcorrenciaCreatePayload, OcorrenciaUpdatePayload } from '../../types/index.js';
+import type { AgendamentoAfetado, DesfechoOcorrencia, Ocorrencia, OcorrenciaUI, OcorrenciaCreatePayload, OcorrenciaUpdatePayload } from '../../types/index.js';
 import type { OpcoesLeitura } from '../api/apiClient.js';
 import { iniciarCarga, concluirCarga, falharCarga, reiniciarCarga, registrarCarregador } from './loadStatus.js';
 import { getSessionDataVersion } from './sessionDataVersion.js';
@@ -71,13 +71,14 @@ export async function addOcorrencia(dados: OcorrenciaCreatePayload): Promise<Age
     return extrairAgendamentosAfetados(resposta);
 }
 
-export async function updateOcorrencia(id: number, dados: OcorrenciaUpdatePayload): Promise<void> {
-    await atualizarOcorrencia(id, dados);
+export async function updateOcorrencia(id: number, dados: OcorrenciaUpdatePayload): Promise<AgendamentoAfetado[]> {
+    const resposta = await atualizarOcorrencia(id, dados);
     await recarregarAposMutacao();
+    return extrairAgendamentosAfetados(resposta);
 }
 
-export async function resolveOcorrencia(id: number, medidasTomadas: string): Promise<void> {
-    await resolverOcorrencia(id, medidasTomadas);
+export async function resolveOcorrencia(id: number, medidasTomadas: string, desfecho?: DesfechoOcorrencia): Promise<void> {
+    await resolverOcorrencia(id, medidasTomadas, desfecho);
     await recarregarAposMutacao();
 }
 
@@ -123,6 +124,12 @@ function notify(): void {
     listeners.forEach((callback) => callback(ocorrencias));
 }
 
+function pessoaDaDevolucao(emprestimo: Ocorrencia['emprestimo']): string {
+    if (!emprestimo) return '';
+    const { solicitanteNome, responsavel } = emprestimo;
+    return solicitanteNome === responsavel.nome ? responsavel.nome : `${responsavel.nome} · ${solicitanteNome}`;
+}
+
 function mapOcorrencia(ocorrencia: Ocorrencia): OcorrenciaUI {
     const status: OcorrenciaUI['status'] = ocorrencia.status === 'RESOLVIDO' ? 'resolvidos' : 'aberto';
 
@@ -139,6 +146,8 @@ function mapOcorrencia(ocorrencia: Ocorrencia): OcorrenciaUI {
         registradoEm: ocorrencia.createdAt,
         resolvidoEm: ocorrencia.resolvidoEm ?? '',
         medidas: ocorrencia.medidasTomadas ?? '',
+        desfecho: ocorrencia.desfecho ?? null,
+        devolvidoPorPessoa: pessoaDaDevolucao(ocorrencia.emprestimo),
         ...extrairAutoria(ocorrencia)
     };
 }

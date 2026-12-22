@@ -9,7 +9,7 @@ const m = vi.hoisted(() => ({
     abertos: [] as unknown[], agendados: [] as unknown[], avisar: new Set<() => void>(),
     sessao: new Set<(s: unknown) => void>(), usuario: null as unknown, convidado: false,
     carga: 'pronto', avisarCarga: new Set<() => void>(), tentarNovamente: vi.fn(),
-    showToast: vi.fn(), returnLoan: vi.fn(), returnLoans: vi.fn(), reopenLoan: vi.fn(), updateLoan: vi.fn(), estenderPrazo: vi.fn(), resolverExpirado: vi.fn(),
+    showToast: vi.fn(), returnLoan: vi.fn(), returnLoans: vi.fn(), reopenLoan: vi.fn(), updateLoan: vi.fn(), estenderPrazo: vi.fn(), resolverExpirado: vi.fn(), corrigirDados: vi.fn(), editarAgendamento: vi.fn(),
     atualizarAgora: vi.fn(), navegarPara: vi.fn(), bloquear: vi.fn(() => false), empilhado: false,
     picker: { selectedDates: [] as Date[], config: { dateFormat: '' }, formatDate: () => '12/12/2026, 10:05', destroy: vi.fn(), open: vi.fn(), clear: vi.fn() },
     definirAgora: vi.fn(), escolherHora: (_d: Date): void => undefined
@@ -21,8 +21,11 @@ vi.mock('../core/state/authStore.js', () => ({
 }));
 vi.mock('../core/state/loanStore.js', () => ({
     getLoansAbertos: () => m.abertos, getAgendamentos: () => m.agendados, subscribe: assinar(m.avisar),
-    returnLoan: m.returnLoan, returnLoans: m.returnLoans, reopenLoan: m.reopenLoan, updateLoan: m.updateLoan, estenderPrazo: m.estenderPrazo, resolverExpirado: m.resolverExpirado
+    returnLoan: m.returnLoan, returnLoans: m.returnLoans, reopenLoan: m.reopenLoan, updateLoan: m.updateLoan, estenderPrazo: m.estenderPrazo, resolverExpirado: m.resolverExpirado,
+    corrigirDados: m.corrigirDados, getLoansAtivos: () => [...m.abertos, ...m.agendados], editarAgendamento: m.editarAgendamento
 }));
+vi.mock('../core/state/ocorrenciasStore.js', () => ({ getOcorrencias: () => [], getOcorrenciasPorTipo: () => [] }));
+vi.mock('../core/state/responsavelStore.js', () => ({ getResponsaveis: () => [{ id: 1, nome: 'Resp 1', ativo: true }, { id: 2, nome: 'Bia', ativo: true }, { id: 3, nome: 'Fora', ativo: false }] }));
 vi.mock('../core/state/equipamentoStore.js', () => ({
     getEquipamentos: () => [
         { id: 1, modelo: 'Notebook', categoria: { nome: 'Informática' }, quantidadeDisponivel: 3 },
@@ -45,7 +48,6 @@ import { Confirmacao } from '../core/ui/confirm.js';
 import { definirIdioma } from '../core/state/i18nStore.js';
 import { DevolucaoPainel } from '../features/devolucao/DevolucaoPainel.js';
 import { DURACAO_DESFAZER_MS } from '../features/devolucao/ConfirmarDevolucao.js';
-import { EVENTO_REGISTRAR_OCORRENCIA } from '../features/controle/registrarOcorrencia.js';
 import { CartaoEmprestimo } from '../features/devolucao/Cartoes.js';
 
 const HORA = 3_600_000;
@@ -255,19 +257,60 @@ describe('Devoluções: detalhe', () => {
         expect(g('detalhe-emprestimo-lista').textContent).toContain('2x Notebook');
     });
 
-    it('"Registrar problema" opens Ocorrências with the model when there is only one', () => {
-        const recebido = vi.fn();
-        const ouvir = (e: Event) => recebido((e as CustomEvent).detail);
-        document.addEventListener(EVENTO_REGISTRAR_OCORRENCIA, ouvir);
-        m.abertos = [loan(1), loan(2, { itens: [{ id: 1, nome: 'A', quantidade: 1 }, { id: 2, nome: 'B', quantidade: 1 }] })];
-        notificar();
+    it('"Devolver com problema" opens the return with a unit to describe, and no undo afterwards', async () => {
         fireEvent.click(cartao(1));
         clicar('#btn-detalhe-registrar-problema');
+        expect(aberto('modal-confirmar-devolucao')).toBe(true);
+        expect(g<HTMLSelectElement>('problema-1-equipamento').value).toBe('1');
+        await act(async () => { g('btn-confirmar-devolucao').click(); });
+        expect(g('problema-1-problema').getAttribute('aria-invalid')).toBe('true');
+        expect(m.returnLoan).not.toHaveBeenCalled();
+
+        digitar(g('problema-1-problema'), 'tela');
+        digitar(g('problema-1-numero'), ' NB-9 ');
+        clicar('#btn-devolucao-problema');
+        digitar(g('problema-2-problema'), 'cabo');
+        digitar(g('devolucao-qtd-1'), '1');
+        await act(async () => { g('btn-confirmar-devolucao').click(); });
+        // Two units with a problem, one coming back.
+        expect(g('problema-2-equipamento').getAttribute('aria-invalid')).toBe('true');
+        clicar('.devolucao-problema:nth-of-type(2) .item-emprestimo-remover');
+
+        m.returnLoan.mockResolvedValue({ status: 'ABERTO', itens: [{ quantidade: 2, quantidadeDevolvida: 1 }], devolvidosAgora: [], ocorrencias: [{ id: 9, agendamentosAfetados: [
+            { id: 4, solicitanteNome: null, dataAgendada: '2026-12-16T12:00:00Z', dataPrevistaDevolucao: null }] }] });
+        await act(async () => { g('btn-confirmar-devolucao').click(); });
+        expect(m.returnLoan).toHaveBeenCalledWith(1, undefined, [{ equipamentoId: 1, quantidade: 1 }],
+            [{ equipamentoId: 1, tipo: 'QUEBRADO', numero: 'NB-9', problema: 'tela', descricao: '—' }]);
+        expect(m.showToast.mock.calls.at(-1)![2]).toBeUndefined();
+        expect(g('modal-confirmar-exclusao').textContent).toContain('Reserva de outra pessoa');
+    });
+
+    it('the pencil corrects who answers for the loan, and sends only what changed', async () => {
+        fireEvent.click(cartao(1));
+        clicar('#btn-detalhe-editar-dados');
+        const resp = g<HTMLSelectElement>('editar-dados-responsavel');
+        expect([...resp.options].map((o) => o.text)).toEqual(['Bia', 'Resp 1']);
+        digitar(g('editar-dados-solicitante'), ' ');
+        await confirmarDialogo();
+        expect(g('editar-dados-solicitante').getAttribute('aria-invalid')).toBe('true');
+        digitar(g('editar-dados-solicitante'), 'Aluno 1');
+        digitar(resp, '2');
+        await confirmarDialogo();
+        expect(m.corrigirDados).toHaveBeenCalledWith(1, { responsavelId: 2 });
+    });
+
+    it('a teacher edits only the note; after 24 h an editor sees no pencil', async () => {
+        m.usuario = { id: 3, nivelAcesso: 'EDITOR', responsavelId: 1 };
+        m.abertos = [loan(1), loan(2, { createdAt: daqui(-30), data: daqui(-30).toISOString() })];
+        notificar();
+        fireEvent.click(cartao(1));
+        clicar('#btn-detalhe-editar-dados');
+        expect(g('editar-dados-solicitante')).toBeNull();
+        digitar(g('editar-dados-observacao'), 'tela riscada');
+        await confirmarDialogo();
+        expect(m.corrigirDados).toHaveBeenCalledWith(1, { observacao: 'tela riscada' });
         fireEvent.click(cartao(2));
-        clicar('#btn-detalhe-registrar-problema');
-        document.removeEventListener(EVENTO_REGISTRAR_OCORRENCIA, ouvir);
-        expect(m.navegarPara).toHaveBeenCalledWith('controle');
-        expect(recebido.mock.calls.map(([d]) => d)).toEqual([{ tipo: 'quebrado', equipamentoId: '1' }, { tipo: 'quebrado', equipamentoId: null }]);
+        expect(g('btn-detalhe-editar-dados')).toBeNull();
     });
 
     it('"Estender prazo" asks for a time and sends it', async () => {
@@ -309,7 +352,7 @@ describe('Devoluções: confirmar devolução', () => {
 
         m.returnLoan.mockResolvedValue({ status: 'DEVOLVIDO', dataDevolucao: '2026-12-12T10:05:00Z', devolvidosAgora: [{ equipamentoId: 1, quantidade: 18 }] });
         await enviar();
-        expect(m.returnLoan).toHaveBeenCalledWith(1, undefined, undefined);
+        expect(m.returnLoan).toHaveBeenCalledWith(1, undefined, undefined, []);
         expect(aberto('modal-confirmar-devolucao')).toBe(false);
         const [texto, tipo, opcoes] = m.showToast.mock.calls.at(-1)!;
         expect(texto).toContain('12/12/2026, 10:05');
@@ -331,7 +374,7 @@ describe('Devoluções: confirmar devolução', () => {
         expect(g('modal-devolucao-aviso-parcial').textContent).toContain('7');
         m.returnLoan.mockResolvedValue({ status: 'ABERTO', itens: [{ quantidade: 28, quantidadeDevolvida: 25 }, { quantidade: 4 }], devolvidosAgora: [] });
         await enviar();
-        expect(m.returnLoan).toHaveBeenCalledWith(1, undefined, [{ equipamentoId: 1, quantidade: 15 }]);
+        expect(m.returnLoan).toHaveBeenCalledWith(1, undefined, [{ equipamentoId: 1, quantidade: 15 }], []);
         expect(m.showToast.mock.calls.at(-1)![0]).toContain('7');
     });
 
@@ -365,7 +408,7 @@ describe('Devoluções: confirmar devolução', () => {
         m.picker.selectedDates = [new Date('2026-12-12T10:00:00Z')];
         m.returnLoan.mockResolvedValue({ status: 'DEVOLVIDO' });
         await enviar();
-        expect(m.returnLoan).toHaveBeenCalledWith(1, '2026-12-12T10:00:00.000Z', undefined);
+        expect(m.returnLoan).toHaveBeenCalledWith(1, '2026-12-12T10:00:00.000Z', undefined, []);
         abrir();
         expect(g('modal-devolucao-data').classList.contains('input-auto')).toBe(true);
         expect(g('modal-devolucao-data-field-error')).toBeNull();

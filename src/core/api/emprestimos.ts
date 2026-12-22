@@ -1,5 +1,5 @@
 import { http, ApiError, type OpcoesLeitura } from './apiClient.js';
-import type { Emprestimo, EmprestimoCreatePayload, ItemEmprestimoPayload, StatusEmprestimo } from '../../types/index.js';
+import type { Emprestimo, EmprestimoCreatePayload, ItemEmprestimoPayload, ProblemaDevolucao, StatusEmprestimo } from '../../types/index.js';
 
 /**
  * Filtros de `GET /emprestimos`. `de`/`ate` aceitam AAAA-MM-DD (interpretado como dia LOCAL: é enviado como data e
@@ -267,6 +267,28 @@ export function alterarPrazoEmprestimo(id: number, dataPrevistaDevolucao: string
     return http.patch<Emprestimo>(`/emprestimos/${id}/prazo`, { dataPrevistaDevolucao });
 }
 
+/**
+ * Corrige quem pegou, quem responde e a observação. Editor: até 24 h do registro; administrador sempre; professor só a
+ * observação dos próprios. Erros 403: `edicao_fora_do_prazo`, `somente_observacao`.
+ */
+export function corrigirDadosEmprestimo(id: number, dados: DadosEmprestimoPayload): Promise<Emprestimo> {
+    return http.patch<Emprestimo>(`/emprestimos/${id}/dados`, dados);
+}
+
+export interface DadosEmprestimoPayload {
+    solicitanteNome?: string;
+    responsavelId?: number;
+    observacao?: string;
+}
+
+/** Muda horário e itens de um AGENDADO; a disponibilidade é conferida de novo no servidor. */
+export function alterarAgendamento(
+    id: number,
+    dados: { dataRetirada: string; dataPrevistaDevolucao: string; itens: ItemEmprestimoPayload[] }
+): Promise<Emprestimo> {
+    return http.patch<Emprestimo>(`/emprestimos/${id}/agendamento`, dados);
+}
+
 export function atualizarItensEmprestimo(id: number, itens: ItemEmprestimoPayload[]): Promise<Emprestimo> {
     return http.patch<Emprestimo>(`/emprestimos/${id}`, { itens });
 }
@@ -311,11 +333,12 @@ export function reabrirEmprestimo(id: number, itens?: ItemEmprestimoPayload[]): 
 /**
  * Sem `dataDevolucao` o servidor usa o próprio horário. Sem `itens` volta tudo o que está pendente; com `itens`
  * só essas unidades (devolução parcial: o empréstimo continua ABERTO até não faltar nada). A resposta traz
- * `devolvidosAgora`, o que voltou nesta chamada (para o Desfazer).
+ * `devolvidosAgora`, o que voltou nesta chamada (para o Desfazer). `problemas` abre uma ocorrência por unidade.
  */
-export function devolverEmprestimo(id: number, dataDevolucao?: string, itens?: ItemEmprestimoPayload[]): Promise<Emprestimo> {
+export function devolverEmprestimo(id: number, dataDevolucao?: string, itens?: ItemEmprestimoPayload[], problemas?: ProblemaDevolucao[]): Promise<Emprestimo> {
     return http.patch<Emprestimo>(`/emprestimos/${id}/devolver`, {
         ...(dataDevolucao ? { dataDevolucao } : {}),
         ...(itens?.length ? { itens } : {}),
+        ...(problemas?.length ? { problemas } : {}),
     });
 }
