@@ -19,8 +19,7 @@ import { initAuth } from './features/auth/index.js';
 import { initPerfil } from './features/perfil/index.js';
 import { initRfidListener } from './core/rfid/rfidListener.js';
 import { initDocumentation } from './features/sobre/index.js';
-import { initResumoOperacoes } from './features/inicio/resumo.js';
-import { initGuiaRapido } from './features/inicio/guiaRapido.js';
+import { initInicio } from './features/inicio/index.js';
 import { initAnalyticsConsent } from './core/analytics/analyticsConsent.js';
 import { initNotificacoes } from './core/notifications/index.js';
 import { initAtalhos } from './core/ui/atalhos.js';
@@ -31,6 +30,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     initTheme();
     initI18n();
     initLinksDoSite();
+    // The landing screen renders before the session and data loads, so it is never blank.
+    initInicio();
     // Icones Material Symbols sao ligaturas: escondidos dos leitores de tela (inclusive os adicionados depois).
     initIconesDecorativos();
     // Avisos de formulário do tema no lugar do balão nativo do navegador (todos os formulários).
@@ -51,8 +52,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         initConfirm,
         initSessionTimeout,
         initDashboard,
-        initResumoOperacoes,
-        initGuiaRapido,
         initControle,
         initCadastros,
         initEmprestimo,

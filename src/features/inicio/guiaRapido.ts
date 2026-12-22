@@ -14,11 +14,3 @@ export async function guiaRapidoDisponivel(buscar: typeof fetch = fetch): Promis
         return false;
     }
 }
-
-export async function initGuiaRapido(): Promise<void> {
-    const botao = document.getElementById('inicio-guia-rapido') as HTMLAnchorElement | null;
-    if (!botao || !await guiaRapidoDisponivel()) return;
-    botao.addEventListener('click', () => { botao.href = urlGuiaRapido(); });
-    botao.href = urlGuiaRapido();
-    botao.hidden = false;
-}

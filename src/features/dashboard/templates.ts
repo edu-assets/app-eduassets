@@ -9,7 +9,10 @@ import { renderAutoriaEmprestimo, envolverAutoria } from '../../shared/component
 import { renderEmptyState, renderEmptyStateSemResultados } from '../../shared/components/emptyState.js';
 import { caminhoIlustracao, renderIconeEquipamento } from '../../shared/components/kitVisual.js';
 import { linhaDevolvidos, textoQuantidade } from '../devolucao/quantidades.js';
+import { statusEstoqueEquipamento } from '../../core/utils/estoque.js';
 import type { Equipamento, LoanUI, LoanItemUI, CategoriaResumoDados } from '../../types/index.js';
+
+export { statusEstoqueEquipamento } from '../../core/utils/estoque.js';
 
 /** Loan status for Histórico and its inspector. A booking whose window has ended reads "Expirado", as in Devoluções (F6). */
 export function renderStatusEmprestimo(loan: LoanUI): string {
@@ -42,18 +45,6 @@ export function renderDashboardCategoriaForm(dados: CategoriaResumoDados): strin
             ${raw(metrica('col-quebrado', 'warning', t('dashboard.quebrados'), dados.quebrado))}
         </dl>
     `;
-}
-
-/** Status de estoque exibido na linha: 'esgotado' (disponível 0), 'estoque-baixo' (≤10% do total) ou null. */
-export function statusEstoqueEquipamento(equipamento: Equipamento): 'esgotado' | 'estoque-baixo' | 'desativado' | null {
-    // Inactive equipment stays listed for reference, marked as such and out of the totals (rule 3).
-    if (equipamento.ativo === false) return 'desativado';
-    const total = equipamento.quantidadeTotal;
-    const disponivel = equipamento.quantidadeDisponivel;
-    if (!(total > 0)) return null;
-    if (disponivel === 0) return 'esgotado';
-    if (disponivel > 0 && disponivel <= Math.max(1, Math.floor(total * 0.1))) return 'estoque-baixo';
-    return null;
 }
 
 /** Units on loan and in open maintenance per equipment id (Estoque columns, F8). */
