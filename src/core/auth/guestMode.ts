@@ -76,6 +76,7 @@ export function applyGuestMode(guest: boolean): void {
     if (!listening) {
         listening = true;
         for (const type of ['click', 'keydown', 'keyup']) document.addEventListener(type, intercept, true);
-        subscribe(() => document.querySelectorAll('[data-guest-prev-title]').forEach((el) => el.setAttribute('title', msg())));
+        // Next frame: React writes the controls' own translated titles first.
+        subscribe(() => requestAnimationFrame(() => document.querySelectorAll('[data-guest-prev-title]').forEach((el) => el.setAttribute('title', msg()))));
     }
 }

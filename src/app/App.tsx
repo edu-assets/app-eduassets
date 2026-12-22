@@ -19,6 +19,7 @@ import { ContaPainel } from '../features/perfil/ContaPainel.js';
 import { LeitorDocumentacao } from '../features/sobre/LeitorDocumentacao.js';
 import { NaoEncontradaPainel } from '../features/sobre/NaoEncontradaPainel.js';
 import { SobrePainel } from '../features/sobre/SobrePainel.js';
+import { Barreira } from '../shared/react/Barreira.js';
 import { cx } from '../shared/react/classes.js';
 import { useEvento, useIdioma, useSessao } from '../shared/react/hooks.js';
 import { Icone } from '../shared/react/Icone.js';
@@ -39,6 +40,9 @@ const PAINEIS: Array<[id: string, Painel: ComponentType]> = [
     ['panel-conta', ContaPainel],
     ['panel-404', NaoEncontradaPainel],
 ];
+
+/** In stacking order: the last one open is the one Escape closes. */
+const DIALOGOS: ComponentType[] = [TelaLogin, TelasLegais, AvisoCookies, Confirmacao, AvisoSessao, LeitorDocumentacao];
 
 /** `pronto`: the entry was resolved (session restored, signed in or guest), so the panels may read the session. */
 export function App({ pronto }: { pronto: boolean }) {
@@ -66,19 +70,13 @@ export function App({ pronto }: { pronto: boolean }) {
                 <div className="flex flex-1 min-h-0 w-full cursor-default">
                     <Sidebar aberta={menuAberto} aoFechar={() => setMenuAberto(false)} />
                     <main className="main-content">
-                        <BannerNotificacoes />
-                        {PAINEIS.map(([id, Painel]) => <Secao key={id} id={id}>{pronto && <Painel />}</Secao>)}
+                        <Barreira silenciosa><BannerNotificacoes /></Barreira>
+                        {PAINEIS.map(([id, Painel]) => <Secao key={id} id={id}>{pronto && <Barreira><Painel /></Barreira>}</Secao>)}
                     </main>
                 </div>
                 <BarraInferior />
             </div>
-            {/* In stacking order: the last one open is the one Escape closes. */}
-            <TelaLogin />
-            <TelasLegais />
-            <AvisoCookies />
-            <Confirmacao />
-            <AvisoSessao />
-            <LeitorDocumentacao />
+            {DIALOGOS.map((Dialogo, i) => <Barreira key={i} silenciosa><Dialogo /></Barreira>)}
         </>
     );
 }

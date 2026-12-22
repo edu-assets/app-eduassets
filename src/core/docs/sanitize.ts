@@ -13,7 +13,7 @@ const ATTRIBUTES_BY_TAG: Record<string, ReadonlySet<string>> = {
     a: new Set(['href', 'title']),
     img: new Set(['src', 'alt', 'title', 'loading', 'width', 'height']),
     div: new Set(['class', 'data-callout', 'data-doc-id']),
-    span: new Set(['class']),
+    span: new Set(['class', 'aria-hidden']),
     button: new Set(['class', 'type', 'data-copy-target', 'aria-label']),
     code: new Set(['class']),
     pre: new Set(['class']),

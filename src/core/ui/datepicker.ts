@@ -89,8 +89,11 @@ export async function criarDataHoraPicker(input: HTMLElement, opcoes: OpcoesData
     input.setAttribute('step', '60');
 
     const aplicarLimites = (): void => {
+        const tinhaData = instance.selectedDates.length > 0;
         instance.set('minDate', opcoes.minDate?.());
         instance.set('maxDate', opcoes.maxDate?.());
+        // flatpickr drops a date outside the new limits without firing onChange.
+        if (tinhaData && !instance.selectedDates.length) opcoes.aoMudar?.(null);
     };
 
     const instance = flatpickr(input, {

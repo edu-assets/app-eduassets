@@ -217,6 +217,13 @@ describe('datepicker: limites do agendamento', () => {
 
         picker.setDate(new Date(2026, 5, 12, 9, 0), true);
         expect(aoMudar).toHaveBeenCalledTimes(1);
+
+        // The chosen date falls outside the new limits: the field empties and the screen hears about it.
+        picker.close();
+        minimo = new Date(2026, 5, 13, 8, 0);
+        picker.open();
+        expect(picker.selectedDates).toHaveLength(0);
+        expect(aoMudar).toHaveBeenLastCalledWith(null);
     });
 });
 

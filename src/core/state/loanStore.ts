@@ -413,12 +413,15 @@ export async function estenderPrazo(id: number, dataPrevistaDevolucao: string): 
 }
 
 export async function updateLoan(id: number, updates: LoanUpdate): Promise<void> {
-    if (updates.itens) {
+    const { itens } = updates;
+    if (itens) {
         // Conversão para number é necessária: a API espera equipamentoId numérico.
-        await atualizarItensEmprestimo(id, updates.itens.map((item) => ({
+        await atualizarItensEmprestimo(id, itens.map((item) => ({
             equipamentoId: Number(item.id),
             quantidade: item.quantidade
         })));
+        // Já salvo: vale mesmo que a recarga falhe; senão a próxima edição partiria das quantidades antigas.
+        definirAtivos(ativos.map((loan) => (loan.id === id ? { ...loan, itens } : loan)));
     }
     await recarregarAposMutacao();
 }

@@ -39,7 +39,7 @@ vi.mock('../core/api/ocorrencias.js', () => ({
     excluirOcorrencia: mocks.excluirOcorrencia
 }));
 
-import { addLoan, returnLoan, updateLoan } from '../core/state/loanStore.js';
+import { addLoan, carregarAbertos, getLoansAtivos, returnLoan, updateLoan } from '../core/state/loanStore.js';
 import { addOcorrencia, updateOcorrencia, resolveOcorrencia, deleteOcorrencia } from '../core/state/ocorrenciasStore.js';
 
 describe('operations that change stock also reload the equipment store', () => {
@@ -69,6 +69,15 @@ describe('operations that change stock also reload the equipment store', () => {
         await updateLoan(5, { itens: [{ id: 2, nome: 'Notebook', quantidade: 2 }] });
         expect(mocks.listarEmprestimos).toHaveBeenCalledTimes(1);
         expect(mocks.listarEquipamentos).toHaveBeenCalledTimes(1);
+    });
+
+    it('updateLoan shows the saved quantities even when the reload fails', async () => {
+        const loan = { id: 5, status: 'ABERTO', itens: [{ equipamentoId: 2, quantidade: 28, equipamento: { id: 2, modelo: 'Notebook' } }] };
+        mocks.listarEmprestimos.mockResolvedValueOnce([loan] as never);
+        await carregarAbertos();
+        mocks.listarEmprestimos.mockRejectedValueOnce(new Error('rede'));
+        await updateLoan(5, { itens: [{ id: 2, nome: 'Notebook', quantidade: 25 }] });
+        expect(getLoansAtivos()[0]!.itens[0]!.quantidade).toBe(25);
     });
 
     it.each([

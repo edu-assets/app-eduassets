@@ -48,7 +48,7 @@ function transformarCallouts(html: string): string {
 
         return `
             <div class="doc-callout ${info.classe}" data-callout="${tipo.toLowerCase()}">
-                <span class="material-symbols-outlined doc-callout-icon">${info.icone}</span>
+                <span class="material-symbols-outlined doc-callout-icon" aria-hidden="true">${info.icone}</span>
                 <div class="doc-callout-body">
                     <strong class="doc-callout-title">${titulo}</strong>
                     <p>${conteudo.trim()}</p>
@@ -98,7 +98,7 @@ function extrairHeadingsEInjetarIds(html: string): { html: string; headings: Hea
         btn.type = 'button';
         btn.className = 'doc-code-copy-btn';
         btn.setAttribute('aria-label', 'Copiar código');
-        btn.innerHTML = '<span class="material-symbols-outlined">content_copy</span>';
+        btn.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">content_copy</span>';
         pre.prepend(btn);
     });
 

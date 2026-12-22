@@ -1,10 +1,11 @@
-import { useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
 import { navegarPara } from '../../core/layout/navigation.js';
 import { getUsuario } from '../../core/state/authStore.js';
 import { getEquipamentos } from '../../core/state/equipamentoStore.js';
 import { t } from '../../core/state/i18nStore.js';
 import { getLoansAbertos } from '../../core/state/loanStore.js';
+import { aoTrocarSessao } from '../../core/state/sessionChange.js';
 import { showToast } from '../../core/ui/index.js';
 import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
 import { formatarErroEstoque } from '../../core/utils/erroEstoque.js';
@@ -45,6 +46,7 @@ export function Detalhe({ loan, rascunho, aoEditar, sobreposto, referencia, refC
     const painel = useRef<HTMLElement>(null);
     // Here, not in EditorItens: what was picked survives a canceled edit.
     const [novo, setNovo] = useState(NOVO_ITEM);
+    useEffect(() => aoTrocarSessao(() => setNovo(NOVO_ITEM)), []);
     const agendamento = loan?.status === 'agendado';
     const classe = cx('devolucao-detalhe-painel', !loan && 'is-vazio', agendamento && 'is-agendamento', loan?.restrito && 'is-restrito',
         rascunho && 'is-editando', sobreposto && 'mobile-aberto');

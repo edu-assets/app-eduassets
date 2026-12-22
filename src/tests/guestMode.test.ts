@@ -41,9 +41,10 @@ describe('guestMode', () => {
         expect(showToast).toHaveBeenCalled();
     });
 
-    it('translates titles when switching to English', () => {
+    it('translates titles when switching to English', async () => {
         applyGuestMode(true);
         definirIdioma('en');
+        await new Promise(requestAnimationFrame);
         expect(document.getElementById('b')!.title).toBe('Sign in to save changes.');
         definirIdioma('pt');
     });

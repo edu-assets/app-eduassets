@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { t } from '../../core/state/i18nStore.js';
 import { cx } from './classes.js';
 import { Icone } from './Icone.js';
@@ -38,13 +38,13 @@ export function Modal({ id, aberto, aoFechar, children, caixaClass, className, r
     const focaveis = (): HTMLElement[] =>
         Array.from(caixa.current?.querySelectorAll<HTMLElement>(FOCAVEIS) ?? []).filter((el) => el.offsetParent !== null);
 
+    // Read before the content's own effects run: they may already move the focus to their first field (the login card).
+    const anterior = useRef<HTMLElement | null>(null);
+    useLayoutEffect(() => { if (aberto) anterior.current = document.activeElement as HTMLElement | null; }, [aberto]);
     useEffect(() => {
         if (!aberto) return undefined;
-        const anterior = document.activeElement as HTMLElement | null;
-        // The content may have chosen its own first field (the login card).
-        if (caixa.current?.contains(anterior)) return undefined;
-        (focaveis()[0] ?? caixa.current)?.focus();
-        return () => anterior?.focus();
+        if (!caixa.current?.contains(document.activeElement)) (focaveis()[0] ?? caixa.current)?.focus();
+        return () => anterior.current?.focus();
     }, [aberto]);
 
     useEvento<globalThis.KeyboardEvent>(document, 'keydown', (e) => {

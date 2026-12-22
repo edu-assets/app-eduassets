@@ -3,7 +3,7 @@ import { join, extname } from 'node:path';
 
 const ROOT = process.cwd();
 const SCAN_DIRS = ['src', 'index.html'];
-const EXTENSIONS = new Set(['.ts', '.html']);
+const EXTENSIONS = new Set(['.ts', '.tsx', '.html']);
 
 const KNOWN_DYNAMIC_ICONS = [
     'laptop', 'tablet', 'headphones', 'bolt', 'usb', 'devices_other',
@@ -11,6 +11,7 @@ const KNOWN_DYNAMIC_ICONS = [
     'monitor', 'battery_alert', 'cable', 'touch_app', 'keyboard',
     'smart_button', 'construction', 'help',
     'check_circle', 'error', 'warning', 'lightbulb', 'report',
+    'counter_1', 'counter_2', 'counter_3', 'event_available', 'report_problem', 'swap_horiz', 'brightness_auto',
 ];
 
 function collectFiles(path, acc = []) {
@@ -35,6 +36,10 @@ function extractFromFile(content) {
 
     const iconKeyRegex = /icon(?:e)?:\s*['"]([a-zA-Z_][a-zA-Z0-9_]*)['"]/g;
     while ((m = iconKeyRegex.exec(content))) found.add(m[1]);
+
+    // <Icone nome="home" />, icone="save", nome={aberto ? 'expand_less' : 'expand_more'}
+    const propRegex = /\b(?:nome|icone)=("[a-z0-9_]+"|\{[^}]*\})/g;
+    while ((m = propRegex.exec(content))) for (const [, nome] of m[1].matchAll(/['"]([a-z][a-z0-9_]*)['"]/g)) found.add(nome);
 
     return found;
 }
