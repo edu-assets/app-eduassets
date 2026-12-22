@@ -1,0 +1,184 @@
+import { useRef, useState, type FormEvent } from 'react';
+import { getEquipamentos, subscribe as subscribeEquipamentos } from '../../core/state/equipamentoStore.js';
+import { t, traduzirErro } from '../../core/state/i18nStore.js';
+import { showToast } from '../../core/ui/index.js';
+import { sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
+import { Botao } from '../../shared/react/Botao.js';
+import { cx } from '../../shared/react/classes.js';
+import { useAssinatura, useIdioma } from '../../shared/react/hooks.js';
+import { Icone } from '../../shared/react/Icone.js';
+import { CamposPeriodo } from './CamposPeriodo.js';
+import { ListaEquipamentos } from './ListaEquipamentos.js';
+import { periodoPadrao, textoIntervalo } from './periodo.js';
+import { exportarDados } from './service.js';
+
+type Tipo = 'devolucoes' | 'equipamentos';
+
+const TIPOS = [
+    ['devolucoes', 'swap_horiz', 'shell.emprestimos_e_devolucoes', 'shell.exportar_desc_emprestimos'],
+    ['equipamentos', 'devices', 'exportar.equipamentos', 'shell.exportar_desc_equipamentos']
+] as const;
+
+const FORMATOS = [
+    { id: 'csv', icone: 'csv', nome: 'CSV', ext: '.csv' },
+    { id: 'excel', icone: 'table_chart', nome: 'Excel', ext: '.xlsx' },
+    { id: 'pdf', icone: 'picture_as_pdf', nome: 'PDF', ext: '.pdf' }
+];
+
+export function ExportarPainel() {
+    useIdioma();
+    useAssinatura(subscribeEquipamentos);
+    const [tipo, setTipo] = useState<Tipo>('devolucoes');
+    const [formato, setFormato] = useState('csv');
+    const [periodo, setPeriodo] = useState(periodoPadrao);
+    const [desmarcados, setDesmarcados] = useState<ReadonlySet<string>>(new Set<string>());
+    const [observacao, setObservacao] = useState('');
+    const [gerando, setGerando] = useState(false);
+    const lista = useRef<HTMLDivElement>(null);
+
+    const ehEquipamentos = tipo === 'equipamentos';
+    const equipamentos = getEquipamentos();
+    const selecionados = equipamentos.map((e) => String(e.id)).filter((id) => !desmarcados.has(id));
+    const escolhido = FORMATOS.find((f) => f.id === formato)!;
+
+    async function exportar(e: FormEvent): Promise<void> {
+        e.preventDefault();
+        if (ehEquipamentos && !selecionados.length) {
+            // Inline warning below the list (no toast); it goes away when the selection changes.
+            sinalizarErroCampo(lista.current!, t('feedback.selecione_equipamento_exportar'), false);
+            lista.current!.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+            return;
+        }
+        setGerando(true);
+        try {
+            await exportarDados({
+                tipoDados: tipo,
+                dataInicial: ehEquipamentos ? '' : periodo.inicial,
+                dataFinal: ehEquipamentos ? '' : periodo.final,
+                formato,
+                equipamentoIds: ehEquipamentos ? selecionados : [],
+                observacao: observacao.trim()
+            });
+            showToast('Exportação gerada com sucesso', 'success');
+        } catch (erro) {
+            showToast(traduzirErro(erro, 'feedback.erro_exportar_dados'), 'error');
+        } finally {
+            setGerando(false);
+        }
+    }
+
+    return (
+        <>
+            <h2 className="panel-title">
+                <span className="icon-badge icon-badge--lg icon-badge--primary"><Icone nome="download" /></span>
+                {` ${t('shell.exportar')}`}
+            </h2>
+            <p className="panel-subtitle">{t('shell.exportar_subtitulo')}</p>
+            <div className="exportar-container">
+                <form id="form-exportar" className="exportar-layout" onSubmit={(e) => { void exportar(e); }}>
+                    <div className="exportar-passos">
+                        <section className="exportar-passo" aria-labelledby="exportar-passo-dados">
+                            <header className="exportar-passo-header">
+                                <span className="exportar-passo-num" aria-hidden="true">01</span>
+                                <h3 className="exportar-passo-titulo" id="exportar-passo-dados">{t('shell.tipo_de_dados')}</h3>
+                            </header>
+                            <div className="exportar-tipo-row">
+                                {TIPOS.map(([id, icone, titulo, desc]) => (
+                                    <button key={id} type="button" className={cx('exportar-tipo-card', tipo === id && 'active')}
+                                        data-tipo={id} aria-pressed={tipo === id} onClick={() => setTipo(id)}>
+                                        <span className="exportar-tipo-icon"><Icone nome={icone} /></span>
+                                        <div className="exportar-tipo-texto">
+                                            <span className="exportar-tipo-titulo">{t(titulo)}</span>
+                                            {' '}
+                                            <span className="exportar-tipo-desc">{t(desc)}</span>
+                                        </div>
+                                        <Icone nome="check_circle" className="exportar-tipo-check" />
+                                    </button>
+                                ))}
+                            </div>
+                            <input type="hidden" id="tipo-dados" name="tipo-dados" value={tipo} readOnly />
+                            <ListaEquipamentos equipamentos={equipamentos} desmarcados={desmarcados} aoMudar={setDesmarcados}
+                                visivel={ehEquipamentos} refLista={lista} />
+                        </section>
+                        <section className="exportar-passo exportar-card-periodo" aria-labelledby="exportar-passo-periodo">
+                            <header className="exportar-passo-header">
+                                <span className="exportar-passo-num" aria-hidden="true">02</span>
+                                <h3 className="exportar-passo-titulo" id="exportar-passo-periodo">{t('shell.periodo')}</h3>
+                                <p className="exportar-passo-desc" id="exportar-periodo-desc">
+                                    {t(ehEquipamentos ? 'exportar.estado_atual_do_inventario' : 'shell.mes_atual_selecionado_por_padrao_ajuste_')}
+                                </p>
+                            </header>
+                            <div className={cx('form-row exportar-periodo-wrap', ehEquipamentos && 'exportar-periodo-disabled')} id="exportar-periodo-wrap">
+                                <CamposPeriodo periodo={periodo} desativado={ehEquipamentos}
+                                    aoMudar={(campo, valor) => setPeriodo((atual) => ({ ...atual, [campo]: valor }))} />
+                            </div>
+                        </section>
+                        <section className="exportar-passo exportar-card-formato" aria-labelledby="exportar-passo-formato">
+                            <header className="exportar-passo-header">
+                                <span className="exportar-passo-num" aria-hidden="true">03</span>
+                                <h3 className="exportar-passo-titulo" id="exportar-passo-formato">{t('shell.formato_de_exportacao')}</h3>
+                            </header>
+                            <div className="exportar-formato-opcoes">
+                                {FORMATOS.map(({ id, icone, nome, ext }) => (
+                                    <button key={id} type="button" className={cx('exportar-formato-btn', formato === id && 'active')}
+                                        data-formato={id} aria-pressed={formato === id} onClick={() => setFormato(id)}>
+                                        <Icone nome={icone} />
+                                        {' '}
+                                        <span className="exportar-formato-nome">{nome}</span>
+                                        {' '}
+                                        <span className="exportar-formato-ext">{ext}</span>
+                                    </button>
+                                ))}
+                            </div>
+                            <input type="hidden" id="exportar-formato" name="exportar-formato" value={formato} readOnly />
+                        </section>
+                        <section className="exportar-passo exportar-card-observacao" aria-labelledby="exportar-passo-obs">
+                            <header className="exportar-passo-header">
+                                <span className="exportar-passo-num" aria-hidden="true">04</span>
+                                <h3 className="exportar-passo-titulo" id="exportar-passo-obs">
+                                    {`${t('devolucao.resolver_nota')} `}
+                                    <span className="form-label-optional">{t('shell.opcional')}</span>
+                                </h3>
+                                <p className="exportar-passo-desc">{t('shell.exportar_observacao_desc')}</p>
+                            </header>
+                            <div className="form-group form-group--flush">
+                                <label htmlFor="exportar-observacao" className="visually-hidden">{t('devolucao.resolver_nota')}</label>
+                                {' '}
+                                <textarea id="exportar-observacao" name="exportar-observacao" rows={3}
+                                    placeholder={t('shell.ex_relatorio_gerado_para_auditoria_trime')}
+                                    value={observacao} onChange={(e) => setObservacao(e.target.value)} />
+                            </div>
+                        </section>
+                    </div>
+                    <aside className="exportar-resumo exportar-card-resumo" aria-labelledby="exportar-resumo-titulo">
+                        <h3 className="exportar-resumo-titulo" id="exportar-resumo-titulo">{t('shell.resumo_da_exportacao')}</h3>
+                        <p className="exportar-resumo-desc">{t('shell.confira_antes_baixar')}</p>
+                        <dl className="exportar-resumo-lista">
+                            <div className="exportar-resumo-item">
+                                <dt>{t('shell.tipo_de_dados')}</dt>
+                                <dd id="resumo-tipo">
+                                    {ehEquipamentos
+                                        ? `${t('exportar.equipamentos')} (${selecionados.length}/${equipamentos.length})`
+                                        : t('exportar.emprestimos_e_devolucoes')}
+                                </dd>
+                            </div>
+                            <div className="exportar-resumo-item">
+                                <dt>{t('shell.periodo')}</dt>
+                                {/* The inventory always goes out in its current state: dates do not filter equipment. */}
+                                <dd id="resumo-periodo">{ehEquipamentos ? t('exportar.estado_atual_do_sistema') : textoIntervalo(periodo)}</dd>
+                            </div>
+                            <div className="exportar-resumo-item">
+                                <dt>{t('shell.formato')}</dt>
+                                <dd id="resumo-formato">{`${escolhido.nome} (${escolhido.ext})`}</dd>
+                            </div>
+                        </dl>
+                        <Botao className="btn btn-primary exportar-resumo-btn" type="submit" carregando={gerando}>
+                            <Icone nome="download" />
+                            {` ${t('shell.exportar_dados')}`}
+                        </Botao>
+                    </aside>
+                </form>
+            </div>
+        </>
+    );
+}
