@@ -1,6 +1,4 @@
-import { getEquipamentoIcon } from '../../core/utils/equipamentoIcons.js';
 import { t } from '../../core/state/i18nStore.js';
-import { limparErroCampo } from '../../shared/forms/fieldErrors.js';
 import type { ItemEmprestimoPayload, LoanItemUI, LoanUI } from '../../types/index.js';
 
 /** Units of an item still out (lent minus already returned). */
@@ -8,7 +6,6 @@ export function pendente(item: LoanItemUI): number {
     return Math.max(0, item.quantidade - Math.min(item.quantidade, item.devolvida ?? 0));
 }
 
-/** Pending units per equipment, in the loan's order; equipment with nothing pending is left out. */
 /** "1 de 28x Tablet" while part is still out; "28x Tablet" otherwise. */
 export function textoQuantidade(item: LoanItemUI): string {
     const falta = pendente(item);
@@ -17,11 +14,16 @@ export function textoQuantidade(item: LoanItemUI): string {
         : `${item.quantidade}x ${item.nome}`;
 }
 
-/** "27 de 28 devolvidos" under an item that came back in part; empty otherwise. Escapes nothing: numbers only. */
-export function linhaDevolvidos(item: LoanItemUI): string {
+/** "27 de 28 devolvidos" for an item that came back in part; empty otherwise. */
+export function textoDevolvidos(item: LoanItemUI): string {
     const devolvida = Math.min(item.quantidade, item.devolvida ?? 0);
-    if (devolvida <= 0) return '';
-    return `<span class="detalhe-item-devolvidos">${t('devolucao.devolvidos_de').replace('{n}', String(devolvida)).replace('{total}', String(item.quantidade))}</span>`;
+    return devolvida > 0 ? t('devolucao.devolvidos_de').replace('{n}', String(devolvida)).replace('{total}', String(item.quantidade)) : '';
+}
+
+/** The same as HTML, for the Dashboard's string templates (React: UnidadesDevolvidas). Escapes nothing: numbers only. */
+export function linhaDevolvidos(item: LoanItemUI): string {
+    const texto = textoDevolvidos(item);
+    return texto && `<span class="detalhe-item-devolvidos">${texto}</span>`;
 }
 
 /** Totals of a loan that came back in part; null while nothing has come back yet. */
@@ -32,6 +34,7 @@ export function resumoParcial(itens: LoanItemUI[]): { devolvidas: number; faltam
     return devolvidas > 0 && faltam > 0 ? { devolvidas, faltam, total } : null;
 }
 
+/** Pending units per equipment, in the loan's order; equipment with nothing pending is left out. */
 export function pendentesPorEquipamento(loan: LoanUI): Array<{ equipamentoId: number; nome: string; pendente: number; total: number }> {
     const mapa = new Map<number, { equipamentoId: number; nome: string; pendente: number; total: number }>();
     for (const item of loan.itens) {
@@ -53,75 +56,17 @@ export interface EscolhaDevolucao {
     vazio: boolean;
 }
 
-function inputs(lista: HTMLElement): HTMLInputElement[] {
-    return [...lista.querySelectorAll<HTMLInputElement>('.devolucao-qtd-input')];
-}
-
-function valor(input: HTMLInputElement): number {
-    const max = Number(input.max) || 0;
-    const n = Math.floor(Number(input.value));
+/** What was typed as a whole number between 0 and `max`. */
+export function limitarQuantidade(valor: string, max: number): number {
+    const n = Math.floor(Number(valor));
     return Number.isFinite(n) ? Math.min(max, Math.max(0, n)) : 0;
 }
 
-/** Reads the quantities in the return dialog. */
-export function lerEscolha(lista: HTMLElement): EscolhaDevolucao {
-    const campos = inputs(lista);
-    const escolhidos = campos.map((input) => ({ equipamentoId: Number(input.dataset.eq), quantidade: valor(input), max: Number(input.max) || 0 }));
+/** The return described by the quantities typed in the dialog. */
+export function montarEscolha(linhas: Array<{ equipamentoId: number; pendente: number; valor: string }>): EscolhaDevolucao {
+    const escolhidos = linhas.map(({ equipamentoId, pendente: max, valor }) => ({ equipamentoId, quantidade: limitarQuantidade(valor, max), max }));
     const faltam = escolhidos.reduce((soma, e) => soma + (e.max - e.quantidade), 0);
     const vazio = escolhidos.every((e) => e.quantidade === 0);
     const itens = faltam === 0 ? undefined : escolhidos.filter((e) => e.quantidade > 0).map(({ equipamentoId, quantidade }) => ({ equipamentoId, quantidade }));
     return { itens, faltam, vazio };
-}
-
-/** Shows the right note under the quantities: everything comes back, or how many units are still missing. */
-export function atualizarAvisoDevolucao(lista: HTMLElement, avisoTotal: HTMLElement | null, avisoParcial: HTMLElement | null): void {
-    const { faltam, vazio } = lerEscolha(lista);
-    const parcial = faltam > 0 && !vazio;
-    avisoTotal?.classList.toggle('is-hidden', parcial);
-    if (!avisoParcial) return;
-    avisoParcial.classList.toggle('is-hidden', !parcial);
-    avisoParcial.textContent = parcial ? t('devolucao.aviso_parcial').replace('{n}', String(faltam)) : '';
-}
-
-/**
- * One row per equipment still out: icon, name, the number coming back now (default: all of it) and "de N".
- * Changing a number updates the note.
- */
-export function renderizarQuantidades(lista: HTMLElement, loan: LoanUI, aoMudar: () => void): void {
-    lista.replaceChildren();
-    for (const linha of pendentesPorEquipamento(loan)) {
-        const row = document.createElement('div');
-        row.className = 'devolucao-qtd-linha';
-
-        const icon = document.createElement('span');
-        icon.className = 'material-symbols-outlined';
-        icon.setAttribute('aria-hidden', 'true');
-        icon.textContent = getEquipamentoIcon(linha.equipamentoId);
-
-        const id = `devolucao-qtd-${linha.equipamentoId}`;
-        const nome = document.createElement('label');
-        nome.className = 'devolucao-qtd-nome';
-        nome.htmlFor = id;
-        nome.textContent = linha.nome;
-        nome.title = linha.nome;
-
-        const input = document.createElement('input');
-        input.type = 'number';
-        input.id = id;
-        input.className = 'devolucao-qtd-input';
-        input.inputMode = 'numeric';
-        input.min = '0';
-        input.max = String(linha.pendente);
-        input.value = String(linha.pendente);
-        input.dataset.eq = String(linha.equipamentoId);
-        input.addEventListener('input', () => { limparErroCampo(input); aoMudar(); });
-        input.addEventListener('blur', () => { input.value = String(valor(input)); aoMudar(); });
-
-        const de = document.createElement('span');
-        de.className = 'devolucao-qtd-de';
-        de.textContent = t('devolucao.qtd_de').replace('{n}', String(linha.pendente));
-
-        row.append(icon, nome, input, de);
-        lista.appendChild(row);
-    }
 }

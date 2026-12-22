@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { LoanUI } from '../types/index.js';
 
@@ -8,11 +9,13 @@ vi.mock('../core/state/equipamentoStore.js', () => ({
 }));
 
 const {
-    atualizarAvisoDevolucao, lerEscolha, resumoParcial, linhaDevolvidos, pendentesPorEquipamento, renderizarQuantidades, textoQuantidade
+    limitarQuantidade, montarEscolha, resumoParcial, linhaDevolvidos, pendentesPorEquipamento, textoQuantidade
 } = await import('../features/devolucao/quantidades.js');
 const { contarEmprestadoPorEquipamento, intervalosOcupados, unidadesPendentes } = await import('../core/utils/estoque.js');
 const { atualizarQuantidadeComValidacao } = await import('../features/devolucao/service.js');
-const { renderDevolucaoCard } = await import('../features/devolucao/templates.js');
+const { CartaoEmprestimo } = await import('../features/devolucao/Cartoes.js');
+const { UnidadesDevolvidas } = await import('../features/devolucao/UnidadesDevolvidas.js');
+const renderDevolucaoCard = (l: LoanUI) => renderToStaticMarkup(<CartaoEmprestimo loan={l} />);
 
 function loan(itens: LoanUI['itens']): LoanUI {
     return {
@@ -24,17 +27,6 @@ function loan(itens: LoanUI['itens']): LoanUI {
 
 const tablets = { id: 2, nome: 'Tablet', quantidade: 28, devolvida: 10 };
 const carregadores = { id: 6, nome: 'Carregador', quantidade: 4 };
-
-function montar(l: LoanUI) {
-    const lista = document.createElement('div');
-    const total = document.createElement('span');
-    const parcial = document.createElement('span');
-    parcial.className = 'is-hidden';
-    const aoMudar = vi.fn(() => atualizarAvisoDevolucao(lista, total, parcial));
-    renderizarQuantidades(lista, l, aoMudar);
-    const campos = [...lista.querySelectorAll<HTMLInputElement>('.devolucao-qtd-input')];
-    return { lista, total, parcial, campos, aoMudar };
-}
 
 describe('devolução parcial: unidades pendentes', () => {
     it('counts only units still out', () => {
@@ -62,40 +54,25 @@ describe('devolução parcial: unidades pendentes', () => {
         expect(textoQuantidade(carregadores)).toBe('4x Carregador');
         expect(linhaDevolvidos(tablets)).toMatch(/>10 \S+ 28 \S+</);
         expect(linhaDevolvidos(carregadores)).toBe('');
+        expect(renderToStaticMarkup(<UnidadesDevolvidas item={tablets} />)).toBe(linhaDevolvidos(tablets));
+        expect(renderToStaticMarkup(<UnidadesDevolvidas item={carregadores} />)).toBe('');
     });
 });
 
-describe('devolução parcial: modal', () => {
-    it('starts with everything pending coming back (a full return)', () => {
-        const { lista, campos, total, parcial } = montar(loan([tablets, carregadores]));
-        expect(campos.map((c) => [c.value, c.max])).toEqual([['18', '18'], ['4', '4']]);
-        expect(lerEscolha(lista)).toEqual({ itens: undefined, faltam: 0, vazio: false });
-        atualizarAvisoDevolucao(lista, total, parcial);
-        expect(total.classList.contains('is-hidden')).toBe(false);
-        expect(parcial.classList.contains('is-hidden')).toBe(true);
-    });
-
-    it('sends only what came back and tells how many units are still out', () => {
-        const { lista, campos, total, parcial, aoMudar } = montar(loan([tablets, carregadores]));
-        campos[0]!.value = '15';
-        campos[0]!.dispatchEvent(new Event('input'));
-        campos[1]!.value = '0';
-        campos[1]!.dispatchEvent(new Event('input'));
-        expect(aoMudar).toHaveBeenCalledTimes(2);
-        expect(lerEscolha(lista)).toEqual({ itens: [{ equipamentoId: 2, quantidade: 15 }], faltam: 7, vazio: false });
-        expect(total.classList.contains('is-hidden')).toBe(true);
-        expect(parcial.textContent).toContain('7');
+// The dialog itself (notes, field errors, what is sent) is covered in devolucaoPainel.test.tsx.
+describe('devolução parcial: o que volta agora', () => {
+    const linhas = (...valores: string[]) => [
+        { equipamentoId: 2, pendente: 18, valor: valores[0]! },
+        { equipamentoId: 6, pendente: 4, valor: valores[1]! }
+    ];
+    it('everything pending is a full return; less than that lists only what came back', () => {
+        expect(montarEscolha(linhas('18', '4'))).toEqual({ itens: undefined, faltam: 0, vazio: false });
+        expect(montarEscolha(linhas('15', '0'))).toEqual({ itens: [{ equipamentoId: 2, quantidade: 15 }], faltam: 7, vazio: false });
     });
 
     it('clamps typed values to 0..pending and flags an empty choice', () => {
-        const { lista, campos } = montar(loan([carregadores]));
-        campos[0]!.value = '99';
-        campos[0]!.dispatchEvent(new Event('blur'));
-        expect(campos[0]!.value).toBe('4');
-        campos[0]!.value = '-3';
-        campos[0]!.dispatchEvent(new Event('blur'));
-        expect(campos[0]!.value).toBe('0');
-        expect(lerEscolha(lista).vazio).toBe(true);
+        expect(['99', '-3', '', 'x', '2.9'].map((v) => limitarQuantidade(v, 4))).toEqual([4, 0, 0, 0, 2]);
+        expect(montarEscolha(linhas('0', '')).vazio).toBe(true);
     });
 });
 

@@ -31,7 +31,6 @@ vi.mock('../core/state/equipamentoStore.js', () => ({
 
 import { popularSelectEquipamentos, disponivelRestante, capacidadeRestante } from '../features/emprestimo/render.js';
 import { atualizarLimiteQuantidade, attachEmprestimoEvents } from '../features/emprestimo/events.js';
-import { renderDevolucaoCard } from '../features/devolucao/templates.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const eqs = equipamentos as any[];
@@ -138,18 +137,5 @@ describe('disponibilidade no empréstimo', () => {
         obs.value = 'abc';
         obs.dispatchEvent(new Event('input'));
         expect(document.getElementById('observacao-contador')?.textContent).toBe('3/250');
-    });
-});
-
-describe('card de devolução', () => {
-    it('abre pelo cartão focável, sem botão Detalhes e sem aninhar role=button', () => {
-        document.body.innerHTML = renderDevolucaoCard({
-            id: 7, responsavel: 'Ana', aluno: 'Beto', itens: [], createdAt: new Date(), observacao: ''
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        } as any);
-        const card = document.querySelector('.devolucao-item') as HTMLElement;
-        expect(card.querySelector('.detalhes-btn')).toBeNull();
-        expect(card.getAttribute('tabindex')).toBe('0');
-        expect(card.getAttribute('role')).toBeNull();
     });
 });

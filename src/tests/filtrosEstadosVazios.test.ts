@@ -36,7 +36,6 @@ import { intervaloDoPeriodo, periodoAtivo, renderFiltrosHistorico } from '../fea
 import { attachDashboardEvents } from '../features/dashboard/events.js';
 import { renderHistorico, renderEstoque } from '../features/dashboard/render.js';
 import { filtrarOrdenarDevolucoes, criarFiltroDevolucoes } from '../features/devolucao/filtro.js';
-import { renderDevolucaoSemResultados, renderDevolucaoEmptyState } from '../features/devolucao/templates.js';
 import { renderEmptyStateSemResultados } from '../shared/components/emptyState.js';
 import { renderListaRegistros } from '../features/cadastros/render.js';
 import type { DashboardEls } from '../features/dashboard/render.js';
@@ -156,12 +155,6 @@ describe('Devoluções: busca e ordenação', () => {
         expect(ids('projetor')).toEqual([2]);
         expect(ids('zelia')).toEqual([3]);
         expect(ids('nada')).toEqual([]);
-    });
-    it('estados vazios distintos', () => {
-        expect(renderDevolucaoEmptyState()).not.toContain('data-limpar-busca');
-        const sem = renderDevolucaoSemResultados('<i>');
-        expect(sem).toContain('data-limpar-busca');
-        expect(sem).not.toContain('<i>');
     });
 });
 

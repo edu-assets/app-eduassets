@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import indexHtml from '../../index.html?raw';
 import type { LoanUI } from '../types/index.js';
 
 const m = vi.hoisted(() => ({
@@ -21,19 +23,18 @@ vi.mock('../core/state/authStore.js', async (importOriginal) => ({
 }));
 
 vi.mock('../core/ui/index.js', () => ({
-    criarDataAutoPicker: async () => ({ selectedDates: [], config: { dateFormat: '' }, formatDate: () => '' }),
-    showToast: m.showToast, closeModal: vi.fn(), openModal: vi.fn(), confirmarAcao: m.confirmarAcao
+    criarDataAutoPicker: async () => ({ selectedDates: [], config: { dateFormat: '' }, formatDate: () => '', destroy: vi.fn() }), definirAgora: vi.fn(),
+    showToast: m.showToast, confirmarAcao: m.confirmarAcao
 }));
-vi.mock('../core/ui/datepicker.js', () => ({ definirAgora: vi.fn() }));
-vi.mock('../core/state/equipamentoStore.js', () => ({ getEquipamentos: () => [], subscribe: vi.fn() }));
-vi.mock('../core/state/loadStatus.js', () => ({ getLoadStatus: () => ({ status: 'pronto' }), subscribeLoadStatus: vi.fn(), tentarNovamente: vi.fn() }));
+vi.mock('../core/state/equipamentoStore.js', () => ({ getEquipamentos: () => [], subscribe: () => () => undefined }));
+vi.mock('../core/state/loadStatus.js', () => ({ getLoadStatus: () => ({ status: 'pronto' }), subscribeLoadStatus: () => () => undefined, tentarNovamente: vi.fn() }));
 vi.mock('../core/state/liveSync.js', () => ({ atualizarAgora: vi.fn() }));
 vi.mock('../core/auth/guestGate.js', () => ({ bloquearSeConvidado: () => false }));
 vi.mock('../core/state/loanStore.js', () => ({
     getLoansAbertos: () => m.abertos,
     getAgendamentos: () => m.agendados,
     getLoansAtivos: () => [...m.abertos, ...m.agendados],
-    subscribe: (cb: () => void) => { m.listeners.push(cb); return () => undefined; },
+    subscribe: (cb: () => void) => { m.listeners.push(cb); return () => { m.listeners = m.listeners.filter((l) => l !== cb); }; },
     confirmarRetirada: (...a: unknown[]) => m.confirmarRetirada(...a),
     excluirAgendamento: (...a: unknown[]) => m.excluirAgendamento(...a),
     excluirEmprestimo: (...a: unknown[]) => m.excluirEmprestimo(...a),
@@ -43,9 +44,7 @@ vi.mock('../core/state/loanStore.js', () => ({
 import { definirIdioma } from '../core/state/i18nStore.js';
 import { ApiError } from '../core/api/apiClient.js';
 import { estadoAgendamento, ANTECEDENCIA_CONFIRMACAO_MS } from '../features/devolucao/agendamento.js';
-import { initDevolucao, INTERVALO_ATUALIZACAO_AGENDAMENTOS_MS } from '../features/devolucao/index.js';
-
-const painelHtml = indexHtml.slice(indexHtml.indexOf('<section class="panel" id="panel-devolucao">'), indexHtml.indexOf('<!-- Painel 3: Dashboard -->'));
+import { DevolucaoPainel, INTERVALO_ATUALIZACAO_AGENDAMENTOS_MS } from '../features/devolucao/DevolucaoPainel.js';
 
 const AGORA = new Date(2026, 10, 23, 10, 0, 0);
 const em = (minutos: number): Date => new Date(AGORA.getTime() + minutos * 60_000);
@@ -64,8 +63,11 @@ function agendado(id: number, aluno: string, inicioMin: number, duracaoMin = 60)
 const lista = () => document.getElementById('lista-devolucoes-items')!;
 const aba = (nome: string) => document.querySelector<HTMLElement>(`#devolucao-abas [data-tab="${nome}"]`)!;
 const cards = () => Array.from(lista().querySelectorAll<HTMLElement>('.devolucao-item'));
-const notificar = () => m.listeners.forEach((cb) => cb());
-const esperar = async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); };
+const notificar = () => act(() => m.listeners.forEach((cb) => cb()));
+const avancar = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+const clicar = (el: HTMLElement) => fireEvent.click(el);
+const esperar = () => act(async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); });
+const htmlDe = (no: ReactNode) => renderToStaticMarkup(no);
 
 describe('estadoAgendamento (relógio injetado)', () => {
     it('classifica Hoje / Agendado / Atrasado / Expirado', () => {
@@ -96,7 +98,6 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
         vi.setSystemTime(AGORA);
         definirIdioma('pt');
         window.matchMedia = (() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as unknown as typeof window.matchMedia;
-        document.body.innerHTML = painelHtml;
         m.listeners = [];
         m.abertos = [aberto(1, 'Carlos'), aberto(2, 'Dora')];
         m.agendados = [agendado(10, 'Eva', 20), agendado(11, 'Fabio', 60 * 30)];
@@ -106,9 +107,10 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
         m.excluirAgendamento.mockReset();
         m.excluirEmprestimo.mockReset();
         m.usuario = { nivelAcesso: 'EDITOR' };
-        await initDevolucao();
+        render(<DevolucaoPainel />);
+        await esperar();
     });
-    afterEach(() => vi.useRealTimers());
+    afterEach(() => { cleanup(); vi.useRealTimers(); });
 
     it('divide as listas e mostra a contagem de cada aba', () => {
         expect(aba('andamento').textContent?.endsWith('Em andamento (2)')).toBe(true);
@@ -116,7 +118,7 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
         expect(cards().map((c) => c.dataset.id)).toEqual(['1', '2']);
         expect(lista().querySelector('[data-agendamento]')).toBeNull();
 
-        aba('agendamentos').click();
+        clicar(aba('agendamentos'));
         expect(cards().map((c) => c.dataset.id)).toEqual(['10', '11']);
         expect(cards().every((c) => c.hasAttribute('data-agendamento'))).toBe(true);
     });
@@ -127,7 +129,8 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
         expect(aba('andamento').getAttribute('aria-selected')).toBe('true');
         expect(aba('agendamentos').getAttribute('tabindex')).toBe('-1');
 
-        aba('andamento').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+        fireEvent.keyDown(aba('andamento'), { key: 'ArrowRight' });
+        expect(document.activeElement).toBe(aba('agendamentos'));
         expect(aba('agendamentos').getAttribute('aria-selected')).toBe('true');
         expect(aba('agendamentos').getAttribute('tabindex')).toBe('0');
         expect(aba('andamento').getAttribute('aria-selected')).toBe('false');
@@ -137,7 +140,7 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
 
     it('"Quando" numa linha (Hoje ou dd/mm + janela); só Atrasado e Expirado ganham alerta', () => {
         m.agendados = [agendado(10, 'Eva', 20), agendado(11, 'Fabio', 60 * 30), agendado(12, 'Gil', -10), agendado(13, 'Hugo', -90)];
-        aba('agendamentos').click();
+        clicar(aba('agendamentos'));
         const dia = (id: number) => lista().querySelector(`[data-id="${id}"] .agendamento-dia`)!.textContent;
         const alerta = (id: number) => lista().querySelector(`[data-id="${id}"] .agendamento-alerta`)?.textContent ?? null;
         expect(dia(10)).toBe('Hoje');
@@ -151,7 +154,7 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
     });
 
     it('"Confirmar retirada" só habilita dentro da janela; o relógio reavalia sem trocar de aba', () => {
-        aba('agendamentos').click();
+        clicar(aba('agendamentos'));
         m.agendados = [agendado(10, 'Eva', 20), agendado(14, 'Ivo', 45), agendado(15, 'Jade', -90)];
         notificar();
         const botao = (id: number) => lista().querySelector<HTMLButtonElement>(`[data-id="${id}"] .confirmar-retirada-btn`)!;
@@ -172,7 +175,7 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
 
         // 16 min depois o início de Ivo está a 29 min: a janela abriu; o card não foi recriado.
         const card = lista().querySelector('[data-id="14"]');
-        vi.advanceTimersByTime(16 * 60_000);
+        avancar(16 * 60_000);
         expect(lista().querySelector('[data-id="14"]')).toBe(card);
         expect(botao(14).disabled).toBe(false);
         expect(libera(14)).toBe('');
@@ -181,12 +184,12 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
     it('o timer passa o alerta de nenhum para Atrasado e de Atrasado para Expirado', () => {
         m.usuario = { nivelAcesso: 'ADMINISTRADOR' };
         m.agendados = [agendado(10, 'Eva', 5, 30)];
-        aba('agendamentos').click();
+        clicar(aba('agendamentos'));
         const alerta = () => lista().querySelector('[data-id="10"] .agendamento-alerta')?.textContent ?? null;
         expect(alerta()).toBeNull();
-        vi.advanceTimersByTime(INTERVALO_ATUALIZACAO_AGENDAMENTOS_MS * 12); // +6 min
+        avancar(INTERVALO_ATUALIZACAO_AGENDAMENTOS_MS * 12); // +6 min
         expect(alerta()).toBe('Atrasado');
-        vi.advanceTimersByTime(30 * 60_000);
+        avancar(30 * 60_000);
         expect(alerta()).toBe('Expirado');
         const botao = lista().querySelector<HTMLButtonElement>('[data-id="10"] .confirmar-retirada-btn')!;
         expect(botao.disabled).toBe(false);
@@ -197,9 +200,9 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
     it('o timer só roda com a aba Agendamentos aberta e some ao esvaziar a lista', () => {
         const limpar = vi.spyOn(window, 'clearInterval');
         expect(vi.getTimerCount()).toBe(0);
-        aba('andamento').click();
+        clicar(aba('andamento'));
         expect(vi.getTimerCount()).toBe(0);
-        aba('agendamentos').click();
+        clicar(aba('agendamentos'));
         expect(vi.getTimerCount()).toBe(1);
         m.agendados = [];
         notificar();
@@ -208,61 +211,61 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
     });
 
     it('confirmar retirada: modal informativo, chamada ao store e toast de sucesso', async () => {
-        aba('agendamentos').click();
+        clicar(aba('agendamentos'));
         m.confirmarAcao.mockResolvedValue(true);
         m.confirmarRetirada.mockResolvedValue({});
-        lista().querySelector<HTMLElement>('[data-id="10"] .confirmar-retirada-btn')!.click();
+        clicar(lista().querySelector<HTMLElement>('[data-id="10"] .confirmar-retirada-btn')!);
         await esperar();
         const opcoes = m.confirmarAcao.mock.calls[0][0];
         expect(opcoes.variante).toBe('info');
         expect(opcoes.rotuloConfirmar).toBe('devolucao.confirmar_retirada');
-        expect(opcoes.detalhesHtml).toContain('2x Notebook');
-        expect(opcoes.detalhesHtml).toContain('Eva');
+        expect(htmlDe(opcoes.detalhes)).toContain('2x Notebook');
+        expect(htmlDe(opcoes.detalhes)).toContain('Eva');
         expect(m.confirmarRetirada).toHaveBeenCalledWith(10);
         expect(m.showToast).toHaveBeenCalledWith('Retirada confirmada com sucesso', 'success');
     });
 
     it('cancelar o modal não confirma a retirada', async () => {
-        aba('agendamentos').click();
+        clicar(aba('agendamentos'));
         m.confirmarAcao.mockResolvedValue(false);
-        lista().querySelector<HTMLElement>('[data-id="10"] .confirmar-retirada-btn')!.click();
+        clicar(lista().querySelector<HTMLElement>('[data-id="10"] .confirmar-retirada-btn')!);
         await esperar();
         expect(m.confirmarRetirada).not.toHaveBeenCalled();
         expect(m.showToast).not.toHaveBeenCalled();
     });
 
     it('409 unidades_nao_devolvidas: lista os empréstimos pendentes em vez de um toast genérico', async () => {
-        aba('agendamentos').click();
+        clicar(aba('agendamentos'));
         m.confirmarAcao.mockResolvedValueOnce(true).mockResolvedValueOnce(true);
         m.confirmarRetirada.mockRejectedValue(new ApiError('Há unidades', 409, {
             erro: 'backend.emprestimos.unidades_nao_devolvidas',
             emprestimosPendentes: [{ id: 3, solicitanteNome: 'Luiza', dataPrevistaDevolucao: em(-5).toISOString() }]
         }));
-        lista().querySelector<HTMLElement>('[data-id="10"] .confirmar-retirada-btn')!.click();
+        clicar(lista().querySelector<HTMLElement>('[data-id="10"] .confirmar-retirada-btn')!);
         await esperar();
         expect(m.confirmarAcao).toHaveBeenCalledTimes(2);
         const aviso = m.confirmarAcao.mock.calls[1][0];
         expect(aviso.variante).toBe('error');
         expect(aviso.mensagem).toBe('Estas unidades ainda não foram devolvidas:');
-        expect(aviso.detalhesHtml).toContain('Luiza');
+        expect(htmlDe(aviso.detalhes)).toContain('Luiza');
         expect(m.showToast).not.toHaveBeenCalledWith(expect.anything(), 'success');
     });
 
     it('outro erro ao confirmar vira toast de erro', async () => {
-        aba('agendamentos').click();
+        clicar(aba('agendamentos'));
         m.confirmarAcao.mockResolvedValue(true);
         m.confirmarRetirada.mockRejectedValue(new Error('feedback.erro_confirmar_retirada'));
-        lista().querySelector<HTMLElement>('[data-id="10"] .confirmar-retirada-btn')!.click();
+        clicar(lista().querySelector<HTMLElement>('[data-id="10"] .confirmar-retirada-btn')!);
         await esperar();
         expect(m.showToast).toHaveBeenCalledWith('Não foi possível confirmar a retirada. Nada foi salvo; tente de novo.', 'error');
     });
 
     it('excluir agendamento: variante de erro, exclusão e toast', async () => {
-        aba('agendamentos').click();
+        clicar(aba('agendamentos'));
         m.confirmarAcao.mockResolvedValue(true);
         m.excluirAgendamento.mockResolvedValue(undefined);
         // Expirado/sem comparecimento também pode ser excluído.
-        lista().querySelector<HTMLElement>('[data-id="11"] .excluir-agendamento-btn')!.click();
+        clicar(lista().querySelector<HTMLElement>('[data-id="11"] .excluir-agendamento-btn')!);
         await esperar();
         expect(m.confirmarAcao.mock.calls[0][0].variante).toBe('error');
         expect(m.confirmarAcao.mock.calls[0][0].rotuloConfirmar).toBe('devolucao.excluir_agendamento');
@@ -271,22 +274,22 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
     });
 
     it('excluir cancelado ou com falha', async () => {
-        aba('agendamentos').click();
+        clicar(aba('agendamentos'));
         m.confirmarAcao.mockResolvedValueOnce(false);
-        lista().querySelector<HTMLElement>('[data-id="10"] .excluir-agendamento-btn')!.click();
+        clicar(lista().querySelector<HTMLElement>('[data-id="10"] .excluir-agendamento-btn')!);
         await esperar();
         expect(m.excluirAgendamento).not.toHaveBeenCalled();
 
         m.confirmarAcao.mockResolvedValueOnce(true);
         m.excluirAgendamento.mockRejectedValue(new Error('feedback.erro_excluir_agendamento'));
-        lista().querySelector<HTMLElement>('[data-id="10"] .excluir-agendamento-btn')!.click();
+        clicar(lista().querySelector<HTMLElement>('[data-id="10"] .excluir-agendamento-btn')!);
         await esperar();
         expect(m.showToast).toHaveBeenCalledWith('Não foi possível excluir o agendamento. Nada foi salvo; tente de novo.', 'error');
     });
 
     it('detalhes do agendamento no painel: título, janela e ações de agendamento', () => {
-        aba('agendamentos').click();
-        lista().querySelector<HTMLElement>('[data-id="10"] .devolucao-col-resp')!.click();
+        clicar(aba('agendamentos'));
+        clicar(lista().querySelector<HTMLElement>('[data-id="10"] .devolucao-col-resp')!);
         const painel = document.querySelector('.devolucao-detalhe-painel')!;
         expect(painel.classList.contains('is-agendamento')).toBe(true);
         expect(document.getElementById('devolucao-detalhe-titulo')!.textContent).toBe('Detalhes do agendamento');
@@ -294,24 +297,25 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
         expect(document.querySelector('#detalhe-emprestimo-lista .detalhe-item-status')).toBeNull();
         expect((document.getElementById('btn-detalhe-confirmar-retirada') as HTMLButtonElement).disabled).toBe(false);
         // Trocar de aba fecha o detalhe (o item deixa de estar na lista).
-        aba('andamento').click();
+        clicar(aba('andamento'));
         expect(painel.classList.contains('is-agendamento')).toBe(false);
     });
 
     describe('Excluir empréstimo no painel de detalhes', () => {
         const botao = () => document.getElementById('btn-detalhe-excluir-emprestimo') as HTMLButtonElement;
-        const abrir = (id: number) => lista().querySelector<HTMLElement>(`[data-id="${id}"] .devolucao-col-resp`)!.click();
-        // Hidden by default through the .is-hidden class; the panel then shows or hides it with an inline display.
-        const visivel = () => (botao().style.display ? botao().style.display !== 'none' : !botao().classList.contains('is-hidden'));
+        const abrir = (id: number) => clicar(lista().querySelector<HTMLElement>(`[data-id="${id}"] .devolucao-col-resp`)!);
+        const visivel = () => botao() !== null;
+        const detalheAberto = () => document.getElementById('devolucao-detalhe-conteudo') !== null;
 
-        it('botão neutro com contorno vermelho (exclusão), ícone delete, logo abaixo de Confirmar Devolução, escondido por padrão', () => {
+        it('botão neutro com contorno vermelho (exclusão), ícone delete, logo abaixo de Confirmar Devolução, só com o detalhe aberto', () => {
+            expect(visivel()).toBe(false);
+            abrir(1);
             expect(botao().classList.contains('detalhe-excluir-link')).toBe(true);
             expect(botao().classList.contains('btn-neutral--danger')).toBe(true);
             expect(botao().hasAttribute('data-requires-auth')).toBe(true);
-            expect(botao().dataset.i18nKey).toBe('devolucao.excluir_emprestimo');
+            expect(botao().textContent).toContain('Excluir empréstimo');
             expect(botao().querySelector('.material-symbols-outlined')!.textContent).toBe('delete');
             expect(botao().previousElementSibling).toBe(document.getElementById('btn-confirmar-devolucao-painel'));
-            expect(visivel()).toBe(false);
             expect(lista().querySelector('.excluir-emprestimo-btn')).toBeNull();
         });
 
@@ -338,15 +342,15 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
 
         it('some no modo de edição e volta ao cancelar a edição', () => {
             abrir(1);
-            document.getElementById('btn-detalhe-editar')!.click();
+            clicar(document.getElementById('btn-detalhe-editar')!);
             expect(visivel()).toBe(false);
-            document.getElementById('btn-detalhe-cancelar')!.click();
+            clicar(document.getElementById('btn-detalhe-cancelar')!);
             expect(visivel()).toBe(true);
         });
 
         it('não aparece no detalhe de um agendamento', () => {
-            aba('agendamentos').click();
-            lista().querySelector<HTMLElement>('[data-id="10"] .devolucao-col-resp')!.click();
+            clicar(aba('agendamentos'));
+            clicar(lista().querySelector<HTMLElement>('[data-id="10"] .devolucao-col-resp')!);
             expect(visivel()).toBe(false);
             expect(document.querySelector('.devolucao-detalhe-painel')!.classList.contains('is-agendamento')).toBe(true);
         });
@@ -355,58 +359,56 @@ describe('Devoluções: abas Em andamento / Agendamentos', () => {
             abrir(1);
             m.confirmarAcao.mockResolvedValue(true);
             m.excluirEmprestimo.mockResolvedValue(undefined);
-            botao().click();
+            clicar(botao());
             await esperar();
             const opcoes = m.confirmarAcao.mock.calls[0][0];
             expect(opcoes).toMatchObject({ variante: 'error', icone: 'delete', rotuloConfirmar: 'devolucao.excluir_emprestimo', titulo: 'Excluir este empréstimo?' });
             expect(m.excluirEmprestimo).toHaveBeenCalledWith(1);
             expect(m.showToast).toHaveBeenCalledWith('Empréstimo excluído e unidades devolvidas ao estoque.', 'success');
-            expect(document.getElementById('devolucao-detalhe-conteudo')!.style.display).toBe('none');
+            expect(detalheAberto()).toBe(false);
             expect(visivel()).toBe(false);
         });
 
         it('cancelar a confirmação não exclui nem fecha o painel', async () => {
             abrir(1);
             m.confirmarAcao.mockResolvedValue(false);
-            botao().click();
+            clicar(botao());
             await esperar();
             expect(m.excluirEmprestimo).not.toHaveBeenCalled();
-            expect(document.getElementById('devolucao-detalhe-conteudo')!.style.display).toBe('flex');
+            expect(detalheAberto()).toBe(true);
         });
 
         it('erro do servidor (403 fora do prazo) vira toast traduzido e mantém o painel', async () => {
             abrir(1);
             m.confirmarAcao.mockResolvedValue(true);
             m.excluirEmprestimo.mockRejectedValue(new ApiError('backend.emprestimos.exclusao_fora_do_prazo', 403, { erro: 'backend.emprestimos.exclusao_fora_do_prazo' }));
-            botao().click();
+            clicar(botao());
             await esperar();
             expect(m.showToast).toHaveBeenCalledWith('Este empréstimo foi registrado há mais de 24 horas. Só um administrador pode excluí-lo.', 'error');
-            expect(document.getElementById('devolucao-detalhe-conteudo')!.style.display).toBe('flex');
+            expect(detalheAberto()).toBe(true);
         });
     });
 
     it('aba vazia usa o estado vazio do componente', () => {
         m.agendados = [];
         notificar();
-        aba('agendamentos').click();
+        clicar(aba('agendamentos'));
         expect(cards()).toHaveLength(0);
         expect(lista().textContent).toContain('Nenhum agendamento');
         expect(aba('agendamentos').textContent?.endsWith('Agendamentos (0)')).toBe(true);
         m.abertos = [];
-        aba('andamento').click();
+        clicar(aba('andamento'));
         expect(lista().textContent).not.toContain('Nenhum agendamento');
         expect(lista().querySelector('.devolucao-vazia')).not.toBeNull();
     });
 
     it('a busca vale para a aba ativa', () => {
         const campo = document.getElementById('devolucao-busca') as HTMLInputElement;
-        campo.value = 'carlos';
-        campo.dispatchEvent(new Event('input', { bubbles: true }));
+        fireEvent.change(campo, { target: { value: 'carlos' } });
         expect(cards().map((c) => c.dataset.id)).toEqual(['1']);
-        aba('agendamentos').click();
+        clicar(aba('agendamentos'));
         expect(cards()).toHaveLength(0);
-        campo.value = 'fabio';
-        campo.dispatchEvent(new Event('input', { bubbles: true }));
+        fireEvent.change(campo, { target: { value: 'fabio' } });
         expect(cards().map((c) => c.dataset.id)).toEqual(['11']);
     });
 });

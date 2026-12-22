@@ -77,3 +77,9 @@ export function formatarInstante(data: Date, referencia: Date = agora()): string
     const hora = formatarHoraCurta(data);
     return data.toDateString() === referencia.toDateString() ? hora : `${formatarDataCurta(data)} ${hora}`;
 }
+
+/** Texto de apoio quando a retirada ainda não está liberada (vazio nos demais casos). */
+export function textoLiberacaoAgendamento(estado: EstadoAgendamento, referencia: Date): string {
+    if (estado.podeConfirmar || estado.situacao === 'expirado') return '';
+    return t('devolucao.retirada_a_partir_de').replace('{hora}', formatarInstante(estado.liberaEm, referencia));
+}

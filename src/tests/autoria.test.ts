@@ -1,16 +1,21 @@
 // @vitest-environment jsdom
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+import type { LoanUI } from '../types/index.js';
 vi.mock('../core/state/i18nStore.js', async () => {
     const ptDict = (await import('../core/i18n/pt.json')).default as Record<string, string>;
     return { t: (k: string) => ptDict[k] ?? k, getIdioma: () => 'pt', formatarDataHora: (v: unknown) => (typeof v === 'string' ? v : ''), formatarDataHoraCurta: (v: unknown) => (typeof v === 'string' ? v : ''), getLocale: () => 'pt-BR' };
 });
 
 import { extrairAutoria, renderAutoriaEmprestimo, renderAutoriaOcorrencia, renderAutoriaEquipamento } from '../shared/components/autoria.js';
-import { renderDevolucaoCard } from '../features/devolucao/templates.js';
+import { CartaoEmprestimo } from '../features/devolucao/Cartoes.js';
 import { renderDashboardHistoricoDetalheBody } from '../features/dashboard/templates.js';
 import { renderControleLinha } from '../features/controle/templates.js';
 import pt from '../core/i18n/pt.json';
 import en from '../core/i18n/en.json';
+
+const renderDevolucaoCard = (loan: LoanUI) => renderToStaticMarkup(createElement(CartaoEmprestimo, { loan }));
 
 const baseLoan = {
     id: 1, numero: 1, aluno: 'Beto', responsavel: 'Ana', responsavelId: 1, status: 'aberto', data: '01/01/2026',

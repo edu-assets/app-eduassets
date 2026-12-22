@@ -1,3 +1,4 @@
+import { createRef, useImperativeHandle, type Ref } from 'react';
 import { confirmarAcao, showToast } from '../../core/ui/index.js';
 import { estenderPrazo } from '../../core/state/loanStore.js';
 import { obterGradeHoraria } from '../../core/api/apiClient.js';
@@ -7,8 +8,16 @@ import { agora } from '../../core/time/serverClock.js';
 import { fimDoDiaEscolar } from '../../core/utils/gradeHoraria.js';
 import { formatarDataHoraCurta, t, traduzirErro } from '../../core/state/i18nStore.js';
 import { sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
-import { iniciarPrazoAulas, renderOpcoesPrazo, type PrazoAulas } from '../emprestimo/prazoAulas.js';
+import { SeletorPrazo, usePrazoAulas } from '../emprestimo/SeletorPrazo.js';
 import type { LoanUI } from '../../types/index.js';
+
+interface NovoPrazo { fim: Date | null }
+
+function CampoPrazo({ atual, limite, ref }: { atual: Date | null; limite: () => Date | undefined; ref: Ref<NovoPrazo> }) {
+    const prazo = usePrazoAulas(new Date(Math.max(agora().getTime(), atual?.getTime() ?? 0)), limite);
+    useImperativeHandle(ref, () => ({ fim: prazo.fim }));
+    return <SeletorPrazo prazo={prazo} modal />;
+}
 
 /**
  * "Estender prazo" of a loan in progress: the same lesson selector as the loan form, counted from the current
@@ -17,10 +26,9 @@ import type { LoanUI } from '../../types/index.js';
 export async function estenderPrazoComModal(loan: LoanUI): Promise<boolean> {
     if (bloquearSeConvidado()) return false;
     const atual = loan.dataPrevistaDevolucao ? new Date(loan.dataPrevistaDevolucao) : null;
-    const base = () => new Date(Math.max(agora().getTime(), atual?.getTime() ?? 0));
     const grade = await obterGradeHoraria();
     const limite = isProfessor() && grade ? () => fimDoDiaEscolar(agora(), grade) : () => undefined;
-    let prazo: (PrazoAulas & { destruir(): void }) | null = null;
+    const prazo = createRef<NovoPrazo>();
 
     const novo = await confirmarAcao({
         titulo: t('devolucao.estender_prazo'),
@@ -29,29 +37,14 @@ export async function estenderPrazoComModal(loan: LoanUI): Promise<boolean> {
         variante: 'info',
         icone: 'more_time',
         conteudo: {
-            html: renderOpcoesPrazo(),
-            aoAbrir: (container) => {
-                let ativo = true;
-                const raiz = container.querySelector<HTMLElement>('.prazo-aulas');
-                if (raiz) {
-                    void iniciarPrazoAulas(raiz, base, { limite, estatico: true }).then((criado) => {
-                        if (ativo) prazo = criado;
-                        else criado.destruir();
-                    });
-                }
-                return () => {
-                    ativo = false;
-                    prazo?.destruir();
-                    prazo = null;
-                };
-            },
+            elemento: <CampoPrazo atual={atual} limite={limite} ref={prazo} />,
             validar: (container) => {
-                if (prazo?.fim()) return true;
+                if (prazo.current?.fim) return true;
                 const campo = container.querySelector<HTMLElement>('.prazo-aulas-outro input');
                 if (campo) sinalizarErroCampo(campo, t('emprestimo.prazo_obrigatorio'));
                 return false;
             },
-            coletar: (): Date => prazo?.fim() as Date
+            coletar: (): Date => prazo.current?.fim as Date
         }
     });
     if (!novo) return false;
