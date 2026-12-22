@@ -106,7 +106,7 @@ function CamposAgendamento({ itens: iniciais, loanId, ref }: CamposProps) {
     const editando = loanId !== undefined;
     useImperativeHandle(ref, () => ({
         mudarJanela: (inicio, fim) => setJanela({ inicio, fim }),
-        itens: () => linhas.map(({ valor, ...item }) => ({ ...item, quantidade: Math.max(1, Math.floor(Number(valor)) || 1) }))
+        itens: () => linhas.map(({ valor, ...item }) => ({ ...item, quantidade: Number(valor) }))
     }));
     const mudar = (id: LoanItemUI['id'], valor: string): void => setLinhas((atuais) => atuais.map((l) => (l.id === id ? { ...l, valor } : l)));
     const outros = getEquipamentos().filter((eq) => eq.ativo !== false && !linhas.some((l) => String(l.id) === String(eq.id)));
@@ -200,9 +200,17 @@ export function solicitarAgendamento(
     let pickerFim: FlatpickrInstance | null = null;
     let inputInicio: HTMLInputElement | null = null;
     let inputFim: HTMLInputElement | null = null;
+    let quantidades = (): HTMLInputElement[] => [];
 
     const inicioSelecionado = (): Date | null => pickerInicio?.selectedDates[0] ?? null;
     const fimSelecionado = (): Date | null => pickerFim?.selectedDates[0] ?? null;
+
+    /** Marks the first quantity that is not a whole number above zero. */
+    const quantidadesValidas = (): boolean => {
+        const invalido = quantidades().find((campo) => !(Number.isInteger(Number(campo.value)) && Number(campo.value) > 0));
+        if (invalido) sinalizarErroCampo(invalido, t('validation.cadastros.quantidade_invalida'));
+        return !invalido;
+    };
 
     const avisarJanela = (): void => campos.current?.mudarJanela(inicioSelecionado(), fimSelecionado());
     /** The original start, to the minute (what the field shows): it stays valid after its time has passed. */
@@ -220,6 +228,7 @@ export function solicitarAgendamento(
             aoAbrir: (container) => {
                 inputInicio = container.querySelector<HTMLInputElement>('#agendamento-inicio');
                 inputFim = container.querySelector<HTMLInputElement>('#agendamento-fim');
+                quantidades = () => Array.from(container.querySelectorAll<HTMLInputElement>('.agendamento-itens input'));
                 let ativo = true;
                 void (async () => {
                     if (!inputInicio || !inputFim) return;
@@ -283,7 +292,7 @@ export function solicitarAgendamento(
                 limparErroCampo(inputFim);
                 if (erroFim) sinalizarErroCampo(inputFim, erroFim);
                 if (erroInicio) sinalizarErroCampo(inputInicio, erroInicio);
-                return !erroInicio && !erroFim;
+                return !erroInicio && !erroFim && quantidadesValidas();
             },
             coletar: () => {
                 const inicio = inicioSelecionado() as Date;

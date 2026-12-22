@@ -132,7 +132,7 @@ export function CartaoEmprestimo({ loan, selecionado, aoAbrir, lote, aoDevolver 
                     {formatarHora(loan.createdAt)}
                 </span>
                 {loan.observacao && (
-                    <span className="text-xs text-muted flex items-center gap-1 max-w-full min-w-0 whitespace-nowrap max-640:whitespace-normal">
+                    <span className="text-xs text-muted flex items-center gap-1 max-w-full min-w-0">
                         <span className="icon-badge icon-badge--sm icon-badge--neutral"><Icone nome="sticky_note_2" /></span>
                         <span className="info-data-texto">{t('devolucao.com_observacao')}</span>
                     </span>

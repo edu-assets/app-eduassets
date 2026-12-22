@@ -1,3 +1,5 @@
+import { isProfessor } from '../../core/auth/permissions.js';
+
 export type Tipo = 'observacao' | 'manutencao' | 'quebrado' | 'resolvidos';
 
 export const TIPOS: Tipo[] = ['observacao', 'manutencao', 'quebrado', 'resolvidos'];
@@ -22,5 +24,5 @@ export const PROBLEMAS: Record<string, { label: string; icon: string }> = {
     outro: { label: 'controle.outro', icon: 'help' }
 };
 
-/** Open maintenance and broken records can be resolved, one by one or in bulk. */
-export const podeResolver = (tipo: Tipo): boolean => tipo === 'manutencao' || tipo === 'quebrado';
+/** Open maintenance and broken records can be resolved, one by one or in bulk; the API refuses teachers. */
+export const podeResolver = (tipo: Tipo): boolean => (tipo === 'manutencao' || tipo === 'quebrado') && !isProfessor();

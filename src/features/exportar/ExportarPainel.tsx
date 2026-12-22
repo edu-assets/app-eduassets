@@ -3,6 +3,7 @@ import { isProfessor } from '../../core/auth/permissions.js';
 import { isAutenticado } from '../../core/state/authStore.js';
 import { getEquipamentos, subscribe as subscribeEquipamentos } from '../../core/state/equipamentoStore.js';
 import { t, traduzirErro } from '../../core/state/i18nStore.js';
+import { getLoadStatus, subscribeLoadStatus, tentarNovamente, type ChaveCarga } from '../../core/state/loadStatus.js';
 import { showToast } from '../../core/ui/index.js';
 import { sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
 import { Botao } from '../../shared/react/Botao.js';
@@ -31,8 +32,8 @@ const FORMATOS = [
 
 export function ExportarPainel() {
     useIdioma();
-    useAssinatura(subscribeEquipamentos);
-    const [tipo, setTipo] = useState<Tipo>('devolucoes');
+    useAssinatura(subscribeEquipamentos, subscribeLoadStatus);
+    const [tipoEscolhido, setTipo] = useState<Tipo>('devolucoes');
     const [formato, setFormato] = useState('csv');
     const [periodo, setPeriodo] = useState(periodoPadrao);
     const [desmarcados, setDesmarcados] = useState<ReadonlySet<string>>(new Set<string>());
@@ -40,12 +41,16 @@ export function ExportarPainel() {
     const [gerando, setGerando] = useState(false);
     const lista = useRef<HTMLDivElement>(null);
 
-    const ehEquipamentos = tipo === 'equipamentos';
     const equipamentos = getEquipamentos();
     const selecionados = equipamentos.map((e) => String(e.id)).filter((id) => !desmarcados.has(id));
-    const ehUso = tipo === 'uso';
-    // Staff only: the API refuses guests and teachers.
+    // Staff only: the API refuses guests and teachers. A choice left by someone who signed out falls back to the first type.
     const tipos = TIPOS.filter(([id]) => id !== 'uso' || (isAutenticado() && !isProfessor()));
+    const tipo = tipos.some(([id]) => id === tipoEscolhido) ? tipoEscolhido : 'devolucoes';
+    const ehEquipamentos = tipo === 'equipamentos';
+    const ehUso = tipo === 'uso';
+    // The inventory file is made from these two lists: without them it would leave incomplete.
+    const cargas: ChaveCarga[] = ehEquipamentos ? ['equipamentos', 'ocorrencias'] : [];
+    const carregando = cargas.some((chave) => ['idle', 'carregando'].includes(getLoadStatus(chave).status));
     // The usage report has no CSV; the choice comes back with the other types.
     const formatos = ehUso ? FORMATOS.filter((f) => f.id !== 'csv') : FORMATOS;
     const formatoAtual = ehUso && formato === 'csv' ? 'pdf' : formato;
@@ -53,6 +58,12 @@ export function ExportarPainel() {
 
     async function exportar(e: FormEvent): Promise<void> {
         e.preventDefault();
+        const falhas = cargas.filter((chave) => getLoadStatus(chave).status === 'erro');
+        if (falhas.length) {
+            showToast(t('feedback.erro_exportar_dados'), 'error');
+            falhas.forEach((chave) => { void tentarNovamente(chave); });
+            return;
+        }
         if (ehEquipamentos && !selecionados.length) {
             // Inline warning below the list (no toast); it goes away when the selection changes.
             sinalizarErroCampo(lista.current!, t('feedback.selecione_equipamento_exportar'), false);
@@ -184,7 +195,7 @@ export function ExportarPainel() {
                                 <dd id="resumo-formato">{`${escolhido.nome} (${escolhido.ext})`}</dd>
                             </div>
                         </dl>
-                        <Botao className="btn btn-primary exportar-resumo-btn" type="submit" carregando={gerando}>
+                        <Botao className="btn btn-primary exportar-resumo-btn" type="submit" carregando={gerando || carregando}>
                             <Icone nome="download" />
                             {` ${t('shell.exportar_dados')}`}
                         </Botao>

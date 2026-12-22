@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { criarProfessores, type ResultadoProfessor } from '../../core/api/usuarios.js';
 import { bloquearSeNaoAdmin } from '../../core/auth/guestGate.js';
 import { t, traduzirErro } from '../../core/state/i18nStore.js';
@@ -6,6 +7,9 @@ import { Botao } from '../../shared/react/Botao.js';
 import { cx } from '../../shared/react/classes.js';
 import { Icone } from '../../shared/react/Icone.js';
 import { lerListaProfessores } from './logic.js';
+
+/** The button that was pressed is gone: the focus goes to the result (once, when it appears). */
+const focarAoAparecer = (el: HTMLElement | null): void => { el?.focus(); };
 
 /** Several teachers at once: each line becomes a responsible person with an invited account. */
 export function ListaProfessores({ recarregar }: { recarregar(): Promise<void> }) {
@@ -40,7 +44,7 @@ export function ListaProfessores({ recarregar }: { recarregar(): Promise<void> }
         return (
             <>
                 <div className="cadastro-detalhe-body" id="cadastro-detalhe-body">
-                    <p className="mb-3 font-semibold" role="status">
+                    <p className="mb-3 font-semibold" role="status" tabIndex={-1} ref={focarAoAparecer}>
                         {t('cadastros.lista_resultado').replace('{criados}', String(resultado.length - recusados.length)).replace('{total}', String(resultado.length))}
                     </p>
                     <div className="cadastro-modal-list" id="lista-professores-resultado">
@@ -66,8 +70,11 @@ export function ListaProfessores({ recarregar }: { recarregar(): Promise<void> }
                 <div className="cadastro-detalhe-footer" id="cadastro-detalhe-footer" hidden={!recusados.length}>
                     {recusados.length > 0 && (
                         <button type="button" className="btn btn-neutral" id="lista-professores-corrigir" onClick={() => {
-                            setTexto(recusados.map((r) => `${r.nome}; ${r.login}`).join('\n'));
-                            setResultado(null);
+                            flushSync(() => {
+                                setTexto(recusados.map((r) => `${r.nome}; ${r.login}`).join('\n'));
+                                setResultado(null);
+                            });
+                            campo.current?.focus();
                         }}>{t('cadastros.lista_corrigir')}</button>
                     )}
                 </div>

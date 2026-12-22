@@ -1261,5 +1261,8 @@
   "lote.falhas_resolver_um": "1 não pôde ser resolvida. A lista foi atualizada.",
   "feedback.estoque_insuficiente_quantidade_um": "Estoque insuficiente: apenas 1 unidade disponível para este equipamento.",
   "devolucao.aviso_parcial_um": "Devolução parcial: falta 1 unidade. O empréstimo continua em aberto.",
-  "feedback.devolucao_parcial_registrada_um": "Devolução parcial registrada. Falta 1 unidade."
+  "feedback.devolucao_parcial_registrada_um": "Devolução parcial registrada. Falta 1 unidade.",
+  "atividade.todos_os_tipos": "Todos os tipos",
+  "backend.auth.usuario_inativo": "Esta conta foi desativada. Fale com o administrador.",
+  "backend.ocorrencias.somente_equipe": "Só a equipe da escola pode devolver esta unidade ao estoque ou alterar uma ocorrência resolvida."
 }

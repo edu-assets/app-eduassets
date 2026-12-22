@@ -61,7 +61,8 @@ export async function exportarRelatorioUso(filtros: FiltrosExportacao): Promise<
 
     const periodo = periodoDoRelatorio({ inicial: filtros.dataInicial, final: filtros.dataFinal });
     const relatorio = await obterRelatorioUso(limiteDiaLocal(periodo.inicial, false), limiteDiaLocal(periodo.final, true));
-    if (!relatorio.totais.emprestimos) throw new Error('Nenhum registro encontrado para os filtros selecionados.');
+    // A period can have occurrences without any new loan.
+    if (!relatorio.totais.emprestimos && !Object.values(relatorio.ocorrencias).some(Boolean)) throw new Error('Nenhum registro encontrado para os filtros selecionados.');
 
     const titulo = `${t('exportar.relatorio_uso')} · ${textoIntervalo(periodo)}`;
     const nomeBase = `relatorio-uso-eduassets-${new Date().toISOString().slice(0, 10)}`;

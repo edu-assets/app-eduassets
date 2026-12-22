@@ -15,8 +15,8 @@
        1ª (Responsável): 1.8fr
        2ª (Equipamento): 1.6fr
        3ª (Data/Obs):    1.2fr
-       4ª (Ação):        100px fixos */
-    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.6fr) minmax(0, 1.2fr) 100px;
+       4ª (Ação):        116px fixos */
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.6fr) minmax(0, 1.2fr) 116px;
     align-items: center;
     gap: 16px;
     padding: 14px 18px;
@@ -635,7 +635,7 @@
 
     .devolucao-tabela-header,
     .devolucao-item {
-        grid-template-columns: minmax(0, 1.65fr) minmax(0, 1.35fr) minmax(0, 1.15fr) 96px;
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.35fr) minmax(0, 1.3fr) 112px;
         gap: 14px;
         padding: 14px 18px;
     }
@@ -1134,6 +1134,39 @@
     }
 }
 
+/* Laptop screens (1366x768): the loan's four actions share two rows, so the items stay visible above them. */
+@media (min-width: 1025px) and (max-height: 900px) {
+    .devolucao-detalhe-painel .devolucao-detalhe-acoes:has(#btn-detalhe-registrar-problema) {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px;
+        padding-top: 8px;
+        padding-bottom: 12px;
+    }
+
+    .devolucao-detalhe-acoes:has(#btn-detalhe-registrar-problema) .btn-primary,
+    .devolucao-detalhe-acoes:has(#btn-detalhe-registrar-problema) .detalhe-excluir-link {
+        grid-column: 1 / -1;
+    }
+
+    .devolucao-detalhe-acoes:has(#btn-detalhe-registrar-problema) .btn:not(.btn-primary, .detalhe-excluir-link) {
+        min-height: 38px;
+        padding: 6px 10px;
+        font-size: var(--text-sm);
+    }
+
+    .devolucao-detalhe-acoes:has(#btn-detalhe-registrar-problema) .btn:not(.btn-primary, .detalhe-excluir-link) .material-symbols-outlined {
+        display: none;
+    }
+
+    .devolucao-detalhe-acoes:has(#btn-detalhe-registrar-problema) .detalhe-excluir-link {
+        justify-self: center;
+        min-height: 32px;
+        margin-top: 0;
+        padding: 4px 10px;
+    }
+}
+
 /* Devolução parcial: uma linha por equipamento com a quantidade que voltou. */
 .devolucao-qtd-rotulo {
     display: block;
@@ -1377,6 +1410,11 @@ body.guest-mode .devolucao-tabela-header > span:last-child {
 
 .agendamento-itens .devolucao-qtd-linha.is-editavel {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+.agendamento-itens .field-error {
+    grid-column: 1 / -1;
+    grid-row: 3;
 }
 
 .agendamento-itens .devolucao-qtd-nome {

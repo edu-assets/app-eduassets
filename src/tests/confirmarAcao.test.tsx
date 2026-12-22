@@ -99,6 +99,15 @@ describe('confirmarAcao', () => {
         expect($('confirmar-exclusao-conteudo')).toBeNull();
     });
 
+    it('Tab depois que o botão focado sumiu volta para a janela', async () => {
+        void confirmarAcao({ titulo: 'T', mensagem: 'M', rotuloConfirmar: 'agendamento.sim', variante: 'info', icone: 'event' });
+        (document.activeElement as HTMLElement | null)?.blur();
+        const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+        document.body.dispatchEvent(tab);
+        expect(tab.defaultPrevented).toBe(true);
+        expect(document.activeElement!.closest('.modal-box')).not.toBeNull();
+    });
+
     it('com coletar, cancelar resolve null', async () => {
         const promessa = confirmarAcao({
             titulo: 'T', mensagem: 'M', rotuloConfirmar: 'agendamento.sim', variante: 'info', icone: 'event',

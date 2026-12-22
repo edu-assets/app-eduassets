@@ -735,6 +735,18 @@ describe('editor client-only inactivity timeout', () => {
         expect(getPreferenciaInatividadeEditor()).toEqual({ ativo: true, minutos: 60 });
         expect(JSON.parse(localStorage.getItem(CHAVE_INATIVIDADE_EDITOR)!)).toEqual({ ativo: true, minutos: 60 });
     });
+
+    it('settings card for a teacher: no switch, 60 minutes unless a shorter time is chosen', () => {
+        entrarComo(PROFESSOR);
+        render(<CardSessao />);
+        const duracao = document.getElementById('config-sessao-duracao') as HTMLSelectElement;
+        expect(document.getElementById('config-sessao-switch')).toBeNull();
+        expect(duracao.disabled).toBe(false);
+        expect(duracao.value).toBe('60');
+        fireEvent.change(duracao, { target: { value: '15' } });
+        expect(duracao.value).toBe('15');
+        expect(getPreferenciaInatividadeEditor()).toEqual({ ativo: true, minutos: 15 });
+    });
 });
 
 describe('route after expiry and sign-out', () => {

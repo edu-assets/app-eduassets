@@ -78,7 +78,7 @@ export function Atividade() {
                 <div className="form-group">
                     <label htmlFor="atividade-tipo">{t('controle.tipo')}</label>
                     <select id="atividade-tipo" value={entidade} onChange={(e) => setEntidade(e.target.value as EntidadeAuditoria | '')}>
-                        <option value="">{t('dashboard.filtro_tudo')}</option>
+                        <option value="">{t('atividade.todos_os_tipos')}</option>
                         {ENTIDADES.map(({ valor, rotulo }) => <option key={valor} value={valor}>{t(rotulo)}</option>)}
                     </select>
                 </div>

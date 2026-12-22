@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
+import { isProfessor } from '../../core/auth/permissions.js';
 import { t } from '../../core/state/i18nStore.js';
+import { getOcorrencias } from '../../core/state/ocorrenciasStore.js';
 import { showToast } from '../../core/ui/index.js';
 import { formatarErroEstoque } from '../../core/utils/erroEstoque.js';
 import { Botao } from '../../shared/react/Botao.js';
@@ -39,6 +41,9 @@ export function RegistroModal({ valor, aoMudar }: { valor: Formulario; aoMudar: 
 
     const cabecalho = (valor.tipo && CABECALHO[valor.tipo]) || { titulo: 'shell.novo_registro', subtitulo: 'controle.subtitulo_observacao', tom: 'info' as const };
     const modelos = listarEquipamentosPorCategoria(valor.categoria || null);
+    // A teacher never puts a unit back on the shelf (the API refuses): that is resolving, left to the staff.
+    const foraDaPrateleira = !!valor.idEditando && getOcorrencias().some((o) => o.id === Number(valor.idEditando) && o.tipo !== 'observacao');
+    const tipos = OPCOES_TIPO().filter(({ id }) => id !== 'observacao' || !(isProfessor() && foraDaPrateleira));
     const fechar = (): void => aoMudar((f) => ({ ...f, aberto: false }));
     const mudar = (parte: Partial<Formulario>): void => aoMudar((f) => ({ ...f, ...parte }));
 
@@ -102,7 +107,7 @@ export function RegistroModal({ valor, aoMudar }: { valor: Formulario; aoMudar: 
                         <div className="form-group">
                             <label htmlFor="controle-modal-tipo">{t('controle.tipo')}</label>{' '}
                             <select id="controle-modal-tipo" name="controle-modal-tipo" value={valor.tipo ?? ''} onChange={(e) => mudar({ tipo: e.target.value as Tipo })}>
-                                <Opcoes opcoes={OPCOES_TIPO()} />
+                                <Opcoes opcoes={tipos} />
                             </select>
                         </div>
                     </div>

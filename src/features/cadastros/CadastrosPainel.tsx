@@ -407,6 +407,8 @@ export function CadastrosPainel() {
             const aberto = detalheAtual.current;
             if (aberto?.tipo === 'senha' && aberto.usuario === usuario) voltar();
             showToast(t('feedback.senha_redefinida').replace('{nome}', usuario.nome), 'success');
+            // The new password also ends a pending invitation.
+            await recarregar(true);
         } catch (erro) {
             showToast(traduzirErro(erro, 'feedback.erro_redefinir_senha'), 'error');
         } finally {

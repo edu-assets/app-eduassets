@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => localStorage.setItem('eduassets_lang', 'pt'));
@@ -395,6 +396,26 @@ describe('modal único: indisponível agora', () => {
 });
 
 describe('validação do modal de agendamento', () => {
+    it('edição: quantidade vazia, zero ou quebrada não vira 1 em silêncio', async () => {
+        mocks.criarDataHoraPicker.mockReset();
+        mocks.criarDataHoraPicker.mockResolvedValueOnce({ selectedDates: [em(2)], setDate: vi.fn(), destroy: vi.fn() })
+            .mockResolvedValueOnce({ selectedDates: [em(3)], setDate: vi.fn(), destroy: vi.fn() });
+        let conteudo!: { elemento: ReactElement; aoAbrir(c: HTMLElement): void; validar(c: HTMLElement): boolean; coletar(c: HTMLElement): { itens: { quantidade: number }[] } };
+        mocks.confirmarAcao.mockImplementationOnce((opcoes) => { conteudo = opcoes.conteudo; return new Promise(() => undefined); });
+        void solicitarAgendamento('edicao', em(2), rascunho(20).itens, undefined, 5);
+        const c = render(conteudo.elemento).container;
+        await act(async () => { conteudo.aoAbrir(c); });
+        const campo = c.querySelector<HTMLInputElement>('.devolucao-qtd-input')!;
+        for (const valor of ['', '0', '1.5']) {
+            fireEvent.change(campo, { target: { value: valor } });
+            expect(conteudo.validar(c)).toBe(false);
+            expect(document.querySelector('.field-error__text')!.textContent).toContain('inteiro maior que zero');
+        }
+        fireEvent.change(campo, { target: { value: '7' } });
+        expect(conteudo.validar(c)).toBe(true);
+        expect(conteudo.coletar(c).itens[0]!.quantidade).toBe(7);
+    });
+
     it('exige início entre agora+5min e agora+15d e fim depois do início; erros mantêm o modal aberto', async () => {
         mocks.criarDataHoraPicker.mockReset();
         let validar!: (c: HTMLElement) => boolean;

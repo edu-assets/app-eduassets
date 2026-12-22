@@ -48,11 +48,14 @@ export function Modal({ id, aberto, aoFechar, children, caixaClass, className, r
     }, [aberto]);
 
     useEvento<globalThis.KeyboardEvent>(document, 'keydown', (e) => {
-        if (!aberto || !fechaSozinho || e.key !== 'Escape' || e.defaultPrevented) return;
+        // A focused button that left the dialog ("remove item") drops the focus on the page: Tab brings it back.
+        const perdeuFoco = e.key === 'Tab' && document.activeElement === document.body;
+        if (!aberto || e.defaultPrevented || !(perdeuFoco || (fechaSozinho && e.key === 'Escape'))) return;
         const abertos = document.querySelectorAll('.modal-overlay.active:not(.modal-overlay--inline)');
         if (abertos[abertos.length - 1] !== fundo.current) return;
         e.preventDefault();
-        fechar.current();
+        if (perdeuFoco) (focaveis()[0] ?? caixa.current)?.focus();
+        else fechar.current();
     });
 
     return (

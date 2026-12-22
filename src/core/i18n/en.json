@@ -1261,5 +1261,8 @@
   "lote.falhas_resolver_um": "1 could not be resolved. The list was refreshed.",
   "feedback.estoque_insuficiente_quantidade_um": "Insufficient stock: only 1 unit available for this equipment.",
   "devolucao.aviso_parcial_um": "Partial return: 1 unit still missing. The loan stays open.",
-  "feedback.devolucao_parcial_registrada_um": "Partial return registered. 1 unit still missing."
+  "feedback.devolucao_parcial_registrada_um": "Partial return registered. 1 unit still missing.",
+  "atividade.todos_os_tipos": "All types",
+  "backend.auth.usuario_inativo": "This account was deactivated. Contact the administrator.",
+  "backend.ocorrencias.somente_equipe": "Only school staff can put this unit back in stock or change a resolved incident."
 }

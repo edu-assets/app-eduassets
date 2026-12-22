@@ -87,6 +87,15 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         updatedAt: '2026-12-22'
     },
     {
+        id: 'evolution',
+        title: { pt: 'Do JavaScript ao React', en: 'From JavaScript to React' },
+        icon: 'swap_horiz',
+        file: { pt: '/docs/EVOLUCAO.md', en: '/docs/EVOLUTION.md' },
+        category: 'tecnico',
+        version: '2.0.0',
+        updatedAt: '2026-12-22'
+    },
+    {
         id: 'api-reference',
         title: { pt: 'Referência da API', en: 'API reference' },
         icon: 'api',

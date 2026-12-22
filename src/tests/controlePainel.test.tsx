@@ -5,7 +5,7 @@ import type { OcorrenciaUI } from '../types/index.js';
 
 const m = vi.hoisted(() => ({
     adicionar: vi.fn(), editar: vi.fn().mockResolvedValue([]), remover: vi.fn(), resolver: vi.fn(), resolverVarios: vi.fn(),
-    confirmarAcao: vi.fn(), confirmarExclusao: vi.fn(), showToast: vi.fn(), lista: [] as unknown[], admin: false
+    confirmarAcao: vi.fn(), confirmarExclusao: vi.fn(), showToast: vi.fn(), lista: [] as unknown[], admin: false, professor: false
 }));
 
 vi.mock('../features/controle/service.js', async (original) => ({
@@ -21,7 +21,7 @@ vi.mock('../core/state/ocorrenciasStore.js', () => ({
 vi.mock('../core/state/equipamentoStore.js', () => ({
     getEquipamentos: () => [{ id: 1, modelo: 'Dell', categoria: { nome: 'Notebook' } }, { id: 2, modelo: 'T2072D', categoria: { nome: 'Tablet' } }]
 }));
-vi.mock('../core/auth/permissions.js', () => ({ isAdmin: () => m.admin }));
+vi.mock('../core/auth/permissions.js', () => ({ isAdmin: () => m.admin, isProfessor: () => m.professor }));
 vi.mock('../core/auth/guestGate.js', () => ({ bloquearSeConvidado: () => false, bloquearSeNaoAdmin: () => false }));
 vi.mock('../core/ui/index.js', () => ({ showToast: m.showToast, confirmarAcao: m.confirmarAcao, confirmarExclusao: m.confirmarExclusao }));
 
@@ -62,6 +62,7 @@ function preencher(): void {
 describe('painel de ocorrências', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        m.professor = false;
         definirIdioma('pt');
         m.lista = [oc(1, 'observacao'), oc(2, 'manutencao'), oc(3, 'quebrado'), oc(4, 'resolvidos', { medidas: 'trocado' })];
     });
@@ -72,6 +73,17 @@ describe('painel de ocorrências', () => {
         expect(el('#contagem-manutencao').textContent).toBe('1');
         expect(el('#tab-resolvidos [data-col="medidas"]').textContent).toBe('trocado');
         expect(el('#controle-paginacao-texto').textContent).toContain('1');
+    });
+
+    it('teachers edit but never resolve nor put a unit back on the shelf', () => {
+        m.professor = true;
+        abrirPainel();
+        expect(document.querySelector('[data-acao="resolver"], .lote-checkbox')).toBeNull();
+        const tipos = () => Array.from(el<HTMLSelectElement>('#controle-modal-tipo').options, (o) => o.value);
+        escolher(3, 'editar');
+        expect(tipos()).toEqual(['manutencao', 'quebrado']);
+        escolher(1, 'editar');
+        expect(tipos()).toEqual(['observacao', 'manutencao', 'quebrado']);
     });
 
     it('search filters the lists and leaves the empty state', () => {

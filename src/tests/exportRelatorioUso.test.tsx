@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => {
@@ -15,6 +15,7 @@ vi.mock('../core/services/pdf.js', () => ({ gerarBaixarPdf: mocks.pdf }));
 import { ExportarPainel } from '../features/exportar/ExportarPainel.js';
 import { exportarDados } from '../features/exportar/service.js';
 import { definirIdioma } from '../core/state/i18nStore.js';
+import { concluirCarga, falharCarga, registrarCarregador } from '../core/state/loadStatus.js';
 
 const relatorio = (emprestimos: number) => ({
     de: '', ate: '',
@@ -49,10 +50,38 @@ describe('relatório de uso', () => {
         expect(mocks.pdf.mock.calls[0]![5]).toHaveLength(4);
     });
 
-    it('período sem empréstimos não gera arquivo', async () => {
+    it('período só com ocorrências gera arquivo', async () => {
         mocks.obter.mockResolvedValue(relatorio(0));
+        await exportarDados(filtros);
+        expect(mocks.xlsx).toHaveBeenCalled();
+    });
+
+    it('período sem nada não gera arquivo', async () => {
+        mocks.obter.mockResolvedValue({ ...relatorio(0), ocorrencias: { observacoes: 0, manutencoes: 0, quebrados: 0, baixas: 0 } });
         await expect(exportarDados(filtros)).rejects.toThrow('Nenhum registro');
         expect(mocks.xlsx).not.toHaveBeenCalled();
+    });
+
+    it('a escolha de quem saiu não fica para o próximo', () => {
+        const { rerender } = render(<ExportarPainel />);
+        fireEvent.click(document.querySelector('[data-tipo="uso"]')!);
+        mocks.autenticado = false;
+        rerender(<ExportarPainel />);
+        expect(document.querySelector('[data-tipo="devolucoes"]')!.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('equipamentos: espera as listas; se falharam, tenta de novo em vez de gerar incompleto', () => {
+        render(<ExportarPainel />);
+        fireEvent.click(document.querySelector('[data-tipo="equipamentos"]')!);
+        const botao = () => document.querySelector<HTMLButtonElement>('.exportar-resumo-btn')!;
+        expect(botao().disabled).toBe(true);
+        act(() => { concluirCarga('equipamentos'); falharCarga('ocorrencias'); });
+        expect(botao().disabled).toBe(false);
+        const recarregar = vi.fn(() => new Promise(() => undefined));
+        registrarCarregador('ocorrencias', recarregar);
+        fireEvent.submit(document.getElementById('form-exportar')!);
+        expect(recarregar).toHaveBeenCalledOnce();
+        expect(botao().disabled).toBe(true);
     });
 
     it('só a equipe vê o tipo, sem CSV', () => {
