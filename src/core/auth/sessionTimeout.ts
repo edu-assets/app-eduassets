@@ -1,4 +1,5 @@
 import { sair, getUsuario, getOrigemSessao, subscribe } from '../state/authStore.js';
+import { isAdmin, isProfessor } from './permissions.js';
 import { fetchMe } from '../api/auth.js';
 import { showToast } from '../ui/index.js';
 import { setEntryRoute } from '../layout/entryRoute.js';
@@ -14,19 +15,23 @@ import { esquecerRotaDoUsuario, salvarRotaPosLogin } from './rotaPosLogin.js';
  *   (IDLE_TIMEOUT_MS in api-eduassets/backend/src/lib/adminActivity.ts). The client mirrors it from the last
  *   user activity and, while the user is active, renews the server timer with a non-passive GET /auth/me at most
  *   once per INTERVALO_RENOVACAO_SERVIDOR_MS. Passive background requests (live sync, /sync/estado) never count.
- * - Editors: no server idle limit. An optional, client-only limit can be enabled per browser in Configurações.
+ * - Teachers: the same rule with 60 min.
+ * - Other editors: no server idle limit. An optional, client-only limit can be enabled per browser in Configurações;
+ *   for a teacher it can only shorten the 60 min.
  * - A warning appears ANTECEDENCIA_AVISO_MS before the client limit; "Continuar conectado" sends a non-passive
  *   GET /auth/me (renews the admin timer), "Sair agora" signs out.
  * - User activity = trusted pointer (only when the position changes), keyboard, wheel and touch events (throttled).
  *   Becoming visible again only re-evaluates the deadlines. It is shared across tabs through localStorage, so
  *   activity in one tab postpones the warning in the others; expiry and explicit sign-out are broadcast too.
  *   Every shared value carries the user id and is ignored when it belongs to another user.
- * - Administrators: the deadline is based on the last server renewal that was CONFIRMED (fetchMe succeeded), so
+ * - Administrators and teachers: the deadline is based on the last server renewal that was CONFIRMED (fetchMe succeeded), so
  *   the countdown never outlasts the API session.
  */
 
 /** Same value as IDLE_TIMEOUT_MS in the API (adminActivity.ts). */
 export const LIMITE_INATIVIDADE_ADMIN_MS = 30 * 60_000;
+/** Same value as INATIVIDADE_PROFESSOR_MS in the API. */
+export const LIMITE_INATIVIDADE_PROFESSOR_MS = 60 * 60_000;
 /** The warning opens this long before the client limit (28 min for administrators). */
 export const ANTECEDENCIA_AVISO_MS = 2 * 60_000;
 /** User activity is recorded (and shared with other tabs) at most once per interval. */
@@ -194,13 +199,17 @@ function notificarPreferencia(): void {
 
 // ---------------------------------------------------------------- timing
 
+/** The API ends these sessions by itself, so the client renews its timer while the person is active. */
+const limiteNoServidor = (): boolean => isAdmin() || isProfessor();
+
 /** Client limit for the signed-in user, or null when there is none. */
 export function getLimiteInatividadeMs(): number | null {
     const usuario = getUsuario();
     if (!usuario) return null;
     if (usuario.nivelAcesso === 'ADMINISTRADOR') return LIMITE_INATIVIDADE_ADMIN_MS;
     const pref = getPreferenciaInatividadeEditor();
-    return pref.ativo ? pref.minutos * 60_000 : null;
+    const escolhido = pref.ativo ? pref.minutos * 60_000 : null;
+    return isProfessor() ? Math.min(escolhido ?? Infinity, LIMITE_INATIVIDADE_PROFESSOR_MS) : escolhido;
 }
 
 function antecedencia(limite: number): number {
@@ -226,7 +235,7 @@ function confirmarRenovacao(agora: number): void {
  * lag behind the last activity, so the countdown must not outlast it.
  */
 function calcularExpiraEm(limite: number): number {
-    if (getUsuario()?.nivelAcesso !== 'ADMINISTRADOR') return ultimaAtividade + limite;
+    if (!limiteNoServidor()) return ultimaAtividade + limite;
     const renovacao = Math.max(ultimaRenovacao, lerMarca(CHAVE_ULTIMA_RENOVACAO));
     return Math.min(ultimaAtividade, renovacao) + limite;
 }
@@ -292,7 +301,7 @@ function registrarAtividade(evento: Event): void {
 
 /** Keeps the API admin timer aligned with real user activity (passive live-sync requests do not renew it). */
 function renovarServidorSeNecessario(agora: number): void {
-    if (getUsuario()?.nivelAcesso !== 'ADMINISTRADOR') return;
+    if (!limiteNoServidor()) return;
     if (renovando) return;
     const ultima = Math.max(ultimaRenovacao, lerMarca(CHAVE_ULTIMA_RENOVACAO));
     if (agora - ultima < INTERVALO_RENOVACAO_SERVIDOR_MS) return;
@@ -321,7 +330,7 @@ function aoMudarVisibilidade(): void {
 function expirarSessao(motivo: MotivoExpiracao, propagar = true): void {
     const usuario = getUsuario();
     if (!usuario) return;
-    const porInatividade = motivo === 'inatividade' || usuario.nivelAcesso === 'ADMINISTRADOR';
+    const porInatividade = motivo === 'inatividade' || limiteNoServidor();
 
     limparTimer();
     fecharAviso();

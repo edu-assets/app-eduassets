@@ -8,13 +8,14 @@ import { AvatarUsuario, IconeEquipamento, SemResultados } from '../../shared/rea
 import { useEvento } from '../../shared/react/hooks.js';
 import { Icone } from '../../shared/react/Icone.js';
 import { cargoVisivel, filtrarPorBusca, loginPareceEmail, partesAutoria, type ItemComAutoria } from './logic.js';
-import { textoBuscaUsuario, textoCategoria, textoEquipamento, textoResponsavel, type TipoCadastro } from './service.js';
+import { papelUsuario, textoBuscaUsuario, textoCategoria, textoEquipamento, textoResponsavel, type TipoCadastro } from './service.js';
 import type { Categoria, Equipamento, Responsavel, Usuario } from '../../types/index.js';
 
 export interface Acoes {
     editarUsuario(u: Usuario): void;
     alternarUsuario(u: Usuario): void;
     redefinirSenha(u: Usuario): void;
+    reenviarConvite(u: Usuario): void;
     cartaoRfid(u: Usuario): void;
     editarEquipamento(e: Equipamento): void;
     renomearCategoria(c: Categoria): void;
@@ -100,7 +101,6 @@ export function LinhaUsuario({ usuario, ...props }: { usuario: Usuario } & Props
     const ativo = usuario.ativo !== false;
     // A teacher account reads as "Professor", with the linked name as title when it differs from the account's.
     const professor = usuario.nivelAcesso === 'EDITOR' && usuario.responsavelId != null;
-    const papel = professor ? 'cadastros.professor' : usuario.nivelAcesso === 'ADMINISTRADOR' ? 'cadastros.administrador' : 'cadastros.editor';
     // E-mail numa linha só (title com o texto inteiro); ações numa linha própria, abaixo do texto.
     return (
         <div className={cx('cadastro-registro cadastro-usuario-row', !ativo && 'cadastro-usuario-row--inativo')}>
@@ -109,7 +109,8 @@ export function LinhaUsuario({ usuario, ...props }: { usuario: Usuario } & Props
                 <span className="flex flex-wrap items-center gap-y-1 gap-x-2 min-w-0">
                     <span className="cadastro-registro-titulo cadastro-usuario-nome">{usuario.nome}</span>
                     <span className={`cadastro-badge cadastro-badge--${usuario.nivelAcesso === 'ADMINISTRADOR' ? 'admin' : 'editor'}`}
-                        title={(professor && usuario.responsavel?.nome) || undefined}>{t(papel)}</span>
+                        title={(professor && usuario.responsavel?.nome) || undefined}>{t(papelUsuario(usuario))}</span>
+                    {usuario.convitePendente && ativo && <span className="cadastro-badge cadastro-badge--aviso text-warn"><Icone nome="mail" />{t('cadastros.convite_pendente')}</span>}
                     {!ativo && <span className="cadastro-badge cadastro-badge--inativo text-muted">{t('cadastros.inativo')}</span>}
                     {usuario.possuiCartaoRfid && <span className="cadastro-badge cadastro-badge--info"><Icone nome="contactless" />{t('cadastros.cartao_vinculado')}</span>}
                     {!loginPareceEmail(usuario.login) && (
@@ -178,6 +179,10 @@ function Menu({ usuario, aberto, aoMenu, acoes }: { usuario: Usuario; aberto: bo
                 <Icone nome="more_horiz" />
             </button>
             <div className={cx('registros-row-menu', aberto && 'active')} role="menu" ref={menu}>
+                {usuario.convitePendente && usuario.ativo !== false && (
+                    <button type="button" role="menuitem" className="registros-row-menu-opcao" data-convite-usuario-id={usuario.id}
+                        onClick={escolher(acoes.reenviarConvite)}>{t('cadastros.reenviar_convite')}</button>
+                )}
                 <button type="button" role="menuitem" className="registros-row-menu-opcao" data-reset-senha-usuario-id={usuario.id}
                     onClick={escolher(acoes.redefinirSenha)}>{t('cadastros.redefinir_senha')}</button>
                 <button type="button" role="menuitem" className="registros-row-menu-opcao" data-rfid-usuario-id={usuario.id}

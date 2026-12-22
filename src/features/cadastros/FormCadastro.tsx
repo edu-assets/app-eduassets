@@ -103,7 +103,8 @@ export function FormNovo({ tipo, campos, salvando, aoCancelar, aoCriar }: PropsN
         const valores = Object.fromEntries(config.map(({ id }) => [id, (form.valores[id] ?? '').trim()]));
         const erros = validarCamposCadastro(config, valores);
         if (tipo === 'usuarios') {
-            const erroSenha = erros['cad-senha-usuario'] ? null : validarSenhaNovoUsuario(valores['cad-senha-usuario'] ?? '');
+            const senha = valores['cad-senha-usuario'];
+            const erroSenha = senha ? validarSenhaNovoUsuario(senha) : null;
             if (erroSenha) erros['cad-senha-usuario'] = erroSenha;
             const erroProfessor = erroProfessorVinculado(valores['cad-nivel-acesso'] ?? '', valores['cad-professor-usuario'] ?? '');
             if (erroProfessor) erros['cad-professor-usuario'] = erroProfessor;
@@ -129,7 +130,7 @@ export function FormNovo({ tipo, campos, salvando, aoCancelar, aoCriar }: PropsN
                             }))} />
                     </select>
                 ) : campo.type === 'password' ? (
-                    <CampoSenha {...comum} regras autoComplete="new-password" placeholder={t(campo.placeholder ?? '')} />
+                    <CampoSenha {...comum} regras={!!comum.value} autoComplete="new-password" placeholder={t(campo.placeholder ?? '')} />
                 ) : (
                     <input {...comum} type={campo.type} placeholder={t(campo.placeholder ?? '')}
                         {...(campo.type === 'email' ? { autoComplete: 'off', inputMode: 'email' as const } : {})} />
@@ -221,9 +222,11 @@ export function FormUsuario({ usuario, ehProprio, usuarios, concluir, recarregar
         await unico(`editar-usuario-${usuario.id}`, async () => {
             setSalvando(true);
             try {
-                await atualizarUsuario(usuario.id, payload);
+                // Changing the e-mail of someone who has not chosen a password yet sends the invitation to the new one.
+                const { conviteEnviado } = await atualizarUsuario(usuario.id, payload);
                 concluir();
-                showToast(t('feedback.usuario_atualizado'), 'success');
+                showToast(t(conviteEnviado === undefined ? 'feedback.usuario_atualizado'
+                    : conviteEnviado ? 'feedback.usuario_atualizado_convite' : 'feedback.usuario_atualizado_sem_convite'), conviteEnviado === false ? 'warning' : 'success');
                 await recarregar();
             } catch (erro) {
                 showToast(traduzirErro(erro, 'feedback.erro_atualizar_usuario'), 'error');

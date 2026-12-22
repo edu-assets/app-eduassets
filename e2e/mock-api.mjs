@@ -98,7 +98,7 @@ const auditoria = [
   aud(36, 22, admin, 'INVITE', 'Usuario', 4, []),
   aud(35, 23, admin, 'CREATE', 'Usuario', 4, ['nome', 'login', 'nivelAcesso', 'responsavelId']),
   aud(34, 26, editor, 'CREATE', 'Emprestimo', 107, ['itens'], { depois: { itens: [{ equipamentoId: 2, quantidade: 1 }] } }),
-  aud(33, 30, editor, 'UPDATE', 'Emprestimo', 105, ['dataRetirada', 'dataPrevistaDevolucao'], { antes: { dataRetirada: iso(8, 0, 1), dataPrevistaDevolucao: iso(9, 40, 1) }, depois: { dataRetirada: iso(10, 0, 1), dataPrevistaDevolucao: iso(11, 40, 1) } }),
+  aud(33, 30, editor, 'UPDATE', 'Emprestimo', 105, ['dataAgendada', 'dataPrevistaDevolucao'], { antes: { dataAgendada: iso(8, 0, 1), dataPrevistaDevolucao: iso(9, 40, 1) }, depois: { dataAgendada: iso(10, 0, 1), dataPrevistaDevolucao: iso(11, 40, 1) } }),
   aud(32, 49, admin, 'UPDATE', 'Responsavel', 3, ['ativo'], { antes: { ativo: false }, depois: { ativo: true } }),
   aud(31, 52, admin, 'DELETE', 'Emprestimo', 90, []),
   aud(30, 70, admin, 'PASSWORD_CHANGE', 'Usuario', 1, []),

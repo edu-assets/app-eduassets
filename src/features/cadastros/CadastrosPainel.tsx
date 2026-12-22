@@ -11,23 +11,28 @@ import { cx } from '../../shared/react/classes.js';
 import { teclasDasAbas, propsAba } from '../../shared/react/abas.js';
 import { useAoAbrirPainel, useIdioma } from '../../shared/react/hooks.js';
 import { Icone } from '../../shared/react/Icone.js';
+import { Atividade } from './Atividade.js';
 import { FormCategoria, FormEquipamento, FormNovo, FormResponsavel, FormUsuario, type CampoComOpcoes, type ContextoEdicao } from './FormCadastro.js';
 import { Registros, type Acoes } from './Linhas.js';
+import { ListaProfessores } from './ListaProfessores.js';
 import { cargoVisivel } from './logic.js';
 import { CartaoRfid, type EstadoRfid, type OperacaoRfid } from './ModalRfid.js';
 import { RedefinirSenha } from './ModalSenha.js';
 import {
     atualizarCategoria, atualizarResponsavel, atualizarUsuario, carregarOpcoesCampo, criarRegistro, editarEquipamento, gerarCartaoRfid,
-    getConfig, listarRegistros, redefinirSenhaUsuario, revogarCartaoRfid, textoEquipamento, type TipoCadastro,
+    getConfig, listarRegistros, redefinirSenhaUsuario, reenviarConvite, revogarCartaoRfid, textoEquipamento, type TipoCadastro,
 } from './service.js';
 import { ehMobile, manterCampoVisivel, sincronizarViewport } from './sheet.js';
 import type { Categoria, Equipamento, Responsavel, Usuario } from '../../types/index.js';
 
-const ABAS: Array<{ tipo: TipoCadastro; icone: string; rotulo: string }> = [
+type Aba = TipoCadastro | 'atividade';
+
+const ABAS: Array<{ tipo: Aba; icone: string; rotulo: string }> = [
     { tipo: 'equipamentos', icone: 'devices', rotulo: 'exportar.equipamentos' },
     { tipo: 'responsaveis', icone: 'badge', rotulo: 'shell.responsaveis' },
     { tipo: 'usuarios', icone: 'group', rotulo: 'shell.usuarios' },
     { tipo: 'categorias', icone: 'category', rotulo: 'shell.categorias' },
+    { tipo: 'atividade', icone: 'history', rotulo: 'atividade.titulo' },
 ];
 
 /** Header and create fields: of the last tab whose form options loaded. */
@@ -51,6 +56,7 @@ type Detalhe = {
     focar: string | null;
 } & (
     | { tipo: 'novo'; vista: Vista }
+    | { tipo: 'lista' }
     | { tipo: 'usuario' | 'senha' | 'rfid'; usuario: Usuario }
     | { tipo: 'equipamento'; equipamento: Equipamento }
     | { tipo: 'categoria'; categoria: Categoria }
@@ -63,6 +69,7 @@ function titulos(d: Detalhe): [string, string] {
             const config = getConfig(d.vista.tipo)!;
             return [t(config.novo), t(config.descricao)];
         }
+        case 'lista': return [t('cadastros.lista_titulo'), t('cadastros.lista_subtitulo')];
         case 'usuario': return [t('cadastros.editar_usuario'), d.usuario.nome];
         case 'equipamento': return [t('cadastros.editar_equipamento'), textoEquipamento(d.equipamento)];
         case 'categoria': return [t('cadastros.editar_categoria'), d.categoria.nome];
@@ -74,13 +81,15 @@ function titulos(d: Detalhe): [string, string] {
 
 export function CadastrosPainel() {
     useIdioma();
-    const [aba, setAba] = useState<TipoCadastro>('equipamentos');
+    const [aba, setAba] = useState<Aba>('equipamentos');
     const [vista, setVista] = useState<Vista | null>(null);
     const [lista, setLista] = useState<Lista | null>(null);
     const [busca, setBusca] = useState('');
     const [detalhe, setDetalhe] = useState<Detalhe | null>(null);
     /** Counts the openings: a new form each time. */
     const [aberturas, setAberturas] = useState(0);
+    /** Each visit to Atividade reads the newest entries. */
+    const [visitas, setVisitas] = useState(0);
     const [menuAberto, setMenuAberto] = useState<number | null>(null);
     const [carregando, setCarregando] = useState<string[]>([]);
     const [criando, setCriando] = useState(false);
@@ -193,19 +202,23 @@ export function CadastrosPainel() {
         await recarregar();
     };
 
-    const abrirAba = (tipo: TipoCadastro): void => {
+    const abrirAba = (tipo: Aba): void => {
         if (bloquearSeNaoAdmin('Cadastros disponível apenas para administradores.')) return;
         setAba(tipo);
         // The router clicks the tab and then announces the panel in the same task: load once.
         abertoAgora.current = true;
         setTimeout(() => { abertoAgora.current = false; });
-        void abrirCadastro(tipo);
+        if (tipo === 'atividade') {
+            tipoAtual.current = null;
+            voltar(false);
+            setVisitas((n) => n + 1);
+        } else void abrirCadastro(tipo);
     };
 
     // Entering the screen loads the active tab the first time and refreshes it afterwards.
     useAoAbrirPainel('panel-cadastros', () => {
         if (abertoAgora.current) return;
-        if (!tipoAtual.current) abrirAba(aba);
+        if (!tipoAtual.current || aba === 'atividade') abrirAba(aba);
         else if (!detalheAtual.current) void recarregar(true);
     });
 
@@ -223,13 +236,18 @@ export function CadastrosPainel() {
             : l));
     };
 
+    const avisarConvite = (enviado: boolean, login: string): void =>
+        showToast(t(enviado ? 'feedback.convite_enviado' : 'feedback.convite_nao_enviado').replace('{email}', () => login), enviado ? 'success' : 'warning');
+
     const criar = (tipo: TipoCadastro, valores: Record<string, string>): Promise<void> => unico('criar-registro', async () => {
         setCriando(true);
         try {
-            await criarRegistro(tipo, valores);
+            const criado = await criarRegistro(tipo, valores);
             if (tipo === 'equipamentos' || tipo === 'categorias') await carregarEquipamentos();
             if (tipo === 'responsaveis') await carregarResponsaveis();
-            showToast('Registro criado com sucesso', 'success');
+            const convidado = tipo === 'usuarios' ? criado as Usuario : null;
+            if (convidado?.convitePendente) avisarConvite(convidado.conviteEnviado === true, convidado.login);
+            else showToast('Registro criado com sucesso', 'success');
             // Back to the list, which now includes the new record.
             voltar();
             await recarregar(true);
@@ -248,10 +266,12 @@ export function CadastrosPainel() {
         sucesso: string;
         nome: string;
         erroPadrao: string;
+        /** After the success message. */
+        depois?(): void;
     }
 
     /** Deactivate/reactivate: records are never deleted (the API enforces the rules and says why it refuses). */
-    const alternar = ({ chave, ativar, confirmacao, executar, sucesso, nome, erroPadrao }: Alternancia): void => {
+    const alternar = ({ chave, ativar, confirmacao, executar, sucesso, nome, erroPadrao, depois }: Alternancia): void => {
         void unico(chave, async () => {
             const confirmado = await confirmarExclusao({ chaveConfirmar: ativar ? 'cadastros.reativar' : 'cadastros.desativar', ...confirmacao });
             if (!confirmado) return;
@@ -259,6 +279,7 @@ export function CadastrosPainel() {
             try {
                 await executar();
                 showToast(t(sucesso).replace('{nome}', nome), 'success');
+                depois?.();
                 await recarregar(true);
             } catch (erro) {
                 showToast(traduzirErro(erro, erroPadrao), 'error');
@@ -297,6 +318,16 @@ export function CadastrosPainel() {
             }
             abrirDetalhe({ tipo: 'senha', usuario, gatilho: `[data-menu-usuario-id="${usuario.id}"]`, focar: '#reset-senha-nova' });
         },
+        reenviarConvite(usuario) {
+            if (!podeAgir()) return;
+            void unico(`convite-${usuario.id}`, async () => {
+                try {
+                    avisarConvite((await reenviarConvite(usuario.id)).conviteEnviado, usuario.login);
+                } catch (erro) {
+                    showToast(traduzirErro(erro, 'feedback.erro_reenviar_convite'), 'error');
+                }
+            });
+        },
         cartaoRfid(usuario) {
             if (!podeAgir()) return;
             setEstadoRfid(usuario.possuiCartaoRfid ? 'vinculado' : 'vazio');
@@ -323,6 +354,7 @@ export function CadastrosPainel() {
         alternarResponsavel(responsavel) {
             if (!podeAgir()) return;
             const ativar = responsavel.ativo === false;
+            let contaAtiva = false;
             alternar({
                 chave: `ativo-responsavel-${responsavel.id}`,
                 ativar,
@@ -333,7 +365,12 @@ export function CadastrosPainel() {
                     iconeConfirmar: ativar ? 'person_check' : 'person_off',
                 },
                 // The loan form reads the shared store (active people only): the person appears/disappears there.
-                executar: () => atualizarResponsavel(responsavel.id, { ativo: ativar }).then(() => carregarResponsaveis().catch(() => undefined)),
+                executar: async () => {
+                    const { usuario } = await atualizarResponsavel(responsavel.id, { ativo: ativar });
+                    contaAtiva = !ativar && usuario?.ativo === true;
+                    await carregarResponsaveis().catch(() => undefined);
+                },
+                depois: () => { if (contaAtiva) showToast(t('feedback.responsavel_conta_ativa').replace('{nome}', () => responsavel.nome), 'warning'); },
                 sucesso: ativar ? 'feedback.responsavel_reativado' : 'feedback.responsavel_desativado',
                 nome: responsavel.nome,
                 erroPadrao: 'feedback.erro_atualizar_responsavel',
@@ -431,6 +468,7 @@ export function CadastrosPainel() {
             case 'novo':
                 return <FormNovo key={aberturas} tipo={d.vista.tipo} campos={d.vista.campos} salvando={criando} aoCancelar={() => voltar()}
                     aoCriar={(valores) => criar(d.vista.tipo, valores)} />;
+            case 'lista': return <ListaProfessores key={aberturas} recarregar={contexto.recarregar} />;
             case 'usuario':
                 return <FormUsuario key={aberturas} usuario={d.usuario} ehProprio={d.usuario.id === getUsuario()?.id}
                     usuarios={lista?.tipo === 'usuarios' ? lista.itens as Usuario[] : []} {...contexto} />;
@@ -461,7 +499,7 @@ export function CadastrosPainel() {
                 <div className="controle-tabs" id="cadastros-abas" role="tablist" aria-label={t('shell.cadastros')} onKeyDown={teclasDasAbas}>
                     {ABAS.flatMap(({ tipo, icone, rotulo }) => [
                         <button key={tipo} {...propsAba(tipo === aba)} className={cx('controle-tab-link cadastro-aba', tipo === aba && 'active')}
-                            id={`cadastros-tab-${tipo}`} aria-controls="modal-cadastro" data-tab={tipo} data-cadastro={tipo} data-requires-admin=""
+                            id={`cadastros-tab-${tipo}`} aria-controls={tipo === 'atividade' ? 'cadastros-atividade' : 'modal-cadastro'} data-tab={tipo} data-cadastro={tipo} data-requires-admin=""
                             onClick={() => abrirAba(tipo)}>
                             <Icone nome={icone} />{t(rotulo)}
                         </button>,
@@ -469,9 +507,12 @@ export function CadastrosPainel() {
                     ]).slice(0, -1)}
                 </div>
             </div>
+            <div id="cadastros-atividade" className="max-w-page mt-4" role="tabpanel" aria-labelledby="cadastros-tab-atividade" hidden={aba !== 'atividade'}>
+                {aba === 'atividade' && <Atividade key={visitas} />}
+            </div>
             {/* Escape steps back from the detail view to the list. */}
             <div className="modal-overlay modal-overlay--inline active" id="modal-cadastro" role="tabpanel" aria-labelledby={`cadastros-tab-${aba}`}
-                ref={overlay} onKeyDown={(e) => {
+                hidden={aba === 'atividade'} ref={overlay} onKeyDown={(e) => {
                     if (e.key !== 'Escape' || !detalheAtual.current) return;
                     e.stopPropagation();
                     voltar();
@@ -505,6 +546,13 @@ export function CadastrosPainel() {
                                     {' '}
                                     <kbd className="atalho-dica" aria-hidden="true">/</kbd>
                                 </div>
+                                {vista?.tipo === 'usuarios' && (
+                                    <button className="btn btn-neutral" id="cadastro-lista-professores" type="button" onClick={() => {
+                                        if (!bloquearSeNaoAdmin()) abrirDetalhe({ tipo: 'lista', gatilho: '#cadastro-lista-professores', focar: '#lista-professores' });
+                                    }}>
+                                        <Icone nome="group_add" />{` ${t('cadastros.lista_titulo')}`}
+                                    </button>
+                                )}
                                 <button className="btn btn-primary" id="cadastro-modal-novo" type="button" onClick={() => {
                                     if (bloquearSeNaoAdmin() || !vista) return;
                                     const primeiro = vista.campos[0]?.campo.id;

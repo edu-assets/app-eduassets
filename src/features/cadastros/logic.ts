@@ -103,6 +103,30 @@ export function validarSenhaNovoUsuario(senha: string): string | null {
     return senhaAtendeRegras(senha) ? null : 'validation.cadastros.senha_fraca';
 }
 
+/* ===== List of teachers ===== */
+
+/** Same limit as the API (POST /usuarios/lote). */
+const MAXIMO_PROFESSORES = 60;
+
+export type ListaLida =
+    | { ok: true; pessoas: Array<{ nome: string; login: string }> }
+    | { ok: false; erro: string; linha?: number };
+
+/** One person per line, name and e-mail in any order: accepts what a spreadsheet or an e-mail client pastes. */
+export function lerListaProfessores(texto: string): ListaLida {
+    const pessoas: Array<{ nome: string; login: string }> = [];
+    for (const [i, linha] of texto.split(/\r?\n/).entries()) {
+        if (!linha.trim()) continue;
+        const login = linha.match(/[^\s;,<>"]+@[^\s;,<>"]+/)?.[0] ?? '';
+        const nome = linha.replace(login, ' ').replace(/[\s;,<>"]+/g, ' ').trim();
+        if (!nome || !loginPareceEmail(login)) return { ok: false, erro: 'validation.cadastros.lista_linha', linha: i + 1 };
+        pessoas.push({ nome, login });
+    }
+    if (!pessoas.length) return { ok: false, erro: 'validation.cadastros.lista_vazia' };
+    if (pessoas.length > MAXIMO_PROFESSORES) return { ok: false, erro: 'validation.cadastros.lista_longa' };
+    return { ok: true, pessoas };
+}
+
 /* ===== Category rename / responsible edit ===== */
 
 export function validarRenomearCategoria(original: string, nome: string): string | null {

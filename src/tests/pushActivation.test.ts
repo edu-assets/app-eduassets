@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
     authListener: null as null | ((estado: { autenticado: boolean }) => void)
 }));
 
-vi.mock('../core/auth/permissions.js', () => ({ isAdmin: mocks.isAdmin }));
+vi.mock('../core/auth/permissions.js', () => ({ isAdmin: mocks.isAdmin, isProfessor: () => false, recebeNotificacoes: mocks.isAdmin }));
 vi.mock('../core/api/notificacoes.js', () => ({ pushDisponivelNoServidor: mocks.servidorPush }));
 vi.mock('../core/ui/toast.js', () => ({ showToast: mocks.showToast }));
 vi.mock('../core/state/authStore.js', () => ({

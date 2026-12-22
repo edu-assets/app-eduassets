@@ -3,6 +3,7 @@ import { mostrarTelaLogin } from '../features/auth/entrada.js';
 import { sairExplicitamente } from '../features/auth/sair.js';
 import { abrirAjudaDaTela } from '../features/sobre/leitor.js';
 import { getPainelAtivo, hrefDoPainel, subscribePainelAtivo } from '../core/layout/navigation.js';
+import { isProfessor } from '../core/auth/permissions.js';
 import { t } from '../core/state/i18nStore.js';
 import { AVATAR_CONVIDADO } from '../shared/components/kitVisual.js';
 import { cx } from '../shared/react/classes.js';
@@ -170,7 +171,7 @@ function Rodape({ recolhida, ativo }: { recolhida: boolean; ativo: string }) {
                 <AvatarUsuario id={usuario.id} className="user-menu-avatar block bg-transparent object-cover" />
                 <span className="user-menu-info">
                     <span className="user-menu-name">{usuario.nome}</span>
-                    <span className="user-menu-role">{t(usuario.nivelAcesso === 'ADMINISTRADOR' ? 'cadastros.administrador' : 'cadastros.editor')}</span>
+                    <span className="user-menu-role">{t(isProfessor() ? 'cadastros.professor' : usuario.nivelAcesso === 'ADMINISTRADOR' ? 'cadastros.administrador' : 'cadastros.editor')}</span>
                 </span>
                 <Icone nome="expand_more" className="user-menu-chevron" />
             </button>

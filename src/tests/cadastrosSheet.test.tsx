@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
     redefinirSenhaUsuario: vi.fn(),
     gerarCartaoRfid: vi.fn(),
     revogarCartaoRfid: vi.fn(),
+    reenviarConvite: vi.fn(),
     showToast: vi.fn(),
     confirmarExclusao: vi.fn()
 }));
@@ -28,7 +29,8 @@ vi.mock('../features/cadastros/service.js', async (importOriginal) => ({
     atualizarResponsavel: mocks.atualizarResponsavel,
     redefinirSenhaUsuario: mocks.redefinirSenhaUsuario,
     gerarCartaoRfid: mocks.gerarCartaoRfid,
-    revogarCartaoRfid: mocks.revogarCartaoRfid
+    revogarCartaoRfid: mocks.revogarCartaoRfid,
+    reenviarConvite: mocks.reenviarConvite
 }));
 vi.mock('../core/ui/index.js', async (importOriginal) => ({
     ...await importOriginal<object>(), showToast: mocks.showToast, confirmarExclusao: mocks.confirmarExclusao
@@ -370,6 +372,45 @@ describe('Cadastros: the list opens first, "Novo" opens the create form in its o
         expect(mocks.criarRegistro).toHaveBeenCalledWith('categorias', { 'cad-nome-categoria': 'Tablet' });
         expect(emDetalhe()).toBe(false);
         expect(mocks.listarRegistros).toHaveBeenCalledTimes(2);
+    });
+
+    it('Usuários: no password means an invitation; a weak one is still refused', async () => {
+        mocks.criarRegistro.mockResolvedValue({ id: 3, login: 'caio@escola.com', convitePendente: true, conviteEnviado: false });
+        await abrir('usuarios');
+        clicar('#cadastro-modal-novo');
+        digitar('#cad-nome-usuario', 'Caio');
+        digitar('#cad-login-usuario', 'caio@escola.com');
+        digitar('#cad-senha-usuario', 'fraca');
+        fireEvent.change(el('#cad-nivel-acesso'), { target: { value: 'EDITOR' } });
+        clicar('#cadastro-modal-salvar');
+        await flush();
+        expect(mocks.criarRegistro).not.toHaveBeenCalled();
+        digitar('#cad-senha-usuario', '');
+        clicar('#cadastro-modal-salvar');
+        await flush();
+        expect(mocks.criarRegistro).toHaveBeenCalled();
+        expect(mocks.showToast).toHaveBeenLastCalledWith(expect.stringContaining('caio@escola.com'), 'warning');
+    });
+
+    it('Usuários: a pending invitation has its badge and can be sent again', async () => {
+        mocks.listarRegistros.mockResolvedValue([{ ...usuarios[0], convitePendente: true }, usuarios[1]]);
+        mocks.reenviarConvite.mockResolvedValue({ conviteEnviado: true });
+        await abrir('usuarios');
+        expect(document.querySelectorAll('[data-convite-usuario-id]')).toHaveLength(1);
+        expect(el('#cadastro-modal-list').textContent).toContain(t('cadastros.convite_pendente'));
+        clicar('[data-convite-usuario-id="1"]');
+        await flush();
+        expect(mocks.reenviarConvite).toHaveBeenCalledWith(1);
+        expect(mocks.showToast).toHaveBeenLastCalledWith(expect.any(String), 'success');
+    });
+
+    it('Responsáveis: deactivating someone whose account still signs in warns about it', async () => {
+        mocks.confirmarExclusao.mockResolvedValue(true);
+        mocks.atualizarResponsavel.mockResolvedValue({ usuario: { id: 8, nome: 'Carla', ativo: true } });
+        await abrir('responsaveis');
+        clicar('[data-desativar-responsavel-id="5"]');
+        await flush();
+        expect(mocks.showToast).toHaveBeenLastCalledWith(t('feedback.responsavel_conta_ativa').replace('{nome}', 'Carla'), 'warning');
     });
 
     it('opening the screen loads the active tab once, later visits refresh it silently', async () => {

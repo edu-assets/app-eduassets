@@ -9,3 +9,8 @@ export function isProfessor(): boolean {
     const usuario = getUsuario();
     return usuario?.nivelAcesso === 'EDITOR' && usuario.responsavelId != null;
 }
+
+/** Who gets push notifications (the API refuses the others): administrators and teachers. */
+export function recebeNotificacoes(): boolean {
+    return isAdmin() || isProfessor();
+}

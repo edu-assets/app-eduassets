@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
     atualizarAgora: vi.fn(async () => undefined)
 }));
 
-vi.mock('../core/auth/permissions.js', () => ({ isAdmin: mocks.isAdmin }));
+vi.mock('../core/auth/permissions.js', () => ({ recebeNotificacoes: mocks.isAdmin }));
 vi.mock('../core/ui/toast.js', () => ({ showToast: mocks.showToast }));
 vi.mock('../core/state/i18nStore.js', () => ({ t: (key: string) => key }));
 vi.mock('../core/notifications/alertSound.js', () => ({ tocarAlerta: mocks.tocarAlerta }));

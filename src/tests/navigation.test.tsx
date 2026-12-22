@@ -10,7 +10,7 @@ const sessao = vi.hoisted(() => ({
     listeners: [] as Array<() => void>,
 }));
 
-vi.mock('../core/auth/permissions.js', () => ({ isAdmin: () => sessao.admin }));
+vi.mock('../core/auth/permissions.js', () => ({ isProfessor: () => false, isAdmin: () => sessao.admin }));
 vi.mock('../core/state/authStore.js', async (original) => ({
     ...await original<object>(),
     getUsuario: () => (sessao.autenticado ? { id: 1, nome: 'Ana', login: 'ana', nivelAcesso: sessao.admin ? 'ADMINISTRADOR' : 'EDITOR' } : null),

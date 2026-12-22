@@ -4,6 +4,7 @@ import { getLoansAtivos, subscribe as subscribeLoans } from '../../core/state/lo
 import { getOcorrencias, subscribe as subscribeOcorrencias } from '../../core/state/ocorrenciasStore.js';
 import { formatarDataHoraCurta, t, traduzirErro, traduzirTexto } from '../../core/state/i18nStore.js';
 import { fetchMe } from '../../core/api/auth.js';
+import { isProfessor } from '../../core/auth/permissions.js';
 import { bloquearSeConvidado } from '../../core/auth/guestGate.js';
 import { showToast } from '../../core/ui/index.js';
 import { limparErroCampo, sinalizarErroCampo } from '../../shared/forms/fieldErrors.js';
@@ -13,7 +14,7 @@ import { cx } from '../../shared/react/classes.js';
 import { AvatarUsuario } from '../../shared/react/estados.js';
 import { useAssinatura, useIdioma } from '../../shared/react/hooks.js';
 import { Icone } from '../../shared/react/Icone.js';
-import { sairExplicitamente } from '../auth/sair.js';
+import { sairDeTodosOsAparelhos, sairExplicitamente } from '../auth/sair.js';
 import { calcularAtividade } from './atividade.js';
 import { SENHA_ATUAL_INCORRETA, trocarSenha, validarTrocaSenha } from './senha.js';
 import type { AuthUser, LoanUI } from '../../types/index.js';
@@ -26,6 +27,7 @@ export function ContaPainel() {
     useIdioma();
     useAssinatura(subscribeAuth, subscribeLoans, subscribeOcorrencias);
     const usuario = getUsuario();
+    const professor = isProfessor();
     const atividade = calcularAtividade(usuario, getLoansAtivos(), getOcorrencias());
     return (
         <>
@@ -39,10 +41,10 @@ export function ContaPainel() {
                     <div className="flex flex-col gap-1 min-w-0">
                         <p className="m-0 text-lg font-bold text-ink wrap-anywhere">{usuario?.nome ?? '—'}</p>
                         <p className="flex flex-wrap items-baseline gap-x-2 m-0 text-sm max-640:flex-col max-640:gap-y-0.5">
-                            <span className="font-semibold text-brand-ink">{usuario ? t(NIVEL[usuario.nivelAcesso]) : '—'}</span>
+                            <span className="font-semibold text-brand-ink">{usuario ? t(professor ? 'cadastros.professor' : NIVEL[usuario.nivelAcesso]) : '—'}</span>
                             <span className="conta-login">{usuario?.login ?? '—'}</span>
                         </p>
-                        <p className="conta-papel">{usuario && t(PAPEL[usuario.nivelAcesso])}</p>
+                        <p className="conta-papel">{usuario && t(professor ? 'conta.papel_professor' : PAPEL[usuario.nivelAcesso])}</p>
                     </div>
                     {/* Sair sits at the end of the identity card: the account's one exit, quiet until needed. */}
                     <button type="button" className="btn btn-neutral btn-sm ml-auto self-start" id="conta-sair" onClick={() => { void sairExplicitamente(); }}>
@@ -62,6 +64,17 @@ export function ContaPainel() {
                     </a>
                 </section>
                 <Senha usuario={usuario} />
+                <section className="config-card" aria-labelledby="conta-aparelhos-titulo">
+                    <div className="conta-senha-topo">
+                        <div>
+                            <h3 className="config-card-title" id="conta-aparelhos-titulo">{t('conta.aparelhos')}</h3>
+                            <p className="mt-1 mx-0 mb-0 text-sm text-muted">{t('conta.aparelhos_desc')}</p>
+                        </div>
+                        <button type="button" className="btn btn-neutral" id="conta-sair-todos" onClick={() => { void sairDeTodosOsAparelhos(); }}>
+                            <Icone nome="logout" /> {t('conta.sair_todos')}
+                        </button>
+                    </div>
+                </section>
             </div>
         </>
     );

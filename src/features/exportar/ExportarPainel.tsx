@@ -1,4 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { isProfessor } from '../../core/auth/permissions.js';
+import { isAutenticado } from '../../core/state/authStore.js';
 import { getEquipamentos, subscribe as subscribeEquipamentos } from '../../core/state/equipamentoStore.js';
 import { t, traduzirErro } from '../../core/state/i18nStore.js';
 import { showToast } from '../../core/ui/index.js';
@@ -10,13 +12,15 @@ import { Icone } from '../../shared/react/Icone.js';
 import { CamposPeriodo } from './CamposPeriodo.js';
 import { ListaEquipamentos } from './ListaEquipamentos.js';
 import { periodoPadrao, textoIntervalo } from './periodo.js';
+import { periodoDoRelatorio } from './relatorioUso.js';
 import { exportarDados } from './service.js';
 
-type Tipo = 'devolucoes' | 'equipamentos';
+type Tipo = 'devolucoes' | 'equipamentos' | 'uso';
 
 const TIPOS = [
     ['devolucoes', 'swap_horiz', 'shell.emprestimos_e_devolucoes', 'shell.exportar_desc_emprestimos'],
-    ['equipamentos', 'devices', 'exportar.equipamentos', 'shell.exportar_desc_equipamentos']
+    ['equipamentos', 'devices', 'exportar.equipamentos', 'shell.exportar_desc_equipamentos'],
+    ['uso', 'bar_chart', 'exportar.relatorio_uso', 'exportar.relatorio_uso_desc']
 ] as const;
 
 const FORMATOS = [
@@ -39,7 +43,13 @@ export function ExportarPainel() {
     const ehEquipamentos = tipo === 'equipamentos';
     const equipamentos = getEquipamentos();
     const selecionados = equipamentos.map((e) => String(e.id)).filter((id) => !desmarcados.has(id));
-    const escolhido = FORMATOS.find((f) => f.id === formato)!;
+    const ehUso = tipo === 'uso';
+    // Staff only: the API refuses guests and teachers.
+    const tipos = TIPOS.filter(([id]) => id !== 'uso' || (isAutenticado() && !isProfessor()));
+    // The usage report has no CSV; the choice comes back with the other types.
+    const formatos = ehUso ? FORMATOS.filter((f) => f.id !== 'csv') : FORMATOS;
+    const formatoAtual = ehUso && formato === 'csv' ? 'pdf' : formato;
+    const escolhido = FORMATOS.find((f) => f.id === formatoAtual)!;
 
     async function exportar(e: FormEvent): Promise<void> {
         e.preventDefault();
@@ -55,7 +65,7 @@ export function ExportarPainel() {
                 tipoDados: tipo,
                 dataInicial: ehEquipamentos ? '' : periodo.inicial,
                 dataFinal: ehEquipamentos ? '' : periodo.final,
-                formato,
+                formato: formatoAtual,
                 equipamentoIds: ehEquipamentos ? selecionados : [],
                 observacao: observacao.trim()
             });
@@ -83,8 +93,8 @@ export function ExportarPainel() {
                                 <h3 className="m-0 text-base font-semibold text-ink" id="exportar-passo-dados">{t('shell.tipo_de_dados')}</h3>
                             </header>
                             <div className="grid grid-cols-2 gap-3 max-640:grid-cols-1">
-                                {TIPOS.map(([id, icone, titulo, desc]) => (
-                                    <button key={id} type="button" className={cx('exportar-tipo-card', tipo === id && 'active')}
+                                {tipos.map(([id, icone, titulo, desc]) => (
+                                    <button key={id} type="button" className={cx('exportar-tipo-card', id === 'uso' && 'col-span-full', tipo === id && 'active')}
                                         data-tipo={id} aria-pressed={tipo === id} onClick={() => setTipo(id)}>
                                         <span className="exportar-tipo-icon"><Icone nome={icone} /></span>
                                         <div className="flex flex-col gap-0.5 min-w-0 wrap-anywhere">
@@ -119,10 +129,10 @@ export function ExportarPainel() {
                                 <span className="font-mono text-sm text-brand-ink" aria-hidden="true">03</span>
                                 <h3 className="m-0 text-base font-semibold text-ink" id="exportar-passo-formato">{t('shell.formato_de_exportacao')}</h3>
                             </header>
-                            <div className="exportar-formato-opcoes">
-                                {FORMATOS.map(({ id, icone, nome, ext }) => (
-                                    <button key={id} type="button" className={cx('exportar-formato-btn', formato === id && 'active')}
-                                        data-formato={id} aria-pressed={formato === id} onClick={() => setFormato(id)}>
+                            <div className={cx('exportar-formato-opcoes', ehUso && 'exportar-formato-opcoes--dois')}>
+                                {formatos.map(({ id, icone, nome, ext }) => (
+                                    <button key={id} type="button" className={cx('exportar-formato-btn', formatoAtual === id && 'active')}
+                                        data-formato={id} aria-pressed={formatoAtual === id} onClick={() => setFormato(id)}>
                                         <Icone nome={icone} />
                                         {' '}
                                         <span className="exportar-formato-nome">{nome}</span>
@@ -131,7 +141,7 @@ export function ExportarPainel() {
                                     </button>
                                 ))}
                             </div>
-                            <input type="hidden" id="exportar-formato" name="exportar-formato" value={formato} readOnly />
+                            <input type="hidden" id="exportar-formato" name="exportar-formato" value={formatoAtual} readOnly />
                         </section>
                         <section className="exportar-passo exportar-card-observacao" aria-labelledby="exportar-passo-obs">
                             <header className="exportar-passo-header">
@@ -161,13 +171,13 @@ export function ExportarPainel() {
                                 <dd id="resumo-tipo">
                                     {ehEquipamentos
                                         ? `${t('exportar.equipamentos')} (${selecionados.length}/${equipamentos.length})`
-                                        : t('exportar.emprestimos_e_devolucoes')}
+                                        : t(ehUso ? 'exportar.relatorio_uso' : 'exportar.emprestimos_e_devolucoes')}
                                 </dd>
                             </div>
                             <div className="exportar-resumo-item">
                                 <dt>{t('shell.periodo')}</dt>
                                 {/* The inventory always goes out in its current state: dates do not filter equipment. */}
-                                <dd id="resumo-periodo">{ehEquipamentos ? t('exportar.estado_atual_do_sistema') : textoIntervalo(periodo)}</dd>
+                                <dd id="resumo-periodo">{ehEquipamentos ? t('exportar.estado_atual_do_sistema') : textoIntervalo(ehUso ? periodoDoRelatorio(periodo) : periodo)}</dd>
                             </div>
                             <div className="exportar-resumo-item">
                                 <dt>{t('shell.formato')}</dt>

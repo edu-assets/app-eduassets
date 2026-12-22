@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../core/auth/permissions.js', () => ({ isAdmin: () => true }));
+vi.mock('../core/auth/permissions.js', () => ({ isAdmin: () => true, isProfessor: () => false, recebeNotificacoes: () => true }));
 const navegarPara = vi.hoisted(() => vi.fn());
 vi.mock('../core/layout/navigation.js', () => ({ navegarPara }));
 

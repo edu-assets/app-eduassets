@@ -99,7 +99,8 @@ const CADASTRO_CONFIG: Record<TipoCadastro, CadastroConfig<any>> = {
         criar: (valores) => usuariosApi.criarUsuario({
             nome: valores['cad-nome-usuario'],
             login: valores['cad-login-usuario'],
-            senha: valores['cad-senha-usuario'],
+            // Without a password the person gets an invitation by e-mail.
+            ...(valores['cad-senha-usuario'] ? { senha: valores['cad-senha-usuario'] } : {}),
             nivelAcesso: valores['cad-nivel-acesso'] as Usuario['nivelAcesso'],
             ...(valores['cad-professor-usuario'] ? { responsavelId: Number(valores['cad-professor-usuario']) } : {})
         }),
@@ -107,7 +108,7 @@ const CADASTRO_CONFIG: Record<TipoCadastro, CadastroConfig<any>> = {
         campos: [
             { id: 'cad-nome-usuario', label: 'cadastros.campo_nome', type: 'text', placeholder: 'cadastros.placeholder_nome_completo' },
             { id: 'cad-login-usuario', label: 'cadastros.campo_email_login', type: 'email', placeholder: 'cadastros.placeholder_email', hint: 'cadastros.dica_email_login' },
-            { id: 'cad-senha-usuario', label: 'cadastros.campo_senha', type: 'password', placeholder: 'cadastros.placeholder_senha' },
+            { id: 'cad-senha-usuario', label: 'cadastros.campo_senha_opcional', type: 'password', placeholder: 'cadastros.placeholder_senha', hint: 'cadastros.dica_senha_convite', opcional: true },
             {
                 id: 'cad-nivel-acesso',
                 label: 'cadastros.campo_nivel_acesso',
@@ -161,12 +162,12 @@ export async function listarRegistros(tipo: string | null): Promise<unknown[]> {
     }
 }
 
-export async function criarRegistro(tipo: string | null, valores: Record<string, string>): Promise<void> {
+export async function criarRegistro(tipo: string | null, valores: Record<string, string>): Promise<unknown> {
     const config = getConfig(tipo);
     if (!config) throw new Error('Tipo de cadastro inválido.');
 
     try {
-        await config.criar(valores);
+        return await config.criar(valores);
     } catch (erro) {
         throw new Error(erro instanceof ApiError ? erro.message : t('cadastros.erro_salvar'));
     }
@@ -244,8 +245,23 @@ export async function editarEquipamento(
     }
 }
 
+export async function reenviarConvite(usuarioId: number): Promise<{ conviteEnviado: boolean }> {
+    try {
+        return await usuariosApi.reenviarConvite(usuarioId);
+    } catch (erro) {
+        throw new Error(erro instanceof ApiError ? erro.message : 'feedback.erro_reenviar_convite');
+    }
+}
+
+/** A teacher account reads as "Professor". */
+export function papelUsuario(usuario: Usuario): string {
+    if (usuario.nivelAcesso === 'ADMINISTRADOR') return 'cadastros.administrador';
+    return usuario.responsavelId != null ? 'cadastros.professor' : 'cadastros.editor';
+}
+
 export function textoBuscaUsuario(usuario: Usuario): string {
-    return `${usuario.nome} ${usuario.login} ${usuario.nivelAcesso === 'ADMINISTRADOR' ? t('cadastros.administrador') : t('cadastros.editor')}${usuario.ativo === false ? ` ${t('cadastros.inativo')}` : ''}`;
+    return [usuario.nome, usuario.login, t(papelUsuario(usuario)),
+        usuario.ativo === false && t('cadastros.inativo'), usuario.convitePendente && t('cadastros.convite_pendente')].filter(Boolean).join(' ');
 }
 
 

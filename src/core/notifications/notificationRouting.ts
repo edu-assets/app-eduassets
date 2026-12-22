@@ -1,4 +1,4 @@
-import { isAdmin } from '../auth/permissions.js';
+import { recebeNotificacoes } from '../auth/permissions.js';
 import { parseRota, getDefinicaoRota, rotaDoPainel } from '../layout/appRoutes.js';
 import { navegarPara } from '../layout/navigation.js';
 
@@ -55,9 +55,9 @@ export function capturarPainelDaUrlInicial(): void {
     painelPendente = painelDaUrlNotificacao(window.location.hash || window.location.search);
 }
 
-/** Opens the pending panel once an administrator session is available. */
+/** Opens the pending panel once the session of someone who gets notifications is available. */
 export function aplicarPainelPendente(): void {
-    if (!painelPendente || !isAdmin()) return;
+    if (!painelPendente || !recebeNotificacoes()) return;
     const painel = painelPendente;
     painelPendente = null;
     const rota = rotaDoPainel(painel);

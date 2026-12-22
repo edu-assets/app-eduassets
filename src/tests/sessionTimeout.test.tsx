@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-interface UsuarioTeste { id: number; nome: string; login: string; nivelAcesso: 'ADMINISTRADOR' | 'EDITOR' }
+interface UsuarioTeste { id: number; nome: string; login: string; nivelAcesso: 'ADMINISTRADOR' | 'EDITOR'; responsavelId?: number }
 
 const auth = vi.hoisted(() => {
     const estado = {
@@ -66,6 +66,7 @@ const MIN = 60_000;
 const ADMIN_2: UsuarioTeste = { id: 9, nome: 'Outro', login: 'outro@example.invalid', nivelAcesso: 'ADMINISTRADOR' };
 const ADMIN: UsuarioTeste = { id: 1, nome: 'Admin', login: 'admin@example.invalid', nivelAcesso: 'ADMINISTRADOR' };
 const EDITOR: UsuarioTeste = { id: 2, nome: 'Editor', login: 'editor@example.invalid', nivelAcesso: 'EDITOR' };
+const PROFESSOR: UsuarioTeste = { ...EDITOR, id: 3, responsavelId: 7 };
 
 function montarDom(): void {
     render(
@@ -630,6 +631,29 @@ describe('cross-tab values are tied to the user', () => {
         initSessionTimeout();
         registrarLogoutExplicito();
         expect(JSON.parse(localStorage.getItem(CHAVE_EVENTO_SESSAO)!)).toMatchObject({ tipo: 'logout', u: ADMIN.id });
+    });
+});
+
+describe('teacher: 60 minutes, ended by the API too', () => {
+    it('warns 2 minutes before, signs out, and activity renews the server timer', async () => {
+        entrarComo(PROFESSOR);
+        initSessionTimeout();
+        passar(2 * MIN);
+        interagir('keydown');
+        await flush();
+        expect(api.fetchMe).toHaveBeenCalledTimes(1);
+        passar(58 * MIN);
+        expect(isAvisoSessaoAberto()).toBe(true);
+        passar(2 * MIN);
+        expect(auth.sair).toHaveBeenCalledWith(true);
+    });
+
+    it('the browser setting can only shorten it', () => {
+        entrarComo(PROFESSOR);
+        initSessionTimeout();
+        definirPreferenciaInatividadeEditor({ ativo: true, minutos: 15 });
+        passar(13 * MIN);
+        expect(isAvisoSessaoAberto()).toBe(true);
     });
 });
 

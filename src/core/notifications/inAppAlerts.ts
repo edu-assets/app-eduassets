@@ -1,4 +1,4 @@
-import { isAdmin } from '../auth/permissions.js';
+import { recebeNotificacoes } from '../auth/permissions.js';
 import { showToast } from '../ui/toast.js';
 import { t } from '../state/i18nStore.js';
 import { tocarAlerta } from './alertSound.js';
@@ -19,7 +19,7 @@ function texto(valor: unknown, max: number): string {
 
 /**
  * Handles a message from the service worker. Returns true when an in-app alert (toast + sound) was shown.
- * Alerts are for authenticated administrators with the tab visible; otherwise the system notification
+ * Alerts are for administrators and teachers with the tab visible; otherwise the system notification
  * already did the job.
  */
 export function tratarMensagemServiceWorker(data: unknown): boolean {
@@ -32,14 +32,14 @@ export function tratarMensagemServiceWorker(data: unknown): boolean {
     }
 
     if (mensagem.type === MSG_RESYNC) {
-        if (isAdmin()) void sincronizar();
+        if (recebeNotificacoes()) void sincronizar();
         return false;
     }
 
     if (mensagem.type !== MSG_NOTIFICACAO) return false;
-    // Os dados mudaram no servidor: atualiza sempre, mesmo sem toast (aba oculta ou usuário não admin).
+    // Os dados mudaram no servidor: atualiza sempre, mesmo sem toast (aba oculta ou usuário sem notificações).
     void atualizarAgora();
-    if (!isAdmin()) return false;
+    if (!recebeNotificacoes()) return false;
     if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return false;
 
     const payload = (typeof mensagem.payload === 'object' && mensagem.payload !== null ? mensagem.payload : {}) as {

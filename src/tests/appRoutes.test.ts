@@ -62,6 +62,6 @@ describe('app routes', () => {
         expect(HASHES_APP_CONHECIDOS.has('#app/dashboard/historico')).toBe(true);
         expect(HASHES_APP_CONHECIDOS.has('#app/nao-existe')).toBe(false);
         expect(HASHES_APP_CONHECIDOS.has('#app/cadastros/usuarios')).toBe(true);
-        expect(HASHES_APP_CONHECIDOS.size).toBe(ROTAS.length + 1 + 2 + 4);
+        expect(HASHES_APP_CONHECIDOS.size).toBe(ROTAS.length + 1 + 2 + 5);
     });
 });

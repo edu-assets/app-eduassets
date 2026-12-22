@@ -10,6 +10,7 @@ import { gerarBaixarPdf } from '../../core/services/pdf.js';
 import type { PdfTabelaSecao } from '../../core/services/pdf.js';
 import type { Equipamento, LoanUI, FiltrosExportacao } from '../../types/index.js';
 import { isAutenticado } from '../../core/state/authStore.js';
+import { exportarRelatorioUso } from './relatorioUso.js';
 export { filtrarPorPeriodo } from './dateFilters.js';
 
 const FORMATOS_SUPORTADOS = ['csv', 'excel', 'pdf'];
@@ -210,6 +211,8 @@ export async function exportarDados(filtros: FiltrosExportacao): Promise<void> {
     if (!FORMATOS_SUPORTADOS.includes(filtros.formato)) {
         throw new Error('Formato de exportação inválido.');
     }
+
+    if (filtros.tipoDados === 'uso') return exportarRelatorioUso(filtros);
 
     let cabecalho: string[];
     let linhas: Array<Array<string | number>>;

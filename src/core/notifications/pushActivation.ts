@@ -1,4 +1,4 @@
-import { isAdmin } from '../auth/permissions.js';
+import { recebeNotificacoes } from '../auth/permissions.js';
 import { pushDisponivelNoServidor } from '../api/notificacoes.js';
 import { subscribe as subscribeAuth } from '../state/authStore.js';
 import { t, traduzirErro } from '../state/i18nStore.js';
@@ -137,13 +137,13 @@ export function pararObservacaoDePermissao(): void {
  */
 async function aoPermissaoConcedida(): Promise<void> {
     if (ocupado) return;
-    if (!isAdmin() || !(usuarioPediu || bannerVisivel)) return;
+    if (!recebeNotificacoes() || !(usuarioPediu || bannerVisivel)) return;
     ocupado = true;
     try {
         if (!(await pushDisponivelNoServidor().catch(() => false))) return;
         const estado = await obterEstadoPush();
         if (estado.suporte !== 'suportado' || estado.inscrito) return;
-        if (!isAdmin()) return;
+        if (!recebeNotificacoes()) return;
         await concluirAtivacao();
         orientacao = null;
         usuarioPediu = false;
@@ -161,7 +161,7 @@ async function aoPermissaoConcedida(): Promise<void> {
  * Never throws; shows the feedback toast itself. Resolves true when notifications are active.
  */
 export async function solicitarAtivacao(): Promise<boolean> {
-    if (ocupado || !isAdmin()) return false;
+    if (ocupado || !recebeNotificacoes()) return false;
     ocupado = true;
     usuarioPediu = true;
     try {
@@ -213,6 +213,6 @@ export function initAtivacaoPush(): void {
     if (sessaoObservada) return;
     sessaoObservada = true;
     subscribeAuth(({ autenticado }) => {
-        if (!autenticado || !isAdmin()) encerrarAtivacaoPush();
+        if (!autenticado || !recebeNotificacoes()) encerrarAtivacaoPush();
     });
 }

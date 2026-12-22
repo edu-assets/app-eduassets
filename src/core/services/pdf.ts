@@ -6,6 +6,8 @@ export interface PdfTabelaSecao {
     corRgb: [number, number, number];
     cabecalho: string[];
     linhas: Array<Array<string | number>>;
+    /** The fixed widths below fit only the occurrence columns. */
+    larguraAutomatica?: boolean;
 }
 
 const COR_PRIMARIA: [number, number, number] = [37, 99, 235];
@@ -108,7 +110,7 @@ export async function gerarBaixarPdf(
             margin: { left: MARGEM, right: MARGEM },
             styles: { fontSize: 7.5 },
             headStyles: { fillColor: secao.corRgb },
-            columnStyles: larguraColunasSecao(secao.cabecalho.length)
+            columnStyles: secao.larguraAutomatica ? {} : larguraColunasSecao(secao.cabecalho.length)
         });
 
         cursorY = ((doc as any).lastAutoTable?.finalY ?? cursorY) + 10;

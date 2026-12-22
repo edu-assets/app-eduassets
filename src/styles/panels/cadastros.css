@@ -792,6 +792,12 @@ img.cadastro-registro-midia.cadastro-item-icone {
 }
 
 /* F22: "Novo ..." keeps one width and the search field's height on every tab. */
+.cadastro-lista-ferramentas #cadastro-lista-professores {
+    min-height: 38px;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
 .cadastro-lista-ferramentas #cadastro-modal-novo {
     min-height: 38px;
     padding-top: 0;
@@ -810,4 +816,63 @@ img.cadastro-registro-midia.cadastro-item-icone {
 /* F28: inside the detail view the header's Voltar is the one way out; the footers keep only their main action. */
 #cadastro-detalhe-footer :is(#cadastro-modal-cancelar, #reset-senha-cancelar, [id$="-cancelar"]) {
     display: none;
+}
+
+/* ===== Atividade: who did what and when ===== */
+.atividade-filtros {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+#atividade-lista {
+    background-color: var(--surface);
+}
+
+#cadastros-atividade .atividade-linha {
+    align-items: start;
+}
+
+.atividade-autor {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    white-space: nowrap;
+}
+
+.atividade-autor-nome {
+    color: var(--ink);
+    font-weight: 500;
+}
+
+.atividade-mais {
+    display: flex;
+    margin: 12px auto 0;
+}
+
+@media (max-width: 640px) {
+    .atividade-filtros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .atividade-filtros .form-group:last-child {
+        grid-column: 1 / -1;
+    }
+
+    /* Two tabs a row: the odd one out takes the whole line. */
+    #cadastros-abas .cadastro-aba:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        flex-basis: 100%;
+    }
+
+    .atividade-autor {
+        grid-column: 2;
+        flex-flow: row wrap;
+        gap: 2px 8px;
+        white-space: normal;
+    }
 }

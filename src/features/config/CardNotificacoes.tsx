@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { pushDisponivelNoServidor, type PushPreferencias } from '../../core/api/notificacoes.js';
-import { isAdmin } from '../../core/auth/permissions.js';
+import { isProfessor, recebeNotificacoes } from '../../core/auth/permissions.js';
 import { definirSomAtivo, desbloquearAudio, isSomAtivo, tocarAlerta } from '../../core/notifications/alertSound.js';
 import {
     EVENTO_ESTADO_PUSH,
@@ -25,8 +25,9 @@ import { useAoAbrirPainel, useEvento, useSessao, useUltimo } from '../../shared/
 import { Icone } from '../../shared/react/Icone.js';
 import { Switch } from './Switch.js';
 
+const PRAZO: [keyof PushPreferencias, icone: string] = ['prazo', 'schedule'];
 const SWITCHES_PUSH: Array<[keyof PushPreferencias, icone: string]> = [
-    ['emprestimo', 'open_in_new'], ['devolucao', 'assignment_return'], ['ocorrencia', 'report_problem']
+    ['emprestimo', 'open_in_new'], ['devolucao', 'assignment_return'], ['ocorrencia', 'report_problem'], PRAZO
 ];
 
 /** What the last check of this device found; `ocupado` is whether an action was running at that moment. */
@@ -42,9 +43,11 @@ function chavesDoStatus({ estado, servidor }: Vista): [status: string, ajuda: st
     return ['notif.status_inativo', orientacaoDePermissao() === ERRO_PERMISSAO_SEM_RESPOSTA ? ERRO_PERMISSAO_SEM_RESPOSTA : null];
 }
 
-/** "Notificações" card (administrators). These controls apply immediately, there is no save button. */
+/** "Notificações" card (administrators; teachers get only the reminders of their own loans). These controls apply immediately, there is no save button. */
 export function CardNotificacoes() {
-    const { admin } = useSessao();
+    useSessao();
+    const professor = isProfessor();
+    const chaveDe = (chave: string): string => `notif.${chave}${professor ? '_professor' : ''}`;
     const [vista, setVista] = useState<Vista | null>(null);
     const [somEscolhido, setSom] = useState(isSomAtivo);
     const [carregando, setCarregando] = useState<'ativar' | 'teste' | null>(null);
@@ -54,7 +57,7 @@ export function CardNotificacoes() {
     const renderizacao = useRef(0);
 
     async function renderizar(): Promise<void> {
-        if (!isAdmin()) return;
+        if (!recebeNotificacoes()) return;
         const atual = ++renderizacao.current;
         const [servidor, estado] = await Promise.all([pushDisponivelNoServidor().catch(() => false), obterEstadoPush()]);
         if (atual !== renderizacao.current) return;
@@ -102,7 +105,7 @@ export function CardNotificacoes() {
     const rotuloAtivar = t(ativo ? 'notif.btn_desativar' : 'notif.btn_ativar');
 
     function alternarAtivacao(): void {
-        if (!isAdmin()) return;
+        if (!recebeNotificacoes()) return;
         const desativando = estado?.inscrito === true;
         // solicitarAtivacao() asks for the permission synchronously inside this click handler (user gesture)
         // and shows its own feedback (a long guidance toast when the browser shows no prompt).
@@ -118,7 +121,7 @@ export function CardNotificacoes() {
     }
 
     function alternarPreferencia(chave: keyof PushPreferencias): void {
-        if (!isAdmin() || ocupado.current || !estado) return;
+        if (!recebeNotificacoes() || ocupado.current || !estado) return;
         const proximas = { ...estado.preferencias, [chave]: !estado.preferencias[chave] };
         void executar(null, async () => { await atualizarPreferencias(proximas); });
     }
@@ -135,7 +138,7 @@ export function CardNotificacoes() {
     }
 
     function testar(): void {
-        if (!isAdmin()) return;
+        if (!recebeNotificacoes()) return;
         void executar('teste', async () => {
             await enviarTeste();
             showToast(t('notif.teste_enviado'), 'success');
@@ -143,7 +146,7 @@ export function CardNotificacoes() {
     }
 
     return (
-        <div className="config-card" id="config-notif-card" data-requires-admin="" hidden={!admin}>
+        <div className="config-card" id="config-notif-card" data-requires-auth="" hidden={!recebeNotificacoes()}>
             <div className="flex items-start gap-3.5 pb-5 mb-5 border-b border-b-line baixa-1024:pb-3 baixa-1024:mb-3 max-640:pb-3.5 max-640:mb-3.5">
                 <span className="config-icon text-brand-ink"><Icone nome="notifications" /></span>
                 <div>
@@ -175,18 +178,18 @@ export function CardNotificacoes() {
             </p>
             {/* A switch only reads "on" while push is active here. A blocked browser is explained once, in the
                 status line above (F23), so the switches are just disabled. */}
-            {SWITCHES_PUSH.map(([chave, icone]) => (
+            {(professor ? [PRAZO] : SWITCHES_PUSH).map(([chave, icone]) => (
                 <div key={chave} className="config-item">
                     <div className="config-item-info">
                         <span className="config-item-icon config-item-icon-neutral"><Icone nome={icone} /></span>
                         <div className="config-item-text">
-                            <span className="config-item-title">{t(`notif.${chave}_titulo`)}</span>
+                            <span className="config-item-title">{t(chaveDe(`${chave}_titulo`))}</span>
                             {' '}
-                            <span className="config-item-desc">{t(`notif.${chave}_desc`)}</span>
+                            <span className="config-item-desc">{t(chaveDe(`${chave}_desc`))}</span>
                         </div>
                     </div>
                     <Switch ativo={!vista || (ativo && vista.estado.preferencias[chave])} id={`config-notif-${chave}`}
-                        data-notif-switch={chave} aria-label={t(`notif.${chave}_titulo`)}
+                        data-notif-switch={chave} aria-label={t(chaveDe(`${chave}_titulo`))}
                         disabled={!ativo || vista!.ocupado} onClick={() => alternarPreferencia(chave)} />
                 </div>
             ))}
