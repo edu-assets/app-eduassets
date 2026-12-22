@@ -1,60 +1,53 @@
-import { iniciarSessao, isAutenticado, getUsuario, isAcessoConvidadoAutorizado } from '../../core/state/authStore.js';
-import { resolveEntryDestination, setEntryRoute } from '../../core/layout/entryRoute.js';
-import { openModal } from '../../core/ui/index.js';
-import { attachAuthEvents } from './events.js';
-import { consumirTokenRecuperacaoDaUrl, initPasswordRecovery } from './passwordRecovery.js';
-import { renderAuthStatus } from './render.js';
-import type { AuthEls } from './render.js';
-import { aprimorarCampoSenha } from '../../shared/components/passwordField.js';
+import { applyGuestMode, EVENTO_ABRIR_LOGIN } from '../../core/auth/guestMode.js';
 import { restaurarRotaPosLogin } from '../../core/auth/rotaPosLogin.js';
+import { EVENTO_SAIR_SOLICITADO } from '../../core/auth/sessionTimeout.js';
+import { resolveEntryDestination, setEntryRoute } from '../../core/layout/entryRoute.js';
+import { abrirLegal, abrirLogin } from '../../core/layout/telaEntrada.js';
+import { getUsuario, iniciarSessao, isAcessoConvidadoAutorizado, isAutenticado, subscribe } from '../../core/state/authStore.js';
+import { mostrarTelaLogin, primeiraEntrada, sincronizarRotaDeEntrada } from './entrada.js';
+import { getTokenRecuperacao } from './recuperacao.js';
+import { sairExplicitamente } from './sair.js';
 
+/** Access level as body classes: CSS hides or locks what the guest, the editor or the teacher does not use. */
+function refletirSessao(): void {
+    const usuario = isAutenticado() ? getUsuario() : null;
+    const editor = usuario?.nivelAcesso === 'EDITOR';
+    document.body.classList.toggle('guest-mode', !usuario);
+    document.body.classList.toggle('editor-mode', editor);
+    // Teacher account: the loan form drops Responsável/Solicitante (the API fills them) and asks for the return.
+    document.body.classList.toggle('professor-mode', editor && usuario?.responsavelId != null);
+    applyGuestMode(!usuario);
+}
+
+/** Restores the session and resolves once the app may be shown: at once, or after the login card is answered. */
 export async function initAuth(): Promise<void> {
-    const sidebarFooter = document.getElementById('sidebar-footer');
-    if (!sidebarFooter) return;
-
-    let liberarEntrada!: () => void;
-    const escolhaInicial = new Promise<void>((resolve) => {
-        liberarEntrada = resolve;
+    window.addEventListener('hashchange', sincronizarRotaDeEntrada);
+    // "Sair agora" in the session-expiry warning: same explicit sign-out as the user menu.
+    window.addEventListener(EVENTO_SAIR_SOLICITADO, (evento) => {
+        evento.preventDefault();
+        void sairExplicitamente();
     });
-    const els: AuthEls = {
-        sidebarFooter,
-        form: document.getElementById('login-form') as HTMLFormElement,
-        emailInput: document.getElementById('login-email') as HTMLInputElement,
-        senhaInput: document.getElementById('login-senha') as HTMLInputElement,
-        erro: document.getElementById('login-erro') as HTMLElement,
-        btnEntrar: document.getElementById('login-btn-entrar') as HTMLButtonElement,
-        btnContinuarConvidado: document.getElementById('login-continuar-convidado') as HTMLButtonElement
-    };
+    document.addEventListener(EVENTO_ABRIR_LOGIN, mostrarTelaLogin);
+    subscribe(refletirSessao);
 
-    aprimorarCampoSenha(els.senhaInput);
-    const tokenRecuperacao = consumirTokenRecuperacaoDaUrl();
-    attachAuthEvents(els, liberarEntrada);
-    const recuperacao = initPasswordRecovery(tokenRecuperacao);
     await iniciarSessao();
-    const autenticado = isAutenticado();
-    renderAuthStatus(els, autenticado, getUsuario());
+    refletirSessao();
 
     // An emailed recovery link always opens the login card on the new-password form.
-    const destino = recuperacao.temToken ? 'login' : resolveEntryDestination(
-        window.location.hash,
-        autenticado,
-        isAcessoConvidadoAutorizado()
-    );
+    const comToken = getTokenRecuperacao() !== null;
+    const destino = comToken ? 'login' : resolveEntryDestination(window.location.hash, isAutenticado(), isAcessoConvidadoAutorizado());
 
-    if (destino === 'terms' || destino === 'privacy') {
-        setEntryRoute(destino);
-        openModal(destino === 'terms' ? 'modal-terms' : 'modal-privacy');
+    if (destino === 'app') {
+        // Session restored on load (e.g. card sign-in reloads the tab at #login): reopen the panel saved at expiry.
+        if (isAutenticado()) restaurarRotaPosLogin();
+        setEntryRoute('app');
         return;
     }
-
-    if (destino === 'login') {
-        setEntryRoute('login');
-        openModal('modal-login');
-        recuperacao.focar();
-        await escolhaInicial;
-    } else {
-        // Session restored on load (e.g. card sign-in reloads the tab at #login): reopen the panel saved at expiry.
-        if (autenticado) restaurarRotaPosLogin();
-        setEntryRoute('app');
+    setEntryRoute(destino);
+    if (destino !== 'login') {
+        abrirLegal(destino);
+        return;
     }
+    abrirLogin(comToken ? 'redefinir' : 'login');
+    await primeiraEntrada;
 }

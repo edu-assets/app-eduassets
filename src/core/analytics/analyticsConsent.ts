@@ -122,41 +122,33 @@ export function applyConsent(choice: ConsentChoice): void {
     writeConsent(choice);
     if (choice === 'granted') loadAnalytics();
     else disableAnalytics();
-    updateBanner();
+    setBanner({ open: false });
 }
 
-function banner(): HTMLElement | null {
-    return document.getElementById('cookie-consent');
+/** Consent banner (AvisoCookies.tsx): asked until there is a choice; `requested` counts the times it was reopened. */
+export interface ConsentBanner { open: boolean; requested: number }
+let bannerState: ConsentBanner = { open: false, requested: 0 };
+const listeners = new Set<() => void>();
+
+function setBanner(next: Partial<ConsentBanner>): void {
+    bannerState = { ...bannerState, ...next };
+    listeners.forEach((listener) => listener());
 }
 
-function updateBanner(forceOpen = false): void {
-    const el = banner();
-    if (!el) return;
-    const open = forceOpen || readConsent() === null;
-    el.hidden = !open;
+export const getConsentBanner = (): ConsentBanner => bannerState;
+
+export function subscribeConsentBanner(callback: () => void): () => void {
+    listeners.add(callback);
+    return () => { listeners.delete(callback); };
 }
 
 /** Reopens the consent banner (e.g. from the privacy policy) so the choice can be changed. */
 export function openConsentPreferences(): void {
-    updateBanner(true);
-    banner()?.querySelector<HTMLButtonElement>('[data-consent-choice="granted"]')?.focus();
+    setBanner({ open: true, requested: bannerState.requested + 1 });
 }
 
 export function initAnalyticsConsent(): void {
-    const el = banner();
-    el?.querySelectorAll<HTMLButtonElement>('[data-consent-choice]').forEach((button) => {
-        button.addEventListener('click', () => {
-            const choice = button.dataset.consentChoice;
-            if (choice === 'granted' || choice === 'denied') applyConsent(choice);
-        });
-    });
-    document.addEventListener('click', (event) => {
-        const trigger = (event.target as HTMLElement | null)?.closest('[data-open-cookie-preferences]');
-        if (!trigger) return;
-        event.preventDefault();
-        openConsentPreferences();
-    });
-
-    if (readConsent() === 'granted') loadAnalytics();
-    updateBanner();
+    const choice = readConsent();
+    if (choice === 'granted') loadAnalytics();
+    setBanner({ open: choice === null });
 }

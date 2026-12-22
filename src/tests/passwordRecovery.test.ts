@@ -1,13 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-
-vi.mock('../core/api/auth.js', () => ({ solicitarRecuperacaoSenha: vi.fn(), redefinirSenhaComToken: vi.fn() }));
-vi.mock('../core/api/apiClient.js', () => ({ supportsPasswordRecovery: vi.fn(async () => true) }));
-vi.mock('../core/state/authStore.js', () => ({ isAutenticado: () => false }));
-vi.mock('../core/state/i18nStore.js', () => ({ t: (key: string) => key, traduzirErro: (_e: unknown, key: string) => key, getIdioma: () => 'pt' }));
-vi.mock('../core/ui/index.js', () => ({ showToast: vi.fn() }));
-vi.mock('../features/cadastros/service.js', () => ({ validarNovaSenha: () => null }));
-
-const { extrairTokenRecuperacao, consumirTokenRecuperacaoDaUrl } = await import('../features/auth/passwordRecovery.js');
+import { consumirTokenRecuperacaoDaUrl, extrairTokenRecuperacao } from '../features/auth/recuperacao.js';
 
 const TOKEN = 'A'.repeat(21) + '_-' + 'b'.repeat(20);
 

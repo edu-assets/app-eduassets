@@ -1,3 +1,4 @@
+import { flushSync } from 'react-dom';
 import { isAdmin } from '../auth/permissions.js';
 import { isAcessoConvidadoAutorizado, isAutenticado, subscribe as subscribeAuth } from '../state/authStore.js';
 import { subscribe as subscribeI18n, t } from '../state/i18nStore.js';
@@ -23,8 +24,7 @@ export { EVENTO_PAINEL_ATIVADO };
 export type { PainelAtivadoDetalhe };
 
 const NOME_APP = 'eduAssets';
-/** Main navigation (sidebar, also used as the mobile drawer, and the user menu inside it). */
-const SELETOR_NAV_PRINCIPAL = '#sidebar .nav-link, .barra-inferior .nav-link';
+const PAINEL_404 = 'panel-404';
 
 export interface OpcoesNavegacao {
     /** Inner tab, e.g. "historico" for the dashboard. */
@@ -39,6 +39,23 @@ let rotaAtual: RotaApp | null = null;
 /** Hash of the last rendered route; null while the URL is outside the app (#login, #termos…). */
 let hashRenderizado: string | null = null;
 let iniciado = false;
+
+/** Panel on screen. The shell (App.tsx) draws it and marks its link in the sidebar. */
+let painelAtivo = getDefinicaoRota(ROTA_INICIAL).painelId;
+const ouvintesPainel = new Set<() => void>();
+
+export const getPainelAtivo = (): string => painelAtivo;
+
+export function subscribePainelAtivo(callback: () => void): () => void {
+    ouvintesPainel.add(callback);
+    return () => { ouvintesPainel.delete(callback); };
+}
+
+/** Real address of a panel, so its links can also be opened in a new tab or copied. */
+export function hrefDoPainel(painelId: string): string {
+    const rota = rotaDoPainel(painelId);
+    return rota ? serializarRota({ slug: rota.slug }) : '#';
+}
 
 export function podeAcessarRota(rota: DefinicaoRota): boolean {
     if (rota.acesso === 'admin') return isAdmin();
@@ -147,31 +164,13 @@ function renderizar(rota: RotaApp, focar: boolean): void {
     }));
 }
 
-/** Shows one panel and marks the matching navigation links. Returns the panel shown. */
+/** Shows one panel (unknown ones become the 404). Returns it, already visible. */
 function ativarPainel(targetId: string): HTMLElement | null {
-    const alvo = document.getElementById(targetId);
-    const idFinal = alvo ? targetId : 'panel-404';
-
-    document.querySelectorAll<HTMLElement>('.panel').forEach((panel) => panel.classList.remove('active'));
-    const painel = document.getElementById(idFinal);
-    painel?.classList.add('active');
-    marcarLinksAtivos(idFinal);
-    return painel;
-}
-
-function marcarLinksAtivos(painelId: string): void {
-    document.querySelectorAll<HTMLElement>('.nav-link').forEach((item) => {
-        item.classList.toggle('active', item.dataset.panel === painelId);
-    });
-    document.querySelectorAll<HTMLElement>(SELETOR_NAV_PRINCIPAL).forEach((item) => {
-        if (item.dataset.panel === painelId) item.setAttribute('aria-current', 'page');
-        else item.removeAttribute('aria-current');
-    });
-    // Minha conta has no nav link: the user chip is its entry, so it carries the active state (F10).
-    document.body.dataset.painel = painelId;
-    const conta = document.getElementById('user-menu-trigger');
-    if (painelId === 'panel-conta') conta?.setAttribute('aria-current', 'page');
-    else conta?.removeAttribute('aria-current');
+    painelAtivo = document.getElementById(targetId) ? targetId : PAINEL_404;
+    // Synchronous: the callers focus the panel's title and measure its header right after.
+    flushSync(() => ouvintesPainel.forEach((ouvinte) => ouvinte()));
+    document.body.dataset.painel = painelAtivo;
+    return document.getElementById(painelAtivo);
 }
 
 function atualizarTitulo(): void {
@@ -186,14 +185,6 @@ function focarTitulo(painel: HTMLElement): void {
     alvo.focus({ preventScroll: true });
     const rolagem = painel.closest<HTMLElement>('.main-content');
     if (rolagem) rolagem.scrollTop = 0;
-}
-
-/** Gives every routed .nav-link a real href, so it can also be opened in a new tab or copied. */
-function atualizarLinks(): void {
-    document.querySelectorAll<HTMLAnchorElement>('a.nav-link[data-panel]').forEach((link) => {
-        const rota = rotaDoPainel(link.dataset.panel ?? '');
-        if (rota) link.setAttribute('href', serializarRota({ slug: rota.slug }));
-    });
 }
 
 /** Keeps a panel tab in the URL ("#app/dashboard/historico", "#app/cadastros/usuarios") without adding history entries. */
@@ -213,8 +204,6 @@ function sincronizarAbaNaUrl(tab: HTMLElement): void {
 
 /** Re-checks the open panel after a sign-in/out (e.g. an editor must not stay on "Cadastros"). */
 function aoMudarSessao(): void {
-    atualizarLinks();
-    if (rotaAtual) marcarLinksAtivos(getDefinicaoRota(rotaAtual.slug).painelId);
     if (!rotaAtual || !ehHashApp(window.location.hash)) return;
     if (podeAcessarRota(getDefinicaoRota(rotaAtual.slug))) return;
     navegarPara(ROTA_INICIAL, { substituir: true, focar: false });
@@ -262,7 +251,6 @@ export function initNavigation(): void {
     window.addEventListener('popstate', aoMudarHash);
     cancelarAssinaturas = [subscribeI18n(atualizarTitulo), subscribeAuth(aoMudarSessao)];
 
-    atualizarLinks();
     // Initial render (reload or entry): restore the panel in the URL, without moving focus.
     if (ehHashApp(window.location.hash)) {
         aplicarHashAtual(false);
@@ -281,4 +269,5 @@ export function __resetNavigationForTests(): void {
     iniciado = false;
     rotaAtual = null;
     hashRenderizado = null;
+    painelAtivo = getDefinicaoRota(ROTA_INICIAL).painelId;
 }

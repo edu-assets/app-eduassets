@@ -14,7 +14,7 @@ export default defineConfig({
     snapshotPathTemplate: 'e2e/.referencia/{projectName}/{arg}{ext}',
     use: { baseURL: url, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', contextOptions: { reducedMotion: 'reduce' } },
     projects: [
-        { name: 'fluxos', testMatch: ['fluxos.spec.ts', 'qualidade.spec.ts'] },
+        { name: 'fluxos', testMatch: ['fluxos.spec.ts', 'qualidade.spec.ts', 'casca.spec.ts'] },
         { name: 'claro', testMatch: 'visual.spec.ts', use: { viewport: { width: 1366, height: 768 } } },
         { name: 'escuro', testMatch: 'visual.spec.ts', use: { viewport: { width: 1366, height: 2200 }, colorScheme: 'dark' } },
         { name: 'ingles', testMatch: 'visual.spec.ts', use: { viewport: { width: 1366, height: 2200 }, locale: 'en-US' } },

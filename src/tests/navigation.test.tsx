@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { act, cleanup, render } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const sessao = vi.hoisted(() => ({
@@ -9,7 +11,9 @@ const sessao = vi.hoisted(() => ({
 }));
 
 vi.mock('../core/auth/permissions.js', () => ({ isAdmin: () => sessao.admin }));
-vi.mock('../core/state/authStore.js', () => ({
+vi.mock('../core/state/authStore.js', async (original) => ({
+    ...await original<object>(),
+    getUsuario: () => (sessao.autenticado ? { id: 1, nome: 'Ana', login: 'ana', nivelAcesso: sessao.admin ? 'ADMINISTRADOR' : 'EDITOR' } : null),
     isAutenticado: () => sessao.autenticado,
     isAcessoConvidadoAutorizado: () => sessao.convidado,
     subscribe: (callback: () => void) => {
@@ -26,41 +30,35 @@ import {
     initNavigation,
     navegarPara,
 } from '../core/layout/navigation.js';
+import { Secao } from '../app/Secao.js';
+import { Sidebar } from '../app/Sidebar.js';
+import { cx } from '../shared/react/classes.js';
 import { definirIdioma } from '../core/state/i18nStore.js';
 
-const painel = (id: string) => `<section class="panel" id="${id}"><h2 class="panel-title">${id}</h2></section>`;
+const painel = (id: string) => <Secao id={id}><h2 className="panel-title">{id}</h2></Secao>;
+
+/** Minimal stand-in for the dashboard tabs (features/dashboard). */
+function Abas() {
+    const [ativa, setAtiva] = useState('estoque');
+    return ['estoque', 'historico'].map((aba) => (
+        <button key={aba} className={cx('dashboard-tab-link', ativa === aba && 'active')} role="tab" data-tab={aba} onClick={() => setAtiva(aba)}>{aba}</button>
+    ));
+}
 
 function montarShell(): void {
-    document.body.innerHTML = `
-        <aside id="sidebar">
-            <nav class="sidebar-nav">
-                <a href="#" class="nav-link active" data-panel="panel-inicio">Início</a>
-                <a href="#" class="nav-link" data-panel="panel-devolucao">Devoluções</a>
-                <a href="#" class="nav-link" data-panel="panel-dashboard">Dashboard</a>
-                <a href="#" class="nav-link" data-panel="panel-cadastros" data-requires-admin>Cadastros</a>
-            </nav>
-            <div id="sidebar-footer"><a href="#app/perfil" class="nav-link" data-panel="panel-conta">Minha conta</a></div>
-        </aside>
-        <main>
-            <section class="panel active" id="panel-inicio">
-                <a href="#" class="inicio-acao-card nav-link" data-panel="panel-devolucao">Devolver</a>
-            </section>
-            ${painel('panel-devolucao')}
-            <section class="panel" id="panel-dashboard">
-                <h2 class="panel-title">Dashboard</h2>
-                <button class="dashboard-tab-link active" role="tab" data-tab="estoque">Estoque</button>
-                <button class="dashboard-tab-link" role="tab" data-tab="historico">Histórico</button>
-            </section>
-            ${painel('panel-cadastros')}
-            ${painel('panel-conta')}
-            ${painel('panel-404')}
-        </main>`;
-    // Minimal stand-in for the dashboard tab logic (features/dashboard).
-    document.querySelectorAll<HTMLElement>('.dashboard-tab-link').forEach((tab) => {
-        tab.addEventListener('click', () => {
-            document.querySelectorAll('.dashboard-tab-link').forEach((t) => t.classList.toggle('active', t === tab));
-        });
-    });
+    render(
+        <>
+            <Sidebar aberta={false} aoFechar={() => undefined} />
+            <main>
+                <Secao id="panel-inicio"><a href="#app/devolucoes" className="inicio-acao-card nav-link" data-panel="panel-devolucao">Devolver</a></Secao>
+                {painel('panel-devolucao')}
+                <Secao id="panel-dashboard"><h2 className="panel-title">Dashboard</h2><Abas /></Secao>
+                {painel('panel-cadastros')}
+                {painel('panel-conta')}
+                {painel('panel-404')}
+            </main>
+        </>
+    );
 }
 
 const ativo = () => document.querySelector('.panel.active')?.id;
@@ -83,7 +81,7 @@ describe('hash router', () => {
         montarShell();
     });
 
-    afterEach(() => __resetNavigationForTests());
+    afterEach(() => { cleanup(); __resetNavigationForTests(); });
 
     it('restores the panel in the URL on load, without moving focus', () => {
         window.history.replaceState(null, '', '/#app/devolucoes');
@@ -171,7 +169,7 @@ describe('hash router', () => {
 
         // Losing admin rights (sign-out, other user) leaves the panel.
         sessao.admin = false;
-        sessao.listeners.forEach((l) => l());
+        act(() => sessao.listeners.forEach((l) => l()));
         expect(ativo()).toBe('panel-inicio');
         expect(window.location.hash).toBe('#app/inicio');
     });
@@ -187,13 +185,13 @@ describe('hash router', () => {
 
     it('supports the dashboard history tab in the URL', () => {
         window.history.replaceState(null, '', '/#app/dashboard/historico');
-        initNavigation();
+        act(initNavigation);
         expect(ativo()).toBe('panel-dashboard');
         expect(document.querySelector('.dashboard-tab-link.active')?.getAttribute('data-tab')).toBe('historico');
 
-        document.querySelector<HTMLElement>('.dashboard-tab-link[data-tab="estoque"]')!.click();
+        act(() => document.querySelector<HTMLElement>('.dashboard-tab-link[data-tab="estoque"]')!.click());
         expect(window.location.hash).toBe('#app/dashboard');
-        document.querySelector<HTMLElement>('.dashboard-tab-link[data-tab="historico"]')!.click();
+        act(() => document.querySelector<HTMLElement>('.dashboard-tab-link[data-tab="historico"]')!.click());
         expect(window.location.hash).toBe('#app/dashboard/historico');
         expect(getHashRotaAtual()).toBe('#app/dashboard/historico');
     });

@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 interface UsuarioTeste { id: number; nome: string; login: string; nivelAcesso: 'ADMINISTRADOR' | 'EDITOR' }
@@ -18,7 +17,7 @@ const auth = vi.hoisted(() => {
     return estado;
 });
 const api = vi.hoisted(() => ({ fetchMe: vi.fn() }));
-const ui = vi.hoisted(() => ({ showToast: vi.fn(), openModal: vi.fn() }));
+const ui = vi.hoisted(() => ({ showToast: vi.fn(), abrirLogin: vi.fn() }));
 
 vi.mock('../core/state/authStore.js', () => ({
     getUsuario: () => auth.usuario,
@@ -37,7 +36,8 @@ vi.mock('../core/state/authStore.js', () => ({
     },
 }));
 vi.mock('../core/api/auth.js', () => ({ fetchMe: api.fetchMe }));
-vi.mock('../core/ui/index.js', () => ({ showToast: ui.showToast, openModal: ui.openModal }));
+vi.mock('../core/ui/index.js', () => ({ showToast: ui.showToast }));
+vi.mock('../core/layout/telaEntrada.js', () => ({ abrirLogin: ui.abrirLogin }));
 
 import {
     ANTECEDENCIA_AVISO_MS,
@@ -57,6 +57,8 @@ import {
 } from '../core/auth/sessionTimeout.js';
 import { CHAVE_ROTA_POS_LOGIN, restaurarRotaPosLogin } from '../core/auth/rotaPosLogin.js';
 import { __resetNavigationForTests, getRotaAtual, initNavigation, navegarPara } from '../core/layout/navigation.js';
+import { AvisoSessao } from '../core/auth/AvisoSessao.js';
+import { Secao } from '../app/Secao.js';
 import { CardSessao } from '../features/config/CardSessao.js';
 import { definirIdioma } from '../core/state/i18nStore.js';
 
@@ -66,27 +68,15 @@ const ADMIN: UsuarioTeste = { id: 1, nome: 'Admin', login: 'admin@example.invali
 const EDITOR: UsuarioTeste = { id: 2, nome: 'Editor', login: 'editor@example.invalid', nivelAcesso: 'EDITOR' };
 
 function montarDom(): void {
-    document.body.innerHTML = `
-        <aside id="sidebar"><a href="#" class="nav-link" data-panel="panel-devolucao">Devoluções</a></aside>
-        <main>
-            <section class="panel active" id="panel-inicio"><h2>Início</h2></section>
-            <section class="panel" id="panel-devolucao"><h2>Devoluções</h2></section>
-            <section class="panel" id="panel-cadastros"><h2>Cadastros</h2></section>
-            <section class="panel" id="panel-404"><h2>404</h2></section>
-            <button id="fora">Fora</button>
-        </main>
-        <div class="modal-overlay" id="modal-sessao-expirando" data-close-on-overlay="false">
-            <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="sessao-aviso-titulo" tabindex="-1">
-                <div class="modal-header">
-                    <h3 id="sessao-aviso-titulo">Sua sessão está prestes a expirar</h3>
-                    <button type="button" class="modal-close-btn" aria-label="Fechar">x</button>
-                </div>
-                <p id="sessao-aviso-contagem" role="timer">02:00</p>
-                <p id="sessao-aviso-erro" role="alert" hidden></p>
-                <button id="sessao-aviso-sair" type="button">Sair agora</button>
-                <button id="sessao-aviso-continuar" type="button">Continuar conectado</button>
-            </div>
-        </div>`;
+    render(
+        <>
+            <main>
+                {['panel-inicio', 'panel-devolucao', 'panel-cadastros', 'panel-404'].map((id) => <Secao key={id} id={id}><h2>{id}</h2></Secao>)}
+                <button id="fora">Fora</button>
+            </main>
+            <AvisoSessao />
+        </>
+    );
 }
 
 function entrarComo(usuario: UsuarioTeste, origem: 'login' | 'restaurada' = 'login'): void {
@@ -141,10 +131,10 @@ function emitirStorage(key: string, newValue: string | null): void {
     window.dispatchEvent(new StorageEvent('storage', { key, newValue }));
 }
 
+const passar = (ms: number): void => act(() => { vi.advanceTimersByTime(ms); });
+
 async function flush(): Promise<void> {
-    await Promise.resolve();
-    await Promise.resolve();
-    await Promise.resolve();
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); await Promise.resolve(); });
 }
 
 beforeEach(() => {
@@ -159,7 +149,9 @@ beforeEach(() => {
     api.fetchMe.mockReset();
     api.fetchMe.mockResolvedValue(ADMIN);
     ui.showToast.mockReset();
-    ui.openModal.mockReset();
+    ui.abrirLogin.mockReset();
+    // jsdom has no layout: every element counts as visible for the focus trap.
+    vi.spyOn(HTMLElement.prototype, 'offsetParent', 'get').mockReturnValue(document.body);
     montarDom();
     definirIdioma('pt');
     TIPOS_CONFIAVEIS.forEach((tipo) => window.addEventListener(tipo, marcarConfiavel, true));
@@ -170,6 +162,7 @@ afterEach(() => {
     TIPOS_CONFIAVEIS.forEach((tipo) => window.removeEventListener(tipo, marcarConfiavel, true));
     __resetSessionTimeoutForTests();
     __resetNavigationForTests();
+    vi.restoreAllMocks();
     vi.useRealTimers();
 });
 
@@ -179,11 +172,11 @@ describe('session expiry warning (administrator)', () => {
         initSessionTimeout();
         expect(LIMITE_INATIVIDADE_ADMIN_MS - ANTECEDENCIA_AVISO_MS).toBe(28 * MIN);
 
-        vi.advanceTimersByTime(28 * MIN - 1);
+        passar(28 * MIN - 1);
         expect(isAvisoSessaoAberto()).toBe(false);
         expect(overlay().classList.contains('active')).toBe(false);
 
-        vi.advanceTimersByTime(1);
+        passar(1);
         expect(isAvisoSessaoAberto()).toBe(true);
         expect(overlay().classList.contains('active')).toBe(true);
         const caixa = overlay().querySelector('.modal-box')!;
@@ -193,17 +186,17 @@ describe('session expiry warning (administrator)', () => {
         expect(document.activeElement?.id).toBe('sessao-aviso-continuar');
         expect(contagem()).toBe('02:00');
 
-        vi.advanceTimersByTime(1000);
+        passar(1000);
         expect(contagem()).toBe('01:59');
-        vi.advanceTimersByTime(59_000);
+        passar(59_000);
         expect(contagem()).toBe('01:00');
         expect(auth.sair).not.toHaveBeenCalled();
 
-        vi.advanceTimersByTime(60_000);
+        passar(60_000);
         expect(auth.sair).toHaveBeenCalledWith(true);
         expect(isAvisoSessaoAberto()).toBe(false);
         expect(ui.showToast).toHaveBeenCalledWith('Sessão expirada por inatividade. Faça login novamente.', 'warning');
-        expect(ui.openModal).toHaveBeenCalledWith('modal-login');
+        expect(ui.abrirLogin).toHaveBeenCalled();
         expect(window.location.hash).toBe('#login');
         expect(JSON.parse(localStorage.getItem(CHAVE_EVENTO_SESSAO)!)).toMatchObject({ tipo: 'expirada', motivo: 'inatividade' });
     });
@@ -218,28 +211,28 @@ describe('session expiry warning (administrator)', () => {
         entrarComo(ADMIN);
         initSessionTimeout();
 
-        vi.advanceTimersByTime(10 * MIN);
+        passar(10 * MIN);
         interagir('pointerdown');
         await flush();
         expect(api.fetchMe).toHaveBeenCalledTimes(1);
         expect(api.fetchMe).toHaveBeenCalledWith();
-        vi.advanceTimersByTime(30_000);
+        passar(30_000);
         interagir('keydown');
         await flush();
         expect(api.fetchMe).toHaveBeenCalledTimes(1);
 
         // Last confirmed renewal at 10 min (activity at 10.5 min): the server session ends at 40 min, so the
         // warning opens at 38 min, never later than the server allows.
-        vi.advanceTimersByTime(28 * MIN - 30_001);
+        passar(28 * MIN - 30_001);
         expect(isAvisoSessaoAberto()).toBe(false);
-        vi.advanceTimersByTime(1);
+        passar(1);
         expect(isAvisoSessaoAberto()).toBe(true);
     });
 
     it('activity inside the warning window does not dismiss it (an explicit choice is required)', () => {
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(28 * MIN + 10_000);
+        passar(28 * MIN + 10_000);
         interagir('pointermove', { clientX: 5, clientY: 5 });
         expect(isAvisoSessaoAberto()).toBe(true);
         expect(api.fetchMe).not.toHaveBeenCalled();
@@ -248,7 +241,7 @@ describe('session expiry warning (administrator)', () => {
     it('"Continuar conectado" calls GET /auth/me (non-passive) and restarts the countdown', async () => {
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(29 * MIN);
+        passar(29 * MIN);
         expect(isAvisoSessaoAberto()).toBe(true);
 
         document.getElementById('sessao-aviso-continuar')!.click();
@@ -260,9 +253,9 @@ describe('session expiry warning (administrator)', () => {
         expect(lerMarcaArmazenada(CHAVE_ULTIMA_ATIVIDADE)).toEqual({ u: ADMIN.id, t: Date.now() });
         expect(lerMarcaArmazenada(CHAVE_ULTIMA_RENOVACAO)).toEqual({ u: ADMIN.id, t: Date.now() });
 
-        vi.advanceTimersByTime(28 * MIN - 1);
+        passar(28 * MIN - 1);
         expect(isAvisoSessaoAberto()).toBe(false);
-        vi.advanceTimersByTime(1);
+        passar(1);
         expect(isAvisoSessaoAberto()).toBe(true);
         expect(auth.sair).not.toHaveBeenCalled();
     });
@@ -271,7 +264,7 @@ describe('session expiry warning (administrator)', () => {
         navegarPara('devolucoes');
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(28 * MIN);
+        passar(28 * MIN);
         api.fetchMe.mockRejectedValueOnce(Object.assign(new Error('expired'), { status: 401 }));
 
         document.getElementById('sessao-aviso-continuar')!.click();
@@ -286,7 +279,7 @@ describe('session expiry warning (administrator)', () => {
     it('a network error keeps the dialog open with an error message', async () => {
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(28 * MIN);
+        passar(28 * MIN);
         api.fetchMe.mockRejectedValueOnce(Object.assign(new Error('offline'), { status: 503 }));
 
         document.getElementById('sessao-aviso-continuar')!.click();
@@ -303,7 +296,7 @@ describe('session expiry warning (administrator)', () => {
     it('traps focus inside the dialog; Escape means "stay signed in"', async () => {
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(28 * MIN);
+        passar(28 * MIN);
         const caixa = overlay().querySelector<HTMLElement>('.modal-box')!;
         const continuar = document.getElementById('sessao-aviso-continuar')!;
         const sairBtn = document.getElementById('sessao-aviso-sair')!;
@@ -330,7 +323,7 @@ describe('session expiry warning (administrator)', () => {
     it('"Sair agora" asks the auth feature for the regular explicit sign-out', () => {
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(28 * MIN);
+        passar(28 * MIN);
         const handler = vi.fn((evento: Event) => evento.preventDefault());
         window.addEventListener(EVENTO_SAIR_SOLICITADO, handler);
 
@@ -346,7 +339,7 @@ describe('session expiry warning (administrator)', () => {
         sessionStorage.setItem(CHAVE_ROTA_POS_LOGIN, '#app/devolucoes');
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(28 * MIN);
+        passar(28 * MIN);
 
         document.getElementById('sessao-aviso-sair')!.click();
 
@@ -368,35 +361,35 @@ describe('cross-tab synchronization', () => {
     it('activity in another tab postpones the warning', () => {
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(20 * MIN);
+        passar(20 * MIN);
         // The other tab also renewed the server session.
         localStorage.setItem(CHAVE_ULTIMA_RENOVACAO, marca(ADMIN, Date.now()));
         emitirStorage(CHAVE_ULTIMA_RENOVACAO, localStorage.getItem(CHAVE_ULTIMA_RENOVACAO));
         emitirStorage(CHAVE_ULTIMA_ATIVIDADE, marca(ADMIN, Date.now()));
 
-        vi.advanceTimersByTime(8 * MIN);
+        passar(8 * MIN);
         expect(isAvisoSessaoAberto()).toBe(false);
-        vi.advanceTimersByTime(20 * MIN);
+        passar(20 * MIN);
         expect(isAvisoSessaoAberto()).toBe(true);
     });
 
     it('"Continuar" in another tab closes the warning here', () => {
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(29 * MIN);
+        passar(29 * MIN);
         expect(isAvisoSessaoAberto()).toBe(true);
 
         localStorage.setItem(CHAVE_ULTIMA_RENOVACAO, marca(ADMIN, Date.now()));
         emitirStorage(CHAVE_ULTIMA_ATIVIDADE, marca(ADMIN, Date.now()));
         expect(isAvisoSessaoAberto()).toBe(false);
-        vi.advanceTimersByTime(5 * MIN);
+        passar(5 * MIN);
         expect(auth.sair).not.toHaveBeenCalled();
     });
 
     it('ignores stale or invalid activity values', () => {
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(29 * MIN);
+        passar(29 * MIN);
         emitirStorage(CHAVE_ULTIMA_ATIVIDADE, marca(ADMIN, Date.now() - 40 * MIN));
         emitirStorage(CHAVE_ULTIMA_ATIVIDADE, 'not-a-number');
         expect(isAvisoSessaoAberto()).toBe(true);
@@ -433,9 +426,9 @@ describe('cross-tab synchronization', () => {
         try {
             entrarComo(ADMIN);
             expect(() => initSessionTimeout()).not.toThrow();
-            vi.advanceTimersByTime(28 * MIN);
+            passar(28 * MIN);
             expect(isAvisoSessaoAberto()).toBe(true);
-            vi.advanceTimersByTime(2 * MIN);
+            passar(2 * MIN);
             expect(auth.sair).toHaveBeenCalledWith(true);
         } finally {
             getItem.mockRestore();
@@ -454,14 +447,14 @@ describe('administrator deadline follows the last confirmed server renewal', () 
     it('does not record a renewal before fetchMe succeeds, and never when it fails', async () => {
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(10 * MIN);
+        passar(10 * MIN);
         let resolver: (u: UsuarioTeste) => void = () => undefined;
         api.fetchMe.mockReturnValueOnce(new Promise<UsuarioTeste>((resolve) => { resolver = resolve; }));
         interagir('keydown');
         expect(api.fetchMe).toHaveBeenCalledTimes(1);
         expect(lerMarcaArmazenada(CHAVE_ULTIMA_RENOVACAO).t).toBe(Date.now() - 10 * MIN);
         // Another activity while the request is in flight does not fire a second request.
-        vi.advanceTimersByTime(6_000);
+        passar(6_000);
         interagir('keydown');
         expect(api.fetchMe).toHaveBeenCalledTimes(1);
 
@@ -473,18 +466,18 @@ describe('administrator deadline follows the last confirmed server renewal', () 
     it('when the renewal fails the countdown stays on the last confirmed renewal (never outlasts the server)', async () => {
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(20 * MIN);
+        passar(20 * MIN);
         api.fetchMe.mockRejectedValueOnce(Object.assign(new Error('offline'), { status: 503 }));
         interagir('keydown');
         await flush();
         expect(lerMarcaArmazenada(CHAVE_ULTIMA_RENOVACAO).t).toBe(Date.now() - 20 * MIN);
 
         // Activity at 20 min, but the server last heard of us at 0 min: warning at 28 min, expiry at 30 min.
-        vi.advanceTimersByTime(8 * MIN - 1);
+        passar(8 * MIN - 1);
         expect(isAvisoSessaoAberto()).toBe(false);
-        vi.advanceTimersByTime(1);
+        passar(1);
         expect(isAvisoSessaoAberto()).toBe(true);
-        vi.advanceTimersByTime(2 * MIN);
+        passar(2 * MIN);
         expect(auth.sair).toHaveBeenCalledWith(true);
     });
 
@@ -492,12 +485,12 @@ describe('administrator deadline follows the last confirmed server renewal', () 
         entrarComo(EDITOR);
         initSessionTimeout();
         definirPreferenciaInatividadeEditor({ ativo: true, minutos: 15 });
-        vi.advanceTimersByTime(10 * MIN);
+        passar(10 * MIN);
         interagir('keydown');
         expect(api.fetchMe).not.toHaveBeenCalled();
-        vi.advanceTimersByTime(13 * MIN - 1);
+        passar(13 * MIN - 1);
         expect(isAvisoSessaoAberto()).toBe(false);
-        vi.advanceTimersByTime(1);
+        passar(1);
         expect(isAvisoSessaoAberto()).toBe(true);
     });
 });
@@ -557,12 +550,12 @@ describe('activity hardening', () => {
     it('ignores untrusted (synthetic) events', async () => {
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(10 * MIN);
+        passar(10 * MIN);
         document.dispatchEvent(new KeyboardEvent('keydown'));
         document.dispatchEvent(new MouseEvent('pointerdown'));
         await flush();
         expect(api.fetchMe).not.toHaveBeenCalled();
-        vi.advanceTimersByTime(18 * MIN);
+        passar(18 * MIN);
         expect(isAvisoSessaoAberto()).toBe(true);
     });
 
@@ -570,7 +563,7 @@ describe('activity hardening', () => {
         entrarComo(ADMIN);
         initSessionTimeout();
         interagir('pointermove', { clientX: 10, clientY: 20 });
-        vi.advanceTimersByTime(10 * MIN);
+        passar(10 * MIN);
         const antes = lerMarcaArmazenada(CHAVE_ULTIMA_ATIVIDADE).t;
 
         interagir('pointermove', { clientX: 10, clientY: 20 });
@@ -586,7 +579,7 @@ describe('activity hardening', () => {
     it('visibilitychange re-evaluates the deadlines but is not activity and sends no heartbeat', async () => {
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(10 * MIN);
+        passar(10 * MIN);
         document.dispatchEvent(new Event('visibilitychange'));
         await flush();
         expect(api.fetchMe).not.toHaveBeenCalled();
@@ -603,21 +596,21 @@ describe('cross-tab values are tied to the user', () => {
     it('activity entries of another user or malformed ones are ignored', () => {
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(20 * MIN);
+        passar(20 * MIN);
         emitirStorage(CHAVE_ULTIMA_ATIVIDADE, marca(ADMIN_2, Date.now()));
         emitirStorage(CHAVE_ULTIMA_ATIVIDADE, String(Date.now()));
         emitirStorage(CHAVE_ULTIMA_ATIVIDADE, JSON.stringify({ t: Date.now() }));
         emitirStorage(CHAVE_ULTIMA_ATIVIDADE, 'null');
-        vi.advanceTimersByTime(8 * MIN);
+        passar(8 * MIN);
         expect(isAvisoSessaoAberto()).toBe(true);
     });
 
     it('stored activity of another user is not used by this tab', () => {
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(20 * MIN);
+        passar(20 * MIN);
         localStorage.setItem(CHAVE_ULTIMA_ATIVIDADE, marca(ADMIN_2, Date.now()));
-        vi.advanceTimersByTime(8 * MIN);
+        passar(8 * MIN);
         expect(isAvisoSessaoAberto()).toBe(true);
     });
 
@@ -645,7 +638,7 @@ describe('editor client-only inactivity timeout', () => {
         expect(getPreferenciaInatividadeEditor()).toEqual({ ativo: false, minutos: 30 });
         entrarComo(EDITOR);
         initSessionTimeout();
-        vi.advanceTimersByTime(5 * 60 * MIN);
+        passar(5 * 60 * MIN);
         expect(isAvisoSessaoAberto()).toBe(false);
         expect(auth.sair).not.toHaveBeenCalled();
     });
@@ -656,14 +649,14 @@ describe('editor client-only inactivity timeout', () => {
         definirPreferenciaInatividadeEditor({ ativo: true, minutos: 15 });
         expect(JSON.parse(localStorage.getItem(CHAVE_INATIVIDADE_EDITOR)!)).toEqual({ ativo: true, minutos: 15 });
 
-        vi.advanceTimersByTime(13 * MIN - 1);
+        passar(13 * MIN - 1);
         expect(isAvisoSessaoAberto()).toBe(false);
-        vi.advanceTimersByTime(1);
+        passar(1);
         expect(isAvisoSessaoAberto()).toBe(true);
         // Editors have no server idle limit: activity never triggers server renewals.
         expect(api.fetchMe).not.toHaveBeenCalled();
 
-        vi.advanceTimersByTime(2 * MIN);
+        passar(2 * MIN);
         expect(auth.sair).toHaveBeenCalledWith(true);
         expect(ui.showToast).toHaveBeenCalledWith('Sessão expirada por inatividade. Faça login novamente.', 'warning');
     });
@@ -672,13 +665,13 @@ describe('editor client-only inactivity timeout', () => {
         entrarComo(EDITOR);
         initSessionTimeout();
         definirPreferenciaInatividadeEditor({ ativo: true, minutos: 15 });
-        vi.advanceTimersByTime(14 * MIN);
+        passar(14 * MIN);
         expect(isAvisoSessaoAberto()).toBe(true);
 
         localStorage.setItem(CHAVE_INATIVIDADE_EDITOR, JSON.stringify({ ativo: false, minutos: 15 }));
         emitirStorage(CHAVE_INATIVIDADE_EDITOR, localStorage.getItem(CHAVE_INATIVIDADE_EDITOR));
         expect(isAvisoSessaoAberto()).toBe(false);
-        vi.advanceTimersByTime(60 * MIN);
+        passar(60 * MIN);
         expect(auth.sair).not.toHaveBeenCalled();
     });
 
@@ -686,13 +679,13 @@ describe('editor client-only inactivity timeout', () => {
         localStorage.setItem(CHAVE_INATIVIDADE_EDITOR, JSON.stringify({ ativo: true, minutos: 60 }));
         entrarComo(ADMIN);
         initSessionTimeout();
-        vi.advanceTimersByTime(28 * MIN);
+        passar(28 * MIN);
         expect(isAvisoSessaoAberto()).toBe(true);
     });
 
     it('settings card: visible to editors only, switch and duration select update the stored preference', () => {
         initSessionTimeout();
-        render(createElement(CardSessao));
+        render(<CardSessao />);
         const card = document.getElementById('config-sessao-card')!;
         const switchEl = document.getElementById('config-sessao-switch')!;
         const duracao = document.getElementById('config-sessao-duracao') as HTMLSelectElement;
@@ -722,7 +715,7 @@ describe('route after expiry and sign-out', () => {
         entrarComo(ADMIN);
         navegarPara('devolucoes');
         initSessionTimeout();
-        vi.advanceTimersByTime(30 * MIN);
+        passar(30 * MIN);
         expect(auth.sair).toHaveBeenCalled();
         expect(sessionStorage.getItem(CHAVE_ROTA_POS_LOGIN)).toBe('#app/devolucoes');
 

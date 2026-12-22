@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -13,10 +14,13 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../core/auth/permissions.js', () => ({ isAdmin: mocks.isAdmin }));
 vi.mock('../core/api/notificacoes.js', () => ({ pushDisponivelNoServidor: mocks.servidorPush }));
 vi.mock('../core/state/authStore.js', () => ({
+    getUsuario: () => null,
+    isAutenticado: () => true,
     subscribe: (callback: (estado: { autenticado: boolean }) => void) => { mocks.authListeners.push(callback); return () => undefined; }
 }));
 vi.mock('../core/state/i18nStore.js', () => ({
     t: (chave: string) => chave,
+    getIdioma: () => 'pt',
     subscribe: () => () => undefined
 }));
 vi.mock('../core/notifications/pushNotifications.js', () => ({ obterEstadoPush: mocks.obterEstadoPush }));
@@ -27,17 +31,18 @@ vi.mock('../core/notifications/pushActivation.js', () => ({
 }));
 
 import { BANNER_DISPENSA_KEY, BANNER_DISPENSA_MS } from '../core/notifications/pushBanner.js';
-import { initBannerNotificacoes } from '../features/notificacoes/banner.js';
+import { BannerNotificacoes } from '../features/notificacoes/BannerNotificacoes.js';
 
 const PREFS = { emprestimo: true, devolucao: true, ocorrencia: true };
 const estado = (suporte: string, inscrito = false) => ({ suporte, inscrito, preferencias: PREFS });
-const esvaziar = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+const esvaziar = (): Promise<void> => act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
 
 const el = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const banner = (): HTMLElement => el('push-banner');
 
 async function iniciar(): Promise<void> {
-    initBannerNotificacoes();
+    cleanup();
+    render(<BannerNotificacoes />);
     await esvaziar();
     await esvaziar();
 }
@@ -52,15 +57,9 @@ describe('admin push banner', () => {
         mocks.solicitarAtivacao.mockResolvedValue(true);
         mocks.definirBannerVisivel.mockClear();
         mocks.solicitarAtivacao.mockClear();
-        document.body.innerHTML = `
-            <div class="push-banner" id="push-banner" role="region" hidden>
-                <p id="push-banner-texto"></p>
-                <button type="button" id="push-banner-ativar" hidden><span class="btn-label">x</span></button>
-                <button type="button" id="push-banner-dispensar">x</button>
-            </div>`;
     });
 
-    afterEach(() => vi.useRealTimers());
+    afterEach(() => { cleanup(); vi.useRealTimers(); });
 
     it('is visible for an admin with server push, a supported browser and no subscription', async () => {
         await iniciar();
@@ -69,7 +68,7 @@ describe('admin push banner', () => {
         expect(banner().getAttribute('aria-label')).toBe('notif.banner_aria');
         expect(el('push-banner-texto').textContent).toBe('notif.banner_texto');
         expect(el('push-banner-ativar').hidden).toBe(false);
-        expect(el('push-banner-ativar').textContent).toBe('notif.banner_ativar');
+        expect(el('push-banner-ativar').querySelector('.btn-label')?.textContent).toBe('notif.banner_ativar');
         expect(el('push-banner-dispensar').textContent).toBe('notif.banner_agora_nao');
         expect(mocks.definirBannerVisivel).toHaveBeenLastCalledWith(true);
     });
@@ -121,7 +120,7 @@ describe('admin push banner', () => {
         const agora = new Date('2026-11-13T12:00:00Z');
         vi.setSystemTime(agora);
         await iniciar();
-        el('push-banner-dispensar').click();
+        act(() => el('push-banner-dispensar').click());
 
         expect(banner().hidden).toBe(true);
         expect(Number(localStorage.getItem(BANNER_DISPENSA_KEY))).toBe(agora.getTime() + BANNER_DISPENSA_MS);
@@ -145,7 +144,7 @@ describe('admin push banner', () => {
             setItem: () => { throw new Error('quota'); }
         });
         try {
-            expect(() => el('push-banner-dispensar').click()).not.toThrow();
+            expect(() => act(() => el('push-banner-dispensar').click())).not.toThrow();
             expect(banner().hidden).toBe(true);
         } finally {
             vi.unstubAllGlobals();
@@ -158,7 +157,7 @@ describe('admin push banner', () => {
             return true;
         });
         await iniciar();
-        el('push-banner-ativar').click();
+        act(() => el('push-banner-ativar').click());
         expect(mocks.solicitarAtivacao).toHaveBeenCalledTimes(1);
         await esvaziar();
         await esvaziar();
@@ -169,7 +168,7 @@ describe('admin push banner', () => {
     it('stays visible when the activation did not complete', async () => {
         mocks.solicitarAtivacao.mockResolvedValue(false);
         await iniciar();
-        el('push-banner-ativar').click();
+        act(() => el('push-banner-ativar').click());
         await esvaziar();
         await esvaziar();
         expect(banner().hidden).toBe(false);
@@ -180,7 +179,7 @@ describe('admin push banner', () => {
         await iniciar();
         expect(banner().hidden).toBe(false);
         mocks.isAdmin.mockReturnValue(false);
-        mocks.authListeners.forEach((callback) => callback({ autenticado: false }));
+        act(() => mocks.authListeners.forEach((callback) => callback({ autenticado: false })));
         expect(banner().hidden).toBe(true);
     });
 

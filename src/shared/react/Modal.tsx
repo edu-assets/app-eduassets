@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { t } from '../../core/state/i18nStore.js';
 import { cx } from './classes.js';
 import { Icone } from './Icone.js';
@@ -17,15 +17,19 @@ interface ModalProps {
     role?: 'dialog' | 'alertdialog';
     /** id of the title; ModalCabecalho uses `${id}-titulo`, the default here. */
     tituloId?: string;
+    /** id of the text that explains the dialog (aria-describedby). */
+    descricaoId?: string;
     /** false: neither Escape nor a click outside closes it (login, session warning). */
     fechaSozinho?: boolean;
+    /** Runs before the focus trap; stopPropagation() there also skips the page's own shortcuts. */
+    aoTeclar?: (e: KeyboardEvent<HTMLDivElement>) => void;
 }
 
 /**
  * Dialog: focus goes in when it opens, stays inside, and goes back when it closes; Escape and a click outside
  * close the topmost one. It stays in the page while closed, because the CSS animates `.active`.
  */
-export function Modal({ id, aberto, aoFechar, children, caixaClass, className, role = 'dialog', tituloId = `${id}-titulo`, fechaSozinho = true }: ModalProps) {
+export function Modal({ id, aberto, aoFechar, children, caixaClass, className, role = 'dialog', tituloId = `${id}-titulo`, descricaoId, fechaSozinho = true, aoTeclar }: ModalProps) {
     const fundo = useRef<HTMLDivElement>(null);
     const caixa = useRef<HTMLDivElement>(null);
     const apertouNoFundo = useRef(false);
@@ -41,7 +45,7 @@ export function Modal({ id, aberto, aoFechar, children, caixaClass, className, r
         return () => anterior?.focus();
     }, [aberto]);
 
-    useEvento<KeyboardEvent>(document, 'keydown', (e) => {
+    useEvento<globalThis.KeyboardEvent>(document, 'keydown', (e) => {
         if (!aberto || !fechaSozinho || e.key !== 'Escape' || e.defaultPrevented) return;
         const abertos = document.querySelectorAll('.modal-overlay.active:not(.modal-overlay--inline)');
         if (abertos[abertos.length - 1] !== fundo.current) return;
@@ -52,6 +56,7 @@ export function Modal({ id, aberto, aoFechar, children, caixaClass, className, r
     return (
         <div ref={fundo} id={id} className={cx('modal-overlay', className, aberto && 'active')}
             onKeyDown={(e) => {
+                aoTeclar?.(e);
                 if (e.key !== 'Tab') return;
                 const lista = focaveis();
                 const [primeiro, ultimo] = [lista[0], lista[lista.length - 1]];
@@ -63,7 +68,7 @@ export function Modal({ id, aberto, aoFechar, children, caixaClass, className, r
                 if (fechaSozinho && e.target === fundo.current && apertouNoFundo.current) aoFechar();
                 apertouNoFundo.current = false;
             }}>
-            <div ref={caixa} className={cx('modal-box', caixaClass)} role={role} aria-modal="true" aria-labelledby={tituloId} tabIndex={-1}>
+            <div ref={caixa} className={cx('modal-box', caixaClass)} role={role} aria-modal="true" aria-labelledby={tituloId} aria-describedby={descricaoId} tabIndex={-1}>
                 {children}
             </div>
         </div>

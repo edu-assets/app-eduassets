@@ -1,10 +1,10 @@
 import { sair, getUsuario, getOrigemSessao, subscribe } from '../state/authStore.js';
 import { fetchMe } from '../api/auth.js';
-import { showToast, openModal } from '../ui/index.js';
+import { showToast } from '../ui/index.js';
 import { setEntryRoute } from '../layout/entryRoute.js';
 import { getHashRotaAtual } from '../layout/navigation.js';
+import { abrirLogin } from '../layout/telaEntrada.js';
 import { t } from '../state/i18nStore.js';
-import { setButtonLoading } from '../../shared/dom/buttonLoading.js';
 import { esquecerRotaDoUsuario, salvarRotaPosLogin } from './rotaPosLogin.js';
 
 /**
@@ -47,7 +47,6 @@ export const CHAVE_INATIVIDADE_EDITOR = 'eduassets_sessao_inatividade_editor';
 export const EVENTO_SAIR_SOLICITADO = 'eduassets:sair-solicitado';
 
 const EVENTOS_ATIVIDADE = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
-const ID_MODAL = 'modal-sessao-expirando';
 
 export interface PreferenciaInatividadeEditor {
     ativo: boolean;
@@ -77,11 +76,18 @@ let renovando = false;
 let ultimoX: number | null = null;
 let ultimoY: number | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
-let intervaloContagem: ReturnType<typeof setInterval> | null = null;
-let avisoAberto = false;
-let expiracaoAviso = 0;
-let continuando = false;
-let focoAnterior: HTMLElement | null = null;
+/** Warning dialog, drawn by AvisoSessao.tsx. */
+export interface AvisoSessao {
+    aberto: boolean;
+    /** Moment the session ends (the countdown's zero). */
+    expiraEm: number;
+    /** Waiting for the server after "Continuar conectado". */
+    continuando: boolean;
+    erro: boolean;
+}
+const AVISO_FECHADO: AvisoSessao = { aberto: false, expiraEm: 0, continuando: false, erro: false };
+let aviso = AVISO_FECHADO;
+const ouvintesAviso = new Set<() => void>();
 let preferencia: PreferenciaInatividadeEditor | null = null;
 let ouvintesPreferencia: Array<(preferencia: PreferenciaInatividadeEditor) => void> = [];
 
@@ -235,7 +241,7 @@ function avaliar(): void {
     limparTimer();
     const limite = getLimiteInatividadeMs();
     if (limite === null) {
-        fecharAviso(false);
+        fecharAviso();
         return;
     }
     sincronizarAtividadeCompartilhada();
@@ -252,7 +258,7 @@ function avaliar(): void {
         timer = setTimeout(avaliar, expiraEm - agora);
         return;
     }
-    fecharAviso(true);
+    fecharAviso();
     timer = setTimeout(avaliar, avisoEm - agora);
 }
 
@@ -275,7 +281,7 @@ function registrarAtividade(evento: Event): void {
 
     sincronizarAtividadeCompartilhada();
     // Inside the warning window only an explicit choice ("Continuar conectado") keeps the session.
-    if (avisoAberto || agora >= calcularExpiraEm(limite) - antecedencia(limite)) {
+    if (aviso.aberto || agora >= calcularExpiraEm(limite) - antecedencia(limite)) {
         avaliar();
         return;
     }
@@ -318,14 +324,14 @@ function expirarSessao(motivo: MotivoExpiracao, propagar = true): void {
     const porInatividade = motivo === 'inatividade' || usuario.nivelAcesso === 'ADMINISTRADOR';
 
     limparTimer();
-    fecharAviso(false);
+    fecharAviso();
     salvarRotaPosLogin(getHashRotaAtual());
     if (propagar) publicarEvento({ tipo: 'expirada', motivo });
     // Only the tab where it happened revokes the session; the others just follow.
     void sair(propagar);
     showToast(t(porInatividade ? 'feedback.sessao_expirada' : 'feedback.sessao_expirada_generica'), 'warning');
     setEntryRoute('login');
-    openModal('modal-login');
+    abrirLogin();
 }
 
 /**
@@ -335,7 +341,7 @@ function expirarSessao(motivo: MotivoExpiracao, propagar = true): void {
 export function registrarLogoutExplicito(): void {
     esquecerRotaDoUsuario();
     limparTimer();
-    fecharAviso(false);
+    fecharAviso();
     if (getUsuario()) publicarEvento({ tipo: 'logout' });
 }
 
@@ -343,11 +349,11 @@ function sairEmOutraAba(): void {
     if (!getUsuario()) return;
     esquecerRotaDoUsuario();
     limparTimer();
-    fecharAviso(false);
+    fecharAviso();
     void sair(false);
     showToast(t('sessao.encerrada_outra_aba'), 'info');
     setEntryRoute('login');
-    openModal('modal-login');
+    abrirLogin();
 }
 
 function aoMudarStorage(evento: StorageEvent): void {
@@ -383,29 +389,16 @@ function aoMudarStorage(evento: StorageEvent): void {
 
 // ---------------------------------------------------------------- warning dialog
 
-interface ElementosAviso {
-    overlay: HTMLElement;
-    caixa: HTMLElement;
-    continuar: HTMLButtonElement;
-    sair: HTMLButtonElement;
-    contagem: HTMLElement | null;
-    erro: HTMLElement | null;
+function definirAviso(novo: Partial<AvisoSessao>): void {
+    aviso = { ...aviso, ...novo };
+    ouvintesAviso.forEach((ouvinte) => ouvinte());
 }
 
-function elementosAviso(): ElementosAviso | null {
-    const overlay = document.getElementById(ID_MODAL);
-    const caixa = overlay?.querySelector<HTMLElement>('.modal-box');
-    const continuar = document.getElementById('sessao-aviso-continuar') as HTMLButtonElement | null;
-    const sairBtn = document.getElementById('sessao-aviso-sair') as HTMLButtonElement | null;
-    if (!overlay || !caixa || !continuar || !sairBtn) return null;
-    return {
-        overlay,
-        caixa,
-        continuar,
-        sair: sairBtn,
-        contagem: document.getElementById('sessao-aviso-contagem'),
-        erro: document.getElementById('sessao-aviso-erro'),
-    };
+export const getAvisoSessao = (): AvisoSessao => aviso;
+
+export function subscribeAvisoSessao(callback: () => void): () => void {
+    ouvintesAviso.add(callback);
+    return () => { ouvintesAviso.delete(callback); };
 }
 
 export function formatarContagem(ms: number): string {
@@ -415,48 +408,17 @@ export function formatarContagem(ms: number): string {
     return `${String(minutos).padStart(2, '0')}:${String(segundos).padStart(2, '0')}`;
 }
 
-function atualizarContagem(): void {
-    const contagem = document.getElementById('sessao-aviso-contagem');
-    if (contagem) contagem.textContent = formatarContagem(expiracaoAviso - Date.now());
-}
-
-function mostrarErroAviso(mensagem: string): void {
-    const erro = document.getElementById('sessao-aviso-erro');
-    if (!erro) return;
-    erro.textContent = mensagem;
-    erro.hidden = !mensagem;
-}
-
 function abrirAviso(expiraEm: number): void {
-    expiracaoAviso = expiraEm;
-    atualizarContagem();
-    if (avisoAberto) return;
-    const els = elementosAviso();
-    if (!els) return;
-
-    avisoAberto = true;
-    focoAnterior = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    mostrarErroAviso('');
-    els.overlay.classList.add('active');
-    els.continuar.focus();
-    intervaloContagem = setInterval(atualizarContagem, 1000);
+    if (aviso.aberto && aviso.expiraEm === expiraEm) return;
+    definirAviso(aviso.aberto ? { expiraEm } : { ...AVISO_FECHADO, aberto: true, expiraEm });
 }
 
-function fecharAviso(restaurarFoco: boolean): void {
-    if (!avisoAberto) return;
-    avisoAberto = false;
-    if (intervaloContagem) clearInterval(intervaloContagem);
-    intervaloContagem = null;
-    const els = elementosAviso();
-    els?.overlay.classList.remove('active');
-    mostrarErroAviso('');
-    const anterior = focoAnterior;
-    focoAnterior = null;
-    if (restaurarFoco && anterior?.isConnected) anterior.focus();
+function fecharAviso(): void {
+    if (aviso.aberto) definirAviso({ aberto: false, erro: false });
 }
 
 export function isAvisoSessaoAberto(): boolean {
-    return avisoAberto;
+    return aviso.aberto;
 }
 
 function statusDoErro(erro: unknown): number | undefined {
@@ -467,39 +429,30 @@ function statusDoErro(erro: unknown): number | undefined {
 
 /** "Continuar conectado": a non-passive GET /auth/me renews the admin timer on the API. */
 export async function continuarConectado(): Promise<void> {
-    if (continuando || !getUsuario()) return;
-    const els = elementosAviso();
-    continuando = true;
-    mostrarErroAviso('');
-    setButtonLoading(els?.continuar, true);
-    if (els) els.sair.disabled = true;
-    let manterAviso = false;
+    if (aviso.continuando || !getUsuario()) return;
+    definirAviso({ continuando: true, erro: false });
     try {
         await fetchMe();
         if (!getUsuario()) return;
         const agora = Date.now();
         marcarAtividade(agora);
         confirmarRenovacao(agora);
-        fecharAviso(true);
+        fecharAviso();
         avaliar();
     } catch (erro) {
         if (statusDoErro(erro) === 401) {
             expirarSessao('servidor');
             return;
         }
-        manterAviso = avisoAberto;
-        mostrarErroAviso(t('sessao.erro_continuar'));
+        definirAviso({ erro: true });
     } finally {
-        continuando = false;
-        setButtonLoading(els?.continuar, false);
-        if (els) els.sair.disabled = false;
-        if (manterAviso) els?.continuar.focus();
+        definirAviso({ continuando: false });
     }
 }
 
 /** "Sair agora": the auth feature performs the regular explicit sign-out (it also stops push on this device). */
 export function sairAgora(): void {
-    fecharAviso(false);
+    fecharAviso();
     const evento = new Event(EVENTO_SAIR_SOLICITADO, { cancelable: true });
     if (!window.dispatchEvent(evento)) return;
     // Nobody handled it (auth feature not loaded): minimal explicit sign-out.
@@ -507,64 +460,6 @@ export function sairAgora(): void {
     void sair();
     setEntryRoute('login');
     showToast(t('feedback.sessao_encerrada'), 'success');
-}
-
-function focaveisDoAviso(caixa: HTMLElement): HTMLElement[] {
-    return Array.from(caixa.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'))
-        .filter((el) => !el.hidden);
-}
-
-function aoTeclarNoAviso(evento: KeyboardEvent): void {
-    if (!avisoAberto) return;
-    const els = elementosAviso();
-    if (!els) return;
-    if (evento.key === 'Escape') {
-        // Escape never closes other dialogs underneath; here it means "stay signed in".
-        evento.preventDefault();
-        evento.stopPropagation();
-        void continuarConectado();
-        return;
-    }
-    if (evento.key !== 'Tab') return;
-    const focaveis = focaveisDoAviso(els.caixa);
-    evento.stopPropagation();
-    if (!focaveis.length) {
-        evento.preventDefault();
-        return;
-    }
-    const primeiro = focaveis[0]!;
-    const ultimo = focaveis[focaveis.length - 1]!;
-    const ativo = document.activeElement as HTMLElement | null;
-    const dentro = ativo ? els.caixa.contains(ativo) : false;
-    if (evento.shiftKey && (ativo === primeiro || !dentro)) {
-        evento.preventDefault();
-        ultimo.focus();
-    } else if (!evento.shiftKey && (ativo === ultimo || !dentro)) {
-        evento.preventDefault();
-        primeiro.focus();
-    }
-}
-
-/** Keeps focus inside the dialog if something outside receives it (e.g. a programmatic focus). */
-function aoFocarFora(evento: FocusEvent): void {
-    if (!avisoAberto) return;
-    const els = elementosAviso();
-    const alvo = evento.target as Node | null;
-    if (els && alvo && !els.overlay.contains(alvo)) els.continuar.focus();
-}
-
-function prepararDialogo(): void {
-    const els = elementosAviso();
-    if (!els || els.overlay.dataset.sessaoPronto === 'true') return;
-    els.overlay.dataset.sessaoPronto = 'true';
-    // initModals marks every .modal-box as role="dialog" and adds a close button: this one is an alert dialog
-    // that must be answered explicitly.
-    els.caixa.setAttribute('role', 'alertdialog');
-    els.caixa.setAttribute('aria-modal', 'true');
-    els.overlay.querySelectorAll('.modal-header > .modal-close-btn').forEach((botao) => botao.remove());
-    els.continuar.addEventListener('click', () => { void continuarConectado(); });
-    els.sair.addEventListener('click', sairAgora);
-    els.caixa.addEventListener('keydown', aoTeclarNoAviso);
 }
 
 // ---------------------------------------------------------------- lifecycle
@@ -595,10 +490,8 @@ function aoMudarSessao(): void {
 export function initSessionTimeout(): void {
     if (iniciado) return;
     iniciado = true;
-    prepararDialogo();
     EVENTOS_ATIVIDADE.forEach((evento) => document.addEventListener(evento, registrarAtividade, { passive: true, capture: true }));
     document.addEventListener('visibilitychange', aoMudarVisibilidade);
-    document.addEventListener('focusin', aoFocarFora);
     window.addEventListener('storage', aoMudarStorage);
     window.addEventListener('eduassets:sessao-expirada', aoSessaoExpiradaNoServidor);
     cancelarAuth = subscribe(aoMudarSessao);
@@ -613,14 +506,11 @@ function aoSessaoExpiradaNoServidor(): void {
 export function __resetSessionTimeoutForTests(): void {
     EVENTOS_ATIVIDADE.forEach((evento) => document.removeEventListener(evento, registrarAtividade, { capture: true }));
     document.removeEventListener('visibilitychange', aoMudarVisibilidade);
-    document.removeEventListener('focusin', aoFocarFora);
     window.removeEventListener('storage', aoMudarStorage);
     window.removeEventListener('eduassets:sessao-expirada', aoSessaoExpiradaNoServidor);
     cancelarAuth?.();
     cancelarAuth = null;
     limparTimer();
-    if (intervaloContagem) clearInterval(intervaloContagem);
-    intervaloContagem = null;
     iniciado = false;
     sessaoAtual = null;
     ultimaAtividade = 0;
@@ -628,10 +518,7 @@ export function __resetSessionTimeoutForTests(): void {
     renovando = false;
     ultimoX = null;
     ultimoY = null;
-    avisoAberto = false;
-    expiracaoAviso = 0;
-    continuando = false;
-    focoAnterior = null;
+    definirAviso(AVISO_FECHADO);
     preferencia = null;
     ouvintesPreferencia = [];
 }
