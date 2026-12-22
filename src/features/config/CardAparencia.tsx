@@ -59,7 +59,7 @@ export function CardAparencia() {
                         <span className="config-item-desc">{t('shell.alterne_entre_temas_ou_siga_dispositivo')}</span>
                     </div>
                 </div>
-                <div className="inline-flex items-center gap-2 shrink-0 max-640:self-end" id="config-tema-group" role="group" aria-label={t('shell.tema')}>
+                <div className="inline-flex items-center gap-2 shrink-0 max-640:self-end max-440:grid max-440:grid-cols-3 max-440:w-full" id="config-tema-group" role="group" aria-label={t('shell.tema')}>
                     {TEMAS.map(([id, icone, chave]) => (
                         <button key={id} type="button" className={cx('config-tema-btn', tema === id && 'active')}
                             data-tema={id} aria-pressed={tema === id} onClick={() => definirTema(id)}>

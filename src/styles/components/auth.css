@@ -174,7 +174,7 @@ body[data-painel="panel-conta"] .user-menu-trigger :is(.user-menu-name, .user-me
 }
 
 .login-erro {
-    color: var(--error-color);
+    color: var(--state-bad);
     font-size: 0.82rem;
     line-height: 1.4;
     overflow-wrap: anywhere;

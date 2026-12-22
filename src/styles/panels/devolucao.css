@@ -469,6 +469,13 @@
     transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
+@media (pointer: coarse) {
+    .devolucao-detalhe-editar-btn {
+        width: 40px;
+        height: 40px;
+    }
+}
+
 .devolucao-detalhe-editar-btn:hover {
     background-color: var(--hover-light);
     color: var(--primary-color);
@@ -958,6 +965,17 @@
     }
 }
 
+@media (max-width: 360px) {
+    .devolucao-ordem-opcao {
+        line-height: 1.2;
+        white-space: normal;
+    }
+
+    .devolucao-ordem-opcao .material-symbols-outlined {
+        display: none;
+    }
+}
+
 /* ===== Devoluções: aba Agendamentos ===== */
 /* "Quando" is one line: the day leads (ink, bold), the hour window follows in mono.
    Only a state that needs action adds a second line, in red. */
@@ -1164,6 +1182,14 @@
     text-overflow: ellipsis;
     font-weight: 400;
     cursor: pointer;
+}
+
+/* Similar models differ at the end of the name: on a phone it wraps instead of being cut. */
+@media (max-width: 440px) {
+    .form-group .devolucao-qtd-nome {
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
 }
 
 .form-group input.devolucao-qtd-input {

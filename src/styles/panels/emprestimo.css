@@ -687,7 +687,7 @@
     display: block;
     margin-top: 4px;
     font-size: 0.8125rem;
-    color: var(--error-color);
+    color: var(--state-bad);
 }
 
 /* Aviso não bloqueante (ex.: "Só 2 disponíveis agora"): mesma forma do .form-error, na cor de atenção. */

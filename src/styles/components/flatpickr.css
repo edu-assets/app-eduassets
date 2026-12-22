@@ -1,2 +1,109 @@
 /* Loaded with the calendar (core/ui/datepicker.ts), in the same layer as our own rules so they still win over it. */
 @import "flatpickr/dist/flatpickr.min.css" layer(components);
+
+/* The vendor calendar is white with a pale blue round selection in both themes: here it takes the app's roles. */
+@layer components {
+    .flatpickr-calendar {
+        background: var(--surface);
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        color: var(--ink);
+    }
+
+    .flatpickr-calendar::before,
+    .flatpickr-calendar::after {
+        display: none;
+    }
+
+    .flatpickr-calendar.hasTime .flatpickr-time {
+        border-top-color: var(--line);
+    }
+
+    .flatpickr-months .flatpickr-month,
+    .flatpickr-months .flatpickr-prev-month,
+    .flatpickr-months .flatpickr-next-month,
+    .flatpickr-current-month .flatpickr-monthDropdown-months,
+    .flatpickr-time input,
+    .flatpickr-time .flatpickr-am-pm,
+    .flatpickr-time .flatpickr-time-separator {
+        color: var(--ink);
+        fill: var(--ink);
+    }
+
+    .flatpickr-current-month .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
+        background-color: var(--surface);
+        color: var(--ink);
+    }
+
+    .flatpickr-months .flatpickr-prev-month:hover svg,
+    .flatpickr-months .flatpickr-next-month:hover svg {
+        fill: var(--brand-ink);
+    }
+
+    .flatpickr-calendar .numInputWrapper span.arrowUp::after {
+        border-bottom-color: var(--muted);
+    }
+
+    .flatpickr-calendar .numInputWrapper span.arrowDown::after {
+        border-top-color: var(--muted);
+    }
+
+    .flatpickr-calendar .numInputWrapper:hover,
+    .flatpickr-time input:hover,
+    .flatpickr-time input:focus,
+    .flatpickr-time .flatpickr-am-pm:hover,
+    .flatpickr-time .flatpickr-am-pm:focus {
+        background: var(--soft);
+    }
+
+    span.flatpickr-weekday {
+        color: var(--muted);
+    }
+
+    .flatpickr-day {
+        border-radius: var(--radius-md);
+        color: var(--ink);
+    }
+
+    .flatpickr-day:hover,
+    .flatpickr-day:focus {
+        background: var(--soft);
+        border-color: var(--soft-line);
+    }
+
+    .flatpickr-day.today {
+        border-color: var(--brand-ink);
+    }
+
+    .flatpickr-day.today:hover,
+    .flatpickr-day.today:focus {
+        background: var(--soft);
+        border-color: var(--brand-ink);
+        color: var(--ink);
+    }
+
+    .flatpickr-day.prevMonthDay,
+    .flatpickr-day.nextMonthDay {
+        color: var(--muted);
+    }
+
+    .flatpickr-day.flatpickr-disabled,
+    .flatpickr-day.flatpickr-disabled:hover {
+        background: transparent;
+        border-color: transparent;
+        color: var(--muted);
+        opacity: 0.55;
+        text-decoration: line-through;
+    }
+
+    .flatpickr-day.selected,
+    .flatpickr-day.selected:hover,
+    .flatpickr-day.selected:focus,
+    .flatpickr-day.selected.prevMonthDay,
+    .flatpickr-day.selected.nextMonthDay {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: var(--on-brand);
+    }
+}

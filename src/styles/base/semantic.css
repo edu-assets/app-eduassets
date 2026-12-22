@@ -122,6 +122,11 @@ html[data-theme="dark"] {
   --state-warn: var(--warning-color);
   --state-bad: color-mix(in srgb, var(--error-color) 75%, var(--slate-50));
   --state-neutral: var(--slate-300);
+  /* The light theme's fills: the dark error and warning colors are too pale behind white text. */
+  --danger-fill: #c62828;
+  --danger-fill-hover: #a82121;
+  --caution-fill: #a3500a;
+  --caution-fill-hover: color-mix(in srgb, #a3500a 85%, var(--slate-950));
 
   --bg-light: var(--page);
   --text-primary: var(--ink);

@@ -182,7 +182,7 @@ function Rodape({ recolhida, ativo }: { recolhida: boolean; ativo: string }) {
                 <button type="button" className="user-menu-item" id="btn-user-menu-ajuda" onClick={() => { fechar(); abrirAjudaDaTela(); }}>
                     <span className="icon-badge icon-badge--sm icon-badge--neutral"><Icone nome="help" /></span>{` ${t('conta.ajuda_desta_tela')}`}
                 </button>
-                <button type="button" className="user-menu-item text-error border-t border-t-line hover:bg-bad-bg" id="btn-user-menu-sair" onClick={() => { fechar(); void sairExplicitamente(); }}>
+                <button type="button" className="user-menu-item text-bad border-t border-t-line hover:bg-bad-bg" id="btn-user-menu-sair" onClick={() => { fechar(); void sairExplicitamente(); }}>
                     <span className="icon-badge icon-badge--sm icon-badge--error"><Icone nome="logout" /></span>{` ${t('auth.sair')}`}
                 </button>
             </div>

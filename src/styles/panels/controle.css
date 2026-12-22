@@ -472,7 +472,7 @@
 }
 
 .registros-row-menu-opcao-danger {
-    color: var(--error-color);
+    color: var(--state-bad);
 }
 
 .registros-row-menu-opcao-danger:hover {

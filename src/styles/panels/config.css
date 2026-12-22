@@ -136,6 +136,21 @@
     transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
+@media (max-width: 440px) {
+    .config-tema-btn {
+        min-width: 0;
+        padding: 0 8px;
+    }
+}
+
+@media (max-width: 360px) {
+    .config-tema-btn {
+        flex-direction: column;
+        gap: 2px;
+        padding: 6px 4px;
+    }
+}
+
 .config-tema-btn .material-symbols-outlined {
     font-size: 18px;
 }
@@ -225,6 +240,12 @@
     background: none;
     border: none;
     cursor: pointer;
+}
+
+@media (pointer: coarse) {
+    .config-switch {
+        min-height: 44px;
+    }
 }
 
 .config-switch-thumb {

@@ -262,7 +262,7 @@
 .cadastro-rfid-gravacao p {
     font-size: 0.85rem;
     font-weight: 600;
-    color: var(--primary-dark);
+    color: var(--brand-ink);
     line-height: 1.5;
 }
 

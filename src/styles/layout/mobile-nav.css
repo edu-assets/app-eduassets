@@ -2,6 +2,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
     width: 40px;
     height: 40px;
     border: none;
@@ -84,8 +85,9 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 32px;
-        height: 32px;
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
         border: none;
         border-radius: var(--radius-md);
         background: transparent;
