@@ -194,6 +194,7 @@ function FormEmprestimo() {
             <div className="form-emprestimo">
                 <div className="form-section">
                     <p className="form-label">
+                        {/* Section titles read as ink; the step number is the only brand mark. */}
                         <span className="min-w-6 font-mono text-sm font-normal text-brand-ink" aria-hidden="true">01</span>
                         <span>{t('emprestimo.dados_do_emprestimo')}</span>
                     </p>

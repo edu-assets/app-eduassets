@@ -78,6 +78,7 @@ function Linha({ registro, ...comum }: Comum & { registro: OcorrenciaUI }) {
             {/* Category and asset number share the line under the model. */}
             <span className="registros-sublinha">
                 <span data-col="categoria">{registro.categoria}</span>
+                {/* Asset tag: an identifier, not a link, so mono rather than brand blue. */}
                 {registro.numero && <span className="font-mono wrap-anywhere" data-col="numero">{registro.numero}</span>}
             </span>
             <span className="controle-problema-badge"><Icone nome={problema.icon} />{t(problema.label)}</span>
@@ -102,6 +103,7 @@ function Autoria({ registro, ehResolvido }: { registro: OcorrenciaUI; ehResolvid
         .filter(([campo]) => registro[campo]?.nome)
         .map(([campo, chave]) => `${t(chave)} ${registro[campo]!.nome}`)
         .join('\n');
+    // Who registered (or resolved) it leads the cell in ink; the date recedes under the name.
     return <div className="autoria-bloco autoria-bloco--linha" title={titulo}><span className="registros-autor text-sm font-semibold text-ink">{autor}</span></div>;
 }
 

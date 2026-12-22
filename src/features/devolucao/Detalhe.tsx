@@ -116,6 +116,7 @@ function textoData(loan: LoanUI): string {
 /** Who has it, since when and who registered it. Another teacher's loan (masked by the API) shows the lock. */
 function Pessoas({ loan }: { loan: LoanUI }) {
     const nome = (valor: string) => (loan.restrito ? <PessoaProtegida valor={valor} restrito /> : valor);
+    // Who holds the equipment is what the desk checks first: the responsável leads the panel.
     return (
         <div className="pb-4 mb-4 border-b border-b-line flex flex-col gap-2.5 max-640:gap-2 max-640:pb-3 max-640:mb-3 baixa-1024:pb-1.5 baixa-1024:mb-1.5">
             <div className="devolucao-detalhe-resp">

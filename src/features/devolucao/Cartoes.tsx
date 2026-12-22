@@ -101,6 +101,7 @@ function ColunaEquipamentos({ itens: todos }: { itens: LoanItemUI[] }) {
 
 /** Another teacher's loan seen from a teacher account: no actions, only whether the units are out or reserved. */
 function AcaoRestrita({ chave }: { chave: string }) {
+    // Teacher accounts: another teacher's loan shows only its state, never an action.
     return <span className="text-xs text-muted whitespace-nowrap">{t(chave)}</span>;
 }
 
@@ -207,6 +208,7 @@ export function CartaoAgendamento({ loan, selecionado, aoAbrir, referencia, menu
             <ColunaResponsavel loan={loan} />
             <ColunaEquipamentos itens={loan.itens} />
             <div className="devolucao-col-data">
+                {/* One line: the day leads, the hour window follows. Only a state that needs action adds a second line, in red. */}
                 <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0"><span className="agendamento-dia font-semibold text-ink">{dia}</span><span className="agendamento-janela tabular-nums text-sm text-ink whitespace-nowrap">{janela}</span></span>
                 {alerta && <span className={`agendamento-alerta agendamento-alerta--${estado.situacao}`}>{t(alerta)}</span>}
             </div>

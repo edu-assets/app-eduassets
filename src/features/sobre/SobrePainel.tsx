@@ -88,6 +88,7 @@ export function SobrePainel() {
                         <p>{t('shell.o_sistema_foi_desenvolvido_para_digitali')}</p>
                     </div>
                 </div>
+                {/* Contacts, then the one action that leaves the app (the public website). */}
                 <div className="justify-center flex self-center bg-surface-white border border-line rounded-lg py-5.5 px-6.5 w-fit flex-wrap items-center gap-3 baixa-1024:py-3 baixa-1024:px-5 max-640:w-full max-640:p-4">
                     <div className="sobre-footer-links">
                         <a href="mailto:dasilva-thiago@eduassets.tech" className="sobre-footer-link">

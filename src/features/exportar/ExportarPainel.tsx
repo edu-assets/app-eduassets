@@ -108,6 +108,7 @@ export function ExportarPainel() {
                                     {t(ehEquipamentos ? 'exportar.estado_atual_do_inventario' : 'shell.mes_atual_selecionado_por_padrao_ajuste_')}
                                 </p>
                             </header>
+                            {/* Equipamentos leaves in its current state: no date fields that filter nothing. */}
                             <div className={cx('form-row exportar-periodo-wrap', ehEquipamentos && 'hidden')} id="exportar-periodo-wrap">
                                 <CamposPeriodo periodo={periodo} desativado={ehEquipamentos}
                                     aoMudar={(campo, valor) => setPeriodo((atual) => ({ ...atual, [campo]: valor }))} />
@@ -150,6 +151,7 @@ export function ExportarPainel() {
                             </div>
                         </section>
                     </div>
+                    {/* The band panel is the focal point: the summary and the one action. */}
                     <aside className="sticky top-6 flex flex-col gap-4 min-w-0 p-6 border border-band-line rounded-lg bg-band text-band-text max-1100:static exportar-card-resumo" aria-labelledby="exportar-resumo-titulo">
                         <h3 className="m-0 text-lg font-semibold text-band-text" id="exportar-resumo-titulo">{t('shell.resumo_da_exportacao')}</h3>
                         <p className="-mt-3 mx-0 mb-0 text-sm text-band-muted">{t('shell.confira_antes_baixar')}</p>

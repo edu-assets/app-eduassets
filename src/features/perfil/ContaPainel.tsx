@@ -44,6 +44,7 @@ export function ContaPainel() {
                         </p>
                         <p className="conta-papel">{usuario && t(PAPEL[usuario.nivelAcesso])}</p>
                     </div>
+                    {/* Sair sits at the end of the identity card: the account's one exit, quiet until needed. */}
                     <button type="button" className="btn btn-neutral btn-sm ml-auto self-start" id="conta-sair" onClick={() => { void sairExplicitamente(); }}>
                         <Icone nome="logout" /> {t('auth.sair')}
                     </button>
