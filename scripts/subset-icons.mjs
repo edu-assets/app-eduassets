@@ -1,76 +1,77 @@
-import { readFileSync, writeFileSync, existsSync, copyFileSync } from 'node:fs';
+/**
+ * Builds the icon font the app downloads: only the Material Symbols it uses, cut from the full font in scripts/fonts.
+ * Run `npm run icons` after using a new icon; src/tests/iconesFonte.test.ts fails until then.
+ *
+ * Icon names reach the screen through props, maps and functions, so instead of guessing where a name is an icon, every
+ * quoted word in the sources that is also an icon name goes in. A few extra glyphs cost less than a missing one.
+ */
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import fontverter from 'fontverter';
+import * as hb from 'harfbuzzjs';
 import subsetFont from 'subset-font';
 
-const ROOT = process.cwd();
+const RAIZ = fileURLToPath(new URL('..', import.meta.url));
+export const FONTE_COMPLETA = join(RAIZ, 'scripts/fonts/material-symbols-outlined.full.woff2');
+export const FONTE_APP = join(RAIZ, 'src/assets/fonts/material-symbols-outlined.woff2');
+/** Same file at the fixed address the quick guide uses (public/docs/guia-rapido/guia.css). */
+export const FONTE_GUIA = join(RAIZ, 'public/assets/fonts/material-symbols-outlined.woff2');
+const ORIGENS = ['src', 'index.html', 'public/docs/guia-rapido'];
 
-const FONT_DIR = join(ROOT, '/assets/fonts');
-const SOURCE_FONT = join(FONT_DIR, 'material-symbols-outlined.full.woff2');
-const ICONS_FILE = join(ROOT, 'icons.txt');
-const OUTPUT_FONT = join(FONT_DIR, 'material-symbols-outlined.woff2');
-
-async function main() {
-    if (!existsSync(SOURCE_FONT)) {
-        console.error(`Fonte de origem (completa) não encontrada em: ${SOURCE_FONT}`);
-        console.error('Esta deve ser a fonte COMPLETA, nunca sobrescrita pelo subset.');
-        console.error('Baixe a fonte original do Google Fonts e salve-a nesse caminho antes de rodar o script.');
-        process.exit(1);
-    }
-    if (!existsSync(ICONS_FILE)) {
-        console.error(`icons.txt não encontrado em: ${ICONS_FILE}`);
-        console.error('Rode antes: node scripts/extract-icons.mjs');
-        process.exit(1);
-    }
-
-    const icons = readFileSync(ICONS_FILE, 'utf8')
-        .split('\n')
-        .map((s) => s.trim())
-        .filter(Boolean);
-
-    if (icons.length === 0) {
-        console.error('icons.txt está vazio.');
-        process.exit(1);
-    }
-
-    console.log(`Subsetando ${icons.length} ícones...`);
-
-    const originalBuffer = readFileSync(SOURCE_FONT);
-    const originalSize = originalBuffer.length;
-
-    const text = icons.join(' ');
-
-    const subsetBuffer = await subsetFont(originalBuffer, text, {
-        targetFormat: 'woff2',
-        variationAxes: {
-            wght: 400,
-            opsz: 24,
-            GRAD: 0,
-        },
-    });
-
-    // Backup de segurança do output anterior.
-    if (existsSync(OUTPUT_FONT)) {
-        copyFileSync(OUTPUT_FONT, `${OUTPUT_FONT}.bak`);
-    }
-
-    writeFileSync(OUTPUT_FONT, subsetBuffer);
-
-    const newSize = subsetBuffer.length;
-    const reduction = (100 - (newSize / originalSize) * 100).toFixed(1);
-
-    console.log('');
-    console.log(`Original (fonte completa, preservada): ${(originalSize / 1024 / 1024).toFixed(2)} MB`);
-    console.log(`Subset gerado:                          ${(newSize / 1024).toFixed(1)} KB`);
-    console.log(`Redução:                                ${reduction}%`);
-    console.log(`Fonte completa em: ${SOURCE_FONT} (nunca é sobrescrita)`);
-    console.log(`Salvo em:          ${OUTPUT_FONT}`);
-    console.log(`Backup do subset anterior: ${OUTPUT_FONT}.bak`);
-    console.log('');
-    console.log('Confira visualmente todos os painéis do app antes de commitar —');
-    console.log('se algum ícone sumir/virar um quadrado, falta esse nome no icons.txt.');
+function arquivos(caminho) {
+    if (/\.\w+$/.test(caminho)) return /\.(tsx?|css|html|js)$/.test(caminho) ? [caminho] : [];
+    return readdirSync(caminho).filter((nome) => nome !== 'tests').flatMap((nome) => arquivos(join(caminho, nome)));
 }
 
-main().catch((err) => {
-    console.error('Erro ao gerar o subset:', err);
-    process.exit(1);
-});
+/** Quoted words and element texts of the sources: every possible icon name. */
+export function palavrasDoCodigo() {
+    const palavras = new Set();
+    for (const arquivo of ORIGENS.flatMap((origem) => arquivos(join(RAIZ, origem)))) {
+        const fonte = readFileSync(arquivo, 'utf8');
+        for (const [, palavra] of fonte.matchAll(/(?<=['"`>]\s*)([a-z0-9_]+)(?=\s*['"`<])/g)) palavras.add(palavra);
+        // Numbered icons written as `counter_${n}`.
+        for (const [, prefixo] of fonte.matchAll(/`([a-z0-9_]+_)\$\{\w+\}`/g)) for (let n = 0; n <= 9; n++) palavras.add(prefixo + n);
+    }
+    return [...palavras].sort();
+}
+
+export const lerFonte = (caminho) => readFileSync(caminho).toString('base64');
+
+/** Reads an icon font: `codigo(nome)` is the character of the icon with that name, or null when the font has none. */
+export async function abrirFonte(caminho) {
+    const ttf = await fontverter.convert(readFileSync(caminho), 'truetype');
+    const face = new hb.Face(new hb.Blob(Uint8Array.from(ttf).buffer));
+    const font = new hb.Font(face);
+    const caracteres = new Map();
+    for (const codigo of face.collectUnicodes()) {
+        if (codigo > 0x7f) caracteres.set(font.glyph(codigo), codigo);
+    }
+    return {
+        codigo(nome) {
+            const buffer = new hb.Buffer();
+            buffer.addText(nome);
+            buffer.guessSegmentProperties();
+            hb.shape(font, buffer);
+            const glifos = buffer.getGlyphInfos();
+            return glifos.length === 1 ? caracteres.get(glifos[0].codepoint) ?? null : null;
+        },
+    };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+    const fonte = await abrirFonte(FONTE_COMPLETA);
+    const icones = palavrasDoCodigo().map((nome) => [nome, fonte.codigo(nome)]).filter(([, codigo]) => codigo !== null);
+    // The names are ligatures: keep their letters and the target icons. Without noLayoutClosure those letters would
+    // bring every one of the 4,000+ icons back.
+    const texto = `abcdefghijklmnopqrstuvwxyz0123456789_${icones.map(([, codigo]) => String.fromCodePoint(codigo)).join('')}`;
+    const recorte = await subsetFont(readFileSync(FONTE_COMPLETA), texto, {
+        targetFormat: 'woff2',
+        noLayoutClosure: true,
+        // The optical size stays variable: icons are drawn from 16 to 48 px.
+        variationAxes: { wght: 400, GRAD: 0, FILL: 0 },
+    });
+    writeFileSync(FONTE_APP, recorte);
+    writeFileSync(FONTE_GUIA, recorte);
+    console.log(`${icones.length} icons, ${(recorte.length / 1024).toFixed(1)} kB (full font: ${(readFileSync(FONTE_COMPLETA).length / 1024).toFixed(0)} kB)`);
+}

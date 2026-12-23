@@ -14,7 +14,8 @@
     "docs:check": "node scripts/sync-docs-registry.mjs --check",
     "version:set": "node scripts/set-version.mjs",
     "test:e2e": "playwright test --project fluxos",
-    "test:visual": "playwright test e2e/visual.spec.ts"
+    "test:visual": "playwright test e2e/visual.spec.ts",
+    "icons": "node scripts/subset-icons.mjs"
   },
   "keywords": [],
   "author": "",
@@ -31,6 +32,8 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "@vitest/mocker": "^5.0.1",
+    "fontverter": "^2.0.0",
+    "harfbuzzjs": "^1.6.3",
     "jsdom": "^31.3.0",
     "subset-font": "^2.5.0",
     "tailwindcss": "^4.3.5",
