@@ -9,8 +9,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22.23.4
           cache: npm
@@ -26,7 +26,7 @@ jobs:
           test -n "$sha"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - name: Checkout pinned docs
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: edu-assets/docs-eduassets
           ref: ${{ steps.docs-pin.outputs.sha }}
@@ -77,8 +77,8 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22.23.4
           cache: npm
