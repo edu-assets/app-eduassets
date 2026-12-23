@@ -15,8 +15,8 @@ O modelo atual acompanha quantidades por **categoria/modelo**. Ele não faz rast
 | Papel | O que pode fazer na operação | O que é restrito |
 | --- | --- | --- |
 | **Convidado** | Consultar estoque, categorias, histórico e ocorrências anonimizados; usar consultas/exportações derivadas desses dados. | Não cria, altera, resolve, devolve ou exclui registros. Identificação do solicitante, responsável, observações e detalhes da ocorrência são omitidos/mascarados. Listagem de responsáveis, **Cadastros** e **Minha conta** exigem autenticação. |
-| **Editor** | Fazer login, registrar empréstimos e agendamentos, editar itens de empréstimos abertos, corrigir os dados de um empréstimo (até 24 horas depois do registro), confirmar devoluções (também com problema) e retiradas agendadas, editar e excluir agendamentos, excluir empréstimos em andamento registrados por engano (até 24 horas depois do registro) e criar/editar/resolver registros em **Ocorrências**; alterar a própria senha. | Não acessa a gestão de **Cadastros** (nem o registro de **Atividade**), não provisiona/revoga RFID, não exclui ocorrências, não dá baixa em equipamento e não resolve agendamentos expirados. Registra retiradas passadas de no máximo 7 dias. |
-| **Administrador** | Tudo que o Editor faz, além de operar **Cadastros**, consultar a **Atividade**, gerenciar usuários e cartões RFID, dar baixa em equipamento, corrigir dados a qualquer momento, excluir registros de **Ocorrências**, excluir empréstimos em andamento a qualquer momento e resolver agendamentos expirados (seção 5). | Continua sujeito às validações de estoque, formato e campos obrigatórios. |
+| **Editor** | Fazer login, registrar empréstimos e agendamentos, editar itens de empréstimos abertos, corrigir os dados de um empréstimo (até 24 horas depois do registro), confirmar devoluções (também com problema) e retiradas agendadas, editar e excluir agendamentos, excluir empréstimos em andamento registrados por engano (até 24 horas depois do registro) criar/editar/resolver registros em **Ocorrências** e conferir o estoque; alterar a própria senha. | Não acessa a gestão de **Cadastros** (nem o registro de **Atividade**), não provisiona/revoga RFID, não exclui ocorrências, não dá baixa em equipamento, não corrige o total em uma conferência e não resolve agendamentos expirados. Registra retiradas passadas de no máximo 7 dias. |
+| **Administrador** | Tudo que o Editor faz, além de operar **Cadastros**, mudar os horários das aulas, corrigir o total em uma conferência, consultar a **Atividade**, gerenciar usuários e cartões RFID, dar baixa em equipamento, corrigir dados a qualquer momento, excluir registros de **Ocorrências**, excluir empréstimos em andamento a qualquer momento e resolver agendamentos expirados (seção 5). | Continua sujeito às validações de estoque, formato e campos obrigatórios. |
 | **Professor** (Editor vinculado a um responsável) | Registrar empréstimos e agendamentos no próprio nome, escolher até quando vai usar em aulas (**Devolver até**), estender o prazo, devolver, editar e excluir os próprios empréstimos, registrar ocorrências e receber lembretes. | Não escolhe outro responsável nem outro solicitante, e tem limites de reserva (seção 4). Empréstimos e ocorrências de outras pessoas aparecem sem nomes e sem ações. Não resolve ocorrências nem acessa **Cadastros**. |
 
 > **Importante:** os indicadores, menus e bloqueios da UI ajudam na usabilidade, mas **não são o controle de segurança**. A fronteira de segurança é o backend, que exige autenticação/JWT e aplica as permissões nas rotas. Não trate a ocultação de um botão como prova de autorização.
@@ -44,7 +44,7 @@ Uma conta de professor é um usuário **Editor** ligado a um cadastro de **Respo
 
 O navegador usa exclusivamente sessão por cookie `HttpOnly`, com validade do JWT de até 8 horas; JavaScript da página não pode ler o cookie. Em produção HTTPS, ele também usa `Secure`. Se a API não confirmar suporte a cookie, o login falha fechado, sem token Bearer de fallback e sem gravar JWT em `localStorage`. Sessões de **Administrador** expiram após 30 minutos de inatividade e as de **professor** após 60 minutos; 2 minutos antes, um aviso com contagem regressiva oferece **Continuar conectado** ou **Sair agora**. A atividade em uma aba vale para todas as abas abertas. Ao expirar, você volta à tela de login e, depois de entrar de novo, retorna ao painel em que estava. Sessões de outros **Editores** não expiram por padrão; o Editor pode ativar um limite opcional em **Configurações → Sessão** (seção 10). O controle de atividade do backend está em memória e pressupõe uma única instância; escala horizontal exige estado compartilhado.
 
-**Endereços dos painéis:** cada painel tem seu próprio endereço (por exemplo, `#app/devolucoes` ou `#app/dashboard/historico`). Recarregar a página mantém o painel aberto, os botões voltar e avançar do navegador funcionam e o título da aba mostra o painel atual. Painéis exclusivos de administrador (como **Cadastros**) redirecionam quem não tem acesso. Ao sair com **Sair**, o próximo usuário começa no **Início** e as outras abas também são desconectadas.
+**Endereços dos painéis:** cada painel tem seu próprio endereço (por exemplo, `#app/devolucoes` ou `#app/dashboard/historico`). Recarregar a página mantém o painel aberto, os botões voltar e avançar do navegador funcionam e o título da aba mostra o painel atual. Painéis exclusivos de administrador (como **Cadastros**) redirecionam quem não tem acesso. Ao sair com **Sair**, o próximo usuário começa no **Início** e as outras abas também são desconectadas. Ao entrar em uma aba, as outras abas abertas passam para a mesma conta.
 
 **Nota de segurança:** **Sair** encerra só a sessão deste aparelho; **Sair de todos os aparelhos** (seção 12) encerra as demais. A troca de senha também revoga as outras sessões e mantém este navegador conectado. Quando a senha ou o e-mail de login muda, a conta recebe um aviso curto por e-mail. Se a API estiver indisponível durante a saída, o navegador registra a saída como pendente: a sessão não é restaurada ao reabrir o app, e a revogação no servidor é repetida quando a conexão volta. Use dispositivos confiáveis e informe o administrador da instalação se suspeitar que sua conta foi exposta. O app atual não oferece fallback Bearer no navegador.
 
@@ -115,13 +115,13 @@ Na conta de professor, **Responsável** e **Solicitante** não aparecem: o empr�
 - **Outro horário**: abre o calendário para escolher a hora. O limite é a última aula do dia do empréstimo ou da reserva.
 - Quando o turno não tem aulas suficientes, as opções que não cabem ficam desativadas; sem aulas restantes no dia, o formulário avisa "Não há mais aulas hoje: escolha outro horário."
 
-O **Resumo do empréstimo** mostra a devolução escolhida. Com **Data e hora** no futuro, o empréstimo vira agendamento, e as aulas passam a contar a partir do início escolhido. A grade usada (manhã 07:00–12:20, tarde 13:00–18:20 e noite 19:00–22:40, com os intervalos) é configurada na instalação (seção 13).
+O **Resumo do empréstimo** mostra a devolução escolhida. Com **Data e hora** no futuro, o empréstimo vira agendamento, e as aulas passam a contar a partir do início escolhido. A grade usada (de início, manhã 07:00–12:20, tarde 13:00–18:20 e noite 19:00–22:40, com os intervalos) é a que o Administrador mantém em **Cadastros → Horários** (seção 8). As aulas seguem o fuso da escola, mesmo em um aparelho com outro fuso.
 
 ### Limites de reserva do professor
 
 - A reserva começa e termina no mesmo dia escolar.
 - No máximo 5 reservas futuras por conta.
-- No máximo 40 unidades de cada modelo por reserva.
+- No máximo 40 unidades de cada modelo por vez. Vale também para o empréstimo na hora e para a edição dos itens.
 
 Precisa de mais? Peça à equipe.
 
@@ -232,6 +232,23 @@ O **Dashboard** apresenta os cartões **Total**, **Disponíveis**, **Emprestados
 - **Filtros do Histórico:** o Histórico carrega 50 empréstimos por vez; use **Carregar mais** e acompanhe **Mostrando N empréstimos** (vale também para Convidados). Os chips de status (**Todos**, **Abertos**, **Agendados**, **Devolvidos**, **Não retirados**) e de período (**Hoje**, **7 dias**, **Este mês**, **Tudo**) combinam com a busca, que para usuários logados é feita no servidor sobre todo o histórico. **Limpar filtros** volta à visão completa.
 - Na aba **Estoque**, o botão **Exportar** baixa imediatamente um CSV do estoque atual. Na aba **Histórico**, **Exportar** leva ao painel **Exportar**, onde há mais opções.
 
+### Conferência
+
+A aba **Conferência** compara o que o sistema diz com o que está na prateleira. Aparece para Editores e Administradores, não para professores nem convidados.
+
+1. Clique em **Conferir estoque**. Escolha uma categoria ou deixe **Todas as categorias**.
+2. Conte só o que está na prateleira e digite o número de cada modelo. Se bater com o **No sistema**, use o botão de confirmação ao lado. Abaixo do nome, a tela mostra quantas unidades estão emprestadas, em manutenção ou quebradas, para ajudar a explicar uma diferença.
+3. Clique em **Revisar**. A tela lista só as diferenças ("Faltam 2", "Sobra 1").
+4. O Administrador pode marcar **Corrigir o total** em cada diferença; sem marcar, ela fica só registrada. O Editor registra, sem corrigir.
+5. Clique em **Salvar conferência**.
+
+![Conferência com modelos contados e uma diferença](manual/pt/33-conferencia.png)
+
+- Não precisa contar tudo de uma vez: **Continuar depois** guarda a contagem neste aparelho.
+- Se alguém emprestar ou devolver durante a contagem, o modelo mostra "O estoque mudou. Conte de novo.", e nada é salvo até você contar esse modelo outra vez.
+- A correção respeita as reservas já marcadas: um total que não atenda a elas é recusado, com o nome do modelo.
+- As conferências anteriores ficam na mesma aba, com data, autor e diferenças, e podem ser exportadas (seção 9).
+
 O estoque exibido é derivado de empréstimos abertos e ocorrências de manutenção/quebra; agendamentos só passam a contar quando a retirada é confirmada. Consulte **Ocorrências** para registrar ou resolver uma ocorrência antes de interpretar os números.
 
 ## 7. Ocorrências
@@ -268,7 +285,7 @@ Criar, editar e resolver exigem autenticação (**Editor** ou **Administrador**)
 
 ## 8. Cadastros (Administrador)
 
-**Cadastros** é administrativo. A tela tem cinco abas, **Equipamentos**, **Responsáveis**, **Usuários**, **Categorias** e **Atividade**, e cada uma tem endereço próprio (por exemplo, `#app/cadastros/categorias`). Nas quatro primeiras, há a busca, o botão **Novo …** e a lista. Cada linha tem à direita **Editar** e **Desativar** (ou **Reativar**); ações raras ficam no menu **⋯**. Itens desativados ficam esmaecidos, com o selo **Desativado** (ou **Inativo**, em pessoas). Nenhum cadastro é apagado: desativar mantém o histórico.
+**Cadastros** é administrativo. A tela tem seis abas, **Equipamentos**, **Responsáveis**, **Usuários**, **Categorias**, **Horários** e **Atividade**, e cada uma tem endereço próprio (por exemplo, `#app/cadastros/categorias`). Nas quatro primeiras, há a busca, o botão **Novo …** e a lista. Cada linha tem à direita **Editar** e **Desativar** (ou **Reativar**); ações raras ficam no menu **⋯**. Itens desativados ficam esmaecidos, com o selo **Desativado** (ou **Inativo**, em pessoas). Nenhum cadastro é apagado: desativar mantém o histórico.
 
 ![Cadastros, aba Equipamentos, com Editar e Desativar em cada linha e um modelo desativado](manual/pt/11-cadastros-equipamentos.png)
 
@@ -310,9 +327,22 @@ Cada linha cria o cadastro de **Responsável**, a conta de professor e o convite
 
 ![Resultado da lista: duas contas criadas e uma recusada, com o botão Corrigir os que faltaram](manual/pt/27-lista-resultado.png)
 
+### Horários
+
+A aba **Horários** guarda o início e o fim de cada aula, por turno. Esses horários definem os botões **1 aula**, **2 aulas** e **3 aulas** da conta de professor, o limite no fim do dia e a hora do resumo de fim de turno.
+
+![Cadastros, aba Horários, com as aulas da manhã, da tarde e da noite](manual/pt/32-horarios.png)
+
+- Digite só os números: `0750` vira `07:50`. O intervalo é o espaço entre o fim de uma aula e o início da seguinte.
+- Use **Adicionar aula** ou o **X** da linha para mudar a quantidade (até 12 por turno), e a chave ao lado do nome para desligar um turno. Pelo menos um turno fica ligado.
+- **Salvar horários** vale para os próximos empréstimos. Os que já existem mantêm o prazo. Se alguma reserva de professor terminar depois da nova última aula, a tela diz quantas são e pede confirmação; nenhuma é cancelada.
+- **Restaurar horários padrão** volta aos horários originais; falta salvar para valer.
+
+A grade é a mesma de segunda a sexta. Só Administradores veem a aba, e cada mudança fica em **Atividade**.
+
 ### Atividade
 
-A aba **Atividade** mostra quem fez o quê e quando, do mais novo para o mais antigo: empréstimos, devoluções, ocorrências, cadastros e acessos, com o que mudou (quantidades, datas e situação). Os textos digitados, como observações, não são guardados nesse registro. Filtre por **Tipo**, **Quem fez** e **Período**, e use **Carregar mais**. Só Administradores veem a aba.
+A aba **Atividade** mostra quem fez o quê e quando, do mais novo para o mais antigo: empréstimos, devoluções, ocorrências, cadastros, conferências, horários e acessos, com o que mudou (quantidades, datas e situação). Os textos digitados, como observações, não são guardados nesse registro. Filtre por **Tipo**, **Quem fez** e **Período**, e use **Carregar mais**. Só Administradores veem a aba.
 
 ![Cadastros, aba Atividade, com os filtros Tipo, Quem fez e Período](manual/pt/28-atividade.png)
 
@@ -330,6 +360,7 @@ Abra **Exportar** e escolha um dos cartões:
 | --- | --- |
 | **Empréstimos e devoluções** | Informe **Data inicial** e **Data final**; o mês atual vem selecionado por padrão. O período filtra os registros pela data de retirada do empréstimo e a exportação inclui todos os empréstimos do período, mesmo que sejam mais de 50. |
 | **Equipamentos** | O relatório representa o estado atual do inventário. Use **Selecionar todos** ou marque equipamentos individualmente; selecione pelo menos um. |
+| **Conferências de estoque** | Informe **Data inicial** e **Data final**. Cada linha traz a data, quem conferiu, o modelo, o esperado, o contado, a diferença e o total antes e depois da correção. Aparece para Editores e Administradores. |
 | **Relatório de uso** | Resumo de um período (veja a subseção abaixo). Aparece para Editores e Administradores; não aparece para professores nem convidados. |
 
 Depois:
@@ -340,7 +371,7 @@ Depois:
 
 Com login, as exportações incluem **Registrado por** e **Devolvido por** (empréstimos) e **Criada por** (ocorrências).
 
-Na exportação de **Empréstimos e devoluções**, as colunas **Agendado para** e **Devolução prevista** foram incluídas, e o texto do status é traduzido.
+Na exportação de **Empréstimos e devoluções**, as colunas **Agendado para** e **Devolução prevista** foram incluídas. Os títulos, as colunas e o status saem no idioma da tela.
 
 Formatos confirmados: `.csv`, `.xlsx` (Excel) e `.pdf`. O CSV e o Excel usam a tabela principal e, quando aplicável, seções de ocorrências; o PDF gera o relatório equivalente. Se nenhum registro atender aos filtros, a exportação é recusada com uma mensagem em vez de criar um arquivo vazio.
 
@@ -427,7 +458,7 @@ O schema atual relaciona:
 - **Empréstimo** e seus itens, com status agendado/aberto/devolvido/não retirado e a observação da resolução de um agendamento expirado;
 - **Ocorrência**, com tipo observação/manutenção/quebrado e status aberto/resolvido.
 
-A grade horária usada por **Devolver até** e **Estender prazo** (turnos, aulas e intervalos, no fuso `America/Sao_Paulo`) fica na configuração da API e é entregue ao app junto com as capacidades da sessão; mudar a grade exige uma nova implantação da API.
+A grade horária usada por **Devolver até** e **Estender prazo** (turnos, aulas e intervalos, no fuso `America/Sao_Paulo`) fica no banco e é editada em **Cadastros → Horários** (seção 8). Enquanto ninguém a edita, vale a grade padrão da API.
 
 Quem prepara uma instância deve seguir o README e preencher valores próprios no `.env`: PostgreSQL em `DATABASE_URL`, `DIRECT_URL` quando necessário, `JWT_SECRET` forte (mínimo de 32 caracteres), `CORS_ORIGIN` fora do modo local e `VITE_API_BASE_URL` no build que não usa o proxy do Vite. Nunca coloque senhas, tokens ou segredos reais neste manual ou no repositório.
 
@@ -435,7 +466,7 @@ Quem prepara uma instância deve seguir o README e preencher valores próprios n
 
 - **Data de devolução:** timestamp offset-aware selecionado é persistido; clientes antigos podem omitir o campo e usar o horário do servidor. Alteração da data não reescreve o histórico dos registros já existentes.
 - **Agendamentos:** podem ser editados enquanto não expiram, não podem ser devolvidos antes da confirmação da retirada e só são aceitos com até 15 dias de antecedência. Um agendamento expirado não se encerra sozinho: um administrador o resolve (seção 5).
-- **Conta de professor:** empréstimos e reservas terminam no mesmo dia escolar, no máximo 5 reservas futuras por conta e 40 unidades de cada modelo por reserva. A grade horária é única para a escola.
+- **Conta de professor:** empréstimos e reservas terminam no mesmo dia escolar, no máximo 5 reservas futuras por conta e 40 unidades de cada modelo por vez. A grade horária é única para a escola, igual de segunda a sexta, sem feriados.
 - **Cadastros:** nada é apagado; equipamentos, categorias, responsáveis e usuários são desativados. Renomear um equipamento ou uma categoria muda o nome também nos registros antigos.
 - **RFID:** é opcional e depende de configuração (`RFID_BRIDGE_ENABLED`/`VITE_RFID_BRIDGE_ENABLED`), rede/loopback, ponte, dependências e hardware compatível. A mesma LAN, sozinha, não garante funcionamento.
 - **Implantação:** mantenho a instância oficial em `app.eduassets.tech`, com a API em `api.eduassets.tech`. No [Guia de Hospedagem](Hospedagem.md) descrevo o backup criptografado diário com retenção, o monitoramento externo e o ensaio de restauração, e registro a data em que ativei cada item na VM.
@@ -453,7 +484,11 @@ Quem prepara uma instância deve seguir o README e preencher valores próprios n
 
 **O empréstimo é recusado.** Verifique **Disponíveis** no **Dashboard**; itens já emprestados ou em **Manutenção** não podem ser emprestados agora. Se o pedido não cabe no estoque livre neste momento, o formulário oferece agendar no próximo horário livre; se passa da capacidade total do modelo, o empréstimo é recusado por estoque insuficiente. Confirme também que há pelo menos um item no formulário.
 
-**Na conta de professor, o empréstimo, a reserva ou a extensão é recusado.** "A devolução precisa ser até a última aula do dia.": escolha menos aulas. "A reserva precisa começar e terminar no mesmo dia de aula.": encurte a reserva. "Você já tem 5 reservas marcadas. Use ou exclua uma antes de marcar outra." "Professores reservam até 40 unidades de cada modelo.": peça menos unidades ou fale com a equipe. "Não dá para estender até esse horário: há uma reserva para estes equipamentos.": escolha um horário mais cedo ou devolva antes da reserva. "Você só pode alterar os seus próprios empréstimos.": o empréstimo é de outra pessoa; peça à equipe.
+**Na conta de professor, o empréstimo, a reserva ou a extensão é recusado.** "A devolução precisa ser até a última aula do dia.": escolha menos aulas. "A reserva precisa começar e terminar no mesmo dia de aula.": encurte a reserva. "Você já tem 5 reservas marcadas. Use ou exclua uma antes de marcar outra." "Professores pegam até 40 unidades de cada modelo por vez.": peça menos unidades ou fale com a equipe. "Não dá para estender até esse horário: há uma reserva para estes equipamentos.": escolha um horário mais cedo ou devolva antes da reserva. "Você só pode alterar os seus próprios empréstimos.": o empréstimo é de outra pessoa; peça à equipe.
+
+**A internet caiu na hora de registrar.** Tente de novo com o formulário como está: se o empréstimo já tinha sido gravado, o sistema reconhece o mesmo envio e não cria outro.
+
+**Apareceu "Não foi possível abrir esta parte".** O app foi atualizado enquanto a aba estava aberta. Termine o que estiver digitando e clique em **Recarregar**.
 
 **O cartão RFID não funciona.** Confirme as duas flags, o segredo compartilhado, o processo da ponte, a conexão loopback, o leitor e o cartão vinculado. Enquanto isso, use login por senha.
 

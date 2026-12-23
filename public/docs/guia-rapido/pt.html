@@ -7,6 +7,7 @@
   /* Páginas mais cheias: menos espaço e imagens menores para caber em A4. */
   #inicio .idx { gap: 3mm 7mm; padding-top: 4mm; }
   #inicio .grp a { padding-block: 1.3mm; }
+  #inicio .dupla { display: grid; gap: 3mm; align-content: start; }
   #ajuda .faq { gap: 1.8mm; }
   #ajuda .q { padding-block: 2mm; }
   @media (min-width: 700px) {
@@ -58,6 +59,7 @@
       <a href="#historico"><span>Encontrar um empréstimo antigo</span><span>12</span></a>
       <a href="#exportar"><span>Exportar planilha ou PDF</span><span>13</span></a>
       <a href="#relatorio"><span>Tirar o relatório de uso</span><span>14</span></a>
+      <a href="#conferencia"><span>Conferir o estoque</span><span>29</span></a>
     </div>
     <div class="grp"><h2><span class="ms">build</span>Equipamento com problema</h2>
       <a href="#defeito"><span>Registrar um defeito</span><span>15</span></a>
@@ -68,9 +70,16 @@
       <a href="#conta"><span>Senha, tema, idioma e sair</span><span>17</span></a>
       <a href="#avisos"><span>Receber avisos no celular</span><span>21</span></a>
     </div>
+    <div class="dupla">
     <div class="grp"><h2><span class="ms">school</span>Conta de professor</h2>
       <a href="#professor"><span>Pegar equipamento na conta de professor</span><span>25</span></a>
       <a href="#estender"><span>Ver o que está em uso e estender o prazo</span><span>26</span></a>
+    </div>
+    <div class="grp"><h2><span class="ms">help</span>Ajuda</h2>
+      <a href="#ajuda"><span>Algo deu errado?</span><span>22</span></a>
+      <a href="#selos"><span>O que significa cada selo</span><span>23</span></a>
+      <a href="#quem"><span>Quem pode fazer o quê</span><span>24</span></a>
+    </div>
     </div>
     <div class="grp admin"><h2><span class="ms">shield_person</span>Só administrador</h2>
       <a href="#expirado"><span>Resolver um agendamento expirado</span><span>18</span></a>
@@ -78,11 +87,7 @@
       <a href="#pessoas"><span>Cadastrar pessoas e usuários</span><span>20</span></a>
       <a href="#conta-professor"><span>Criar a conta de um professor</span><span>27</span></a>
       <a href="#lista"><span>Convidar professores por lista</span><span>28</span></a>
-    </div>
-    <div class="grp"><h2><span class="ms">help</span>Ajuda</h2>
-      <a href="#ajuda"><span>Algo deu errado?</span><span>22</span></a>
-      <a href="#selos"><span>O que significa cada selo</span><span>23</span></a>
-      <a href="#quem"><span>Quem pode fazer o quê</span><span>24</span></a>
+      <a href="#horarios"><span>Mudar os horários das aulas</span><span>30</span></a>
     </div>
   </div>
   <div class="roles">
@@ -943,8 +948,9 @@
         <tr><td>Trocar a própria senha</td><td class="nao">Não</td><td class="sim">Sim</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
         <tr><td>Resolver agendamento expirado</td><td class="nao">Não</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
         <tr><td>Excluir uma ocorrência ou dar baixa</td><td class="nao">Não</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
+        <tr><td>Conferir o estoque</td><td class="nao">Não</td><td class="nao">Não</td><td>Sem corrigir</td><td class="sim">Sim</td></tr>
         <tr><td>Tirar o relatório de uso</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td><td class="sim">Sim</td></tr>
-        <tr><td>Cadastrar, convidar e ver a atividade</td><td class="nao">Não</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
+        <tr><td>Cadastrar, mudar horários e ver a atividade</td><td class="nao">Não</td><td class="nao">Não</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
         <tr><td>Receber avisos no celular</td><td class="nao">Não</td><td>Os seus</td><td class="nao">Não</td><td class="sim">Sim</td></tr>
       </tbody>
     </table>
@@ -1104,6 +1110,83 @@
         </ul></div>
   </div>
   <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Só administrador</span><span class="pg">28</span></div>
+</section>
+
+<!-- 29 · Conferência -->
+<section class="page" id="conferencia">
+  <header class="head">
+    <div class="crumb"><span class="ms">search</span>Consultar</div>
+    <h1>Conferir o estoque</h1>
+    <p class="lead">Conte a prateleira e veja na hora o que falta ou sobra.</p>
+    <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrador</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Dashboard</b> e abra a aba <b>Conferência</b>.</div>
+    <div class="shot" data-img="conferencia" data-crop="292,260,1042,404" data-alt="Conferência com modelos contados e uma diferença">
+      <i class="mk" data-k="categoria">2</i>
+      <i class="mk" data-k="campo">3</i>
+      <i class="mk" data-k="confere" data-at="right">4</i>
+    </div>
+    <div class="shot" data-img="conferencia-revisar" data-crop="292,320,1042,230" data-alt="Revisão da conferência com a correção do total">
+      <i class="mk" data-k="corrigir">5</i>
+    </div>
+    <ol class="steps">
+      <li><span>Clique em <span class="ui">Conferir estoque</span>.</span></li>
+      <li><span>Escolha uma categoria ou deixe todas.</span></li>
+      <li><span>Digite quantas unidades estão na prateleira.</span></li>
+      <li><span>Bateu com o sistema? Use o botão de confirmar.</span></li>
+      <li><span>Clique em <span class="ui">Revisar</span>, confira as diferenças e depois em <span class="ui">Salvar conferência</span>. O administrador pode marcar a correção do total.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Bom saber</h2>
+        <ul>
+          <li>Não conte o que está emprestado, em manutenção ou quebrado.</li>
+          <li><span class="ui">Continuar depois</span> guarda a contagem neste aparelho.</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>Deu certo quando</h2>
+        <ul>
+          <li>A conferência aparece na lista, com a data e o seu nome.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Consultar</span><span class="pg">29</span></div>
+</section>
+
+<!-- 30 · Horários -->
+<section class="page" id="horarios">
+  <header class="head">
+    <div class="crumb"><span class="ms">shield_person</span>Só administrador</div>
+    <h1>Mudar os horários das aulas</h1>
+    <p class="lead">Eles definem até quando o professor fica com o equipamento.</p>
+    <div class="who"><span class="chip admin"><span class="ms">shield_person</span>Só administrador</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>No menu, clique em <b>Cadastros</b> e abra a aba <b>Horários</b>.</div>
+    <div class="shot" data-img="horarios" data-crop="276,140,1070,570" data-alt="Cadastros, aba Horários">
+      <i class="mk" data-k="aula">1</i>
+      <i class="mk" data-k="adicionar">2</i>
+      <i class="mk" data-k="turno">3</i>
+      <i class="ring" data-k="salvar"></i><i class="mk" data-k="salvar" data-at="right">4</i>
+    </div>
+    <ol class="steps">
+      <li><span>Clique no horário e digite só os números, como 0750.</span></li>
+      <li><span>Mudou a quantidade? Use <span class="ui">Adicionar aula</span> ou o <b>X</b> da linha.</span></li>
+      <li><span>Sem aulas em um turno? Desligue a chave dele.</span></li>
+      <li><span>Clique em <span class="ui">Salvar horários</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Bom saber</h2>
+        <ul>
+          <li>O intervalo é o espaço entre uma aula e a seguinte.</li>
+          <li><span class="ui">Restaurar horários padrão</span> traz os horários originais. Depois, salve.</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>O que não muda</h2>
+        <ul>
+          <li>Empréstimos e reservas já feitos mantêm o prazo.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>O que você quer fazer?</a><span>Só administrador</span><span class="pg">30</span></div>
 </section>
 
 <script src="img/pt/coords.js"></script>

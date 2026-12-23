@@ -33,7 +33,7 @@ Deixei o caminho RFID opcional; as configurações de implantação de referênc
 | Servidor de provisionamento RFID | **127.0.0.1:3001** | Endpoint HTTP local `/provision`, que enfileira a gravação de um token no leitor |
 | WebSocket de login RFID | Caminho `/ws/rfid` no backend | Canal opcional de eventos do backend para abas do navegador; só é criado quando `RFID_BRIDGE_ENABLED=true` |
 
-O proxy do Vite é configuração de desenvolvimento, não uma política de rede geral. Ele lista explicitamente as rotas da API (`/auth`, `/categorias`, `/equipamentos`, `/responsaveis`, `/usuarios`, `/emprestimos`, `/ocorrencias`, `/notificacoes`, `/auditoria`, `/relatorios`, `/sync`, `/health`, `/ready`) e encaminha `/ws` separadamente.
+O proxy do Vite é configuração de desenvolvimento, não uma política de rede geral. Ele lista explicitamente as rotas da API (`/auth`, `/categorias`, `/equipamentos`, `/responsaveis`, `/usuarios`, `/emprestimos`, `/ocorrencias`, `/notificacoes`, `/auditoria`, `/relatorios`, `/grade-horaria`, `/conferencias`, `/sync`, `/health`, `/ready`) e encaminha `/ws` separadamente.
 
 ## Frontend
 
@@ -59,8 +59,18 @@ Organizei o frontend nestas camadas:
 - `apiClient` consulta `GET /auth/session-capabilities` (`no-store`) e envia `credentials: include`. Se a capability falha ou informa suporte falso, a operação de login por cookie falha fechado; o navegador não troca para Bearer.
 - `tokenStore` é uma barreira de compatibilidade: remove a antiga chave `eduassets_token` do `localStorage`, `getToken()` sempre retorna `null` e `setToken()` rejeita JWTs. Preferências de tema/idioma usam chaves separadas e não são credenciais.
 - Alterações autenticadas por cookie exigem `Origin` permitido no backend. O cliente lê `VITE_API_BASE_URL` por `apiConfig`, envia JSON, interpreta erros estruturados e emite `eduassets:sessao-expirada` após um HTTP 401.
+- As leituras saem assim que o app abre, sem esperar a capability nem consultar `/ready`, e não levam `Content-Type`, o que evita a pergunta extra do navegador (preflight). Cada pedido tem prazo: 30 s para leitura e 100 s para gravação.
+- Ao registrar um empréstimo, `loanStore` guarda a tentativa sem resposta (`envioSemResposta`). Se a pessoa reenviar o mesmo conteúdo, vai a mesma `chaveEnvio`, e a API devolve o empréstimo já criado.
+- As abas abertas combinam a sessão por um `BroadcastChannel` (`core/auth/outrasAbas.ts`): entrar ou sair em uma recarrega as outras que mostravam outra pessoa.
+- As aulas são calculadas no fuso da escola, que vem com a grade (`core/utils/gradeHoraria.ts`), e não no do aparelho.
 - Em desenvolvimento, uma base de API vazia torna as requisições relativas, permitindo que o proxy do Vite as encaminhe. O build de produção do frontend falha se `VITE_API_BASE_URL` estiver vazio.
 - O listener RFID conecta somente com `VITE_RFID_BRIDGE_ENABLED=true` e suporte a sessão por cookie confirmado; falha de capability não ativa modo legado. O navegador troca um código aleatório de uso único (validade de 30 segundos) por `/auth/rfid/session` e recebe sessão por cookie, sem JWT no armazenamento local.
+
+### Arquivos do app
+
+- O inglês, o leitor de documentos, o calendário, o Excel e o PDF são baixados só quando alguém usa. Se um deles não existir mais, porque saiu uma versão nova, `core/ui/novaVersao.ts` avisa e oferece **Recarregar**; nunca recarrega sozinho.
+- A fonte de ícones tem só os ícones usados. `npm run icons` a recorta da fonte completa (`scripts/subset-icons.mjs`), e `src/tests/iconesFonte.test.ts` falha se faltar algum.
+- `wrangler.jsonc` manda o Cloudflare responder 404 para um arquivo que não existe. Em `public/_headers`, `/assets/*` vale 5 minutos e depois é renovado em segundo plano. Não uso `immutable` porque o Cloudflare aplica o mesmo cabeçalho à resposta 404.
 
 ### Contrato de segurança para HTML
 
@@ -82,7 +92,7 @@ O backend é uma aplicação Node.js/Express em TypeScript estrito. `server.ts` 
 6. `/health` (liveness), `/ready` (prova de dependência de banco com timeout e resposta mínima), `/` e os routers da aplicação.
 7. Handler de rota inexistente e handler centralizado de erros.
 
-Os routers montados são `/auth`, `/categorias`, `/equipamentos`, `/responsaveis`, `/usuarios`, `/emprestimos`, `/ocorrencias` e `/notificacoes`, além de `/auditoria`, `/relatorios/uso` e `/sync`. GETs de categorias/equipamentos/empréstimos/ocorrências permitem auth opcional e aplicam DTOs minimizados a respostas anônimas; a listagem pública de empréstimos é paginada por cursor (padrão 50, máximo 100). Listagens de responsáveis/usuários exigem auth. Mutações têm autorização/validação na rota; a UI não é a fronteira de segurança.
+Os routers montados são `/auth`, `/categorias`, `/equipamentos`, `/responsaveis`, `/usuarios`, `/emprestimos`, `/ocorrencias` e `/notificacoes`, além de `/auditoria`, `/relatorios/uso`, `/grade-horaria`, `/conferencias` e `/sync`. GETs de categorias/equipamentos/empréstimos/ocorrências permitem auth opcional e aplicam DTOs minimizados a respostas anônimas; a listagem pública de empréstimos é paginada por cursor (padrão 50, máximo 100). Listagens de responsáveis/usuários exigem auth. Mutações têm autorização/validação na rota; a UI não é a fronteira de segurança.
 
 ### Autenticação e autorização
 
@@ -98,9 +108,21 @@ Os routers montados são `/auth`, `/categorias`, `/equipamentos`, `/responsaveis
 
 `prisma.ts` exporta um `PrismaClient` único e o helper `runTransaction`. Os limites padrão de uma transação interativa são **15.000 ms de timeout** e **5.000 ms de espera máxima**; o chamador pode fornecer um nível de isolamento.
 
-O datasource Prisma é PostgreSQL; `DATABASE_URL` é obrigatório fora de `NODE_ENV=test` e `DIRECT_URL` é opcional, com fallback a `DATABASE_URL` definido em `prisma.config.ts`. O schema contém `Categoria`, `Equipamento`, `Responsavel`, `Usuario`, `Emprestimo`, `ItemEmprestimo`, `Ocorrencia`, `AuditLog`, `PasswordResetToken`, `PushSubscription` e `SessaoEncerrada`, além dos enums de acesso/status. A migration `20261022090000_stock_checks_and_fk_indexes` instala constraints SQL `CHECK` para quantidades e índices de disponibilidade/FKs; a migration `20261022110000_user_session_version` adiciona `Usuario.sessionVersion`. As ações de FK no SQL inicial são `ON DELETE RESTRICT` e `ON UPDATE CASCADE`; consulte migrations junto com o schema Prisma. A credencial RFID é armazenada somente como hash único opcional em `Usuario`.
+O datasource Prisma é PostgreSQL; `DATABASE_URL` é obrigatório fora de `NODE_ENV=test` e `DIRECT_URL` é opcional, com fallback a `DATABASE_URL` definido em `prisma.config.ts`. O schema contém `Categoria`, `Equipamento`, `Responsavel`, `Usuario`, `Emprestimo`, `ItemEmprestimo`, `Ocorrencia`, `AuditLog`, `PasswordResetToken`, `PushSubscription`, `SessaoEncerrada`, `GradeHoraria`, `Conferencia` e `ConferenciaItem`, além dos enums de acesso/status. A migration `20261022090000_stock_checks_and_fk_indexes` instala constraints SQL `CHECK` para quantidades e índices de disponibilidade/FKs; a migration `20261022110000_user_session_version` adiciona `Usuario.sessionVersion`. As ações de FK no SQL inicial são `ON DELETE RESTRICT` e `ON UPDATE CASCADE`; consulte migrations junto com o schema Prisma. A credencial RFID é armazenada somente como hash único opcional em `Usuario`.
 
 Não uso políticas RLS no schema Prisma. Implementei a autorização no código da aplicação e nos middlewares de rota; o schema não deve ser interpretado como isolamento por linha.
+
+### Listas em memória
+
+O app relê as listas a cada mudança, em todas as abas abertas, e cada lista custa até oito consultas. Por isso `lib/leituras.ts` guarda na memória da API as listas que todas as telas mostram: equipamentos, categorias, responsáveis, ocorrências, empréstimos ativos e a primeira página do histórico. O banco é lido uma vez por mudança, com qualquer número de abas, e pode dormir nos períodos parados.
+
+- Serve só para mostrar. Estoque, prazo e permissão são conferidos no banco, dentro da transação.
+- Tudo é descartado quando uma transação termina (`lib/prisma.ts`) e quando uma mudança é publicada (`lib/changeFeed.ts`). Uma leitura que começou antes do descarte não é guardada.
+- A memória guarda as linhas completas; a máscara de visitante e de professor é aplicada na saída.
+- São no máximo 20 listas, por até 5 minutos. Busca, datas e páginas seguintes vão direto ao banco.
+- Um dado alterado à mão no SQL Editor aparece em até 5 minutos.
+
+A mesma peça guarda por 10 minutos as respostas de `POST /emprestimos` que vieram com `chaveEnvio`. A grade horária fica na memória até ser editada.
 
 ### Disponibilidade e agendamentos
 
@@ -108,7 +130,9 @@ Concentrei em `backend/src/services/disponibilidade.service.ts` a regra de reser
 
 ### Tarefas em segundo plano
 
-Rodo a API em uma única instância. Ela mantém em memória os avisos de horário (`lib/lembretes.ts`, só com push configurado), relidos quando um empréstimo muda, sem consultar o banco a cada minuto. A retenção de nomes (`services/retencao.service.ts`) roda no início e uma vez por dia.
+Rodo a API em uma única instância. Ela mantém em memória os avisos de horário (`lib/lembretes.ts`, só com push configurado), relidos quando um empréstimo muda, sem consultar o banco a cada minuto. Se o envio falhar, o aviso é tentado de novo no minuto seguinte, dentro da tolerância. A retenção de nomes (`services/retencao.service.ts`) roda no início e uma vez por dia.
+
+Um erro não tratado é registrado sem a mensagem, que pode levar dados, e o processo encerra com ordem para o Docker subir outro limpo.
 
 ## Bridge RFID e comportamento WebSocket
 
@@ -153,7 +177,7 @@ A unidade systemd `eduassets-rfid.service` descreve uma instalação em `/opt/ed
 | Inatividade | `30min` (administrador) e `60min` (professor), com estado na memória do processo (uma instância; escala horizontal requer compartilhamento) |
 | `RETENCAO_NOMES_MESES` | Meses até apagar nomes de empréstimos encerrados; 0 a 120, padrão 12; `0` desliga |
 | Transação Prisma | `timeout=15s`, `maxWait=5s` por padrão |
-| Rate limits | Em memória por instância: global 1.200/15 min por IP do cliente resolvido; login 10/15 min por IP + identificador de login SHA-256 e 300/15 min por IP; 30 senhas erradas/hora por conta, de qualquer IP; troca de senha 10/15 min por usuário autenticado; convites e push 30/15 min por conta; RFID login 60/15 min por IP; provisioning RFID 5/15 min por administrador + IP. Escala horizontal requer storage compartilhado. |
+| Rate limits | Em memória por instância: global 1.200/15 min por conta, ou por IP para quem não entrou; `/sync/estado` 900/15 min, do mesmo jeito; login 10/15 min por IP + identificador de login SHA-256 e 300/15 min por IP; 30 senhas erradas/hora por conta, de qualquer IP; troca de senha 10/15 min por usuário autenticado; convites e push 30/15 min por conta; RFID login 60/15 min por IP; provisioning RFID 5/15 min por administrador + IP. Escala horizontal requer storage compartilhado. |
 
 ## O que este documento não garante
 

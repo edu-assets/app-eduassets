@@ -30,12 +30,19 @@ npm run typecheck
 npm test
 npm run build
 npm run preview
+npm run icons      # cuts the icon font; run it after using a new icon
 npm run test:e2e   # browser tests (Playwright); run npx playwright install chromium once
 ```
 
-The Vite development server listens on port **5173** and proxies the configured API routes, `/ready`, and the supported WebSocket path to the local API on port 3000. A production Cloudflare Pages build uses repository root `/`, build command `npm run build`, and output directory `dist`. `public/_headers` is copied to the output. These commands do not deploy or connect to production services.
+The Vite development server listens on port **5173** and proxies the configured API routes, `/ready`, and the supported WebSocket path to the local API on port 3000. The production build on Cloudflare uses repository root `/`, the command `npm run build` and the `dist` directory, set in `wrangler.jsonc`. `public/_headers` is copied to the output. A new API route must be added to the proxy in `vite.config.ts` (`src/tests/proxyVite.test.ts` checks it). These commands do not deploy or connect to production services.
 
 The CSP in `public/_headers` allows the inline script of `index.html` by its hash; when the script changes, update the hash (`src/tests/cspScript.test.ts` checks it).
+
+## Performance
+
+- Keep out of the initial load what few people use: load it with `import()` when it is needed, as with Excel, PDF and the calendar.
+- Run `npm run icons` after using a new icon; otherwise the font test fails.
+- Lists come from the API's memory. A new screen should read from the stores in `src/core/state/` instead of asking again for what they already have.
 
 ## Dependencies
 

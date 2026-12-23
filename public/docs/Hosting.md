@@ -7,7 +7,7 @@
 I use four distinct hostnames:
 
 - `eduassets.tech`: an independent landing page hosted by another Cloudflare project;
-- `app.eduassets.tech`: the static EduAssets frontend hosted on Cloudflare Pages;
+- `app.eduassets.tech`: the static EduAssets frontend hosted on Cloudflare (Worker `eduassets`, static files only);
 - `api.eduassets.tech`: the Node.js/Express backend running in Docker on an Oracle Cloud Ubuntu VM;
 - `docs.eduassets.tech`: public Markdown documentation served by its dedicated Cloudflare Pages project.
 
@@ -16,7 +16,7 @@ I keep PostgreSQL remote, on Neon: the VM has only 1 GB of RAM, so I do not host
 ```text
 Browser
   ├─ https://eduassets.tech       → Cloudflare landing page
-  └─ https://app.eduassets.tech   → Cloudflare Pages
+  └─ https://app.eduassets.tech   → Cloudflare (Worker)
                                       │ HTTPS/API
                                       ▼
                             https://api.eduassets.tech
@@ -35,7 +35,7 @@ Port `3000` must not be exposed to the Internet. I publish the API through Docke
 
 ## 2. Prerequisites
 
-The VM requires Ubuntu, Docker Engine with Docker Compose, Nginx, UFW, and administrative SSH access. Cloudflare requires the `eduassets.tech` zone, the frontend Pages project, and the API DNS record.
+The VM requires Ubuntu, Docker Engine with Docker Compose, Nginx, UFW, and administrative SSH access. Cloudflare requires the `eduassets.tech` zone, the frontend Worker, and the API DNS record.
 
 Use a protected environment file on the VM:
 
@@ -57,15 +57,15 @@ RFID_BRIDGE_ENABLED=false
 
 `CORS_ORIGIN` must exactly match the frontend origin, without a trailing slash. Never copy `DATABASE_URL`, `JWT_SECRET`, passwords, tokens, or keys into Git, documentation, or `VITE_*` variables.
 
-## 3. Cloudflare Pages configuration
+## 3. Frontend configuration on Cloudflare
 
-In the frontend Pages project:
+In the frontend Worker (`eduassets`, connected to the repository through Workers Builds):
 
 1. Repository: `edu-assets/app-eduassets`.
 2. Production branch: `main`.
 3. Root directory: `/` (repository root).
 4. Build command: `npm run build`.
-5. Output directory: `dist`.
+5. Output directory: `dist`, set in `wrangler.jsonc`, which also makes a file that does not exist answer 404 instead of the app page.
 6. Public build-time variables:
 
 ```env
@@ -83,7 +83,7 @@ img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.c
 connect-src 'self' https://api.eduassets.tech https://docs.eduassets.tech https://raw.githubusercontent.com https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com
 ```
 
-When the policy had only `script-src 'self'`, it blocked the Analytics beacon. The policy allows no inline scripts except the entry script of `index.html`, allowed by its hash (`src/tests/cspScript.test.ts` checks it): Google Analytics (`G-9LJ1MQRCEV`) is loaded by an app module (`src/core/analytics/analyticsConsent.ts`) **only after consent** in the cookie banner; without consent, no Google script is requested. The address sent to Google never includes fragments carrying values, such as the password recovery link. The `eduassets.tech` website uses the same mechanism (`src/scripts/analytics-consent.ts`) and an equivalent CSP. The app CI fails if the CSP stops allowing Google Analytics or starts accepting `'unsafe-inline'`. The privacy and cookie policies describe this processing (§16). After changing `_headers`, wait for a new Pages deployment and perform a hard refresh in the browser.
+When the policy had only `script-src 'self'`, it blocked the Analytics beacon. The policy allows no inline scripts except the entry script of `index.html`, allowed by its hash (`src/tests/cspScript.test.ts` checks it): Google Analytics (`G-9LJ1MQRCEV`) is loaded by an app module (`src/core/analytics/analyticsConsent.ts`) **only after consent** in the cookie banner; without consent, no Google script is requested. The address sent to Google never includes fragments carrying values, such as the password recovery link. The `eduassets.tech` website uses the same mechanism (`src/scripts/analytics-consent.ts`) and an equivalent CSP. The app CI fails if the CSP stops allowing Google Analytics or starts accepting `'unsafe-inline'`. The privacy and cookie policies describe this processing (§16). After changing `_headers`, wait for a new deployment and perform a hard refresh in the browser.
 
 ## 4. DNS and TLS
 
@@ -168,7 +168,7 @@ Migrations and seeding are explicit operations. Never seed an unknown or product
 Since v1.2.0 I let the VM deploy the API by itself: [`auto-deploy.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/auto-deploy.sh), triggered every 5 minutes by `eduassets-deploy.timer`, fetches `main` and acts only when `origin/main` moved forward **and** the CI jobs `verify` and `production-smoke` passed for that exact commit (a public GitHub API query; no inbound port is opened and no VM key is stored in GitHub). The sequence is:
 
 1. fast-forward the checkout (diverged history or local changes are refused);
-2. build the image tagged with the commit's `git rev-parse --short=12`;
+2. build the image tagged with the commit's `git rev-parse --short=12`; if it fails, try once more after 60 s;
 3. only when the release adds migrations: an encrypted backup (`run-scheduled-backup.sh`) and an explicit run of the `migrate` service. If either fails, the API is not touched;
 4. `up -d --no-build --force-recreate api` and a wait of up to 180 s for `healthy` + `/ready`;
 5. success: the commit is appended to `/var/lib/eduassets-deploy/history` and old images are removed, keeping the current and previous ones;
@@ -241,7 +241,7 @@ The three variables must be set together or not at all. Without them, the API wo
 
 At startup, the API checks that `VAPID_PUBLIC_KEY` is the public key of `VAPID_PRIVATE_KEY`. If they do not match, push is disabled and the log shows `VAPID_PUBLIC_KEY não corresponde a VAPID_PRIVATE_KEY.` To fix it, generate a new pair with `npx web-push generate-vapid-keys`, set both variables and restart (recreate) the `api` service. Existing device subscriptions must be re-activated: the app does it automatically on its next open when the key changed, but administrators may need to click **Turn on notifications** again.
 
-`docker-compose.production.yml` passes the three variables to the `api` container; after editing them, recreate the `api` service as described in section 5. No Nginx change is needed and the CSP did not change: the app (Cloudflare Pages) serves `/sw.js` (with `Cache-Control: no-cache`) and `/manifest.webmanifest`.
+`docker-compose.production.yml` passes the three variables to the `api` container; after editing them, recreate the `api` service as described in section 5. No Nginx change is needed and the CSP did not change: the app serves `/sw.js` (with `Cache-Control: no-cache`) and `/manifest.webmanifest`.
 
 Delivery happens after the operation is committed to the database and never delays or fails the original request.
 
@@ -264,6 +264,8 @@ curl -vk --max-time 10 \
 ```
 
 A `--resolve` test forces a direct origin connection and bypasses the Cloudflare proxy; it may not reproduce the trusted-proxy/client-IP chain used by normal traffic. Run it only with the reviewed Nginx/real-IP configuration and treat it as an origin test, not a complete public-path test. The public configuration keeps RFID disabled.
+
+The repository template reuses the connections to the API: the `upstream eduassets_api` block keeps up to 8 open for 60 s, and the API closes an idle connection only after 65 s. The order matters: if the API closed first, a request sent at that moment would get a 502.
 
 ## 7. Firewall: incident and fix
 

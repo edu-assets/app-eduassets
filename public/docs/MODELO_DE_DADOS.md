@@ -176,6 +176,36 @@ Criada pela migration `20261113090000_push_subscriptions`, com índice em `usuar
 | `jti` | `String` | Não | Chave primária; identificador da sessão encerrada em um aparelho |
 | `expiraEm` | `DateTime` | Não | Validade do token; depois disso a linha é apagada. Indexado |
 
+### GradeHoraria
+
+No máximo uma linha. Sem ela, vale a grade padrão do código (`backend/src/config/gradeHoraria.ts`).
+
+| Campo | Tipo | Nulo? | Padrão / constraint |
+|---|---|---:|---|
+| `id` | `Int` | Não | Chave primária; padrão `1`; `CHECK (id = 1)` impede uma segunda linha |
+| `turnos` | `Json` | Não | `[{ id, aulas: [{ inicio, fim }] }]`; validado pela API antes de gravar |
+| `atualizadoEm` | `DateTime` | Não | Gravado pela API |
+| `atualizadoPorId` | `Int` | Sim | FK para `Usuario.id`, `ON DELETE SET NULL` |
+
+### Conferencia
+
+| Campo | Tipo | Nulo? | Padrão / constraint |
+|---|---|---:|---|
+| `id` | `Int` | Não | Chave primária; `autoincrement()` |
+| `createdAt` | `DateTime` | Não | `@default(now())` |
+| `criadoPorId` | `Int` | Sim | FK para `Usuario.id`, `ON DELETE SET NULL` |
+
+### ConferenciaItem
+
+| Campo | Tipo | Nulo? | Padrão / constraint |
+|---|---|---:|---|
+| `conferenciaId` | `Int` | Não | FK para `Conferencia.id`, `ON DELETE CASCADE`; chave primária junto com `equipamentoId` |
+| `equipamentoId` | `Int` | Não | FK para `Equipamento.id`, `ON DELETE RESTRICT`; indexado |
+| `esperado` | `Int` | Não | Disponível no sistema na hora da contagem; `CHECK >= 0` |
+| `contado` | `Int` | Não | Unidades na prateleira; `CHECK >= 0` |
+| `totalAntes` | `Int` | Sim | Total antes da correção; nulo quando só foi registrado |
+| `totalDepois` | `Int` | Sim | Total depois da correção; nulo quando só foi registrado |
+
 ## Enums
 
 | Enum | Valores |
@@ -196,9 +226,10 @@ Equipamento 1───N Ocorrencia
 Emprestimo 0..1───N Ocorrencia (devolução com problema)
 Usuario 1───N PushSubscription
 Usuario 0..1───0..1 Responsavel (conta de professor)
+Conferencia 1───N ConferenciaItem N───1 Equipamento
 ```
 
-As relações com chave estrangeira são `Equipamento.categoriaId → Categoria.id`, `Emprestimo.responsavelId → Responsavel.id`, `ItemEmprestimo.emprestimoId → Emprestimo.id`, `ItemEmprestimo.equipamentoId → Equipamento.id` e `Ocorrencia.equipamentoId → Equipamento.id`. O schema Prisma não declara ações `onDelete`/`onUpdate`; entretanto, a migration inicial versionada cria as cinco FKs com `ON DELETE RESTRICT` e `ON UPDATE CASCADE`. Os campos de autoria (`criadoPorId`, `atualizadoPorId`, `devolvidoPorId`, `resolvidoPorId`) são FKs para `Usuario.id` com `ON DELETE SET NULL`, criadas pela migration aditiva `20261113150000_record_authorship`, que preenche os registros existentes a partir do `AuditLog`; registros sem linhas de auditoria permanecem com autor nulo. A FK `PushSubscription.usuarioId → Usuario.id` é criada pela migration `20261113090000_push_subscriptions` com `ON DELETE CASCADE`. A FK `Usuario.responsavelId → Responsavel.id` é criada pela migration `20261216120000_teacher_accounts` com `ON DELETE SET NULL` e `ON UPDATE CASCADE`. A migration aditiva `20261222120000_release_2_0` cria o enum `DesfechoOcorrencia`, a tabela `SessaoEncerrada`, as colunas `AuditLog.detalhes`, `Emprestimo.anonimizadoEm`, `Ocorrencia.desfecho` e `emprestimoId`, `PushSubscription.notificarPrazo` e `Usuario.convitePendente`, além dos índices `Ocorrencia(emprestimoId)` e `SessaoEncerrada(expiraEm)`. A API e o app anteriores continuam funcionando com esse schema. Para conhecer o banco realmente migrado, considere as migrations SQL em conjunto com o schema Prisma.
+As relações com chave estrangeira são `Equipamento.categoriaId → Categoria.id`, `Emprestimo.responsavelId → Responsavel.id`, `ItemEmprestimo.emprestimoId → Emprestimo.id`, `ItemEmprestimo.equipamentoId → Equipamento.id` e `Ocorrencia.equipamentoId → Equipamento.id`. O schema Prisma não declara ações `onDelete`/`onUpdate`; entretanto, a migration inicial versionada cria as cinco FKs com `ON DELETE RESTRICT` e `ON UPDATE CASCADE`. Os campos de autoria (`criadoPorId`, `atualizadoPorId`, `devolvidoPorId`, `resolvidoPorId`) são FKs para `Usuario.id` com `ON DELETE SET NULL`, criadas pela migration aditiva `20261113150000_record_authorship`, que preenche os registros existentes a partir do `AuditLog`; registros sem linhas de auditoria permanecem com autor nulo. A FK `PushSubscription.usuarioId → Usuario.id` é criada pela migration `20261113090000_push_subscriptions` com `ON DELETE CASCADE`. A FK `Usuario.responsavelId → Responsavel.id` é criada pela migration `20261216120000_teacher_accounts` com `ON DELETE SET NULL` e `ON UPDATE CASCADE`. A migration aditiva `20261222120000_release_2_0` cria o enum `DesfechoOcorrencia`, a tabela `SessaoEncerrada`, as colunas `AuditLog.detalhes`, `Emprestimo.anonimizadoEm`, `Ocorrencia.desfecho` e `emprestimoId`, `PushSubscription.notificarPrazo` e `Usuario.convitePendente`, além dos índices `Ocorrencia(emprestimoId)` e `SessaoEncerrada(expiraEm)`. A migration `20261223120000_release_2_1` só cria as tabelas `GradeHoraria`, `Conferencia` e `ConferenciaItem`, com seus índices. A API e o app anteriores continuam funcionando com esse schema. Para conhecer o banco realmente migrado, considere as migrations SQL em conjunto com o schema Prisma.
 
 ## Padrões, chaves, unicidade e índices
 
@@ -222,6 +253,12 @@ As relações com chave estrangeira são `Equipamento.categoriaId → Categoria.
 - Os decrementos de estoque usam update atômico com condição `quantidadeDisponivel >= quantidade`; uma falha de concorrência aborta a transação em vez de reduzir o estoque abaixo da quantidade verificada.
 - Atualizações administrativas de equipamento bloqueiam a linha, incluem quantidades em empréstimos ativos e ocorrências abertas de manutenção no cálculo de capacidade e rejeitam um total abaixo do estoque comprometido, inclusive reservas de agendamentos futuros (`409` `backend.equipamentos.quantidade_reservada`). Ocorrências abertas de quebra também devem continuar representadas em `quantidadeQuebrada`.
 
+### Conferência de estoque
+
+- `registrarConferencia` trava os equipamentos contados e compara o disponível com o `esperado` enviado. Se algum mudou durante a contagem, nada é salvo.
+- Com `corrigir` (só `ADMINISTRADOR`), `quantidadeDisponivel` passa a ser o contado e `quantidadeTotal`, contado + emprestado + em manutenção + quebrado. Diferente de editar o total, isso também conserta um registro cujas partes não somavam.
+- A correção é recusada se o novo total não atender aos agendamentos futuros. Cada correção gera uma linha de `Equipamento` na auditoria, além da linha da conferência.
+
 ### Agendamentos e reservas
 
 - Um empréstimo cuja `dataRetirada` esteja mais de 5 minutos no futuro é criado com `status = AGENDADO`, a no máximo 15 dias de antecedência. `dataAgendada` recebe o início; `dataRetirada` recebe o mesmo valor até a confirmação.
@@ -235,7 +272,7 @@ As relações com chave estrangeira são `Equipamento.categoriaId → Categoria.
 - Solicitante, responsável e observação podem ser corrigidos (`PATCH /emprestimos/:id/dados`): `EDITOR` até 24 horas, `ADMINISTRADOR` sempre, professor só a observação. Depois de 24 horas só o `ADMINISTRADOR` reduz itens sem devolução.
 - Retirada retroativa: até 7 dias para `EDITOR`, 24 horas para professor, sem limite para `ADMINISTRADOR`.
 - Uma retirada antecipada também respeita as reservas até o início agendado.
-- Agendamento expirado (`AGENDADO` com a janela encerrada sem retirada) não é encerrado sozinho, porque as unidades podem ter saído sem confirmação. Um administrador o resolve com nota obrigatória: `NAO_RETIRADO` (status final, estoque intocado) ou `RETIRADO` (vira `ABERTO` com a hora real informada e as unidades saem da prateleira). Agendamentos encerrados como `NAO_RETIRADO` não podem ser excluídos.
+- Agendamento expirado (`AGENDADO` com a janela encerrada sem retirada) não é encerrado sozinho, porque as unidades podem ter saído sem confirmação. Um administrador o resolve com nota obrigatória: `NAO_RETIRADO` (status final, estoque intocado) ou `RETIRADO` (vira `ABERTO` com a hora real informada e as unidades saem da prateleira; se a retirada foi depois do fim da janela, a devolução prevista fica vazia). Agendamentos encerrados como `NAO_RETIRADO` não podem ser excluídos.
 - Equipamento e categoria são desativados, nunca excluídos (`ativo = false`). Equipamento: recusado enquanto houver unidades em empréstimo aberto ou em qualquer agendamento, ou ocorrência `QUEBRADO`/`MANUTENCAO` aberta. Categoria: só sem equipamento ativo. Empréstimos e agendamentos novos recusam equipamento inativo. Renomear altera o nome em todo o histórico, porque os registros apontam para o id; nomes não se repetem (equipamento dentro da categoria), sem diferenciar maiúsculas e espaços.
 - Registrar manutenção ou quebra nunca falha por causa de agendamentos; quando as unidades afetadas fazem falta a agendamentos futuros, a resposta traz `agendamentosAfetados`.
 
@@ -251,7 +288,7 @@ As relações com chave estrangeira são `Equipamento.categoriaId → Categoria.
 ### Usuários e RFID
 
 - `criarUsuario` e a edição de usuários exigem `login` em formato de e-mail (contas antigas com outro formato continuam entrando). A API impede desativar ou rebaixar a si mesmo e deixar o sistema sem administrador ativo.
-- **Conta de professor:** um usuário `EDITOR` com `responsavelId`. Os empréstimos que cria levam sempre esse responsável e o nome do usuário como solicitante; ele só altera os empréstimos desse responsável e as ocorrências que criou, não resolve ocorrências e recebe os registros de outras pessoas com a máscara do Modo Convidado. Um agendamento começa e termina no mesmo dia escolar, com no máximo 40 unidades por modelo e 5 reservas futuras. Um empréstimo imediato tem a devolução prevista limitada ao fim da última aula do dia (grade em `backend/src/config/gradeHoraria.ts`). Veja a [Referência da API](REFERENCIA_API.md#contas-de-professor).
+- **Conta de professor:** um usuário `EDITOR` com `responsavelId`. Os empréstimos que cria levam sempre esse responsável e o nome do usuário como solicitante; ele só altera os empréstimos desse responsável e as ocorrências que criou, não resolve ocorrências e recebe os registros de outras pessoas com a máscara do Modo Convidado. Um agendamento começa e termina no mesmo dia escolar, com até 5 reservas futuras. O máximo de 40 unidades por modelo vale para agendamento, empréstimo imediato e edição de itens. Um empréstimo imediato tem a devolução prevista limitada ao fim da última aula do dia (tabela `GradeHoraria`). Veja a [Referência da API](REFERENCIA_API.md#contas-de-professor).
 - `criarUsuario` rejeita `login` já existente, aplica hash bcrypt à senha informada (custo `12`) e armazena o resultado em `passwordHash`; a senha em texto puro não é um campo do modelo.
 - Sem senha, a conta nasce com convite pendente e a pessoa recebe por e-mail um link válido por 7 dias. Não se repete nome de responsável, nem se desativa um com empréstimo ou agendamento pendente.
 - A listagem de usuários expõe `possuiCartaoRfid` como booleano derivado de `rfidTokenHash`, em vez de retornar o hash armazenado. O schema armazena apenas o hash, que é nulo quando não há cartão.
@@ -287,4 +324,4 @@ Fiz esta verificação em 12/11/2026 no SQL Editor do Neon (branch principal, ba
 - **RLS:** desativado (`relrowsecurity = false`) em todas as tabelas. É o que eu esperava: não exponho o banco diretamente a clientes, e quem aplica a autorização é a API.
 - **Consequência:** como só o `neondb_owner` tem acesso às tabelas, a API se conecta com o papel dono do schema, que também pode executar DDL (`DROP`, `ALTER`). Melhoria opcional de menor privilégio: criar um papel da aplicação restrito a `SELECT/INSERT/UPDATE/DELETE` e reservar o `neondb_owner` para as migrations.
 
-Repita a verificação depois de mudanças de papéis ou de habilitar recursos do Neon que criem papéis (como a Data API). Criei a tabela `PushSubscription` depois desta verificação, por uma migration aplicada com o mesmo papel dono do schema; falta incluí-la, junto com `SessaoEncerrada`, na próxima conferência.
+Repita a verificação depois de mudanças de papéis ou de habilitar recursos do Neon que criem papéis (como a Data API). Criei a tabela `PushSubscription` depois desta verificação, por uma migration aplicada com o mesmo papel dono do schema; falta incluí-la, junto com `SessaoEncerrada`, `GradeHoraria`, `Conferencia` e `ConferenciaItem`, na próxima verificação.

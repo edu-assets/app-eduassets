@@ -30,12 +30,19 @@ npm run typecheck
 npm test
 npm run build
 npm run preview
+npm run icons      # recorta a fonte de ícones; rode depois de usar um ícone novo
 npm run test:e2e   # testes no navegador (Playwright); rode npx playwright install chromium uma vez
 ```
 
-O servidor Vite escuta na porta **5173** e encaminha as rotas de API configuradas, `/ready` e o caminho WebSocket suportado para a API local na porta 3000. O build Cloudflare Pages de produção usa a raiz `/`, comando `npm run build` e diretório de saída `dist`. `public/_headers` é copiado para a saída. Esses comandos não fazem deploy nem se conectam a serviços de produção.
+O servidor Vite escuta na porta **5173** e encaminha as rotas de API configuradas, `/ready` e o caminho WebSocket suportado para a API local na porta 3000. O build de produção no Cloudflare usa a raiz `/`, o comando `npm run build` e o diretório `dist`, indicado em `wrangler.jsonc`. `public/_headers` é copiado para a saída. Uma rota nova da API precisa entrar no proxy de `vite.config.ts` (`src/tests/proxyVite.test.ts` confere). Esses comandos não fazem deploy nem se conectam a serviços de produção.
 
 A CSP de `public/_headers` libera o script inline do `index.html` pelo hash; ao mudar o script, atualize o hash (`src/tests/cspScript.test.ts` confere).
+
+## Desempenho
+
+- Não ponha no carregamento inicial o que poucos usam: importe com `import()` no momento do uso, como o Excel, o PDF e o calendário.
+- Rode `npm run icons` ao usar um ícone novo; sem isso, o teste da fonte falha.
+- As listas chegam da memória da API. Uma tela nova deve ler dos stores em `src/core/state/`, sem pedir de novo o que eles já têm.
 
 ## Dependências
 

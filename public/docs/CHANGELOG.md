@@ -2,6 +2,47 @@
 
 Registro aqui o que mudei em cada versão e quando. A versão atual do projeto é a **2.0.0 oficial**, publicada em 22/12/2026; mantenho as entradas anteriores como histórico.
 
+## v2.1.0: Horários editáveis, conferência de estoque e desempenho (em preparação)
+
+Duas funções novas e uma revisão do sistema inteiro, do banco à tela. A API muda e há uma migration de banco, que só cria tabelas; publique a API antes do app.
+
+**Horários das aulas**
+
+- **Cadastros > Horários:** o administrador muda as aulas de cada turno na tela, sem depender de programação. Pode desligar um turno e voltar aos horários padrão.
+- Os empréstimos e as reservas que já existem mantêm o prazo. Se a mudança deixar reservas de professor depois da última aula, a tela avisa quantas são antes de salvar.
+- **Fuso da escola:** os prazos em aulas saem certos mesmo em um aparelho com outro fuso.
+
+**Conferência de estoque**
+
+- **Dashboard > Conferência:** a equipe conta a prateleira, e a tela mostra só as diferenças. O administrador pode corrigir o total na mesma hora.
+- Dá para parar e continuar depois no mesmo aparelho. Se alguém emprestar ou devolver durante a contagem, o sistema pede para contar aquele modelo de novo.
+- As conferências ficam no histórico e saem em **Exportar**, em CSV, Excel ou PDF.
+
+**Desempenho**
+
+- **Abertura:** a fonte de ícones caiu de 3,9 MB para 35 kB, e o app pede os dados assim que abre, sem esperar outras respostas.
+- **Banco:** as listas passam a sair da memória da API. O banco é lido uma vez por mudança, com qualquer número de abas abertas.
+- **Servidor:** a imagem da API ficou menor, e a verificação de saúde não abre mais um processo Node a cada 30 segundos.
+
+**Correções**
+
+- **Internet instável:** reenviar um empréstimo depois de uma queda não cria outro igual.
+- **Limite do professor:** as 40 unidades por modelo valem também para o empréstimo na hora e para a edição.
+- **Agendamento expirado:** registrar uma retirada feita depois do fim da reserva dava erro.
+- **Lembretes:** um aviso que falha no envio é tentado de novo.
+- **Rede da escola:** o limite de requisições conta por pessoa, e não pelo endereço que a escola inteira divide.
+- **Exportação:** títulos e colunas saem no idioma da tela, e a data do arquivo é a do aparelho.
+- **Abas:** entrar ou sair em uma aba atualiza as outras.
+- **Versão nova:** com o app aberto durante uma atualização, um aviso oferece **Recarregar** em vez de a função falhar sem explicação.
+- **Troca de senha:** links de recuperação pendentes deixam de valer.
+
+**Para quem mantém**
+
+- **API:** novas rotas `GET` e `PUT /grade-horaria`, `GET` e `POST /conferencias`; `chaveEnvio` opcional em `POST /emprestimos`.
+- **Banco:** migration `20261223120000_release_2_1`, com as tabelas `GradeHoraria`, `Conferencia` e `ConferenciaItem`.
+- **Cloudflare:** `wrangler.jsonc` no app; um arquivo inexistente responde 404.
+- **Testes:** cada rota é testada com cada perfil, e sequências aleatórias de empréstimos e devoluções simultâneas conferem se o estoque sempre fecha.
+
 ## v2.0.0: App em React e gestão completa (22 de dezembro de 2026)
 
 Versão principal: migrei o app para React e Tailwind CSS, com a assistência do Claude Code, e acrescentei as funções que faltavam no dia a dia. A API muda e há uma migration de banco; publique a API antes do app.

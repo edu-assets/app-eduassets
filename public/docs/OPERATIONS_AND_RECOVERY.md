@@ -10,6 +10,7 @@ I wrote this guide to support incident triage. It does not replace the [Deployme
 - Releases that change the schema require a confirmed backup, an explicit migration, and health/readiness validation; do not seed or migrate an operational database without review and an approved maintenance window.
 - Session revocation requires an API request. If the network is unavailable when a user logs out, the UI clears local state and marks the logout as pending: the app does not restore that session when reopened and retries revocation when connectivity returns or the next time it opens. Until the retry succeeds, the JWT remains valid on the server for the rest of its 8-hour lifetime.
 - Inactivity timeout is 30 minutes for administrators and 60 for teachers; activity is process-local and assumes a single instance. After restart, administrator and teacher sessions without recoverable activity state fail closed; JWTs expire within 8 hours.
+- Lists, the timetable, rate limits, reminders and submission keys also live in the API's memory. A restart rebuilds them without losing any record. After changing data directly in the database, wait up to 5 minutes or restart the API to see it; the timetable only changes with a restart.
 - RFID is optional, depends on hardware and configuration, and is disabled/blocked at the public edge in the reference deployment templates.
 
 ## Initial triage

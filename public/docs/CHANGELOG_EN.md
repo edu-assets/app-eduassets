@@ -2,6 +2,47 @@
 
 Here I record what I changed in each version and when. The current project version is **official 2.0.0**, released on December 22, 2026; I keep the earlier entries as history.
 
+## v2.1.0: Editable class times, stock count and performance (in preparation)
+
+Two new features and a review of the whole system, from the database to the screen. The API changes and there is a database migration, which only creates tables; deploy the API before the app.
+
+**Class times**
+
+- **Records > Class times:** administrators change the lessons of each shift on screen, without any programming. A shift can be turned off, and the default times can be restored.
+- Existing loans and reservations keep their return time. If the change leaves teacher reservations after the last lesson, the screen says how many before saving.
+- **School time zone:** return times counted in lessons are right even on a device set to another zone.
+
+**Stock count**
+
+- **Dashboard > Stock count:** the staff counts the shelf, and the screen shows only the differences. Administrators can correct the total right there.
+- You can stop and continue later on the same device. If someone lends or returns items during the count, the system asks for that model to be counted again.
+- Counts stay in the history and come out in **Export**, as CSV, Excel or PDF.
+
+**Performance**
+
+- **Opening:** the icon font went from 3.9 MB to 35 kB, and the app asks for its data as soon as it opens, without waiting for other answers.
+- **Database:** lists now come from the API's memory. The database is read once per change, however many tabs are open.
+- **Server:** the API image is smaller, and the health check no longer starts a Node process every 30 seconds.
+
+**Fixes**
+
+- **Unstable connection:** sending a loan again after a drop does not create a second one.
+- **Teacher limit:** the 40 units per model also cover loans picked up right away and edits.
+- **Expired schedule:** recording a pickup made after the reservation ended caused an error.
+- **Reminders:** one that fails to be sent is tried again.
+- **School network:** the request limit counts per person, not per the address the whole school shares.
+- **Export:** titles and columns follow the language of the screen, and the file date is the device's.
+- **Tabs:** signing in or out in one tab updates the others.
+- **New version:** when the app is updated while open, a notice offers **Reload** instead of a feature failing without explanation.
+- **Password change:** pending recovery links stop working.
+
+**For those who maintain it**
+
+- **API:** new routes `GET` and `PUT /grade-horaria`, `GET` and `POST /conferencias`; optional `chaveEnvio` in `POST /emprestimos`.
+- **Database:** migration `20261223120000_release_2_1`, with the `GradeHoraria`, `Conferencia` and `ConferenciaItem` tables.
+- **Cloudflare:** `wrangler.jsonc` in the app; a missing file answers 404.
+- **Tests:** every route is tested against every role, and random sequences of simultaneous loans and returns check that the stock always adds up.
+
 ## v2.0.0: App on React and complete management (December 22, 2026)
 
 Major release: I migrated the app to React and Tailwind CSS, with the assistance of Claude Code, and added the features missing from daily use. The API changes and there is a database migration; deploy the API before the app.

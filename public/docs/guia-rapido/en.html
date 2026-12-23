@@ -7,6 +7,7 @@
   /* Páginas mais cheias: menos espaço e imagens menores para caber em A4. */
   #inicio .idx { gap: 3mm 7mm; padding-top: 4mm; }
   #inicio .grp a { padding-block: 1.3mm; }
+  #inicio .dupla { display: grid; gap: 3mm; align-content: start; }
   #ajuda .faq { gap: 1.8mm; }
   #ajuda .q { padding-block: 2mm; }
   @media (min-width: 700px) {
@@ -58,6 +59,7 @@
       <a href="#historico"><span>Find an old loan</span><span>12</span></a>
       <a href="#exportar"><span>Export a spreadsheet or PDF</span><span>13</span></a>
       <a href="#relatorio"><span>Get the usage report</span><span>14</span></a>
+      <a href="#conferencia"><span>Count the stock</span><span>29</span></a>
     </div>
     <div class="grp"><h2><span class="ms">build</span>Equipment with a problem</h2>
       <a href="#defeito"><span>Report a defect</span><span>15</span></a>
@@ -68,9 +70,16 @@
       <a href="#conta"><span>Password, theme, language, sign out</span><span>17</span></a>
       <a href="#avisos"><span>Get alerts on your phone</span><span>21</span></a>
     </div>
+    <div class="dupla">
     <div class="grp"><h2><span class="ms">school</span>Teacher account</h2>
       <a href="#professor"><span>Take equipment on a teacher account</span><span>25</span></a>
       <a href="#estender"><span>See what is in use and extend the time</span><span>26</span></a>
+    </div>
+    <div class="grp"><h2><span class="ms">help</span>Help</h2>
+      <a href="#ajuda"><span>Something went wrong?</span><span>22</span></a>
+      <a href="#selos"><span>What each badge means</span><span>23</span></a>
+      <a href="#quem"><span>Who can do what</span><span>24</span></a>
+    </div>
     </div>
     <div class="grp admin"><h2><span class="ms">shield_person</span>Administrator only</h2>
       <a href="#expirado"><span>Resolve an expired schedule</span><span>18</span></a>
@@ -78,11 +87,7 @@
       <a href="#pessoas"><span>Add people and users</span><span>20</span></a>
       <a href="#conta-professor"><span>Create a teacher account</span><span>27</span></a>
       <a href="#lista"><span>Invite teachers from a list</span><span>28</span></a>
-    </div>
-    <div class="grp"><h2><span class="ms">help</span>Help</h2>
-      <a href="#ajuda"><span>Something went wrong?</span><span>22</span></a>
-      <a href="#selos"><span>What each badge means</span><span>23</span></a>
-      <a href="#quem"><span>Who can do what</span><span>24</span></a>
+      <a href="#horarios"><span>Change the class times</span><span>30</span></a>
     </div>
   </div>
   <div class="roles">
@@ -943,8 +948,9 @@
         <tr><td>Change your own password</td><td class="nao">No</td><td class="sim">Yes</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
         <tr><td>Resolve an expired schedule</td><td class="nao">No</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
         <tr><td>Delete an incident or write off</td><td class="nao">No</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
+        <tr><td>Count the stock</td><td class="nao">No</td><td class="nao">No</td><td>Without correcting</td><td class="sim">Yes</td></tr>
         <tr><td>Get the usage report</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td><td class="sim">Yes</td></tr>
-        <tr><td>Add, invite and see the activity</td><td class="nao">No</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
+        <tr><td>Add records, change class times, see the activity</td><td class="nao">No</td><td class="nao">No</td><td class="nao">No</td><td class="sim">Yes</td></tr>
         <tr><td>Get alerts on your phone</td><td class="nao">No</td><td>Own only</td><td class="nao">No</td><td class="sim">Yes</td></tr>
       </tbody>
     </table>
@@ -1104,6 +1110,83 @@
         </ul></div>
   </div>
   <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">28</span></div>
+</section>
+
+<!-- 29 · Stock count -->
+<section class="page" id="conferencia">
+  <header class="head">
+    <div class="crumb"><span class="ms">search</span>Look up</div>
+    <h1>Count the stock</h1>
+    <p class="lead">Count the shelf and see right away what is missing or extra.</p>
+    <div class="who"><span class="chip"><span class="ms">edit</span>Editor</span><span class="chip"><span class="ms">shield_person</span>Administrator</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Dashboard</b> and open the <b>Stock count</b> tab.</div>
+    <div class="shot" data-img="conferencia" data-crop="292,260,1042,404" data-alt="Stock count with counted models and one difference">
+      <i class="mk" data-k="categoria">2</i>
+      <i class="mk" data-k="campo">3</i>
+      <i class="mk" data-k="confere" data-at="right">4</i>
+    </div>
+    <div class="shot" data-img="conferencia-revisar" data-crop="292,320,1042,230" data-alt="Review of the count with the total correction">
+      <i class="mk" data-k="corrigir">5</i>
+    </div>
+    <ol class="steps">
+      <li><span>Click <span class="ui">Count stock</span>.</span></li>
+      <li><span>Pick a category or keep them all.</span></li>
+      <li><span>Type how many units are on the shelf.</span></li>
+      <li><span>Same as the system? Use the check button.</span></li>
+      <li><span>Click <span class="ui">Review</span>, check the differences, then <span class="ui">Save count</span>. An administrator can tick the total correction.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li>Do not count what is on loan, under repair or broken.</li>
+          <li><span class="ui">Continue later</span> keeps the count on this device.</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>It worked when</h2>
+        <ul>
+          <li>The count shows in the list, with the date and your name.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Look up</span><span class="pg">29</span></div>
+</section>
+
+<!-- 30 · Class times -->
+<section class="page" id="horarios">
+  <header class="head">
+    <div class="crumb"><span class="ms">shield_person</span>Administrator only</div>
+    <h1>Change the class times</h1>
+    <p class="lead">They define how long a teacher can keep the equipment.</p>
+    <div class="who"><span class="chip admin"><span class="ms">shield_person</span>Administrator only</span></div>
+  </header>
+  <div class="body">
+    <div class="where"><span class="ms">left_click</span>In the menu, click <b>Records</b> and open the <b>Class times</b> tab.</div>
+    <div class="shot" data-img="horarios" data-crop="276,140,1070,570" data-alt="Records, Class times tab">
+      <i class="mk" data-k="aula">1</i>
+      <i class="mk" data-k="adicionar">2</i>
+      <i class="mk" data-k="turno">3</i>
+      <i class="ring" data-k="salvar"></i><i class="mk" data-k="salvar" data-at="right">4</i>
+    </div>
+    <ol class="steps">
+      <li><span>Click the time and type only the digits, like 0750.</span></li>
+      <li><span>More or fewer lessons? Use <span class="ui">Add lesson</span> or the <b>X</b> on the row.</span></li>
+      <li><span>No lessons in a shift? Turn its switch off.</span></li>
+      <li><span>Click <span class="ui">Save class times</span>.</span></li>
+    </ol>
+    <div class="two">
+      <div class="box tip"><h2><span class="ms">lightbulb</span>Good to know</h2>
+        <ul>
+          <li>A break is the gap between one lesson and the next.</li>
+          <li><span class="ui">Restore default times</span> brings the original times. Then save.</li>
+        </ul></div>
+      <div class="box done"><h2><span class="ms">check_circle</span>What does not change</h2>
+        <ul>
+          <li>Existing loans and reservations keep their return time.</li>
+        </ul></div>
+    </div>
+  </div>
+  <div class="foot"><a href="#inicio"><span class="ms">arrow_back</span>What do you want to do?</a><span>Administrator only</span><span class="pg">30</span></div>
 </section>
 
 <script src="img/en/coords.js"></script>

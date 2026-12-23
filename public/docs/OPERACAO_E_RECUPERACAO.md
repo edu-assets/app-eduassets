@@ -10,6 +10,7 @@ Escrevi este guia para orientar a triagem de incidentes. Ele não substitui o [G
 - Deploys que alteram schema exigem backup confirmado, migration explícita e validação de health/readiness; não rode seed ou migrations contra banco operacional sem revisão e janela aprovada.
 - A revogação de sessão depende de uma chamada à API. Se a rede estiver indisponível quando o usuário sair, a UI limpa o estado local e marca a saída como pendente: o app não restaura essa sessão ao ser reaberto e repete a revogação quando a conexão volta ou na próxima abertura. Até a repetição ter sucesso, o JWT continua válido no servidor pelo restante das 8 horas.
 - Inatividade: 30 minutos para administradores e 60 para professores; atividade fica na memória de cada processo e pressupõe uma única instância. Após reinício, sessões de administrador e de professor sem estado de atividade recuperável falham de forma fechada; JWTs expiram em até 8 horas.
+- As listas, a grade horária, os limites de requisição, os lembretes e as chaves de envio também ficam na memória da API. Um reinício as recria, sem perda de registros. Depois de mudar um dado direto no banco, espere até 5 minutos ou reinicie a API para vê-lo; a grade horária só muda com o reinício.
 - RFID é opcional, dependente de hardware e flag de configuração; templates de referência o mantêm desligado e o bloqueiam na borda pública.
 
 ## Triagem inicial

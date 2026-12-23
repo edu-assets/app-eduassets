@@ -33,7 +33,7 @@ The RFID path is optional; reference deployment settings set `RFID_BRIDGE_ENABLE
 | RFID provisioning server | **127.0.0.1:3001** | Local-only `/provision` HTTP endpoint used to queue a token write on the reader |
 | RFID login WebSocket | Backend path `/ws/rfid` | Optional event channel from the backend to browser tabs; it is created only when `RFID_BRIDGE_ENABLED=true` |
 
-The Vite proxy is a development configuration, not a general network policy. It lists the application API paths explicitly (`/auth`, `/categorias`, `/equipamentos`, `/responsaveis`, `/usuarios`, `/emprestimos`, `/ocorrencias`, `/notificacoes`, `/auditoria`, `/relatorios`, `/sync`, `/health`, `/ready`) and separately proxies `/ws`.
+The Vite proxy is a development configuration, not a general network policy. It lists the application API paths explicitly (`/auth`, `/categorias`, `/equipamentos`, `/responsaveis`, `/usuarios`, `/emprestimos`, `/ocorrencias`, `/notificacoes`, `/auditoria`, `/relatorios`, `/grade-horaria`, `/conferencias`, `/sync`, `/health`, `/ready`) and separately proxies `/ws`.
 
 ## Frontend
 
@@ -59,8 +59,18 @@ I organized the frontend in these layers:
 - `apiClient` checks `GET /auth/session-capabilities` (`no-store`) and sends `credentials: include`. If the capability request fails or reports no support, cookie login fails closed; the browser does not switch to Bearer.
 - `tokenStore` is a compatibility guard: it removes the former `eduassets_token` key from `localStorage`, `getToken()` always returns `null`, and `setToken()` rejects JWTs. Theme/language preferences use separate non-credential keys.
 - Mutating cookie-authenticated requests require an allowed `Origin` at the backend. The client reads `VITE_API_BASE_URL` through `apiConfig`, sends JSON, parses structured API errors, and emits `eduassets:sessao-expirada` after an HTTP 401.
+- Reads go out as soon as the app opens, without waiting for the capability or asking `/ready`, and carry no `Content-Type`, which avoids the browser's extra question (preflight). Every request has a deadline: 30 s to read and 100 s to write.
+- When a loan is registered, `loanStore` keeps an attempt that got no answer (`envioSemResposta`). If the person sends the same content again, the same `chaveEnvio` goes with it and the API returns the loan already created.
+- Open tabs agree on the session through a `BroadcastChannel` (`core/auth/outrasAbas.ts`): signing in or out in one reloads the others that were showing someone else.
+- Lessons are computed in the school's time zone, which comes with the timetable (`core/utils/gradeHoraria.ts`), not in the device's.
 - In development, an empty API base makes requests relative, allowing the Vite proxy to forward them. A production frontend build fails if `VITE_API_BASE_URL` is empty.
 - The RFID listener connects only when `VITE_RFID_BRIDGE_ENABLED=true` and cookie-session support is confirmed; a capability failure does not enable a legacy browser mode. The browser exchanges a random one-time login code (30-second lifetime) through `/auth/rfid/session` and receives a session cookie, never a JWT in local storage.
+
+### App files
+
+- English, the document reader, the calendar, Excel and PDF are downloaded only when someone uses them. If one of them no longer exists because a new version is out, `core/ui/novaVersao.ts` says so and offers **Reload**; it never reloads by itself.
+- The icon font has only the icons in use. `npm run icons` cuts it from the full font (`scripts/subset-icons.mjs`), and `src/tests/iconesFonte.test.ts` fails when one is missing.
+- `wrangler.jsonc` tells Cloudflare to answer 404 for a file that does not exist. In `public/_headers`, `/assets/*` is fresh for 5 minutes and is then renewed in the background. I do not use `immutable` because Cloudflare applies the same header to the 404 response.
 
 ### HTML safety contract
 
@@ -82,7 +92,7 @@ The backend is a strict TypeScript Node.js/Express application. `server.ts` load
 6. `/health`, bounded DB-backed `/ready`, `/`, and the application routers.
 7. The not-found handler and centralized error handler.
 
-The mounted routers are `/auth`, `/categorias`, `/equipamentos`, `/responsaveis`, `/usuarios`, `/emprestimos`, `/ocorrencias`, and `/notificacoes`, plus `/auditoria`, `/relatorios/uso` and `/sync`. The GET endpoints for categories, equipment, loans and occurrences allow optional auth and apply minimized endpoint-specific DTOs to anonymous responses; the public loan list is cursor-paginated (default 50, maximum 100). Responsible-party and user listings require authentication; all mutations have route-level authorization and validation. The UI is not the security boundary.
+The mounted routers are `/auth`, `/categorias`, `/equipamentos`, `/responsaveis`, `/usuarios`, `/emprestimos`, `/ocorrencias`, and `/notificacoes`, plus `/auditoria`, `/relatorios/uso`, `/grade-horaria`, `/conferencias` and `/sync`. The GET endpoints for categories, equipment, loans and occurrences allow optional auth and apply minimized endpoint-specific DTOs to anonymous responses; the public loan list is cursor-paginated (default 50, maximum 100). Responsible-party and user listings require authentication; all mutations have route-level authorization and validation. The UI is not the security boundary.
 
 ### Authentication and authorization
 
@@ -98,9 +108,21 @@ The mounted routers are `/auth`, `/categorias`, `/equipamentos`, `/responsaveis`
 
 `prisma.ts` exports one `PrismaClient` and a `runTransaction` helper. The standard interactive transaction limits are **15,000 ms timeout** and **5,000 ms max wait**; an isolation level can be supplied by the caller.
 
-The Prisma datasource is PostgreSQL and reads `DATABASE_URL` and optional `DIRECT_URL` (falls back to `DATABASE_URL`). The schema currently contains `Categoria`, `Equipamento`, `Responsavel`, `Usuario`, `Emprestimo`, `ItemEmprestimo`, `Ocorrencia`, `AuditLog`, `PasswordResetToken`, `PushSubscription`, and `SessaoEncerrada`, with the access/status enums declared in the schema. Status indexes exist for loans and occurrences; quantity/FK indexes and SQL check constraints are versioned in migration `20261022090000_stock_checks_and_fk_indexes`. RFID credentials are stored as an optional unique hash on `Usuario`; `sessionVersion` enables cross-instance JWT revocation.
+The Prisma datasource is PostgreSQL and reads `DATABASE_URL` and optional `DIRECT_URL` (falls back to `DATABASE_URL`). The schema currently contains `Categoria`, `Equipamento`, `Responsavel`, `Usuario`, `Emprestimo`, `ItemEmprestimo`, `Ocorrencia`, `AuditLog`, `PasswordResetToken`, `PushSubscription`, `SessaoEncerrada`, `GradeHoraria`, `Conferencia`, and `ConferenciaItem`, with the access/status enums declared in the schema. Status indexes exist for loans and occurrences; quantity/FK indexes and SQL check constraints are versioned in migration `20261022090000_stock_checks_and_fk_indexes`. RFID credentials are stored as an optional unique hash on `Usuario`; `sessionVersion` enables cross-instance JWT revocation.
 
 I use **no RLS policies in the Prisma schema**. I implemented authorization in application code and route middleware; the database schema must not be read as proof of row-level isolation.
+
+### Lists in memory
+
+The app reads its lists again after every change, in every open tab, and each list costs up to eight queries. So `lib/leituras.ts` keeps in the API's memory the lists every screen shows: equipment, categories, responsible parties, incidents, active loans and the first page of the history. The database is read once per change, however many tabs are open, and it can sleep in quiet periods.
+
+- It is for display only. Stock, deadlines and permissions are checked in the database, inside the transaction.
+- Everything is dropped when a transaction ends (`lib/prisma.ts`) and when a change is published (`lib/changeFeed.ts`). A read that started before the drop is not kept.
+- Memory holds the full rows; the guest and teacher masks are applied on the way out.
+- At most 20 lists, for up to 5 minutes. Searches, date ranges and later pages go straight to the database.
+- Data changed by hand in the SQL Editor shows up within 5 minutes.
+
+The same piece keeps for 10 minutes the answers of `POST /emprestimos` that came with a `chaveEnvio`. The timetable stays in memory until it is edited.
 
 ### Availability and scheduling
 
@@ -108,7 +130,9 @@ I put the window-based reservation rule in `backend/src/services/disponibilidade
 
 ### Background tasks
 
-I run the API as a single instance. It keeps the time reminders in memory (`lib/lembretes.ts`, only with push configured), read again when a loan changes, without querying the database every minute. Name retention (`services/retencao.service.ts`) runs at start and once a day.
+I run the API as a single instance. It keeps the time reminders in memory (`lib/lembretes.ts`, only with push configured), read again when a loan changes, without querying the database every minute. If sending fails, the reminder is tried again on the next minute, within its tolerance. Name retention (`services/retencao.service.ts`) runs at start and once a day.
+
+An unhandled error is logged without its message, which may carry data, and the process shuts down in order so Docker starts a clean one.
 
 ## RFID bridge and WebSocket behavior
 
@@ -153,7 +177,7 @@ The systemd unit `eduassets-rfid.service` describes an installation under `/opt/
 | Inactivity | `30min` (administrator) and `60min` (teacher), with backend state held in process memory; single instance only |
 | `RETENCAO_NOMES_MESES` | Months before borrower names of closed loans are erased; 0 to 120, default 12; `0` turns it off |
 | Prisma transaction | `timeout=15s`, `maxWait=5s` by default |
-| Rate limits | In-memory per backend instance: global 1,200/15 min per resolved client IP; login 10/15 min per IP + SHA-256 login identifier plus 300/15 min per IP; 30 wrong passwords/hour per account, from any IP; password change 10/15 min per authenticated user; invitations and push 30/15 min per account; RFID login 60/15 min per IP; RFID provisioning 5/15 min per admin + IP. Horizontal scaling needs a shared store. |
+| Rate limits | In-memory per backend instance: global 1,200/15 min per account, or per IP for people who are not signed in; `/sync/estado` 900/15 min, the same way; login 10/15 min per IP + SHA-256 login identifier plus 300/15 min per IP; 30 wrong passwords/hour per account, from any IP; password change 10/15 min per authenticated user; invitations and push 30/15 min per account; RFID login 60/15 min per IP; RFID provisioning 5/15 min per admin + IP. Horizontal scaling needs a shared store. |
 
 ## What this document does not guarantee
 

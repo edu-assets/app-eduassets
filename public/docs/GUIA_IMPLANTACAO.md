@@ -4,10 +4,10 @@
 
 ## Topologia que escolhi
 
-Escolhi servir o frontend estático na Cloudflare Pages e rodar uma instância Docker do backend em uma VM dedicada, atrás de Nginx local e Cloudflare em modo Full (strict). Uso um PostgreSQL externo, dedicado a essa implantação. O serviço `api` usa a porta 3000 dentro da rede Docker; a VM publica a API somente em loopback na porta 3000. Mantenho o RFID desativado na instância pública. Não conecte uma demo aos dados operacionais.
+Escolhi servir o frontend estático no Cloudflare e rodar uma instância Docker do backend em uma VM dedicada, atrás de Nginx local e Cloudflare em modo Full (strict). Uso um PostgreSQL externo, dedicado a essa implantação. O serviço `api` usa a porta 3000 dentro da rede Docker; a VM publica a API somente em loopback na porta 3000. Mantenho o RFID desativado na instância pública. Não conecte uma demo aos dados operacionais.
 
 ```text
-Navegador → frontend estático Cloudflare Pages → Cloudflare HTTPS → Nginx :443
+Navegador → frontend estático no Cloudflare → Cloudflare HTTPS → Nginx :443
                                                        → 127.0.0.1:3000 API Docker → PostgreSQL
 ```
 
@@ -69,9 +69,11 @@ Não rode `seed` em atualização normal. O serviço `seed` é somente para prov
 
 `20261222120000_release_2_0` só acrescenta colunas, um enum, uma tabela e índices; aplique-a antes de iniciar a API correspondente. Publique a API antes do app: o app anterior continua funcionando com a API nova.
 
-A imagem multi-stage mantém apenas dependências de produção no runtime, roda sem privilégios, remove capabilities Linux, usa filesystem root somente leitura e possui política de restart. O alvo de migration mantém Prisma CLI/TSX para a etapa de release explícita. A geração do Prisma Client usa URL sintética local somente durante build; migrations nunca rodam automaticamente no startup.
+`20261223120000_release_2_1` só cria três tabelas e seus índices. Vale a mesma ordem: migration, API e, por último, o app.
 
-Na configuração do Cloudflare Pages, use raiz `/`, `npm run build` e diretório `dist`; defina `VITE_API_BASE_URL=https://api.eduassets.tech` e `VITE_RFID_BRIDGE_ENABLED=false`. Não existe `VITE_DOCS_BASE_URL`. O frontend carrega Markdown de um commit imutável fixado em `src/core/docs/docsService.ts` por `raw.githubusercontent.com`; use o fallback local apenas se a requisição falhar. Configure `CORS_ORIGIN=https://app.eduassets.tech`, sem barra final. A CSP precisa permitir a API, `https://raw.githubusercontent.com` e o beacon oficial do Cloudflare Analytics. A CI valida código e templates, mas não implanta Pages nem a VM.
+A imagem multi-stage começa de uma base limpa e recebe só o código compilado e as dependências de produção, sem Prisma CLI, TypeScript nem código-fonte; roda sem privilégios, remove capabilities Linux, usa filesystem root somente leitura e possui política de restart. O alvo de migration mantém Prisma CLI/TSX para a etapa de release explícita. A geração do Prisma Client usa URL sintética local somente durante build; migrations nunca rodam automaticamente no startup.
+
+Na configuração do frontend no Cloudflare, use raiz `/`, `npm run build` e diretório `dist`; defina `VITE_API_BASE_URL=https://api.eduassets.tech` e `VITE_RFID_BRIDGE_ENABLED=false`. Não existe `VITE_DOCS_BASE_URL`. O frontend carrega Markdown de um commit imutável fixado em `src/core/docs/docsService.ts` por `raw.githubusercontent.com`; use o fallback local apenas se a requisição falhar. Configure `CORS_ORIGIN=https://app.eduassets.tech`, sem barra final. A CSP precisa permitir a API, `https://raw.githubusercontent.com` e o beacon oficial do Cloudflare Analytics. A CI valida código e templates, mas não implanta o frontend nem a VM.
 
 ## Como publiquei a release de 28 de outubro de 2026
 
@@ -92,7 +94,7 @@ Para deployments públicos, configure uma regra Cloudflare WAF/limite de taxa re
 
 - `GET /health` é liveness e deliberadamente não depende do PostgreSQL.
 - `GET /ready` executa `SELECT 1` com timeout limitado; retorna só `{status:"ready"}` ou HTTP 503 `{status:"unavailable"}`.
-- Docker monitora `/ready`; indisponibilidade do PostgreSQL pode deixar o container `unhealthy`. `restart: unless-stopped` não reinicia um container apenas porque está `unhealthy`; monitore e alerte esse estado separadamente.
+- Docker monitora `/health` a cada 30 s, sem consultar o banco, para o Neon poder dormir. `/ready` é usado na verificação do deploy e no monitoramento externo. `restart: unless-stopped` não reinicia um container apenas porque está `unhealthy`; monitore e alerte esse estado separadamente.
 - Logs vão para stdout/stderr e a rotação Docker está limitada a 10 MB × 5 arquivos por container; consultar `docker compose ... logs --since=1h api`. Não registrar bearer tokens, tokens RFID, segredos da ponte ou dados pessoais brutos.
 
 ## Backup, retenção e recuperação
@@ -112,7 +114,7 @@ O script recusa objetos preexistentes em qualquer schema não sistêmico e não 
 
 ## Release e rollback
 
-Antes de release: verificar backup e evidência de restauração; buildar/taguear imagens imutáveis e definir `EDUASSETS_IMAGE_TAG` explicitamente, mantendo registrada a tag anterior; executar CI; revisar SQL da migration; aplicá-la como etapa explícita; subir uma instância da API; testar `/health`, `/ready`, CORS, login, allowlists do Guest e fluxos principais; então publicar manualmente o build do Cloudflare Pages. Os workflows de CI validam código e smoke tests; o deploy da API na VM pode ser feito automaticamente pelo `eduassets-deploy.timer` (Hospedagem §5.1), que só implanta commits do `main` com a CI aprovada, faz backup antes de migrations e reverte código/imagem se a API não ficar saudável.
+Antes de release: verificar backup e evidência de restauração; buildar/taguear imagens imutáveis e definir `EDUASSETS_IMAGE_TAG` explicitamente, mantendo registrada a tag anterior; executar CI; revisar SQL da migration; aplicá-la como etapa explícita; subir uma instância da API; testar `/health`, `/ready`, CORS, login, allowlists do Guest e fluxos principais; então enviar o app, que o Cloudflare compila e publica. Os workflows de CI validam código e smoke tests; o deploy da API na VM pode ser feito automaticamente pelo `eduassets-deploy.timer` (Hospedagem §5.1), que só implanta commits do `main` com a CI aprovada, faz backup antes de migrations e reverte código/imagem se a API não ficar saudável.
 
 Rollback Git/imagem **não reverte migração**. Usar migrações compatíveis para frente/trás (expand/migrate/contract). Se uma migração não for compatível, restaurar somente por plano aprovado de incidente, avaliando perda de dados; não executar SQL de rollback às cegas. O repositório não comprova migração de produção, backups, TLS, firewall, Cloudflare Pages nem monitoramento; registro o que fiz no Guia de Hospedagem.
 
@@ -120,6 +122,6 @@ Rollback Git/imagem **não reverte migração**. Usar migrações compatíveis p
 
 - Falha no startup: revisar `JWT_SECRET`, `DATABASE_URL`, `TRUST_PROXY` explícito, `CORS_ORIGIN`, `PORT` e RFID desativado em produção. As mensagens não devem revelar valores secretos.
 - `/health` funciona, `/ready` retorna 503: verificar reachability/credenciais PostgreSQL de forma privada; o endpoint não expõe detalhes.
-- Erro CORS/CSP no navegador: conferir domínio personalizado Cloudflare Pages, CSP `connect-src` do `_headers`, origem CORS exata, DNS/TLS e headers do proxy. Não ampliar CSP para `*`.
+- Erro CORS/CSP no navegador: conferir o domínio personalizado no Cloudflare, CSP `connect-src` do `_headers`, origem CORS exata, DNS/TLS e headers do proxy. Não ampliar CSP para `*`.
 - Rate limit agrupa clientes: revisar real-IP Nginx baseado somente em ranges Cloudflare atuais, headers sobrescritos e `TRUST_PROXY=1` coerente com um salto.
 - RFID indisponível em deployment público é intencional.

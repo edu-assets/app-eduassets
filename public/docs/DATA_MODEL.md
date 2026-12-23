@@ -176,6 +176,36 @@ Created by the `20261113090000_push_subscriptions` migration, with an index on `
 | `jti` | `String` | No | Primary key; id of a session ended on one device |
 | `expiraEm` | `DateTime` | No | Token expiry; the row is deleted after it. Indexed |
 
+### GradeHoraria (School timetable)
+
+At most one row. Without it, the default timetable in the code applies (`backend/src/config/gradeHoraria.ts`).
+
+| Field | Type | Nullable? | Default / constraint |
+|---|---|---:|---|
+| `id` | `Int` | No | Primary key; default `1`; `CHECK (id = 1)` prevents a second row |
+| `turnos` | `Json` | No | `[{ id, aulas: [{ inicio, fim }] }]`; validated by the API before saving |
+| `atualizadoEm` | `DateTime` | No | Set by the API |
+| `atualizadoPorId` | `Int` | Yes | FK to `Usuario.id`, `ON DELETE SET NULL` |
+
+### Conferencia (Stock count)
+
+| Field | Type | Nullable? | Default / constraint |
+|---|---|---:|---|
+| `id` | `Int` | No | Primary key; `autoincrement()` |
+| `createdAt` | `DateTime` | No | `@default(now())` |
+| `criadoPorId` | `Int` | Yes | FK to `Usuario.id`, `ON DELETE SET NULL` |
+
+### ConferenciaItem (Stock count item)
+
+| Field | Type | Nullable? | Default / constraint |
+|---|---|---:|---|
+| `conferenciaId` | `Int` | No | FK to `Conferencia.id`, `ON DELETE CASCADE`; primary key together with `equipamentoId` |
+| `equipamentoId` | `Int` | No | FK to `Equipamento.id`, `ON DELETE RESTRICT`; indexed |
+| `esperado` | `Int` | No | Available in the system when the count was made; `CHECK >= 0` |
+| `contado` | `Int` | No | Units on the shelf; `CHECK >= 0` |
+| `totalAntes` | `Int` | Yes | Total before the correction; null when only recorded |
+| `totalDepois` | `Int` | Yes | Total after the correction; null when only recorded |
+
 ## Enums
 
 | Enum | Values |
@@ -196,9 +226,10 @@ Equipamento 1───N Ocorrencia
 Emprestimo 0..1───N Ocorrencia (return with a problem)
 Usuario 1───N PushSubscription
 Usuario 0..1───0..1 Responsavel (teacher account)
+Conferencia 1───N ConferenciaItem N───1 Equipamento
 ```
 
-The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Emprestimo.responsavelId → Responsavel.id`, `ItemEmprestimo.emprestimoId → Emprestimo.id`, `ItemEmprestimo.equipamentoId → Equipamento.id`, and `Ocorrencia.equipamentoId → Equipamento.id`. The Prisma schema does not declare `onDelete`/`onUpdate` actions; however, the versioned initial SQL migration creates all five FKs with `ON DELETE RESTRICT` and `ON UPDATE CASCADE`. The authorship fields (`criadoPorId`, `atualizadoPorId`, `devolvidoPorId`, `resolvidoPorId`) are FKs to `Usuario.id` with `ON DELETE SET NULL`, created by the additive migration `20261113150000_record_authorship`, which backfills existing records from `AuditLog`; records without audit rows keep a null author. The FK `PushSubscription.usuarioId → Usuario.id` is created by the `20261113090000_push_subscriptions` migration with `ON DELETE CASCADE`. The `Usuario.responsavelId → Responsavel.id` foreign key is created by the `20261216120000_teacher_accounts` migration with `ON DELETE SET NULL` and `ON UPDATE CASCADE`. The additive migration `20261222120000_release_2_0` creates the `DesfechoOcorrencia` enum, the `SessaoEncerrada` table, the columns `AuditLog.detalhes`, `Emprestimo.anonimizadoEm`, `Ocorrencia.desfecho` and `emprestimoId`, `PushSubscription.notificarPrazo` and `Usuario.convitePendente`, plus the `Ocorrencia(emprestimoId)` and `SessaoEncerrada(expiraEm)` indexes. The previous API and app keep working on this schema. Inspect SQL migrations together with the Prisma schema to determine the behavior of a migrated database.
+The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Emprestimo.responsavelId → Responsavel.id`, `ItemEmprestimo.emprestimoId → Emprestimo.id`, `ItemEmprestimo.equipamentoId → Equipamento.id`, and `Ocorrencia.equipamentoId → Equipamento.id`. The Prisma schema does not declare `onDelete`/`onUpdate` actions; however, the versioned initial SQL migration creates all five FKs with `ON DELETE RESTRICT` and `ON UPDATE CASCADE`. The authorship fields (`criadoPorId`, `atualizadoPorId`, `devolvidoPorId`, `resolvidoPorId`) are FKs to `Usuario.id` with `ON DELETE SET NULL`, created by the additive migration `20261113150000_record_authorship`, which backfills existing records from `AuditLog`; records without audit rows keep a null author. The FK `PushSubscription.usuarioId → Usuario.id` is created by the `20261113090000_push_subscriptions` migration with `ON DELETE CASCADE`. The `Usuario.responsavelId → Responsavel.id` foreign key is created by the `20261216120000_teacher_accounts` migration with `ON DELETE SET NULL` and `ON UPDATE CASCADE`. The additive migration `20261222120000_release_2_0` creates the `DesfechoOcorrencia` enum, the `SessaoEncerrada` table, the columns `AuditLog.detalhes`, `Emprestimo.anonimizadoEm`, `Ocorrencia.desfecho` and `emprestimoId`, `PushSubscription.notificarPrazo` and `Usuario.convitePendente`, plus the `Ocorrencia(emprestimoId)` and `SessaoEncerrada(expiraEm)` indexes. Migration `20261223120000_release_2_1` only creates the `GradeHoraria`, `Conferencia` and `ConferenciaItem` tables, with their indexes. The previous API and app keep working on this schema. Inspect SQL migrations together with the Prisma schema to determine the behavior of a migrated database.
 
 ## Defaults, keys, uniqueness, and indexes
 
@@ -222,6 +253,12 @@ The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Empre
 - Stock decrements use an atomic `where quantidadeDisponivel >= quantidade` update, so a failed concurrent decrement aborts the transaction instead of silently reducing stock below the checked amount.
 - Administrator equipment updates lock the equipment row, include active-loan item quantities and open maintenance incidents in the capacity check, and reject a total below committed stock, including the reservations of future schedules (`409` `backend.equipamentos.quantidade_reservada`). Open broken incidents must also remain represented in `quantidadeQuebrada`.
 
+### Stock count
+
+- `registrarConferencia` locks the counted equipment and compares the available quantity with the `esperado` sent. If any of them changed during the count, nothing is saved.
+- With `corrigir` (`ADMINISTRADOR` only), `quantidadeDisponivel` becomes the counted quantity and `quantidadeTotal` becomes counted + on loan + under repair + broken. Unlike editing the total, this also repairs a record whose parts did not add up.
+- The correction is refused when the new total cannot serve future schedules. Each correction writes an `Equipamento` audit row, besides the row of the count.
+
 ### Scheduling and reservations
 
 - A loan whose `dataRetirada` is more than 5 minutes in the future is created with `status = AGENDADO`, at most 15 days ahead. `dataAgendada` takes the start; `dataRetirada` holds the same value until confirmation.
@@ -235,7 +272,7 @@ The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Empre
 - Requester, responsible party and note can be corrected (`PATCH /emprestimos/:id/dados`): `EDITOR` up to 24 hours, `ADMINISTRADOR` always, a teacher only the note. After 24 hours only an `ADMINISTRADOR` reduces items without a return.
 - Backdated pickup: up to 7 days for `EDITOR`, 24 hours for a teacher, no limit for `ADMINISTRADOR`.
 - An early pickup also respects the reservations up to the scheduled start.
-- An expired schedule (`AGENDADO` whose window ended without a pickup) is never closed automatically, because the units may have left without a confirmation. An administrator settles it with a required note: `NAO_RETIRADO` (final status, stock untouched) or `RETIRADO` (becomes `ABERTO` at the informed real time and the units leave the shelf). Schedules closed as `NAO_RETIRADO` cannot be deleted.
+- An expired schedule (`AGENDADO` whose window ended without a pickup) is never closed automatically, because the units may have left without a confirmation. An administrator settles it with a required note: `NAO_RETIRADO` (final status, stock untouched) or `RETIRADO` (becomes `ABERTO` at the informed real time and the units leave the shelf; if the pickup was after the window ended, the expected return is left empty). Schedules closed as `NAO_RETIRADO` cannot be deleted.
 - Equipment and categories are deactivated, never deleted (`ativo = false`). Equipment: refused while units are on an open loan or any schedule, or a `QUEBRADO`/`MANUTENCAO` occurrence is open. Category: only without active equipment. New loans and schedules refuse inactive equipment. A rename changes the name across history, since records point to the id; names do not repeat (equipment within its category), ignoring case and spaces.
 - Registering a maintenance or broken occurrence never fails because of schedules; when the affected units are needed by future schedules, the response carries `agendamentosAfetados`.
 
@@ -251,7 +288,7 @@ The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Empre
 ### Users and RFID
 
 - `criarUsuario` and user editing require an email-format `login` (older accounts with another format can still sign in). The API prevents deactivating or demoting yourself and leaving the system without an active administrator.
-- **Teacher account:** an `EDITOR` user with `responsavelId`. Its loans always carry that responsible party and the user's name as requester; it changes only that responsible party's loans and the occurrences it created, cannot resolve occurrences, and receives other people's records with the Guest Mode mask. A schedule starts and ends on the same school day, with at most 40 units per model and 5 future reservations. An immediate loan's expected return is capped at the end of the day's last lesson (timetable in `backend/src/config/gradeHoraria.ts`). See the [API Reference](API_REFERENCE.md#teacher-accounts).
+- **Teacher account:** an `EDITOR` user with `responsavelId`. Its loans always carry that responsible party and the user's name as requester; it changes only that responsible party's loans and the occurrences it created, cannot resolve occurrences, and receives other people's records with the Guest Mode mask. A schedule starts and ends on the same school day, with up to 5 future reservations. The maximum of 40 units per model covers schedules, immediate loans and item edits. An immediate loan's expected return is capped at the end of the day's last lesson (`GradeHoraria` table). See the [API Reference](API_REFERENCE.md#teacher-accounts).
 - `criarUsuario` rejects an existing `login`, hashes the supplied password with bcrypt (cost `12`), and stores the hash in `passwordHash`; the plaintext password is not a model field.
 - Without a password the account starts with a pending invitation and the person receives a link by email, valid for 7 days. Responsible-party names do not repeat, and one with a pending loan or schedule cannot be deactivated.
 - User listing exposes `possuiCartaoRfid` as a boolean derived from `rfidTokenHash`, rather than returning the stored hash. The schema stores only the hash value, which is nullable.
@@ -287,4 +324,4 @@ I ran this check on 2026-11-12 in the Neon SQL Editor (primary branch, `neondb` 
 - **RLS:** disabled (`relrowsecurity = false`) on every table. This is what I expected: I do not expose the database directly to clients, and the API enforces authorization.
 - **Consequence:** since only `neondb_owner` can access the tables, the API connects as the schema owner, which can also run DDL (`DROP`, `ALTER`). Optional least-privilege improvement: create an application role limited to `SELECT/INSERT/UPDATE/DELETE` and reserve `neondb_owner` for migrations.
 
-Repeat the check after role changes or after enabling Neon features that create roles (such as the Data API). I created the `PushSubscription` table after this check, through a migration applied with the same schema-owner role; it still has to be included, along with `SessaoEncerrada`, in the next review.
+Repeat the check after role changes or after enabling Neon features that create roles (such as the Data API). I created the `PushSubscription` table after this check, through a migration applied with the same schema-owner role; it still has to be included, along with `SessaoEncerrada`, `GradeHoraria`, `Conferencia` and `ConferenciaItem`, in the next review.

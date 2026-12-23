@@ -7,7 +7,7 @@
 Uso quatro hostnames distintos:
 
 - `eduassets.tech`: landing page independente, publicada em outro projeto Cloudflare;
-- `app.eduassets.tech`: frontend estático do EduAssets, publicado no Cloudflare Pages;
+- `app.eduassets.tech`: frontend estático do EduAssets, publicado no Cloudflare (Worker `eduassets`, só com arquivos estáticos);
 - `api.eduassets.tech`: backend Node.js/Express, executado em um container Docker na VM Ubuntu da Oracle Cloud;
 - `docs.eduassets.tech`: documentação Markdown pública servida pelo projeto Cloudflare Pages dedicado.
 
@@ -16,7 +16,7 @@ Mantenho o PostgreSQL remoto, no Neon: a VM tem somente 1 GB de RAM, então não
 ```text
 Navegador
   ├─ https://eduassets.tech       → landing page Cloudflare
-  └─ https://app.eduassets.tech   → Cloudflare Pages
+  └─ https://app.eduassets.tech   → Cloudflare (Worker)
                                       │ HTTPS/API
                                       ▼
                             https://api.eduassets.tech
@@ -35,7 +35,7 @@ A porta `3000` não deve ser publicada na Internet. Publico a API pelo Docker so
 
 ## 2. Pré-requisitos
 
-Na VM são necessários Ubuntu, Docker Engine com Docker Compose, Nginx, UFW e acesso administrativo por SSH. No Cloudflare são necessários a zona `eduassets.tech`, o projeto Pages do frontend e o DNS do hostname da API.
+Na VM são necessários Ubuntu, Docker Engine com Docker Compose, Nginx, UFW e acesso administrativo por SSH. No Cloudflare são necessários a zona `eduassets.tech`, o Worker do frontend e o DNS do hostname da API.
 
 Use um arquivo protegido na VM:
 
@@ -57,15 +57,15 @@ RFID_BRIDGE_ENABLED=false
 
 `CORS_ORIGIN` deve ser exatamente a origem do frontend, sem barra final. Nunca copie `DATABASE_URL`, `JWT_SECRET`, senhas, tokens ou chaves para Git, documentação ou variáveis `VITE_*`.
 
-## 3. Configuração do Cloudflare Pages
+## 3. Configuração do frontend no Cloudflare
 
-No projeto Pages do frontend:
+No Worker do frontend (`eduassets`, ligado ao repositório pelo Workers Builds):
 
 1. Repositório: `edu-assets/app-eduassets`.
 2. Branch de produção: `main`.
 3. Diretório-raiz: `/` (raiz do repositório).
 4. Comando de build: `npm run build`.
-5. Diretório de saída: `dist`.
+5. Diretório de saída: `dist`, indicado em `wrangler.jsonc`, que também manda responder 404 (e não a página do app) para um arquivo que não existe.
 6. Variáveis públicas de build:
 
 ```env
@@ -83,7 +83,7 @@ img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.c
 connect-src 'self' https://api.eduassets.tech https://docs.eduassets.tech https://raw.githubusercontent.com https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com
 ```
 
-Quando a política tinha apenas `script-src 'self'`, ela bloqueava o beacon do Analytics. A política não permite scripts inline, exceto o script de entrada do `index.html`, liberado pelo hash (`src/tests/cspScript.test.ts` confere): o Google Analytics (`G-9LJ1MQRCEV`) é carregado por um módulo do próprio app (`src/core/analytics/analyticsConsent.ts`) **somente depois do aceite** no banner de cookies; sem aceite, nenhum script do Google é requisitado. O endereço enviado ao Google nunca inclui fragmentos com valores, como o link de recuperação de senha. O site `eduassets.tech` usa o mesmo mecanismo (`src/scripts/analytics-consent.ts`) e uma CSP equivalente. A CI do app falha se a CSP deixar de permitir o Google Analytics ou passar a aceitar `'unsafe-inline'`. As políticas de privacidade e de cookies descrevem esse tratamento (§16). Depois de alterar `_headers`, é necessário aguardar um novo deploy do Pages e fazer um recarregamento completo no navegador.
+Quando a política tinha apenas `script-src 'self'`, ela bloqueava o beacon do Analytics. A política não permite scripts inline, exceto o script de entrada do `index.html`, liberado pelo hash (`src/tests/cspScript.test.ts` confere): o Google Analytics (`G-9LJ1MQRCEV`) é carregado por um módulo do próprio app (`src/core/analytics/analyticsConsent.ts`) **somente depois do aceite** no banner de cookies; sem aceite, nenhum script do Google é requisitado. O endereço enviado ao Google nunca inclui fragmentos com valores, como o link de recuperação de senha. O site `eduassets.tech` usa o mesmo mecanismo (`src/scripts/analytics-consent.ts`) e uma CSP equivalente. A CI do app falha se a CSP deixar de permitir o Google Analytics ou passar a aceitar `'unsafe-inline'`. As políticas de privacidade e de cookies descrevem esse tratamento (§16). Depois de alterar `_headers`, é necessário aguardar um novo deploy e fazer um recarregamento completo no navegador.
 
 ## 4. DNS e TLS
 
@@ -168,7 +168,7 @@ Migrações e seed são operações explícitas. Não execute seed contra um ban
 Desde a v1.2.0, deixo a própria VM implantar a API: [`auto-deploy.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/auto-deploy.sh), acionado a cada 5 minutos por `eduassets-deploy.timer`, faz `git fetch` do `main` e só age quando o `origin/main` avançou **e** os jobs `verify` e `production-smoke` da CI passaram para aquele commit exato (consulta pública à API do GitHub; nenhuma porta de entrada é aberta e nenhuma chave da VM fica no GitHub). A sequência é:
 
 1. avanço *fast-forward* do checkout (recusa histórico divergente ou alterações locais);
-2. build da imagem com a tag `git rev-parse --short=12` do commit;
+2. build da imagem com a tag `git rev-parse --short=12` do commit; se falhar, tenta mais uma vez depois de 60 s;
 3. somente se o release trouxer novas migrations: backup criptografado (`run-scheduled-backup.sh`) e execução explícita do serviço `migrate`. Se qualquer um falhar, a API não é tocada;
 4. `up -d --no-build --force-recreate api` e espera de até 180 s por `healthy` + `/ready`;
 5. sucesso: registra o commit em `/var/lib/eduassets-deploy/history` e remove imagens antigas, mantendo a atual e a anterior;
@@ -241,7 +241,7 @@ As três variáveis devem ser definidas juntas ou nenhuma delas. Sem elas, a API
 
 Na inicialização, a API confere se `VAPID_PUBLIC_KEY` é a chave pública de `VAPID_PRIVATE_KEY`. Se não corresponderem, o push fica desativado e o log mostra `VAPID_PUBLIC_KEY não corresponde a VAPID_PRIVATE_KEY.` Para corrigir, gere um novo par com `npx web-push generate-vapid-keys`, defina as duas variáveis e reinicie (recrie) o serviço `api`. As inscrições dos dispositivos existentes precisam ser reativadas: o app faz isso sozinho na próxima abertura quando a chave mudou, mas os administradores podem precisar clicar em **Ativar notificações** novamente.
 
-O `docker-compose.production.yml` repassa as três variáveis ao container `api`; depois de editá-las, recrie o serviço `api` como indicado na seção 5. Não há alteração no Nginx nem na CSP: o app (Cloudflare Pages) serve `/sw.js` (com `Cache-Control: no-cache`) e `/manifest.webmanifest`.
+O `docker-compose.production.yml` repassa as três variáveis ao container `api`; depois de editá-las, recrie o serviço `api` como indicado na seção 5. Não há alteração no Nginx nem na CSP: o app serve `/sw.js` (com `Cache-Control: no-cache`) e `/manifest.webmanifest`.
 
 O envio ocorre depois do commit da operação no banco e nunca atrasa nem faz falhar a requisição original.
 
@@ -264,6 +264,8 @@ curl -vk --max-time 10 \
 ```
 
 O teste com `--resolve` força acesso direto à origem e contorna o proxy Cloudflare; ele pode não reproduzir a cadeia de proxy/IP confiável do tráfego normal. Execute-o somente com a configuração Nginx/real-IP revisada e interprete-o como teste de origem, não como teste completo do caminho público. A configuração pública mantém RFID desligado.
+
+O modelo do repositório reaproveita as conexões com a API: o bloco `upstream eduassets_api` mantém até 8 abertas por 60 s, e a API só fecha uma conexão parada depois de 65 s. A ordem importa: se a API fechasse primeiro, um pedido enviado naquele instante receberia 502.
 
 ## 7. Firewall: falha encontrada e correção
 
