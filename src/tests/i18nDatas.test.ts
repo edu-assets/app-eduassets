@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { beforeAll, describe, it, expect, beforeEach, vi } from 'vitest';
 
 vi.hoisted(() => {
 const store: Record<string, string> = {};
 vi.stubGlobal('localStorage', { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; }, removeItem: (k: string) => { delete store[k]; } });
 });
-import { definirIdioma, getLocale, formatarDataHora } from '../core/state/i18nStore.js';
+import { carregarIngles, definirIdioma, getLocale, formatarDataHora } from '../core/state/i18nStore.js';
+
+beforeAll(carregarIngles);
 
 describe('formatarDataHora / getLocale', () => {
   beforeEach(() => definirIdioma('pt'));

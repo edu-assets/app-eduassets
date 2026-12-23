@@ -583,6 +583,8 @@
   "controle.erro_problema_obrigatorio": "Selecione o tipo de problema.",
   "auth.contate_administrador": "Contate o administrador",
   "auth.contate_administrador_senha_mensagem": "Não é possível redefinir a senha por aqui. Entre em contato com o administrador do sistema.",
+  "feedback.parte_indisponivel": "Não foi possível abrir esta parte. Se o app foi atualizado, recarregue a página.",
+  "feedback.recarregar_pagina": "Recarregar",
   "feedback.erro_carregar_dados_iniciais": "Não foi possível carregar todos os dados do sistema. Tente recarregar a página.",
   "backend.seguranca.muitas_tentativas_senha": "Muitas tentativas de alteração de senha. Tente novamente em alguns minutos.",
   "backend.usuarios.nao_encontrado": "Usuário não encontrado.",

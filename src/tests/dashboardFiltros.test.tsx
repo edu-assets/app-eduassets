@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { intervaloDoPeriodo, periodoAtivo } from '../features/dashboard/filtros.js';
 import { Filtros } from '../features/dashboard/Historico.js';
 import { DashboardPainel } from '../features/dashboard/DashboardPainel.js';
-import { definirIdioma, initI18n } from '../core/state/i18nStore.js';
+import { carregarIngles, definirIdioma, initI18n } from '../core/state/i18nStore.js';
+
+beforeAll(carregarIngles);
 
 vi.hoisted(() => localStorage.setItem('eduassets_lang', 'pt'));
 

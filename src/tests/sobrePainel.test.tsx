@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 import { act, cleanup, render } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../core/docs/docsService.js', async (original) => ({ ...await original<object>(), preloadAllDocuments: vi.fn() }));
 
 import { getDocsRegistry } from '../core/docs/registry.js';
-import { definirIdioma } from '../core/state/i18nStore.js';
+import { carregarIngles, definirIdioma } from '../core/state/i18nStore.js';
 import { SobrePainel } from '../features/sobre/SobrePainel.js';
+
+beforeAll(carregarIngles);
 
 describe('Ajuda', () => {
     afterEach(() => { cleanup(); definirIdioma('pt'); });

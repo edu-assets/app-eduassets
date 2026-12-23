@@ -242,6 +242,7 @@ describe('datepicker: language switch with the page open', () => {
         const { criarDataHoraPicker, aplicarIdiomaAosPickers } = await carregar('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120');
         const i18n = await import('../core/state/i18nStore.js');
         i18n.definirIdioma('pt');
+        await i18n.carregarIngles();
         const { input } = montarForm();
         const picker = await criarDataHoraPicker(input, { defaultDate: new Date(2026, 5, 11, 14, 30) });
         expect(input.value).toBe('11/06/2026, 14:30');

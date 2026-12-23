@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, render } from '@testing-library/react';
 import { useState } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const sessao = vi.hoisted(() => ({
     admin: false,
@@ -33,7 +33,9 @@ import {
 import { Secao } from '../app/Secao.js';
 import { Sidebar } from '../app/Sidebar.js';
 import { cx } from '../shared/react/classes.js';
-import { definirIdioma } from '../core/state/i18nStore.js';
+import { carregarIngles, definirIdioma } from '../core/state/i18nStore.js';
+
+beforeAll(carregarIngles);
 
 const painel = (id: string) => <Secao id={id}><h2 className="panel-title">{id}</h2></Secao>;
 

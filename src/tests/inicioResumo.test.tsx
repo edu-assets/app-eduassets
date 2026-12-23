@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import type { Equipamento, LoanUI, OcorrenciaUI } from '../types/index.js';
 
@@ -19,10 +19,12 @@ vi.mock('../core/state/loadStatus.js', () => ({
     subscribeLoadStatus: () => () => {}
 }));
 
-import { definirIdioma } from '../core/state/i18nStore.js';
+import { carregarIngles, definirIdioma } from '../core/state/i18nStore.js';
 import { calcularResumoOperacoes, textosIndicadores } from '../features/inicio/resumo.js';
 import { InicioPainel } from '../features/inicio/InicioPainel.js';
 import { ResumoAgora } from '../features/inicio/ResumoAgora.js';
+
+beforeAll(carregarIngles);
 
 const eq = (id: number, modelo: string, total: number, disponivel: number): Equipamento =>
     ({ id, modelo, categoriaId: 1, quantidadeTotal: total, quantidadeDisponivel: disponivel, quantidadeQuebrada: 0, createdAt: '', updatedAt: '' });

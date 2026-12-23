@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AuthUser, Equipamento } from '../types/index.js';
 
 vi.hoisted(() => localStorage.setItem('eduassets_lang', 'pt'));
@@ -29,11 +29,13 @@ vi.mock('../core/ui/index.js', async (original) => ({ ...await original<object>(
 vi.mock('../core/api/apiClient.js', async (original) => ({ ...await original<object>(), obterGradeHoraria: async () => mocks.grade }));
 
 import { EVENTO_ABRIR_LOGIN } from '../core/auth/guestMode.js';
-import { definirIdioma } from '../core/state/i18nStore.js';
+import { carregarIngles, definirIdioma } from '../core/state/i18nStore.js';
 import { EmprestimoPainel } from '../features/emprestimo/EmprestimoPainel.js';
 import { capacidadeRestante, disponivelRestante, opcoesEquipamentos } from '../features/emprestimo/logic.js';
 import { CartaoEmprestimo } from '../features/devolucao/Cartoes.js';
 import { instalarValidacaoTematica } from '../shared/forms/fieldErrors.js';
+
+beforeAll(carregarIngles);
 
 const eqs = [
     { id: 1, modelo: 'Notebook', categoria: { nome: 'Informática' }, quantidadeTotal: 5, quantidadeQuebrada: 0, quantidadeDisponivel: 3 },

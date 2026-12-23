@@ -1,0 +1,11 @@
+// Cloudflare Worker that serves the built app as static assets (no server code).
+{
+  "name": "eduassets",
+  "compatibility_date": "2026-11-17",
+  "assets": {
+    "directory": "./dist",
+    // Screens live in the hash (#app/...), so any other unknown address is a missing file: dist/404.html with status 404.
+    // Answering with the app itself made old tabs receive HTML in place of JavaScript.
+    "not_found_handling": "404-page"
+  }
+}

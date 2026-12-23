@@ -12,13 +12,15 @@ import { initAuthDataSync } from './core/state/authDataSync.js';
 import { initI18n } from './core/state/i18nStore.js';
 import { initTheme } from './core/state/themeStore.js';
 import { initAtalhos } from './core/ui/atalhos.js';
+import { initNovaVersao } from './core/ui/novaVersao.js';
 import { initAuth } from './features/auth/index.js';
 import { consumirTokenRecuperacaoDaUrl } from './features/auth/recuperacao.js';
 import { instalarValidacaoTematica } from './shared/forms/fieldErrors.js';
 
 async function iniciar(): Promise<void> {
     initTheme();
-    initI18n();
+    initNovaVersao();
+    await initI18n();
     // Avisos de formulário do tema no lugar do balão nativo do navegador (todos os formulários).
     instalarValidacaoTematica();
     // A notification click can open the app at "/#panel-...": remember the panel before the entry route rewrites the hash.

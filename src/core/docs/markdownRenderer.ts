@@ -1,4 +1,3 @@
-import { sanitizeHtml } from './sanitize.js';
 import { getIdioma } from '../state/i18nStore.js';
 
 export interface HeadingItem {
@@ -122,7 +121,7 @@ function extrairHeadingsEInjetarIds(html: string): { html: string; headings: Hea
 }
 
 export async function renderizarMarkdown(markdown: string): Promise<DocumentoRenderizado> {
-    const { marked } = await carregarMarked();
+    const [{ marked }, { sanitizeHtml }] = await Promise.all([carregarMarked(), import('./sanitize.js')]);
 
     marked.setOptions({ gfm: true, breaks: false });
 

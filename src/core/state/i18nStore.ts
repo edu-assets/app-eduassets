@@ -1,5 +1,4 @@
 import pt from '../i18n/pt.json';
-import en from '../i18n/en.json';
 
 type Idioma = 'pt' | 'en';
 type I18nListener = (idioma: Idioma) => void;
@@ -7,11 +6,24 @@ type I18nListener = (idioma: Idioma) => void;
 const STORAGE_KEY = 'eduassets_lang';
 const IDIOMAS_VALIDOS: Idioma[] = ['pt', 'en'];
 
-const DICIONARIOS: Record<Idioma, Record<string, string>> = { pt, en };
+const DICIONARIOS: Record<Idioma, Record<string, string>> = { pt, en: {} };
 /** Text on screen, in either language, back to its key (Portuguese wins when both use the same text). */
-const CHAVE_POR_TEXTO = new Map(
-    [...Object.entries(en), ...Object.entries(pt)].map(([chave, texto]) => [normalizarEspacos(texto), chave])
-);
+const CHAVE_POR_TEXTO = new Map(Object.entries(pt).map(([chave, texto]) => [normalizarEspacos(texto), chave]));
+
+let inglesCarregado = false;
+
+/** The English texts are a separate file: whoever uses the app in Portuguese never downloads them. */
+export async function carregarIngles(): Promise<void> {
+    if (inglesCarregado) return;
+    const { default: en } = await import('../i18n/en.json');
+    DICIONARIOS.en = en;
+    for (const [chave, texto] of Object.entries(en)) {
+        const normalizado = normalizarEspacos(texto);
+        if (!CHAVE_POR_TEXTO.has(normalizado)) CHAVE_POR_TEXTO.set(normalizado, chave);
+    }
+    inglesCarregado = true;
+}
+
 function ehIdiomaValido(valor: string | null): valor is Idioma {
     return IDIOMAS_VALIDOS.includes(valor as Idioma);
 }
@@ -57,12 +69,19 @@ export function formatarDataHoraCurta(valor: string | Date | null | undefined): 
 
 export function definirIdioma(novoIdioma: Idioma): void {
     if (!ehIdiomaValido(novoIdioma) || novoIdioma === idioma) return;
+    if (novoIdioma === 'en' && !inglesCarregado) {
+        // On failure the language stays as it is; core/ui/novaVersao.ts tells the person.
+        carregarIngles().then(() => definirIdioma('en'), () => undefined);
+        return;
+    }
     idioma = novoIdioma;
     localStorage.setItem(STORAGE_KEY, novoIdioma);
     aplicarIdioma();
 }
 
-export function initI18n(): void {
+/** Resolves when the texts of the chosen language are ready; without the English file, this visit is in Portuguese. */
+export async function initI18n(): Promise<void> {
+    if (idioma === 'en') await carregarIngles().catch(() => { idioma = 'pt'; });
     aplicarIdioma();
 }
 

@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { beforeAll, describe, it, expect, beforeEach, vi } from 'vitest';
 
 vi.mock('../core/ui/index.js', () => ({ showToast: vi.fn() }));
 
 import { applyGuestMode, GUEST_MESSAGE } from '../core/auth/guestMode.js';
-import { definirIdioma } from '../core/state/i18nStore.js';
+import { carregarIngles, definirIdioma } from '../core/state/i18nStore.js';
 import { Estoque } from '../features/dashboard/Estoque.js';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { showToast } from '../core/ui/index.js';
+
+beforeAll(carregarIngles);
 
 describe('guestMode', () => {
     beforeEach(() => {

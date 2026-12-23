@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.hoisted(() => {
     window.matchMedia ??= (() => ({ matches: false, addEventListener: () => {} })) as unknown as typeof window.matchMedia;
 });
 
-import { definirIdioma } from '../core/state/i18nStore.js';
+import { carregarIngles, definirIdioma } from '../core/state/i18nStore.js';
 import { ExportarPainel } from '../features/exportar/ExportarPainel.js';
 import { formatarDataLocal } from '../features/exportar/periodo.js';
+
+beforeAll(carregarIngles);
 
 const resumo = () => document.getElementById('resumo-periodo')!.textContent;
 const visivel = (id: string) => document.getElementById(`${id}-visivel`) as HTMLInputElement | null;

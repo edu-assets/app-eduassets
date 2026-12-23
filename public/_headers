@@ -7,5 +7,10 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=63072000
 
+# Short life with background renewal, never "immutable": Cloudflare sends this header on 404 too, and a file requested
+# in the seconds of a deploy could stay missing in someone's browser for a year.
+/assets/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=2592000
+
 /sw.js
   Cache-Control: no-cache

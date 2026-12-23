@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Equipamento, LoanUI } from '../types/index.js';
 
 type Sessao = { autenticado: boolean; usuario: { id: number } | null };
@@ -45,10 +45,12 @@ vi.mock('../core/ui/datepicker.js', async (original) => ({
 vi.mock('../core/ui/toast.js', () => ({ showToast: m.showToast }));
 
 import { Confirmacao } from '../core/ui/confirm.js';
-import { definirIdioma } from '../core/state/i18nStore.js';
+import { carregarIngles, definirIdioma } from '../core/state/i18nStore.js';
 import { DevolucaoPainel } from '../features/devolucao/DevolucaoPainel.js';
 import { DURACAO_DESFAZER_MS } from '../features/devolucao/ConfirmarDevolucao.js';
 import { CartaoEmprestimo } from '../features/devolucao/Cartoes.js';
+
+beforeAll(carregarIngles);
 
 const HORA = 3_600_000;
 const daqui = (horas: number) => new Date(Date.now() + horas * HORA);

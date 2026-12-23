@@ -7,7 +7,9 @@ import {
     mostrarErroCampo,
     sinalizarErroCampo
 } from '../shared/forms/fieldErrors.js';
-import { definirIdioma, t } from '../core/state/i18nStore.js';
+import { carregarIngles, definirIdioma, t } from '../core/state/i18nStore.js';
+
+beforeAll(carregarIngles);
 
 function montar(html: string): HTMLFormElement {
     document.body.innerHTML = `<form id="f">${html}<button type="submit">Enviar</button></form>`;

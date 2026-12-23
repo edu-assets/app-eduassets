@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { beforeAll, describe, it, expect, beforeEach, vi } from 'vitest';
 
 vi.hoisted(() => {
 const store: Record<string, string> = {};
 vi.stubGlobal('localStorage', { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => { store[k] = v; }, removeItem: (k: string) => { delete store[k]; } });
 });
-import { definirIdioma } from '../core/state/i18nStore.js';
+import { carregarIngles, definirIdioma } from '../core/state/i18nStore.js';
 import { formatarQuandoRelativo } from '../core/utils/quandoRelativo.js';
+
+beforeAll(carregarIngles);
 
 describe('formatarQuandoRelativo: a time never hides its day', () => {
   const ref = new Date(2026, 11, 14, 10, 0);
