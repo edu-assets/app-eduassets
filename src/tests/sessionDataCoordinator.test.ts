@@ -18,7 +18,7 @@ describe('session data coordinator', () => {
     expect(calls).toEqual(['clear', 'public']);
   });
 
-  it('checks readiness before requesting session data and stops on an unavailable backend', async () => {
+  it('asks for every list at once and reports the failure of an unavailable backend', async () => {
     let version = 0;
     const calls: string[] = [];
     const coordinator = createSessionDataCoordinator({
@@ -26,16 +26,12 @@ describe('session data coordinator', () => {
       getVersion: () => version,
       isCurrent: (candidate) => candidate === version,
       clear: () => calls.push('clear'),
-      checkReady: async () => {
-        calls.push('ready');
-        throw new Error('backend unavailable');
-      },
-      loadPublic: () => { calls.push('public'); return [Promise.resolve()]; },
+      loadPublic: () => { calls.push('public'); return [Promise.reject(new Error('backend unavailable'))]; },
       loadPrivate: () => { calls.push('private'); return [Promise.resolve()]; },
     });
 
-    await expect(coordinator.sync(false)).rejects.toThrow('backend unavailable');
-    expect(calls).toEqual(['clear', 'ready']);
+    await expect(coordinator.sync(true)).rejects.toMatchObject({ errors: [new Error('backend unavailable')] });
+    expect(calls).toEqual(['clear', 'public', 'private']);
   });
 
   it('loads authorized stores after login and clears old data immediately', async () => {

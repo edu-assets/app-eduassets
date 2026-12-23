@@ -1,5 +1,4 @@
 import { subscribe, isAutenticado, getUsuario } from './authStore.js';
-import { http } from '../api/apiClient.js';
 import {
     carregarEquipamentos, limparEquipamentos,
     carregarEmprestimos, limparEmprestimos,
@@ -18,7 +17,6 @@ const coordinator = createSessionDataCoordinator({
     nextVersion: advanceSessionDataVersion,
     getVersion: getSessionDataVersion,
     isCurrent: (version) => version === getSessionDataVersion(),
-    checkReady: () => http.get('/ready'),
     clear: () => {
         limparEquipamentos();
         limparEmprestimos();
