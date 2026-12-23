@@ -38,7 +38,7 @@ Two new features and a review of the whole system, from the database to the scre
 
 **Documentation**
 
-- **Official documentation:** the whole system in one document, in Portuguese and English, in the app, on the website and as a PDF.
+- **Official documentation:** a technical document on how the system works inside and how it was developed, in Portuguese and English, in the app, on the website and as a PDF.
 - **Guide reader on the website:** the images in the guides show up again.
 
 **For those who maintain it**

@@ -38,7 +38,7 @@ Duas funções novas e uma revisão do sistema inteiro, do banco à tela. A API 
 
 **Documentação**
 
-- **Documentação oficial:** o sistema inteiro em um documento, em português e inglês, no app, no site e em PDF.
+- **Documentação oficial:** documento técnico que explica como o sistema funciona por dentro e como foi desenvolvido, em português e inglês, no app, no site e em PDF.
 - **Leitor de guias do site:** as imagens dos guias voltam a aparecer.
 
 **Para quem mantém**

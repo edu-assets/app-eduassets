@@ -6,7 +6,7 @@ I collected the English eduAssets guides here. I keep the frontend source in `ed
 
 ## Guides
 
-- [Official documentation](DOCUMENTATION.md): the whole system in one document, also as a [PDF](https://docs.eduassets.tech/docs/eduAssets_documentation_en.pdf)
+- [Official documentation](DOCUMENTATION.md): how the system works inside and how it was developed, also as a [PDF](https://docs.eduassets.tech/docs/eduAssets_documentation_en.pdf)
 - [User manual](USER_MANUAL.md)
 - [Architecture](ARCHITECTURE.md)
 - [Data model](DATA_MODEL.md)

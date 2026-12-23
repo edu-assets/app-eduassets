@@ -24,15 +24,6 @@ interface DocumentoRegistrado extends Omit<DocRegistryItem, 'title' | 'file'> {
 
 const DOCS_REGISTRY: DocumentoRegistrado[] = [
     {
-        id: 'documentation',
-        title: { pt: 'Documentação oficial', en: 'Official documentation' },
-        icon: 'menu_book',
-        file: { pt: '/docs/DOCUMENTACAO.md', en: '/docs/DOCUMENTATION.md' },
-        category: 'geral',
-        version: '2.1.0',
-        updatedAt: '2026-12-23'
-    },
-    {
         id: 'manual-usuario',
         title: { pt: 'Manual do usuário', en: 'User manual' },
         icon: 'auto_stories',
@@ -40,6 +31,15 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         category: 'geral',
         version: '2.0.0',
         updatedAt: '2026-12-22'
+    },
+    {
+        id: 'documentation',
+        title: { pt: 'Documentação oficial', en: 'Official documentation' },
+        icon: 'menu_book',
+        file: { pt: '/docs/DOCUMENTACAO.md', en: '/docs/DOCUMENTATION.md' },
+        category: 'tecnico',
+        version: '2.1.0',
+        updatedAt: '2026-12-23'
     },
     {
         id: 'readme',

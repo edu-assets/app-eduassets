@@ -6,7 +6,7 @@ Reuni aqui os guias em português do eduAssets. Mantenho o código do frontend e
 
 ## Guias
 
-- [Documentação oficial](DOCUMENTACAO.md): o sistema inteiro em um documento, também em [PDF](https://docs.eduassets.tech/docs/eduAssets_documentacao_pt.pdf)
+- [Documentação oficial](DOCUMENTACAO.md): como o sistema funciona por dentro e como foi desenvolvido, também em [PDF](https://docs.eduassets.tech/docs/eduAssets_documentacao_pt.pdf)
 - [Manual do usuário](MANUAL_USUARIO.md)
 - [Arquitetura](ARQUITETURA.md)
 - [Modelo de dados](MODELO_DE_DADOS.md)
