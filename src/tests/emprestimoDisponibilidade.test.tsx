@@ -301,7 +301,8 @@ describe('conta de professor: "Devolver até"', () => {
 
     beforeEach(() => {
         mocks.usuario = professor;
-        mocks.grade = { fuso: 'America/Sao_Paulo', turnos: [{ id: 'manha', aulas }] };
+        // The clock below is set in the test machine's zone, so the school is there too.
+        mocks.grade = { fuso: Intl.DateTimeFormat().resolvedOptions().timeZone, turnos: [{ id: 'manha', aulas }] };
     });
     afterEach(() => { vi.useRealTimers(); });
     const as = (h: number, m: number) => vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 15, h, m) });

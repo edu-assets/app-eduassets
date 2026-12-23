@@ -16,10 +16,9 @@ const GRADE: GradeHoraria = {
 };
 
 const em = (hhmm: string, dia = 15): Date => {
-    const [h, m] = hhmm.split(':').map(Number);
-    return new Date(2026, 11, dia, h, m, 0, 0);
+    return new Date(`2026-12-${dia}T${hhmm}:00-03:00`);
 };
-const hora = (d: Date | null) => (d ? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : null);
+const hora = (d: Date | null) => d?.toLocaleTimeString('pt-BR', { timeZone: GRADE.fuso, hour: '2-digit', minute: '2-digit' }) ?? null;
 
 describe('grade horária', () => {
     it('counts lessons from the one under way, skipping the break', () => {
@@ -44,6 +43,14 @@ describe('grade horária', () => {
 
     it('school day ends at the last lesson', () => {
         expect(hora(fimDoDiaEscolar(em('08:00'), GRADE))).toBe('22:40');
+        expect(fimDoDiaEscolar(em('22:30'), GRADE)).toEqual(em('22:40'));
+    });
+
+    it('uses the school time, whatever the time zone of the device', () => {
+        const utc = { ...GRADE, fuso: 'UTC' };
+        expect(fimAposAulas(new Date('2026-12-15T07:10:00Z'), 1, utc)).toEqual(new Date('2026-12-15T07:50:00Z'));
+        const toquio = { ...GRADE, fuso: 'Asia/Tokyo' };
+        expect(fimAposAulas(new Date('2026-12-14T22:10:00Z'), 1, toquio)).toEqual(new Date('2026-12-14T22:50:00Z'));
     });
 });
 
