@@ -26,6 +26,8 @@ export default defineConfig({
       '/notificacoes': 'http://127.0.0.1:3000',
       '/auditoria': 'http://127.0.0.1:3000',
       '/relatorios': 'http://127.0.0.1:3000',
+      '/grade-horaria': 'http://127.0.0.1:3000',
+      '/conferencias': 'http://127.0.0.1:3000',
       '/sync': 'http://127.0.0.1:3000',
       '/health': 'http://127.0.0.1:3000',
       '/ready': 'http://127.0.0.1:3000',
