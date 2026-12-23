@@ -24,6 +24,14 @@ test('Minha conta: Sair volta ao login', async ({ page }) => {
     await expect(page.locator('#modal-login')).toHaveClass(/active/);
 });
 
+test('sair em uma aba leva a outra ao login', async ({ page, context }) => {
+    await abrir(page, 'admin', '#app/dashboard');
+    const outra = await context.newPage();
+    await abrir(outra, 'admin', '#app/conta');
+    await clicar(outra, '#conta-sair');
+    await expect(page.locator('#modal-login')).toHaveClass(/active/);
+});
+
 test('convidado entra e não abre Cadastros', async ({ page }) => {
     await abrir(page, 'saida', '#login');
     await page.click('#login-continuar-convidado');

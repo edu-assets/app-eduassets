@@ -2,6 +2,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App.js';
 import { initAnalyticsConsent } from './core/analytics/analyticsConsent.js';
+import { initOutrasAbas } from './core/auth/outrasAbas.js';
 import { initSessionTimeout } from './core/auth/sessionTimeout.js';
 import { initNavigation } from './core/layout/index.js';
 import { initFaixaCabecalho } from './core/layout/faixaCabecalho.js';
@@ -37,7 +38,7 @@ async function iniciar(): Promise<void> {
     void initAuthDataSync();
 
     // initNavigation runs last: every feature listens before the route in the URL (reload) opens its panel.
-    for (const init of [initSessionTimeout, initRfidListener, initNotificacoes, initFaixaCabecalho, initAtalhos, initNavigation]) {
+    for (const init of [initSessionTimeout, initOutrasAbas, initRfidListener, initNotificacoes, initFaixaCabecalho, initAtalhos, initNavigation]) {
         try {
             init();
         } catch (erro) {
