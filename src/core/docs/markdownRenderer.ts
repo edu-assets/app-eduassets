@@ -1,4 +1,4 @@
-import { getIdioma } from '../state/i18nStore.js';
+import { getIdioma, t } from '../state/i18nStore.js';
 
 export interface HeadingItem {
     id: string;
@@ -96,7 +96,7 @@ function extrairHeadingsEInjetarIds(html: string): { html: string; headings: Hea
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'doc-code-copy-btn';
-        btn.setAttribute('aria-label', 'Copiar código');
+        btn.setAttribute('aria-label', t('docs.copiar_codigo'));
         btn.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">content_copy</span>';
         pre.prepend(btn);
     });

@@ -202,6 +202,8 @@ export interface EmprestimoCreatePayload {
     dataPrevistaDevolucao?: string;
     observacao?: string;
     itens: ItemEmprestimoPayload[];
+    /** Igual ao repetir um envio que ficou sem resposta: o servidor registra uma vez só. */
+    chaveEnvio?: string;
 }
 
 export interface OcorrenciaCreatePayload {

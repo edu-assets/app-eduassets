@@ -30,7 +30,7 @@ describe('exportação com agendamentos', () => {
     mocks.loans = [api(1, 'ABERTO')];
     await exportarDados(base);
     const m = mocks.gerarLinhasCsv.mock.calls[0][0];
-    expect(m[0]).toEqual(['Numero', 'Solicitante', 'Responsavel', 'Retirada', 'Devolucao', 'Status', 'exportar.coluna_agendado_para', 'exportar.coluna_devolucao_prevista']);
+    expect(m[0]).toEqual(['shell.numero', 'shell.solicitante', 'exportar.uso_responsavel', 'shell.retirada', 'shell.devolucao', 'shell.status', 'exportar.coluna_agendado_para', 'exportar.coluna_devolucao_prevista']);
   });
 
   it('status traduzido (nunca o valor interno) e datas de agendamento preenchidas', async () => {

@@ -159,7 +159,9 @@ async function request<T>(path: string, { method = 'GET', body, authMode, passiv
             method,
             headers,
             credentials: 'include',
-            body: body !== undefined ? JSON.stringify(body) : undefined
+            body: body !== undefined ? JSON.stringify(body) : undefined,
+            // A dead connection must not leave the screen waiting forever. Cloudflare gives up on the API at 100 s.
+            signal: AbortSignal.timeout?.(method === 'GET' ? 30_000 : 100_000)
         });
     } catch {
         const payload = { erro: 'backend.geral.api_indisponivel' };

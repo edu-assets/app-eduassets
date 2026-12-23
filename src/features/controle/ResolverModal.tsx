@@ -55,7 +55,7 @@ export function ResolverModal({ valor, aoMudar }: { valor: Resolucao; aoMudar: D
         marcarConcluido(registro.id);
         try {
             await resolverRegistro(registro.id, medidas, desfecho);
-            showToast(baixa ? t('feedback.baixa_registrada') : 'Registro marcado como resolvido', 'success');
+            showToast(baixa ? t('feedback.baixa_registrada') : t('feedback.registro_resolvido'), 'success');
         } catch (erro) {
             showToast(traduzirErro(erro, 'feedback.erro_resolver_registro'), 'error');
             return;

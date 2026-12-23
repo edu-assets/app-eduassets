@@ -169,6 +169,23 @@ describe('ações de agendamento', () => {
         }));
         expect(r).toBe(criado);
     });
+
+    it('addLoan repetido após uma falha leva a mesma chave; outro conteúdo ou outro empréstimo leva uma nova', async () => {
+        const rascunho = { aluno: 'Ana', responsavelId: '1', itens: [{ id: 4, nome: 'Notebook', quantidade: 2 }] };
+        const chaves: Array<string | undefined> = [];
+        mocks.criarEmprestimo.mockImplementation(async ({ chaveEnvio }: { chaveEnvio?: string }) => {
+            chaves.push(chaveEnvio);
+            if (chaves.length <= 2) throw new Error('sem resposta');
+            return agendado(9, '2026-11-25T09:00:00.000Z');
+        });
+        await expect(store.addLoan(rascunho)).rejects.toThrow();
+        await expect(store.addLoan({ ...rascunho, observacao: 'x' })).rejects.toThrow();
+        await store.addLoan({ ...rascunho, observacao: 'x' });
+        await store.addLoan({ ...rascunho, observacao: 'x' });
+        expect(chaves[0]).toMatch(/^[0-9a-f-]{36}$/);
+        expect(chaves[2]).toBe(chaves[1]);
+        expect(new Set(chaves).size).toBe(3);
+    });
 });
 
 describe('histórico: dedupe por id', () => {

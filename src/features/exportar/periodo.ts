@@ -1,13 +1,13 @@
 import { getLocale, t } from '../../core/state/i18nStore.js';
+import { diaLocal } from '../../core/utils/diaLocal.js';
 
 export interface Periodo { inicial: string; final: string }
 
 /** Current month, first to last day, as the ISO values of the two date fields. */
 export function periodoPadrao(hoje = new Date()): Periodo {
-    const iso = (data: Date) => data.toISOString().slice(0, 10);
     return {
-        inicial: iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1)),
-        final: iso(new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0))
+        inicial: diaLocal(new Date(hoje.getFullYear(), hoje.getMonth(), 1)),
+        final: diaLocal(new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0))
     };
 }
 

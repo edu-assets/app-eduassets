@@ -46,7 +46,7 @@ describe('exportacao com autoria', () => {
     mocks.autenticado = true;
     await exportarDados({ ...base, tipoDados: 'devolucoes' });
     const m = mocks.gerarLinhasCsv.mock.calls[0][0];
-    expect(m[0].slice(-2)).toEqual(['Registrado por', 'Devolvido por']);
+    expect(m[0].slice(-2)).toEqual(['autoria.registrado_por', 'autoria.devolvido_por']);
     expect(m[1].slice(-2)).toEqual(['Zé', '—']);
   });
 
@@ -54,7 +54,7 @@ describe('exportacao com autoria', () => {
     mocks.autenticado = false;
     await exportarDados({ ...base, tipoDados: 'devolucoes' });
     const m = mocks.gerarLinhasCsv.mock.calls[0][0];
-    expect(m[0].slice(0, 6)).toEqual(['Numero', 'Solicitante', 'Responsavel', 'Retirada', 'Devolucao', 'Status']);
+    expect(m[0].slice(0, 6)).toEqual(['shell.numero', 'shell.solicitante', 'exportar.uso_responsavel', 'shell.retirada', 'shell.devolucao', 'shell.status']);
     expect(m[0].slice(6)).toEqual(['exportar.coluna_agendado_para', 'exportar.coluna_devolucao_prevista']);
     expect(m[1]).toHaveLength(8);
   });
@@ -63,13 +63,13 @@ describe('exportacao com autoria', () => {
     mocks.autenticado = true;
     await exportarDados({ ...base, tipoDados: 'equipamentos' });
     let m = mocks.gerarLinhasCsv.mock.calls[0][0];
-    expect(m).toContainEqual(['Categoria', 'Modelo', 'Número', 'Problema', 'Descrição', 'Registrado em', 'Criada por']);
-    expect(m).toContainEqual(['A', 'M', '1', 'Tela', 'd', '01/01/2026', 'Zé']);
+    expect(m).toContainEqual(['exportar.uso_categoria', 'exportar.uso_modelo', 'shell.numero', 'atividade.campo_problema', 'shell.descricao', 'shell.registrado_em', 'autoria.criada_por']);
+    expect(m).toContainEqual(['A', 'M', '1', 'controle.tela', 'd', '01/01/2026', 'Zé']);
 
     mocks.autenticado = false;
     mocks.gerarLinhasCsv.mockClear();
     await exportarDados({ ...base, tipoDados: 'equipamentos' });
     m = mocks.gerarLinhasCsv.mock.calls[0][0];
-    expect(m).toContainEqual(['Categoria', 'Modelo', 'Número', 'Problema', 'Descrição', 'Registrado em']);
+    expect(m).toContainEqual(['exportar.uso_categoria', 'exportar.uso_modelo', 'shell.numero', 'atividade.campo_problema', 'shell.descricao', 'shell.registrado_em']);
   });
 });

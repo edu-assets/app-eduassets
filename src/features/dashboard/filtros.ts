@@ -1,3 +1,4 @@
+import { diaLocal } from '../../core/utils/diaLocal.js';
 import type { FiltrosHistorico } from '../../core/state/loanStore.js';
 
 export type PeriodoHistorico = 'hoje' | '7dias' | 'mes' | 'tudo';
@@ -18,23 +19,16 @@ export const PERIODO_CHIPS: Array<{ valor: PeriodoHistorico; chave: string }> = 
     { valor: 'tudo', chave: 'dashboard.filtro_tudo' }
 ];
 
-/** YYYY-MM-DD no fuso local (não UTC). */
-export function formatarDataLocal(data: Date): string {
-    const mm = String(data.getMonth() + 1).padStart(2, '0');
-    const dd = String(data.getDate()).padStart(2, '0');
-    return `${data.getFullYear()}-${mm}-${dd}`;
-}
-
 /** de/ate (locais) de um chip de período; "tudo" remove o intervalo. */
 export function intervaloDoPeriodo(periodo: PeriodoHistorico, hoje: Date = new Date()): Pick<FiltrosHistorico, 'de' | 'ate'> {
     if (periodo === 'tudo') return { de: undefined, ate: undefined };
-    const ate = formatarDataLocal(hoje);
+    const ate = diaLocal(hoje);
     if (periodo === 'hoje') return { de: ate, ate };
     if (periodo === '7dias') {
         const inicio = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 6);
-        return { de: formatarDataLocal(inicio), ate };
+        return { de: diaLocal(inicio), ate };
     }
-    return { de: formatarDataLocal(new Date(hoje.getFullYear(), hoje.getMonth(), 1)), ate };
+    return { de: diaLocal(new Date(hoje.getFullYear(), hoje.getMonth(), 1)), ate };
 }
 
 /** Chip de período correspondente aos filtros atuais; null quando o intervalo não é um dos atalhos. */

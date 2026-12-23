@@ -1,7 +1,8 @@
 export function gerarLinhasCsv(matriz: Array<Array<string | number>>): string {
     const protegerFormula = (valor: string): string => /^[\s\u0000-\u001f]*[=+\-@\t\r]/.test(valor) ? `’${valor}` : valor;
     const escapar = (valor: string | number): string => {
-        const seguro = protegerFormula(String(valor));
+        // A number is never a formula: -2 stays a number in the sheet.
+        const seguro = typeof valor === 'number' ? String(valor) : protegerFormula(valor);
         return /[;"\r\n]/.test(seguro) ? `"${seguro.replace(/"/g, '""')}"` : seguro;
     };
     return '\ufeff' + matriz.map((linha) => linha.map(escapar).join(';')).join('\r\n');

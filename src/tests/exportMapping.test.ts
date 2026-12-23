@@ -46,7 +46,7 @@ describe('exportarDados CSV mapping', () => {
     await exportarDados({ tipoDados: 'equipamentos', dataInicial: '', dataFinal: '', formato: 'csv', equipamentoIds: [], observacao: '' });
 
     const matriz = mocks.gerarLinhasCsv.mock.calls[0][0];
-    expect(matriz[0]).toEqual(['Categoria', 'Modelo', 'Total', 'Disponivel', 'Em Manutencao', 'Quebrado']);
+    expect(matriz[0]).toEqual(['exportar.uso_categoria', 'exportar.uso_modelo', 'exportar.uso_valor', 'dashboard.disponivel', 'dashboard.manutencao', 'dashboard.quebrado']);
     expect(matriz[1]).toEqual(['Informática', 'Notebook X', 8, 5, 1, 1]);
   });
 
@@ -63,7 +63,7 @@ describe('exportarDados CSV mapping', () => {
     await exportarDados({ tipoDados: 'equipamentos', dataInicial: '', dataFinal: '', formato: 'csv', equipamentoIds: [], observacao: '' });
 
     const matriz = mocks.gerarLinhasCsv.mock.calls[0][0];
-    expect(matriz).toContainEqual(['Categoria', 'Modelo', 'Número', 'Problema', 'Descrição', 'Registrado em']);
-    expect(matriz).toContainEqual(['Aulas', 'Tablet Y', 'T-7', 'Tela', 'Tela rachada', '28/10/2026']);
+    expect(matriz).toContainEqual(['exportar.uso_categoria', 'exportar.uso_modelo', 'shell.numero', 'atividade.campo_problema', 'shell.descricao', 'shell.registrado_em']);
+    expect(matriz).toContainEqual(['Aulas', 'Tablet Y', 'T-7', 'controle.tela', 'Tela rachada', '28/10/2026']);
   });
 });

@@ -3,6 +3,8 @@ import { getLoansAbertos } from '../../core/state/loanStore.js';
 import { getOcorrenciasPorTipo } from '../../core/state/ocorrenciasStore.js';
 import { gerarLinhasCsv, baixarArquivoCsv } from '../../core/services/csv.js';
 import { contarEmprestadoPorEquipamento, contarManutencaoPorEquipamento } from '../../core/utils/estoque.js';
+import { diaLocal } from '../../core/utils/diaLocal.js';
+import { t } from '../../core/state/i18nStore.js';
 import type { Equipamento, LoanUI, OcorrenciaUI, ResumoDashboard } from '../../types/index.js';
 
 /* ===== Data processing: calculations, data transformations ===== */
@@ -75,14 +77,14 @@ export function gerarCsvEstoque(equipamentos: Equipamento[]): string {
         equipamento.quantidadeQuebrada
     ]);
 
-    return gerarLinhasCsv([['Modelo', 'Categoria', 'Total', 'Disponivel', 'Em Manutencao', 'Quebrado'], ...linhas]);
+    return gerarLinhasCsv([['exportar.uso_modelo', 'exportar.uso_categoria', 'exportar.uso_valor', 'dashboard.disponivel', 'dashboard.manutencao', 'dashboard.quebrado'].map(t), ...linhas]);
 }
 
 /* ===== Actions ===== */
 
 export function exportarEstoqueCsv(equipamentos: Equipamento[]): void {
     const csv = gerarCsvEstoque(equipamentos);
-    const nomeArquivo = `estoque-eduassets-${new Date().toISOString().slice(0, 10)}.csv`;
+    const nomeArquivo = `estoque-eduassets-${diaLocal()}.csv`;
     baixarArquivoCsv(csv, nomeArquivo);
 }
 

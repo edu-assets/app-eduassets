@@ -91,7 +91,7 @@ describe('gerarCsvEstoque', () => {
     it('inclui o modelo para diferenciar equipamentos da mesma categoria', () => {
         const linhas = gerarCsvEstoque(equipamentos).replace('﻿', '').split('\r\n');
 
-        expect(linhas[0]).toBe('Modelo;Categoria;Total;Disponivel;Em Manutencao;Quebrado');
+        expect(linhas[0]).toBe('exportar.uso_modelo;exportar.uso_categoria;exportar.uso_valor;dashboard.disponivel;dashboard.manutencao;dashboard.quebrado');
         expect(linhas[1].startsWith('Galaxy Tab A8;Tablet;')).toBe(true);
         expect(linhas[2].startsWith('iPad 9;Tablet;')).toBe(true);
     });

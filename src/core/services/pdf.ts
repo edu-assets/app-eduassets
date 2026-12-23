@@ -1,5 +1,5 @@
 import type { jsPDF as JsPDFInstance } from 'jspdf';
-import { formatarDataHora } from '../state/i18nStore.js';
+import { formatarDataHora, t } from '../state/i18nStore.js';
 
 export interface PdfTabelaSecao {
     titulo: string;
@@ -49,7 +49,7 @@ export async function gerarBaixarPdf(
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
     const geradoEm = formatarDataHora(new Date());
-    doc.text(`Gerado em ${geradoEm}`, MARGEM, 19);
+    doc.text(t('exportar.gerado_em').replace('{data}', geradoEm), MARGEM, 19);
 
     let cursorY = 32;
 
@@ -65,7 +65,7 @@ export async function gerarBaixarPdf(
         doc.setTextColor(2, 119, 189);
         doc.setFont('helvetica', 'bold');
         doc.setFontSize(7.5);
-        doc.text('OBSERVAÇÃO', MARGEM + 4, cursorY + 5.5);
+        doc.text(t('dashboard.observacao').toUpperCase(), MARGEM + 4, cursorY + 5.5);
 
         doc.setFont('helvetica', 'normal');
         doc.setTextColor(...COR_TEXTO);

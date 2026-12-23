@@ -7,7 +7,7 @@ const CHAVES = [
     'emprestimo.aviso_disponivel_agora_singular', 'emprestimo.aviso_disponivel_agora_plural', 'emprestimo.aviso_nenhuma_disponivel_agora',
     'feedback.agendamento_registrado', 'agendamento.confirmar_titulo', 'agendamento.indisponivel_titulo', 'agendamento.sim', 'agendamento.nao', 'agendamento.aviso',
     'devolucao.aba_em_andamento', 'devolucao.aba_agendamentos', 'devolucao.aba_em_andamento_n', 'devolucao.aba_agendamentos_n',
-    'devolucao.badge_hoje', 'devolucao.badge_atrasado', 'devolucao.badge_expirado', 'devolucao.badge_agendado',
+    'devolucao.badge_atrasado', 'devolucao.badge_expirado', 'devolucao.badge_agendado',
     'devolucao.confirmar_retirada', 'devolucao.excluir_agendamento', 'devolucao.confirmar_retirada_titulo', 'devolucao.excluir_agendamento_titulo',
     'devolucao.detalhe_agendado_retirado', 'feedback.retirada_confirmada', 'feedback.agendamento_excluido',
     'dashboard.filtro_agendados', 'exportar.coluna_agendado_para', 'exportar.coluna_devolucao_prevista',

@@ -10,6 +10,7 @@ import { gerarArquivoXlsx, baixarArquivoXlsx } from '../../core/services/excel.j
 import { gerarBaixarPdf } from '../../core/services/pdf.js';
 import type { PdfTabelaSecao } from '../../core/services/pdf.js';
 import type { Equipamento, LoanUI, FiltrosExportacao } from '../../types/index.js';
+import { diaLocal } from '../../core/utils/diaLocal.js';
 import { isAutenticado } from '../../core/state/authStore.js';
 import { exportarRelatorioUso } from './relatorioUso.js';
 export { filtrarPorPeriodo } from './dateFilters.js';
@@ -62,13 +63,10 @@ export function filtrarEquipamentosPorIds(equipamentos: Equipamento[], idsSeleci
 
 /* ===== 3. formatting: main table ===== */
 
-const CABECALHO_EQUIPAMENTOS = ['Categoria', 'Modelo', 'Total', 'Disponivel', 'Em Manutencao', 'Quebrado'];
-const CABECALHO_EMPRESTIMOS_BASE = ['Numero', 'Solicitante', 'Responsavel', 'Retirada', 'Devolucao', 'Status'];
-
-/** Colunas de agendamento vêm depois das originais (e antes da autoria), traduzidas no idioma atual. */
-function cabecalhoEmprestimos(): string[] {
-    return [...CABECALHO_EMPRESTIMOS_BASE, t('exportar.coluna_agendado_para'), t('exportar.coluna_devolucao_prevista')];
-}
+// Translation keys: the file comes out in the language of the screen.
+const CABECALHO_EQUIPAMENTOS = ['exportar.uso_categoria', 'exportar.uso_modelo', 'exportar.uso_valor', 'dashboard.disponivel', 'dashboard.manutencao', 'dashboard.quebrado'];
+const CABECALHO_EMPRESTIMOS = ['shell.numero', 'shell.solicitante', 'exportar.uso_responsavel', 'shell.retirada', 'shell.devolucao', 'shell.status',
+    'exportar.coluna_agendado_para', 'exportar.coluna_devolucao_prevista'];
 
 const STATUS_EXPORT: Record<string, string> = {
     agendado: 'shared.statusBadge.agendado',
@@ -147,25 +145,15 @@ interface SecaoOcorrenciasExport {
     linhas: OcorrenciaExportLinha[];
 }
 
-const PROBLEMA_LABELS: Record<string, string> = {
-    tela: 'Tela',
-    audio: 'Áudio',
-    bateria: 'Bateria',
-    cabo: 'Cabo',
-    touch: 'Touch',
-    teclado: 'Teclado',
-    botao: 'Botão',
-    carcaca: 'Carcaça',
-    outro: 'Outro'
-};
+const PROBLEMAS = new Set(['tela', 'audio', 'bateria', 'cabo', 'touch', 'teclado', 'botao', 'carcaca', 'outro']);
 
 const SECOES_OCORRENCIAS_CONFIG: Array<{ tipo: string; titulo: string; corRgb: [number, number, number] }> = [
-    { tipo: 'manutencao', titulo: 'Em Manutenção', corRgb: [216, 67, 21] },
-    { tipo: 'quebrado', titulo: 'Quebrados', corRgb: [198, 40, 40] },
-    { tipo: 'observacao', titulo: 'Observações', corRgb: [2, 119, 189] }
+    { tipo: 'manutencao', titulo: 'shell.em_manutencao', corRgb: [216, 67, 21] },
+    { tipo: 'quebrado', titulo: 'dashboard.quebrados', corRgb: [198, 40, 40] },
+    { tipo: 'observacao', titulo: 'shell.observacoes', corRgb: [2, 119, 189] }
 ];
 
-const CABECALHO_OCORRENCIAS = ['Categoria', 'Modelo', 'Número', 'Problema', 'Descrição', 'Registrado em'];
+const CABECALHO_OCORRENCIAS = ['exportar.uso_categoria', 'exportar.uso_modelo', 'shell.numero', 'atividade.campo_problema', 'shell.descricao', 'shell.registrado_em'];
 
 function montarSecoesOcorrencias(equipamentoIds: string[], comAutoria = false): SecaoOcorrenciasExport[] {
     const idsSet = equipamentoIds.length ? new Set(equipamentoIds.map(String)) : null;
@@ -180,13 +168,13 @@ function montarSecoesOcorrencias(equipamentoIds: string[], comAutoria = false): 
                 categoria: ocorrencia.categoria,
                 modelo: ocorrencia.modelo,
                 numero: ocorrencia.numero,
-                problema: PROBLEMA_LABELS[ocorrencia.problema] ?? ocorrencia.problema,
+                problema: PROBLEMAS.has(ocorrencia.problema) ? t(`controle.${ocorrencia.problema}`) : ocorrencia.problema,
                 descricao: ocorrencia.descricao,
                 registradoEm: formatarDataHora(ocorrencia.registradoEm),
                 ...(comAutoria ? { criadaPor: nomeAutor(ocorrencia.criadoPor) } : {})
             }));
 
-            return { titulo, corRgb, linhas };
+            return { titulo: t(titulo), corRgb, linhas };
         })
         .filter((secao) => secao.linhas.length > 0);
 }
@@ -198,11 +186,11 @@ function linhasSecaoParaMatriz(secao: SecaoOcorrenciasExport, comAutoria = false
     ]);
 }
 
-const CABECALHO_AUTORIA_EMPRESTIMOS = ['Registrado por', 'Devolvido por'];
-const CABECALHO_AUTORIA_OCORRENCIAS = ['Criada por'];
+const CABECALHO_AUTORIA_EMPRESTIMOS = ['autoria.registrado_por', 'autoria.devolvido_por'];
+const CABECALHO_AUTORIA_OCORRENCIAS = ['autoria.criada_por'];
 
 function cabecalhoOcorrencias(comAutoria: boolean): string[] {
-    return comAutoria ? [...CABECALHO_OCORRENCIAS, ...CABECALHO_AUTORIA_OCORRENCIAS] : CABECALHO_OCORRENCIAS;
+    return [...CABECALHO_OCORRENCIAS, ...(comAutoria ? CABECALHO_AUTORIA_OCORRENCIAS : [])].map(t);
 }
 
 function montarMatrizCompleta(
@@ -215,7 +203,7 @@ function montarMatrizCompleta(
     const matriz: Array<Array<string | number>> = [];
 
     if (observacaoGeral) {
-        matriz.push([`Observação: ${observacaoGeral}`], []);
+        matriz.push([`${t('dashboard.observacao')}: ${observacaoGeral}`], []);
     }
 
     matriz.push(cabecalho, ...linhas);
@@ -246,17 +234,17 @@ export async function exportarDados(filtros: FiltrosExportacao): Promise<void> {
 
     if (filtros.tipoDados === 'equipamentos') {
         const equipamentosFiltrados = filtrarEquipamentosPorIds(prepararDadosEquipamentos(), filtros.equipamentoIds);
-        cabecalho = CABECALHO_EQUIPAMENTOS;
+        cabecalho = CABECALHO_EQUIPAMENTOS.map(t);
         linhas = linhasEquipamentos(equipamentosFiltrados);
         prefixoArquivo = 'equipamentos';
-        titulo = 'Relatório de Equipamentos';
+        titulo = t('exportar.relatorio_equipamentos');
         secoes = montarSecoesOcorrencias(filtros.equipamentoIds, comAutoria);
     } else if (filtros.tipoDados === 'devolucoes') {
         const emprestimosFiltrados = await prepararDadosEmprestimos(filtros.dataInicial, filtros.dataFinal);
-        cabecalho = comAutoria ? [...cabecalhoEmprestimos(), ...CABECALHO_AUTORIA_EMPRESTIMOS] : cabecalhoEmprestimos();
+        cabecalho = [...CABECALHO_EMPRESTIMOS, ...(comAutoria ? CABECALHO_AUTORIA_EMPRESTIMOS : [])].map(t);
         linhas = linhasEmprestimos(emprestimosFiltrados, comAutoria);
         prefixoArquivo = 'emprestimos';
-        titulo = 'Relatório de Empréstimos e Devoluções';
+        titulo = t('exportar.relatorio_emprestimos');
     } else if (filtros.tipoDados === 'conferencias') {
         cabecalho = ['data', 'conferido_por', 'categoria', 'modelo', 'esperado', 'contado', 'diferenca', 'total_antes', 'total_depois'].map((c) => t(`exportar.conferencia_${c}`));
         linhas = linhasConferencias(await prepararConferencias(filtros.dataInicial, filtros.dataFinal));
@@ -267,10 +255,10 @@ export async function exportarDados(filtros: FiltrosExportacao): Promise<void> {
     }
 
     if (!linhas.length) {
-        throw new Error('Nenhum registro encontrado para os filtros selecionados.');
+        throw new Error('exportar.sem_registros');
     }
 
-    const nomeBase = `${prefixoArquivo}-eduassets-${new Date().toISOString().slice(0, 10)}`;
+    const nomeBase = `${prefixoArquivo}-eduassets-${diaLocal()}`;
 
     if (filtros.formato === 'csv') {
         const matriz = montarMatrizCompleta(cabecalho, linhas, secoes, filtros.observacao, comAutoria);

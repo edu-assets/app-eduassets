@@ -58,7 +58,7 @@ describe('relatório de uso', () => {
 
     it('período sem nada não gera arquivo', async () => {
         mocks.obter.mockResolvedValue({ ...relatorio(0), ocorrencias: { observacoes: 0, manutencoes: 0, quebrados: 0, baixas: 0 } });
-        await expect(exportarDados(filtros)).rejects.toThrow('Nenhum registro');
+        await expect(exportarDados(filtros)).rejects.toThrow('exportar.sem_registros');
         expect(mocks.xlsx).not.toHaveBeenCalled();
     });
 

@@ -188,7 +188,7 @@ describe('exportação de empréstimos', () => {
 
         expect(Object.fromEntries(query(0))).toEqual({ paginado: '1', limit: '100' });
         const matriz = mocks.gerarLinhasCsv.mock.calls[0][0];
-        expect(matriz[0].slice(0, 6)).toEqual(['Numero', 'Solicitante', 'Responsavel', 'Retirada', 'Devolucao', 'Status']);
+        expect(matriz[0].slice(0, 6)).toEqual(['Número', 'Solicitante', 'Responsável', 'Retirada', 'Devolução', 'Status']);
         expect(matriz[0]).toHaveLength(8);
         expect(matriz).toHaveLength(3);
     });
@@ -196,7 +196,7 @@ describe('exportação de empréstimos', () => {
     it('período sem empréstimos continua avisando que não há registros', async () => {
         mocks.get.mockResolvedValueOnce({ items: [], nextCursor: null, limit: 100 });
         await expect(exportarDados({ ...base, dataInicial: '2020-01-01', dataFinal: '2020-01-02' }))
-            .rejects.toThrow('Nenhum registro encontrado');
+            .rejects.toThrow('exportar.sem_registros');
     });
 });
 

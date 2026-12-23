@@ -3,6 +3,7 @@ import { obterRelatorioUso, type RelatorioUso } from '../../core/api/consultas.j
 import { limiteDiaLocal } from '../../core/api/emprestimos.js';
 import { gerarArquivoXlsx, baixarArquivoXlsx } from '../../core/services/excel.js';
 import { gerarBaixarPdf } from '../../core/services/pdf.js';
+import { diaLocal } from '../../core/utils/diaLocal.js';
 import { periodoPadrao, textoIntervalo, type Periodo } from './periodo.js';
 import type { FiltrosExportacao } from '../../types/index.js';
 
@@ -62,15 +63,15 @@ export async function exportarRelatorioUso(filtros: FiltrosExportacao): Promise<
     const periodo = periodoDoRelatorio({ inicial: filtros.dataInicial, final: filtros.dataFinal });
     const relatorio = await obterRelatorioUso(limiteDiaLocal(periodo.inicial, false), limiteDiaLocal(periodo.final, true));
     // A period can have occurrences without any new loan.
-    if (!relatorio.totais.emprestimos && !Object.values(relatorio.ocorrencias).some(Boolean)) throw new Error('Nenhum registro encontrado para os filtros selecionados.');
+    if (!relatorio.totais.emprestimos && !Object.values(relatorio.ocorrencias).some(Boolean)) throw new Error('exportar.sem_registros');
 
     const titulo = `${t('exportar.relatorio_uso')} · ${textoIntervalo(periodo)}`;
-    const nomeBase = `relatorio-uso-eduassets-${new Date().toISOString().slice(0, 10)}`;
+    const nomeBase = `relatorio-uso-eduassets-${diaLocal()}`;
     const tabelas = montarTabelasUso(relatorio);
     const [totais, ...demais] = tabelas as [TabelaUso, ...TabelaUso[]];
 
     if (filtros.formato === 'excel') {
-        const nota = filtros.observacao ? [[`Observação: ${filtros.observacao}`], []] : [];
+        const nota = filtros.observacao ? [[`${t('dashboard.observacao')}: ${filtros.observacao}`], []] : [];
         const [primeira, ...outras] = tabelas.map((tabela, i) => ({
             nome: tabela.titulo,
             matriz: [...(i === 0 ? [[titulo], [], ...nota] : []), tabela.cabecalho, ...tabela.linhas]

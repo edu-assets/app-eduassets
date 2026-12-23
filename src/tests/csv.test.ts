@@ -8,4 +8,7 @@ describe('gerarLinhasCsv', () => {
   it.each(['=1+1', '+cmd', '-2+3', '@SUM(A1:A2)', '  =1+1'])('neutraliza fórmula %s', (valor) => {
     expect(gerarLinhasCsv([[valor]])).toContain(`’${valor}`);
   });
+  it('mantém número negativo como número', () => {
+    expect(gerarLinhasCsv([[-2]])).toBe('\ufeff-2');
+  });
 });

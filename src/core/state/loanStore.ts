@@ -304,19 +304,26 @@ export function limparEmprestimos(): void {
     notifyHistorico();
 }
 
+/** O último envio que falhou. Repetido igual, leva a mesma chave: se a resposta é que se perdeu, não duplica. */
+let envioSemResposta: { conteudo: string; chave: string | undefined } | null = null;
+
 /**
  * Registra um empréstimo. Com `dataRetiradaISO` no futuro (> 5 min) o servidor cria um AGENDADO e exige
  * `dataPrevistaDevolucaoISO`. Devolve o registro criado.
  */
 export async function addLoan(loan: LoanDraft): Promise<Emprestimo> {
-    const criado = await criarEmprestimo({
+    const dados = {
         solicitanteNome: loan.aluno,
         responsavelId: Number(loan.responsavelId),
         ...(loan.dataRetiradaISO ? { dataRetirada: loan.dataRetiradaISO } : {}),
         ...(loan.dataPrevistaDevolucaoISO ? { dataPrevistaDevolucao: loan.dataPrevistaDevolucaoISO } : {}),
         observacao: loan.observacao || undefined,
         itens: loan.itens.map((item) => ({ equipamentoId: Number(item.id), quantidade: item.quantidade }))
-    });
+    };
+    const conteudo = JSON.stringify(dados);
+    if (envioSemResposta?.conteudo !== conteudo) envioSemResposta = { conteudo, chave: crypto.randomUUID?.() };
+    const criado = await criarEmprestimo({ ...dados, chaveEnvio: envioSemResposta.chave });
+    envioSemResposta = null;
     await recarregarAposMutacao();
     return criado;
 }
