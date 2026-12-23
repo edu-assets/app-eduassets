@@ -1,8 +1,8 @@
 # eduAssets changelog
 
-Here I record what I changed in each version and when. The current project version is **official 2.0.0**, released on December 22, 2026; I keep the earlier entries as history.
+Here I record what I changed in each version and when. The current project version is **official 2.1.0**, released on December 23, 2026; I keep the earlier entries as history.
 
-## v2.1.0: Editable class times, stock count and performance (in preparation)
+## v2.1.0: Editable class times, stock count and performance (December 23, 2026)
 
 Two new features and a review of the whole system, from the database to the screen. The API changes and there is a database migration, which only creates tables; deploy the API before the app.
 

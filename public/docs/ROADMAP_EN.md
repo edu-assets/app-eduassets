@@ -1,6 +1,6 @@
 # eduAssets Roadmap
 
-> **Official version 2.0.0, released 2026-12-22.** Here I describe what the project already does and where I want to take it; it is not a live infrastructure-availability dashboard.
+> **Official version 2.1.0, released 2026-12-23.** Here I describe what the project already does and where I want to take it; it is not a live infrastructure-availability dashboard.
 
 ## Current scope
 

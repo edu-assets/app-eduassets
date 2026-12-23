@@ -29,8 +29,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'auto_stories',
         file: { pt: '/docs/MANUAL_USUARIO.md', en: '/docs/USER_MANUAL.md' },
         category: 'geral',
-        version: '2.0.0',
-        updatedAt: '2026-12-22'
+        version: '2.1.0',
+        updatedAt: '2026-12-23'
     },
     {
         id: 'documentation',
@@ -47,8 +47,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'article',
         file: { pt: '/docs/LEIAME.md', en: '/docs/README.md' },
         category: 'tecnico',
-        version: '2.0.0',
-        updatedAt: '2026-12-22'
+        version: '2.1.0',
+        updatedAt: '2026-12-23'
     },
     {
         id: 'architecture',
@@ -56,8 +56,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'account_tree',
         file: { pt: '/docs/ARQUITETURA.md', en: '/docs/ARCHITECTURE.md' },
         category: 'tecnico',
-        version: '2.0.0',
-        updatedAt: '2026-12-22'
+        version: '2.1.0',
+        updatedAt: '2026-12-23'
     },
     {
         id: 'hosting',
@@ -65,8 +65,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'cloud',
         file: { pt: '/docs/Hospedagem.md', en: '/docs/Hosting.md' },
         category: 'tecnico',
-        version: '2.0.0',
-        updatedAt: '2026-12-22'
+        version: '2.1.0',
+        updatedAt: '2026-12-23'
     },
     {
         id: 'database-model',
@@ -74,8 +74,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'schema',
         file: { pt: '/docs/MODELO_DE_DADOS.md', en: '/docs/DATA_MODEL.md' },
         category: 'tecnico',
-        version: '2.0.0',
-        updatedAt: '2026-12-22'
+        version: '2.1.0',
+        updatedAt: '2026-12-23'
     },
     {
         id: 'roadmap',
@@ -83,8 +83,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'route',
         file: { pt: '/docs/ROADMAP.md', en: '/docs/ROADMAP_EN.md' },
         category: 'geral',
-        version: '2.0.0',
-        updatedAt: '2026-12-22'
+        version: '2.1.0',
+        updatedAt: '2026-12-23'
     },
     {
         id: 'changelog',
@@ -92,8 +92,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'history',
         file: { pt: '/docs/CHANGELOG.md', en: '/docs/CHANGELOG_EN.md' },
         category: 'geral',
-        version: '2.0.0',
-        updatedAt: '2026-12-22'
+        version: '2.1.0',
+        updatedAt: '2026-12-23'
     },
     {
         id: 'evolution',
@@ -110,8 +110,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'api',
         file: { pt: '/docs/REFERENCIA_API.md', en: '/docs/API_REFERENCE.md' },
         category: 'tecnico',
-        version: '2.0.0',
-        updatedAt: '2026-12-22'
+        version: '2.1.0',
+        updatedAt: '2026-12-23'
     },
     {
         id: 'development',
@@ -119,8 +119,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'code',
         file: { pt: '/docs/DESENVOLVIMENTO.md', en: '/docs/DEVELOPMENT.md' },
         category: 'tecnico',
-        version: '2.0.0',
-        updatedAt: '2026-12-22'
+        version: '2.1.0',
+        updatedAt: '2026-12-23'
     },
     {
         id: 'deployment',
@@ -128,8 +128,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'rocket_launch',
         file: { pt: '/docs/GUIA_IMPLANTACAO.md', en: '/docs/DEPLOYMENT.md' },
         category: 'tecnico',
-        version: '2.0.0',
-        updatedAt: '2026-12-22'
+        version: '2.1.0',
+        updatedAt: '2026-12-23'
     },
     {
         id: 'operations-recovery',
@@ -137,8 +137,8 @@ const DOCS_REGISTRY: DocumentoRegistrado[] = [
         icon: 'health_and_safety',
         file: { pt: '/docs/OPERACAO_E_RECUPERACAO.md', en: '/docs/OPERATIONS_AND_RECOVERY.md' },
         category: 'tecnico',
-        version: '2.0.0',
-        updatedAt: '2026-12-22'
+        version: '2.1.0',
+        updatedAt: '2026-12-23'
     }
 ];
 

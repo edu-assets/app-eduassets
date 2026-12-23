@@ -1,6 +1,6 @@
 # Roadmap do eduAssets
 
-> **Versão oficial 2.0.0, publicada em 22/12/2026.** Aqui conto o que o projeto já faz e para onde quero levá-lo; não é um painel de disponibilidade da infraestrutura.
+> **Versão oficial 2.1.0, publicada em 23/12/2026.** Aqui conto o que o projeto já faz e para onde quero levá-lo; não é um painel de disponibilidade da infraestrutura.
 
 ## Escopo atual
 

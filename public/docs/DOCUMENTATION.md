@@ -1,6 +1,6 @@
 # eduAssets official documentation
 
-> **Official version 2.0.0, released 2026-12-22.** This is the technical document of the project: sections 1 to 10 show how the system works inside, and sections 11 to 16 how I developed it. The code samples come from the repositories, shortened where you see `...`. Identifiers are in Portuguese, the language of the code.
+> **Official version 2.1.0, released 2026-12-23.** This is the technical document of the project: sections 1 to 10 show how the system works inside, and sections 11 to 16 how I developed it. The code samples come from the repositories, shortened where you see `...`. Identifiers are in Portuguese, the language of the code.
 
 eduAssets manages equipment loans and reservations at a public school in Brazil. Technically, it is a web application with four parts: a React app, a Node.js API, a PostgreSQL database and a website with the documentation. The central problem is concurrency and consistency: several people register loans at the same time, and the number on the screen has to match the shelf.
 

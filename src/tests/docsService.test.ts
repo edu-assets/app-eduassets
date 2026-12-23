@@ -9,7 +9,7 @@ vi.mock('../core/docs/markdownRenderer.js', () => ({
     renderizarMarkdown: async (markdown: string) => ({ html: `<p>${markdown}</p>`, headings: [] }),
 }));
 
-const PINNED_DOCS_BASE_URL = 'https://raw.githubusercontent.com/edu-assets/docs-eduassets/01c43e56986124aa57d6cf2f334eebc93e8e89b0/public';
+const PINNED_DOCS_BASE_URL = 'https://raw.githubusercontent.com/edu-assets/docs-eduassets/b0b92efee0d9a76d8d472f3b000fdae335ee6db5/public';
 
 describe('documentation Markdown source', () => {
     beforeEach(() => {

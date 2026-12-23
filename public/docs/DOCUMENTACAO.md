@@ -1,6 +1,6 @@
 # Documentação oficial do eduAssets
 
-> **Versão oficial 2.0.0, publicada em 22/12/2026.** Este é o documento técnico do projeto: as seções 1 a 10 mostram como o sistema funciona por dentro, e as seções 11 a 16, como eu o desenvolvi. Os trechos de código saem dos repositórios, encurtados onde há `...` e com os comentários em português.
+> **Versão oficial 2.1.0, publicada em 23/12/2026.** Este é o documento técnico do projeto: as seções 1 a 10 mostram como o sistema funciona por dentro, e as seções 11 a 16, como eu o desenvolvi. Os trechos de código saem dos repositórios, encurtados onde há `...` e com os comentários em português.
 
 O eduAssets controla o empréstimo e a reserva de equipamentos de uma escola estadual. Tecnicamente, é uma aplicação web com quatro partes: um app em React, uma API em Node.js, um banco PostgreSQL e um site com a documentação. O problema central é de concorrência e consistência: várias pessoas registram ao mesmo tempo, e o número na tela precisa ser o que está na prateleira.
 

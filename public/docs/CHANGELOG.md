@@ -1,8 +1,8 @@
 # Changelog do eduAssets
 
-Registro aqui o que mudei em cada versão e quando. A versão atual do projeto é a **2.0.0 oficial**, publicada em 22/12/2026; mantenho as entradas anteriores como histórico.
+Registro aqui o que mudei em cada versão e quando. A versão atual do projeto é a **2.1.0 oficial**, publicada em 23/12/2026; mantenho as entradas anteriores como histórico.
 
-## v2.1.0: Horários editáveis, conferência de estoque e desempenho (em preparação)
+## v2.1.0: Horários editáveis, conferência de estoque e desempenho (23 de dezembro de 2026)
 
 Duas funções novas e uma revisão do sistema inteiro, do banco à tela. A API muda e há uma migration de banco, que só cria tabelas; publique a API antes do app.
 

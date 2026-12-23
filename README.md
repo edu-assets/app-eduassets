@@ -2,7 +2,7 @@
 
 [Português](README_PT.md) · [Backend API repository](https://github.com/edu-assets/api-eduassets)
 
-> **Status: Official version 2.0.0.** This is the eduAssets browser application, a React and TypeScript single-page app built with Vite. I maintain the API and the database separately.
+> **Status: Official version 2.1.0.** This is the eduAssets browser application, a React and TypeScript single-page app built with Vite. I maintain the API and the database separately.
 
 ## Overview
 
