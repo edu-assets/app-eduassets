@@ -1,8 +1,8 @@
-# Architecture — eduAssets
+# eduAssets architecture
 
 ## System boundary and topology
 
-The application has a browser frontend, an HTTP API, a PostgreSQL database accessed through Prisma, and an optional RFID path:
+I split the application into a browser frontend, an HTTP API, a PostgreSQL database accessed through Prisma, and an optional RFID path:
 
 ```text
 Browser (Vite dev server or built assets)
@@ -37,7 +37,7 @@ The Vite proxy is a development configuration, not a general network policy. It 
 
 ## Frontend
 
-The frontend source is maintained in the separate `edu-assets/app-eduassets` repository. It is a TypeScript application built with React 19, Tailwind CSS 4 and Vite. The entrypoint is `src/main.tsx`:
+I keep the frontend source in the separate `edu-assets/app-eduassets` repository. It is a TypeScript application I built with React 19, Tailwind CSS 4 and Vite. The entrypoint is `src/main.tsx`:
 
 1. It initializes theme and internationalization, then mounts the whole app (`src/app/App.tsx`) in one React root. Before styles/scripts finish loading, a synchronous entry marker hides protected app content; direct `#login` access paints the login gate immediately, while `#app` remains hidden until session/guest authorization is resolved.
 2. It runs authentication initialization and the initial loads for equipment, responsible people, loans, and occurrences with `Promise.allSettled`.
@@ -45,7 +45,7 @@ The frontend source is maintained in the separate `edu-assets/app-eduassets` rep
 4. It initializes the session timeout, the RFID listener, notifications, keyboard shortcuts and, last, navigation. The panels are React components that stay mounted, so a typed form, a filter or an open row survives a change of screen.
 5. Navigation uses hash routes (`#app/<panel>`, defined in `core/layout/appRoutes.ts` and applied by `core/layout/navigation.ts`): reloading keeps the panel, back/forward work, the document title follows the panel and administrator-only panels redirect. After a new login, the app returns to the previous panel.
 
-The observed frontend layers are:
+I organized the frontend in these layers:
 
 - **`core/`**: infrastructure such as the API client/configuration, token and domain stores, authentication/session behavior, layout, UI, the client mirror of window-based availability (`utils/estoque.ts` and `state/disponibilidade.ts`, used by the **New loan** form), and RFID listening.
 - **`app/`**: the shell (`App.tsx`, sidebar and phone bottom bar) that shows one panel at a time.
@@ -100,15 +100,15 @@ The mounted routers are `/auth`, `/categorias`, `/equipamentos`, `/responsaveis`
 
 The Prisma datasource is PostgreSQL and reads `DATABASE_URL` and optional `DIRECT_URL` (falls back to `DATABASE_URL`). The schema currently contains `Categoria`, `Equipamento`, `Responsavel`, `Usuario`, `Emprestimo`, `ItemEmprestimo`, `Ocorrencia`, `AuditLog`, `PasswordResetToken`, `PushSubscription`, and `SessaoEncerrada`, with the access/status enums declared in the schema. Status indexes exist for loans and occurrences; quantity/FK indexes and SQL check constraints are versioned in migration `20261022090000_stock_checks_and_fk_indexes`. RFID credentials are stored as an optional unique hash on `Usuario`; `sessionVersion` enables cross-instance JWT revocation.
 
-There are **no RLS policies in the Prisma schema**. Authorization is implemented in application code and route middleware; the database schema must not be read as proof of row-level isolation.
+I use **no RLS policies in the Prisma schema**. I implemented authorization in application code and route middleware; the database schema must not be read as proof of row-level isolation.
 
 ### Availability and scheduling
 
-`backend/src/services/disponibilidade.service.ts` holds the window-based reservation rule. A request, immediate or scheduled, passes only if, at every instant of `[start, expected return)`, the units occupied plus the request do not exceed the model's capacity (total − broken − open maintenance). The check is a sweep-line over the windows of open loans, which occupy units until their expected return, and of schedules. The affected `Equipamento` rows are locked in ascending `id` order. The same rule applies to loan and schedule creation, to administrative changes of totals and broken counts (`quantidade_reservada`), to pickup confirmation, to schedule editing, and to the `POST /ocorrencias` response (`agendamentosAfetados`).
+I put the window-based reservation rule in `backend/src/services/disponibilidade.service.ts`. A request, immediate or scheduled, passes only if, at every instant of `[start, expected return)`, the units occupied plus the request do not exceed the model's capacity (total − broken − open maintenance). The check is a sweep-line over the windows of open loans, which occupy units until their expected return, and of schedules. The affected `Equipamento` rows are locked in ascending `id` order. The same rule applies to loan and schedule creation, to administrative changes of totals and broken counts (`quantidade_reservada`), to pickup confirmation, to schedule editing, and to the `POST /ocorrencias` response (`agendamentosAfetados`).
 
 ### Background tasks
 
-The API runs as a single instance and keeps the time reminders in memory (`lib/lembretes.ts`, only with push configured), read again when a loan changes, without querying the database every minute. Name retention (`services/retencao.service.ts`) runs at start and once a day.
+I run the API as a single instance. It keeps the time reminders in memory (`lib/lembretes.ts`, only with push configured), read again when a loan changes, without querying the database every minute. Name retention (`services/retencao.service.ts`) runs at start and once a day.
 
 ## RFID bridge and WebSocket behavior
 
@@ -155,9 +155,9 @@ The systemd unit `eduassets-rfid.service` describes an installation under `/opt/
 | Prisma transaction | `timeout=15s`, `maxWait=5s` by default |
 | Rate limits | In-memory per backend instance: global 1,200/15 min per resolved client IP; login 10/15 min per IP + SHA-256 login identifier plus 300/15 min per IP; 30 wrong passwords/hour per account, from any IP; password change 10/15 min per authenticated user; invitations and push 30/15 min per account; RFID login 60/15 min per IP; RFID provisioning 5/15 min per admin + IP. Horizontal scaling needs a shared store. |
 
-## Explicit non-claims
+## What this document does not guarantee
 
-- This document does not claim RLS, a deployed production environment, or a production reverse-proxy/firewall configuration.
+- I do not claim here that there is RLS, a deployed production environment, or a configured production reverse proxy or firewall.
 - `127.0.0.1` restrictions reduce the accepted source addresses but do not replace network policy or proxy configuration.
 - The Vite proxy is for development only. The repository includes a reference Compose setup for the API and Nginx configuration examples; it does not contain Cloudflare Pages configuration or prove DNS, firewall, certificates, or any active deployment.
 - RFID is optional, and the application remains usable through password authentication without the reader service.

@@ -1,6 +1,6 @@
 # Desenvolvimento e validação do frontend
 
-Este guia se aplica à aplicação de navegador em [`edu-assets/app-eduassets`](https://github.com/edu-assets/app-eduassets). O código da API é mantido separadamente em [`edu-assets/api-eduassets`](https://github.com/edu-assets/api-eduassets), no diretório `backend/`. O Markdown bilíngue canônico é mantido em [`edu-assets/docs-eduassets`](https://github.com/edu-assets/docs-eduassets).
+Aqui explico como desenvolvo e valido a aplicação de navegador, que fica em [`edu-assets/app-eduassets`](https://github.com/edu-assets/app-eduassets). Mantenho o código da API separado, em [`edu-assets/api-eduassets`](https://github.com/edu-assets/api-eduassets), no diretório `backend/`, e o Markdown bilíngue canônico em [`edu-assets/docs-eduassets`](https://github.com/edu-assets/docs-eduassets).
 
 ## Requisitos
 
@@ -13,7 +13,7 @@ npm ci
 cp .env.example .env
 ```
 
-No desenvolvimento local, deixe `VITE_API_BASE_URL` vazia para usar o proxy Vite. A origem do Markdown é fixada em um commit imutável no `src/core/docs/docsService.ts`; não é necessária uma variável de URL-base dos guias. O fallback local é usado somente se a requisição remota fixada falhar ou não tiver sucesso:
+No desenvolvimento local, deixe `VITE_API_BASE_URL` vazia para usar o proxy Vite. Fixei a origem do Markdown em um commit imutável no `src/core/docs/docsService.ts`; não é preciso uma variável de URL-base dos guias. O fallback local é usado somente se a requisição remota fixada falhar ou não tiver sucesso:
 
 ```env
 VITE_API_BASE_URL=
@@ -39,7 +39,7 @@ A CSP de `public/_headers` libera o script inline do `index.html` pelo hash; ao 
 
 ## Dependências
 
-O workflow `Dependency audit` roda `npm audit --audit-level=high` uma vez por semana no app e na API, fora da CI para um aviso novo não travar uma correção. O Dependabot abre os pull requests: correções de segurança quando surgem e atualizações de rotina uma vez por mês.
+O workflow `Dependency audit` roda `npm audit --audit-level=high` uma vez por semana no app e na API. Deixei fora da CI para um aviso novo não travar uma correção. O Dependabot abre os pull requests: correções de segurança quando surgem e atualizações de rotina uma vez por mês.
 
 ## Versionamento
 
@@ -54,7 +54,7 @@ O primeiro comando atualiza os arquivos de pacote do app, da API e do site, as l
 
 ## Estrutura e convenções
 
-`src/app/` contém a casca React. `src/core/` contém serviços globais, cliente de API, autenticação, rotas, estado, localização e tema. `src/features/` é responsável pelas telas (componentes React); `src/shared/` contém UI e hooks reutilizáveis; `src/types/` centraliza contratos TypeScript. `src/core/docs/registry.ts` é a fonte única dos documentos exibidos em Sobre; o Markdown e os PDFs canônicos estão em `public/docs/` no repositório de documentação. A cópia no frontend é fallback temporário e não deve virar uma segunda fonte de edição.
+`src/app/` contém a casca React. `src/core/` contém serviços globais, cliente de API, autenticação, rotas, estado, localização e tema. `src/features/` é responsável pelas telas (componentes React); `src/shared/` contém UI e hooks reutilizáveis; `src/types/` centraliza contratos TypeScript. `src/core/docs/registry.ts` é a fonte única dos documentos exibidos em Sobre; o Markdown e os PDFs canônicos estão em `public/docs/` no repositório de documentação. Mantenho a cópia no frontend só como fallback; não edite por ela.
 
 Estilize telas novas com os utilitários do Tailwind definidos em `src/styles/base/tema.css`, que só conhece as cores, as escalas e os breakpoints do projeto. Os componentes recorrentes mantêm as classes CSS. O `src/tests/designTokens.test.ts` recusa cores soltas, valores arbitrários (`p-[13px]`) e `style=`.
 

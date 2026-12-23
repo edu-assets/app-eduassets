@@ -1,17 +1,17 @@
 # EduAssets hosting and operations
 
-> **Project version: official 1.2.0 (November 12, 2026).** The record below describes the topology observed on October 23, 2026; it is not a check of remote infrastructure at the time you read this guide.
+> In this guide I record how I host eduAssets. The topology below is the one I observed on October 23, 2026; it is not a check of the infrastructure at the time you read this.
 
 ## 1. Deployed topology
 
-The deployment uses three distinct hostnames:
+I use four distinct hostnames:
 
 - `eduassets.tech`: an independent landing page hosted by another Cloudflare project;
 - `app.eduassets.tech`: the static EduAssets frontend hosted on Cloudflare Pages;
 - `api.eduassets.tech`: the Node.js/Express backend running in Docker on an Oracle Cloud Ubuntu VM;
 - `docs.eduassets.tech`: public Markdown documentation served by its dedicated Cloudflare Pages project.
 
-PostgreSQL remains remote on Neon. The VM has only 1 GB of RAM, so it does not host the database locally.
+I keep PostgreSQL remote, on Neon: the VM has only 1 GB of RAM, so I do not host the database on it.
 
 ```text
 Browser
@@ -31,7 +31,7 @@ Browser
                                   Neon
 ```
 
-Port `3000` must not be exposed to the Internet. Docker publishes the API only on `127.0.0.1:3000`; Nginx is the VM's public service.
+Port `3000` must not be exposed to the Internet. I publish the API through Docker only on `127.0.0.1:3000`; Nginx is the VM's public service.
 
 ## 2. Prerequisites
 
@@ -83,7 +83,7 @@ img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.c
 connect-src 'self' https://api.eduassets.tech https://docs.eduassets.tech https://raw.githubusercontent.com https://cloudflareinsights.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com
 ```
 
-The Analytics beacon was blocked when the policy contained only `script-src 'self'`. The policy allows no inline scripts except the entry script of `index.html`, allowed by its hash (`src/tests/cspScript.test.ts` checks it): Google Analytics (`G-9LJ1MQRCEV`) is loaded by an app module (`src/core/analytics/analyticsConsent.ts`) **only after consent** in the cookie banner; without consent, no Google script is requested. The address sent to Google never includes fragments carrying values, such as the password recovery link. The `eduassets.tech` website uses the same mechanism (`src/scripts/analytics-consent.ts`) and an equivalent CSP. The app CI fails if the CSP stops allowing Google Analytics or starts accepting `'unsafe-inline'`. The privacy and cookie policies describe this processing (§16). After changing `_headers`, wait for a new Pages deployment and perform a hard refresh in the browser.
+When the policy had only `script-src 'self'`, it blocked the Analytics beacon. The policy allows no inline scripts except the entry script of `index.html`, allowed by its hash (`src/tests/cspScript.test.ts` checks it): Google Analytics (`G-9LJ1MQRCEV`) is loaded by an app module (`src/core/analytics/analyticsConsent.ts`) **only after consent** in the cookie banner; without consent, no Google script is requested. The address sent to Google never includes fragments carrying values, such as the password recovery link. The `eduassets.tech` website uses the same mechanism (`src/scripts/analytics-consent.ts`) and an equivalent CSP. The app CI fails if the CSP stops allowing Google Analytics or starts accepting `'unsafe-inline'`. The privacy and cookie policies describe this processing (§16). After changing `_headers`, wait for a new Pages deployment and perform a hard refresh in the browser.
 
 ## 4. DNS and TLS
 
@@ -96,7 +96,7 @@ Content: <current public IP of the Oracle VM>
 Proxy status: Proxied
 ```
 
-The VM's public origin IP is intentionally omitted from this guide. Retrieve the current value from the authorized infrastructure inventory when an approved DNS change requires it; do not include the origin address in public documentation.
+I left the VM's public origin IP out of this guide on purpose. When a DNS change requires it, look up the current value in the infrastructure inventory and never put it in public documentation.
 
 Keep one record for `api.eduassets.tech`; remove duplicate records for the same hostname. `app` and the apex domain may continue to point to their respective Cloudflare projects.
 
@@ -104,7 +104,7 @@ Use **Full (strict)** in Cloudflare when the matching origin certificate for `ap
 
 ## 5. Start and update the API
 
-The production API is managed by Compose, not by `npm run dev`:
+I manage the production API with Compose, not with `npm run dev`:
 
 ```bash
 cd /opt/api-eduassets
@@ -165,11 +165,11 @@ Migrations and seeding are explicit operations. Never seed an unknown or product
 
 ### 5.1 Automatic API deployment (pull on the VM)
 
-Since v1.2.0 the VM can deploy the API by itself: [`auto-deploy.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/auto-deploy.sh), triggered every 5 minutes by `eduassets-deploy.timer`, fetches `main` and acts only when `origin/main` moved forward **and** the CI jobs `verify` and `production-smoke` passed for that exact commit (a public GitHub API query; no inbound port is opened and no VM key is stored in GitHub). The sequence is:
+Since v1.2.0 I let the VM deploy the API by itself: [`auto-deploy.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/auto-deploy.sh), triggered every 5 minutes by `eduassets-deploy.timer`, fetches `main` and acts only when `origin/main` moved forward **and** the CI jobs `verify` and `production-smoke` passed for that exact commit (a public GitHub API query; no inbound port is opened and no VM key is stored in GitHub). The sequence is:
 
 1. fast-forward the checkout (diverged history or local changes are refused);
 2. build the image tagged with the commit's `git rev-parse --short=12`;
-3. only when the release adds migrations: an encrypted backup (`run-scheduled-backup.sh`) and an explicit run of the `migrate` service — if either fails, the API is not touched;
+3. only when the release adds migrations: an encrypted backup (`run-scheduled-backup.sh`) and an explicit run of the `migrate` service. If either fails, the API is not touched;
 4. `up -d --no-build --force-recreate api` and a wait of up to 180 s for `healthy` + `/ready`;
 5. success: the commit is appended to `/var/lib/eduassets-deploy/history` and old images are removed, keeping the current and previous ones;
 6. failure: the checkout and container return to the previous commit/image and the commit is written to `/var/lib/eduassets-deploy/failed-sha`, which is not retried (`vm-health-check.sh` reports the failure until a new push or until that file is removed).
@@ -190,7 +190,7 @@ To pause automatic deployment: `systemctl disable --now eduassets-deploy.timer`.
 
 ### 5.2 Password recovery email (Brevo)
 
-Self-service password recovery sends the link over SMTP. The same delivery serves account invitations (link valid for 7 days) and notices of password or login changes. Without the four required variables below the feature is disabled (the **Forgot my password** link is hidden and the endpoint answers `503`); a partial configuration stops the API from starting. The API is not tied to a provider: any SMTP server with TLS works (port `465` uses implicit TLS; other ports use mandatory STARTTLS). In production mail is sent through **Brevo** (free plan), while the domain mailbox stays on **Zoho Mail**, used only for receiving. In `.env.production`:
+Self-service password recovery sends the link over SMTP. The same delivery serves account invitations (link valid for 7 days) and notices of password or login changes. Without the four required variables below the feature is disabled (the **Forgot my password** link is hidden and the endpoint answers `503`); a partial configuration stops the API from starting. I did not tie the API to a provider: any SMTP server with TLS works (port `465` uses implicit TLS; other ports use mandatory STARTTLS). In production I send through **Brevo** (free plan) and keep the domain mailbox on **Zoho Mail**, only for receiving. In `.env.production`:
 
 ```bash
 APP_PUBLIC_URL=https://app.eduassets.tech
@@ -215,7 +215,7 @@ Brevo rewrites the links in the email to record clicks (`https://r.em.eduassets.
 
 **Email content:** responsive HTML in Portuguese or English (following the entry screen language) with a plain-text version, subject **Redefinição de senha do eduAssets** / **Reset your eduAssets password**, the brand banner embedded as an inline attachment (`cid`, no external images required), a **Set a new password** button with the full link spelled out, a box with the account, request date/time (Brasília time) and validity (30 minutes, single use), next steps, a security notice and a footer linking to the app, the website and support. With `SUPPORT_EMAIL`, replies go to support (Reply-To) instead of the `nao-responda@` sender. The banner lives in `backend/assets/email/header.jpg` in the API repository and is copied into the Docker image.
 
-After editing `.env.production`, recreate the `api` service **with the tag of the running image** — without `EDUASSETS_IMAGE_TAG`, Compose looks for `eduassets-backend:local`, which does not exist on the VM:
+After editing `.env.production`, recreate the `api` service **with the tag of the running image**. Without `EDUASSETS_IMAGE_TAG`, Compose looks for `eduassets-backend:local`, which does not exist on the VM:
 
 ```bash
 cd /opt/api-eduassets
@@ -267,7 +267,7 @@ A `--resolve` test forces a direct origin connection and bypasses the Cloudflare
 
 ## 7. Firewall: incident and fix
 
-During deployment, SYN packets reached the VM interface but the external client timed out. The API on `127.0.0.1:3000` and local Nginx returned `200`. The cause was the iptables `INPUT` chain:
+During deployment, I saw SYN packets reach the VM interface while the external client timed out. The API on `127.0.0.1:3000` and local Nginx returned `200`. I found the cause in the iptables `INPUT` chain:
 
 ```text
 Chain INPUT (policy DROP)
@@ -276,7 +276,7 @@ REJECT all ... reject-with icmp-host-prohibited
 ufw-before-input ...
 ```
 
-The generic `REJECT` appeared before the UFW chains, so `ufw allow 80/tcp` and `ufw allow 443/tcp` were never reached. The safe fix was to allow only new TCP connections on the public ports before the block:
+The generic `REJECT` appeared before the UFW chains, so `ufw allow 80/tcp` and `ufw allow 443/tcp` were never reached. I fixed it by allowing only new TCP connections on the public ports, before the block:
 
 ```bash
 sudo iptables -I INPUT 5 -p tcp --dport 80 \
@@ -378,10 +378,10 @@ docker compose \
 
 `/health` checks process liveness and does not depend on PostgreSQL. `/ready` checks the Neon connection and may return `503` when the database is unavailable. The Compose health check may mark the container `unhealthy`; `restart: unless-stopped` does not restart a process solely for that state, so configure separate monitoring/alerts. The policy keeps the service running after a Docker daemon restart, provided Compose was started and the restart policy remains in place.
 
-Monitoring has two layers, both versioned in the API repository:
+I monitor the system in two layers, both versioned in the API repository:
 
 - **External (GitHub Actions):** the [`uptime.yml`](https://github.com/edu-assets/api-eduassets/blob/main/.github/workflows/uptime.yml) workflow runs every 15 minutes and executes [`public-uptime-check.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/public-uptime-check.sh). It checks the API `/health` and `/ready` (`/ready` covers Neon availability), the app, the landing page, the documentation host, TLS validity for the four hosts (alert below 14 days) and the `security.txt` `Expires` field (alert below 30 days). A failed run turns red and GitHub emails the account that last changed the schedule. GitHub pauses schedules after 60 days without repository activity; re-enable it under **Actions** if that happens. The script can also be run by hand: `bash deploy/scripts/public-uptime-check.sh`. GitHub runners come from datacenter IPs: Cloudflare protections that challenge that traffic (such as **Bot Fight Mode**, which allows no exceptions on the free plan) make the HTTP checks receive `403` while TLS and `security.txt` keep passing. After any Cloudflare bot-protection change, run the workflow manually and confirm it stays green.
-- **On the VM (systemd):** [`vm-health-check.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/vm-health-check.sh), triggered every 5 minutes by `eduassets-healthcheck.timer`, checks disk usage (`/` and `/var/lib/docker`, 85% limit), available memory, the API container health state and the age of the newest local backup (26 h limit). If the container stays `unhealthy` for 3 consecutive checks it is restarted — something `restart: unless-stopped` does not do on its own. Results go to the journal (`journalctl -u eduassets-healthcheck`); with `HEALTH_PING_URL` set, a dead-man-switch service (for example healthchecks.io) alerts on failures or when the VM stops reporting.
+- **On the VM (systemd):** [`vm-health-check.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/vm-health-check.sh), triggered every 5 minutes by `eduassets-healthcheck.timer`, checks disk usage (`/` and `/var/lib/docker`, 85% limit), available memory, the API container health state and the age of the newest local backup (26 h limit). If the container stays `unhealthy` for 3 consecutive checks the script restarts it, which `restart: unless-stopped` does not do on its own. Results go to the journal (`journalctl -u eduassets-healthcheck`); with `HEALTH_PING_URL` set, a dead-man-switch service (for example healthchecks.io) alerts on failures or when the VM stops reporting.
 
 Installation on the VM (once, as root, from the reviewed checkout):
 
@@ -409,7 +409,7 @@ Backups must be encrypted, copied off the VM, and tested by restoring into a new
 
 ### 11.1 Scheduled daily backup and retention
 
-[`run-scheduled-backup.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/run-scheduled-backup.sh) runs `backup-postgres.sh` followed by [`prune-backups.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/prune-backups.sh). Configuration lives in `/etc/eduassets/backup.env` (mode `0600`; template in [`deploy/systemd/backup.env.example`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/systemd/backup.env.example)). Default retention keeps 7 days of local copies and 30 days in R2, and **never deletes anything** when fewer than 3 backups exist inside the window — so a broken job cannot wipe the last good copies. Optionally configure an equivalent R2 lifecycle rule as a second safeguard. With `BACKUP_PING_URL`, a dead-man switch alerts if the daily backup fails or does not happen.
+[`run-scheduled-backup.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/run-scheduled-backup.sh) runs `backup-postgres.sh` followed by [`prune-backups.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/prune-backups.sh). Configuration lives in `/etc/eduassets/backup.env` (mode `0600`; template in [`deploy/systemd/backup.env.example`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/systemd/backup.env.example)). Default retention keeps 7 days of local copies and 30 days in R2, and **never deletes anything** when fewer than 3 backups exist inside the window, so a broken job cannot wipe the last good copies. Optionally configure an equivalent R2 lifecycle rule as a second safeguard. With `BACKUP_PING_URL`, a dead-man switch alerts if the daily backup fails or does not happen.
 
 ```bash
 cd /opt/api-eduassets
@@ -425,7 +425,7 @@ Adjust `User=` in `eduassets-backup.service` if the account that owns `/etc/edua
 
 ### 11.2 Restore drill
 
-[`verify-backup-restore.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/verify-backup-restore.sh) proves that a backup can be recovered. It runs **on the operator machine that holds the `age` private identity** (never on the VM): it downloads the newest backup from R2 (or uses `BACKUP_FILE`), decrypts it locally, restores it into a disposable PostgreSQL 18 Docker container bound to `127.0.0.1` only, checks `_prisma_migrations` (no unfinished migrations) and row counts, then destroys the container and the plaintext dump. It never connects to the production database.
+[`verify-backup-restore.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/verify-backup-restore.sh) proves that a backup can be recovered. I run this script **on my own machine, where I keep the `age` private identity** (never on the VM). It downloads the newest backup from R2 (or uses `BACKUP_FILE`), decrypts it locally, restores it into a disposable PostgreSQL 18 Docker container bound to `127.0.0.1` only, checks `_prisma_migrations` (no unfinished migrations) and row counts, then destroys the container and the plaintext dump. It never connects to the production database.
 
 ```bash
 export AGE_IDENTITY="$HOME/.config/eduassets/age-identity.txt"   # mode 0600
@@ -436,9 +436,9 @@ bash deploy/scripts/verify-backup-restore.sh
 
 Requirements: Docker, `age`, and `rclone` configured with read access to the bucket. Run the drill once the scheduled backup is enabled and monthly afterwards, recording the date, backup name, newest migration and row counts (no data values) in the operations log.
 
-## 12. Deployment checks recorded on October 23, 2026
+## 12. What I checked in the October 23, 2026 deployment
 
-The deployment record for that date noted:
+On that date I confirmed:
 
 - Frontend at `app.eduassets.tech` and a separate landing page at `eduassets.tech`.
 - API at `api.eduassets.tech`, with remote PostgreSQL on Neon.
@@ -447,50 +447,50 @@ The deployment record for that date noted:
 - External HTTPS reaching the API and CORS preflight returning the exact frontend origin.
 - CSP allowing the API, hosted documentation, and official Cloudflare beacon.
 
-This dated record is not a real-time service check.
+This record holds for that date; it is not a real-time service check.
 
-## 13. API deployment record — October 28, 2026
+## 13. How I deployed the API on October 28, 2026
 
-The operator reported deploying API v1.0.1 at commit `14b0716110750857daa27d0e979e3bec574e39e0`, with migration `20261028173000_user_management_audit`. A 328366-byte backup was created before migration, encrypted with `age`, and listed in Cloudflare R2 bucket `eduassets-postgres-backups`; transfer completed after an automatic retry of HTTP 501. `pg_dump` 18.6 was used against Neon 18.6, with the password supplied through mode-0600 `PGPASSFILE`.
+I deployed API v1.0.1 at commit `14b0716110750857daa27d0e979e3bec574e39e0`, with migration `20261028173000_user_management_audit`. Before the migration I created a 328366-byte backup, encrypted it with `age` and confirmed it was in the Cloudflare R2 bucket `eduassets-postgres-backups`; the transfer completed after an automatic retry of HTTP 501. I used `pg_dump` 18.6 against Neon 18.6, with the password in a mode-0600 `PGPASSFILE`.
 
-The operator's commands returned success from `/health` and `/ready` through VM loopback and `https://api.eduassets.tech`. The first Compose snapshot still showed `health: starting`; no later `healthy` state was recorded. The production object was not restored, backup scheduling/retention was not configured, and this API update did not change Nginx, firewall, or Cloudflare settings. This record is not a substitute for continuous monitoring or a recovery policy.
+I tested `/health` and `/ready` through VM loopback and `https://api.eduassets.tech`, and both succeeded. The first Compose snapshot still showed `health: starting`; I did not record a later `healthy` state. In this update I did not restore the production object, set up backup scheduling or retention, or change Nginx, firewall or Cloudflare settings. This record is not a substitute for continuous monitoring or a recovery policy.
 
-## 14. External check recorded on November 12, 2026
+## 14. Operations record for November 12, 2026
 
-A read-only external check over the internet returned `{"status":"ok"}` from `/health` and `{"status":"ready"}` from `/ready` (HTTP 200), HTTP 200 from the app, landing page and documentation host, TLS certificates valid for 67 to 73 days and a published `security.txt`. This confirms the API v1.0.1 deployed on October 28 was healthy and connected to the database; it is not a real-time reading. From this date on, the §10 monitoring performs these checks continuously. Operational items that require action on the VM or the operator machine — enabling the backup and health-check timers, running the first restore drill and registering the optional pings — should be recorded here once done.
+I ran a read-only external check over the internet. I got `{"status":"ok"}` from `/health` and `{"status":"ready"}` from `/ready` (HTTP 200), HTTP 200 from the app, landing page and documentation host, TLS certificates valid for 67 to 73 days and a published `security.txt`. This confirms the API v1.0.1 deployed on October 28 was healthy and connected to the database; it is not a real-time reading. From this date on, the §10 monitoring performs these checks continuously. As I finish them, I record here the items that depend on me on the VM or on my own machine: enabling the backup and health-check timers, running the first restore drill and registering the optional pings.
 
-**VM activation — November 12, 2026 (12:24–12:30 UTC):**
+**VM activation, November 12, 2026 (12:24 to 12:30 UTC):**
 
-- Checkout `/opt/api-eduassets` aligned with `origin/main` (`a82715d`) after the GitHub history rewrite: the tree of the deployed commit (`14b0716`) is identical to `cd1b460` in the new history (`49a0870…`), with no local changes; the old commit was kept in the local branch `backup/pre-rewrite-14b0716`. The API was neither rebuilt nor restarted and keeps running image `eduassets-backend:14b071611075` (`healthy`).
-- `/etc/eduassets/backup.env` created (mode `0600`, owner `ubuntu`) with the password-free Neon *direct* URL and the destination `offsite:eduassets-postgres-backups/postgres`.
-- Manual and systemd-triggered backups completed successfully (`eduassets-20261112T122849Z.dump.age` and `eduassets-20261112T122938Z.dump.age`, 334393 bytes each); R2 now holds 3 objects. The first upload attempt to R2 returns HTTP 501 and `rclone`'s automatic retry completes the transfer, as on October 28.
-- `eduassets-backup.timer` (daily, 06:30 UTC) and `eduassets-healthcheck.timer` (every 5 minutes) enabled. First VM check: disk 24%, 473 MB memory available, API `healthy`, backup 0 h old — `VM health OK`.
-- Still pending: the first restore drill on the operator machine (§11.2), optional dead-man-switch pings and the Cloudflare dashboard settings (§15).
+- I aligned the `/opt/api-eduassets` checkout with `origin/main` (`a82715d`) after I rewrote the GitHub history: the tree of the deployed commit (`14b0716`) is identical to `cd1b460` in the new history (`49a0870…`), with no local changes. I kept the old commit in the local branch `backup/pre-rewrite-14b0716`. I neither rebuilt nor restarted the API, which keeps running image `eduassets-backend:14b071611075` (`healthy`).
+- I created `/etc/eduassets/backup.env` (mode `0600`, owner `ubuntu`) with the password-free Neon *direct* URL and the destination `offsite:eduassets-postgres-backups/postgres`.
+- I ran one backup by hand and one through systemd, both successful (`eduassets-20261112T122849Z.dump.age` and `eduassets-20261112T122938Z.dump.age`, 334393 bytes each); R2 now holds 3 objects. The first upload attempt to R2 returns HTTP 501 and `rclone`'s automatic retry completes the transfer, as on October 28.
+- I enabled `eduassets-backup.timer` (daily, 06:30 UTC) and `eduassets-healthcheck.timer` (every 5 minutes). First VM check: disk 24%, 473 MB memory available, API `healthy`, backup 0 h old and `VM health OK`.
+- I still had to do: the first restore drill on my own machine (§11.2), the optional dead-man-switch pings and the Cloudflare dashboard settings (§15).
 
-**Release 1.2.0 and email — November 12, 2026 (afternoon):**
+**Release 1.2.0 and email, November 12, 2026 (afternoon):**
 
-- `eduassets-deploy.timer` enabled. The automatic deployment shipped commit `6a3185d` (image `eduassets-backend:6a3185d563f2`): since the release included migration `20261112130000_password_reset_tokens`, it first took the encrypted backup (R2 upload completed after the HTTP 501 retry), applied the migration through the `migrate` service and only then recreated the API, which became `healthy`. All three timers (`eduassets-backup`, `eduassets-healthcheck`, `eduassets-deploy`) are active.
-- Email configured with Brevo (§5.2): domain authenticated, branded subdomain `em`, the VM IP on the authorized-IP list and sender `nao-responda@eduassets.tech`. `/auth/session-capabilities` started reporting `passwordRecovery: true` and the test email reached `teste@eduassets.tech` (a Zoho Mail alias).
-- Commit `5167d9f` (professional email template: banner, request details, security notice, footer and Reply-To) was deployed by the timer after CI; `SUPPORT_EMAIL` and `PUBLIC_SITE_URL` were added to `.env.production` and the `api` service was recreated on image `eduassets-backend:5167d9f60c84` (`healthy`). A first attempt to recreate it without `EDUASSETS_IMAGE_TAG` failed without affecting the running container; the correct command is in §5.2.
+- I enabled `eduassets-deploy.timer`. The automatic deployment shipped commit `6a3185d` (image `eduassets-backend:6a3185d563f2`): since the release included migration `20261112130000_password_reset_tokens`, it first took the encrypted backup (R2 upload completed after the HTTP 501 retry), applied the migration through the `migrate` service and only then recreated the API, which became `healthy`. All three timers (`eduassets-backup`, `eduassets-healthcheck`, `eduassets-deploy`) are active.
+- I configured email with Brevo (§5.2): I authenticated the domain, created the branded subdomain `em`, put the VM IP on the authorized-IP list and registered the sender `nao-responda@eduassets.tech`. `/auth/session-capabilities` started reporting `passwordRecovery: true` and the test email reached `teste@eduassets.tech` (a Zoho Mail alias).
+- Commit `5167d9f` (professional email template: banner, request details, security notice, footer and Reply-To) went out through the timer after CI. I added `SUPPORT_EMAIL` and `PUBLIC_SITE_URL` to `.env.production` and recreated the `api` service on image `eduassets-backend:5167d9f60c84` (`healthy`). My first attempt, without `EDUASSETS_IMAGE_TAG`, failed without affecting the running container; the correct command is in §5.2.
 - The email button opened a "Your connection is not private" page: the tracking host `r.em.eduassets.tech` served Brevo's default certificate (`r.mailin.fr`, expired in 2024) while the branded-subdomain certificate had not been issued. Brevo issued the Let's Encrypt certificate for `r.em.eduassets.tech` at 14:02 UTC and the full flow started working. If it happens again, the fallback is removing the branded subdomain in Brevo (links go back to Brevo's default domain).
-- Still pending: the first restore drill (§11.2), optional dead-man-switch pings, the remaining Cloudflare dashboard settings (§15) and the VM reboot requested by Ubuntu (*System restart required*).
+- I still had to do: the first restore drill (§11.2), the optional dead-man-switch pings, the remaining Cloudflare dashboard settings (§15) and the VM reboot requested by Ubuntu (*System restart required*).
 
-**Monitoring, alerting and Cloudflare — 2026-11-12 (late afternoon):**
+**Monitoring, alerting and Cloudflare, 2026-11-12 (late afternoon):**
 
-- **Uptime:** the first manual run failed with HTTP `403` on the five HTTP checks (TLS and `security.txt` passed) because Bot Fight Mode was on and blocked GitHub's runners. With the mode turned off, the re-run passed (18:59 UTC); the following manual and scheduled runs (19:49, 20:08 and 20:28 UTC) passed as well.
-- **VM reboot** done. Afterwards `/ready` returned `{"status":"ready"}` and the 19:22 UTC health check recorded 25% disk, 625 MB available memory, API `healthy` and `VM health OK`.
-- **Dead-man switch (healthchecks.io):** checks `eduassets-health` (5-minute period, 10-minute grace) and `eduassets-backup` (1-day period, 2-hour grace), with email alerts. `HEALTH_PING_URL` and `BACKUP_PING_URL` set in `/etc/eduassets/healthcheck.env` and `/etc/eduassets/backup.env` (mode `0600`). The first `HEALTH_PING_URL` value pointed to another UUID and was corrected; since then, the health check's automatic pings (POST with the `ok` result) reach the dashboard. To check the UUID without printing the whole URL: `sudo bash -c 'set -a; . /etc/eduassets/healthcheck.env; echo "${HEALTH_PING_URL:0:28}..."'`. The backup check receives its first ping with the scheduled backup on 2026-11-13.
-- **R2 HTTP 501 diagnosed:** with `rclone copy -vv`, the first attempt returns `NotImplemented` (501) but the object is already stored; the retry finds the file with the same size and date and does not upload again. No data is lost. The cause was `rclone v1.60.1-DEV`, Ubuntu's 2022 package: it was replaced with the official rclone.org `.deb` (`sudo apt remove rclone` and `sudo dpkg -i rclone-current-linux-<architecture>.deb`; the configuration in `~/.config/rclone` was kept). With `rclone v1.76.0` at `/usr/bin/rclone`, the same test passed on the first attempt (`Copied (new)`, no error) at 20:41 UTC. The official `.deb` is not updated by `apt`; repeat the installation once or twice a year.
-- **Cloudflare dashboard (§15):** account MFA enabled, Bot Fight Mode tested and kept off, AI Labyrinth enabled and `security.txt` also configured in the dashboard.
-- **Database:** grants and RLS verified in Neon; the result is in the Data Model (section *Database grants and RLS (verified)*).
-- Still pending: confirm the first scheduled backup (2026-11-13, 06:30 UTC) and the backup check's first ping, the first restore drill (§11.2) and DMARC to `p=quarantine` (from December, §15).
+- **Uptime:** my first manual run failed with HTTP `403` on the five HTTP checks (TLS and `security.txt` passed) because Bot Fight Mode was on and blocked GitHub's runners. I turned the mode off and the re-run passed (18:59 UTC); the following manual and scheduled runs (19:49, 20:08 and 20:28 UTC) passed as well.
+- **VM reboot:** I rebooted the VM. Afterwards `/ready` returned `{"status":"ready"}` and the 19:22 UTC health check recorded 25% disk, 625 MB available memory, API `healthy` and `VM health OK`.
+- **Dead-man switch (healthchecks.io):** I created the checks `eduassets-health` (5-minute period, 10-minute grace) and `eduassets-backup` (1-day period, 2-hour grace), with email alerts, and set `HEALTH_PING_URL` and `BACKUP_PING_URL` in `/etc/eduassets/healthcheck.env` and `/etc/eduassets/backup.env` (mode `0600`). The first `HEALTH_PING_URL` value I set pointed to another UUID; I corrected it and, since then, the health check's automatic pings (POST with the `ok` result) reach the dashboard. To check the UUID without printing the whole URL: `sudo bash -c 'set -a; . /etc/eduassets/healthcheck.env; echo "${HEALTH_PING_URL:0:28}..."'`. The backup check was due to receive its first ping with the scheduled backup on 2026-11-13.
+- **R2 HTTP 501:** I investigated with `rclone copy -vv`. The first attempt returns `NotImplemented` (501) but the object is already stored; the retry finds the file with the same size and date and does not upload again. No data is lost. The cause was `rclone v1.60.1-DEV`, Ubuntu's 2022 package. I replaced it with the official rclone.org `.deb` (`sudo apt remove rclone` and `sudo dpkg -i rclone-current-linux-<architecture>.deb`; I kept the configuration in `~/.config/rclone`). With `rclone v1.76.0` at `/usr/bin/rclone`, the same test passed on the first attempt (`Copied (new)`, no error) at 20:41 UTC. The official `.deb` is not updated by `apt`; repeat the installation once or twice a year.
+- **Cloudflare dashboard (§15):** I enabled account MFA, tested Bot Fight Mode and kept it off, enabled AI Labyrinth and also configured `security.txt` in the dashboard.
+- **Database:** I verified grants and RLS in Neon; the result is in the Data Model (section *Database grants and RLS (verified)*).
+- I still had to: confirm the first scheduled backup (2026-11-13, 06:30 UTC) and the backup check's first ping, run the first restore drill (§11.2) and move DMARC to `p=quarantine` (from December, §15).
 
-**Push notifications — 2026-11-12 (night):**
+**Push notifications, 2026-11-12 (night):**
 
-- VAPID keys generated on the VM itself (disposable Node container) and written to `.env.production` without being displayed; a copy of the previous file was kept on the VM before the change.
-- API `9ef34e0` deployed by the automatic deployment after CI: encrypted backup `eduassets-20261112T211156Z.dump.age` uploaded to R2, migration `20261113090000_push_subscriptions` applied and API `healthy` on image `eduassets-backend:9ef34e080a4c`. `/auth/session-capabilities` now reports `pushNotifications: true`; `/notificacoes/push/config` requires an administrator session.
-- App `bb88a27` published on Cloudflare Pages with `/sw.js` and `/manifest.webmanifest`.
-- Pending: enable notifications on each administrator device (§5.3) and confirm a real notification triggered by an `EDITOR` account.
+- I generated the VAPID keys on the VM itself (disposable Node container) and wrote them to `.env.production` without displaying them. Before that, I kept a copy of the previous file on the VM.
+- The automatic deployment shipped API `9ef34e0` after CI: encrypted backup `eduassets-20261112T211156Z.dump.age` uploaded to R2, migration `20261113090000_push_subscriptions` applied and API `healthy` on image `eduassets-backend:9ef34e080a4c`. `/auth/session-capabilities` now reports `pushNotifications: true`; `/notificacoes/push/config` requires an administrator session.
+- I published app `bb88a27` on Cloudflare Pages with `/sw.js` and `/manifest.webmanifest`.
+- I still had to: enable notifications on each administrator device (§5.3) and confirm a real notification triggered by an `EDITOR` account.
 
 ## 15. Cloudflare zone security
 
@@ -501,11 +501,11 @@ The Cloudflare Security Insights report of November 11, 2026 flagged the followi
 | `security.txt` | Published at `https://eduassets.tech/.well-known/security.txt` (RFC 9116, valid until 2027-11-11; monitoring alerts 30 days before). Also configured under **Security → Settings → Security.txt** on 2026-11-12 with the same values. | When renewing `Expires`, update both the website file **and** the dashboard, keeping the values identical. |
 | DMARC | Published on 2026-11-12 (Brevo's setup assistant consolidated two conflicting `_dmarc` records, `p=none` and `p=quarantine`, which made the policy invalid): `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com,mailto:dasilva-thiago@eduassets.tech; adkim=r; aspf=r`. SPF (`include:zohomail.com`) covers Zoho; for Brevo sends, alignment comes from the `brevo1`/`brevo2._domainkey` DKIM with `d=eduassets.tech`. | Watch the aggregate reports for a few weeks; with no legitimate failures, tighten to `p=quarantine`. Keep a single `_dmarc` record. |
 | Bot Fight Mode | Tested on 2026-11-12 and kept **off**: it blocked the `Uptime` workflow with HTTP `403` and allows no exceptions on the free plan. It could also block non-browser clients such as the RFID bridge (`rfid_admin_bridge.py`) when pointed at the public API. | Do not re-enable while monitoring relies on GitHub Actions. |
-| AI Labyrinth | Enabled on 2026-11-12; `Uptime` kept passing. | — |
-| Cloudflare account MFA | Enabled on 2026-11-12. The account signed in through GitHub and had no Cloudflare password; one was created through the **Forgot your password?** flow before enabling MFA. | Keep the recovery codes off the computer. |
+| AI Labyrinth | Enabled on 2026-11-12; `Uptime` kept passing. | None. |
+| Cloudflare account MFA | Enabled on 2026-11-12. My account signed in through GitHub and had no Cloudflare password; I created one through the **Forgot your password?** flow before enabling MFA. | Keep the recovery codes off the computer. |
 | Turnstile | No widget. | Optional; only needed if a public form is added. |
 
-These changes are made in the Cloudflare dashboard by the account owner; record the date of each one in this section.
+I make these changes in the Cloudflare dashboard and record the date of each one in this section.
 
 ## 16. Privacy, cookies and Google Analytics
 

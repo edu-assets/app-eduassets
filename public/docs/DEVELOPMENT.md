@@ -1,6 +1,6 @@
 # Frontend development and validation
 
-This guide applies to the browser application in [`edu-assets/app-eduassets`](https://github.com/edu-assets/app-eduassets). The API source is maintained separately in [`edu-assets/api-eduassets`](https://github.com/edu-assets/api-eduassets), under `backend/`. The canonical bilingual Markdown is maintained in [`edu-assets/docs-eduassets`](https://github.com/edu-assets/docs-eduassets).
+Here I explain how I develop and validate the browser application, which lives in [`edu-assets/app-eduassets`](https://github.com/edu-assets/app-eduassets). I keep the API source separate, in [`edu-assets/api-eduassets`](https://github.com/edu-assets/api-eduassets), under `backend/`, and the canonical bilingual Markdown in [`edu-assets/docs-eduassets`](https://github.com/edu-assets/docs-eduassets).
 
 ## Requirements
 
@@ -13,7 +13,7 @@ npm ci
 cp .env.example .env
 ```
 
-For local development, leave `VITE_API_BASE_URL` empty to use the Vite proxy. The app's Markdown source is pinned to an immutable docs commit in `src/core/docs/docsService.ts`; no docs-base environment variable is needed. Bundled Markdown is used only if the pinned remote request fails or is not successful:
+For local development, leave `VITE_API_BASE_URL` empty to use the Vite proxy. I pinned the app's Markdown source to an immutable docs commit in `src/core/docs/docsService.ts`; no docs-base environment variable is needed. Bundled Markdown is used only if the pinned remote request fails or is not successful:
 
 ```env
 VITE_API_BASE_URL=
@@ -39,7 +39,7 @@ The CSP in `public/_headers` allows the inline script of `index.html` by its has
 
 ## Dependencies
 
-The `Dependency audit` workflow runs `npm audit --audit-level=high` once a week in the app and the API, outside CI so a new advisory does not block a fix. Dependabot opens the pull requests: security fixes as they appear and routine updates once a month.
+The `Dependency audit` workflow runs `npm audit --audit-level=high` once a week in the app and the API. I kept it outside CI so a new advisory does not block a fix. Dependabot opens the pull requests: security fixes as they appear and routine updates once a month.
 
 ## Versioning
 
@@ -54,7 +54,7 @@ The first command updates the app, API and site package files, the README status
 
 ## Structure and conventions
 
-`src/app/` contains the React shell. `src/core/` contains application-wide services, API client, authentication, routing, state, localization, and theme. `src/features/` owns the screens (React components); `src/shared/` contains reusable UI and hooks; `src/types/` centralizes TypeScript contracts. `src/core/docs/registry.ts` is the single source of truth for documents shown in About; the canonical Markdown and PDF assets are in the docs repository under `public/docs/`. The copy in the frontend repository is a transition fallback and should not become a second editing source.
+`src/app/` contains the React shell. `src/core/` contains application-wide services, API client, authentication, routing, state, localization, and theme. `src/features/` owns the screens (React components); `src/shared/` contains reusable UI and hooks; `src/types/` centralizes TypeScript contracts. `src/core/docs/registry.ts` is the single source of truth for documents shown in About; the canonical Markdown and PDF assets are in the docs repository under `public/docs/`. I keep the copy in the frontend repository only as a fallback; do not edit it.
 
 Style new screens with the Tailwind utilities of `src/styles/base/tema.css`, which only knows the project's own colors, scales and breakpoints. Recurring components keep their CSS classes. `src/tests/designTokens.test.ts` rejects raw colors, arbitrary values (`p-[13px]`) and `style=`.
 

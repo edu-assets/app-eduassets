@@ -2,19 +2,19 @@
 
 ## Base URL and transport
 
-The Express API is mounted at the host root; there is no `/api` prefix in the current route mounting. In development, Vite proxies requests to `http://127.0.0.1:3000`. Production frontend builds require `VITE_API_BASE_URL` to contain the API origin, without adding a prefix that the server does not mount.
+I mount the Express API at the host root, with no `/api` prefix. In development, Vite proxies requests to `http://127.0.0.1:3000`. Production frontend builds require `VITE_API_BASE_URL` to contain the API origin, without adding a prefix that the server does not mount.
 
 JSON routes use `Content-Type: application/json`. The API validates request bodies with Zod, applies rate limits, and centralizes errors. Error responses contain an `erro` JSON key and may include `detalhes` for validation failures. Interpret the HTTP status together with the response body.
 
 ## Sessions, credentials, and CSRF
 
-The browser uses cookie-only sessions. The frontend checks `GET /auth/session-capabilities` (`Cache-Control: no-store`); login sends `credentials: include` and receives the user profile without exposing a JWT. If the capability request fails or returns anything other than `cookieSession: true`, login fails closed with no Bearer fallback and no token written to `localStorage`. The cookie is `HttpOnly`, `SameSite=Lax`, scoped to `/`, expires with the JWT, and on production HTTPS is `Secure` and named `__Host-eduassets_session`.
+In the browser I use cookie-only sessions. The frontend checks `GET /auth/session-capabilities` (`Cache-Control: no-store`); login sends `credentials: include` and receives the user profile without exposing a JWT. If the capability request fails or returns anything other than `cookieSession: true`, login fails closed with no Bearer fallback and no token written to `localStorage`. The cookie is `HttpOnly`, `SameSite=Lax`, scoped to `/`, expires with the JWT, and on production HTTPS is `Secure` and named `__Host-eduassets_session`.
 
 For authenticated state-changing requests (`POST`, `PUT`, `PATCH`, or `DELETE`), and for login, RFID session and password recovery, the backend requires an `Origin` allowed by the CORS configuration. Do not remove that check to work around CORS failures. Browsers must use an authorized web origin and proxy/TLS configuration that correctly conveys HTTPS.
 
 The session cookie is the only credential accepted: there is no `Authorization: Bearer` authentication. Never include real cookies, JWTs, passwords, or secrets in logs or examples.
 
-A session ends from inactivity after 30 minutes (Administrator) or 60 minutes (teacher account), with `401` `backend.auth.sessao_expirada`. Unlinked operators only have the token lifetime (8 hours).
+A session ends from inactivity after 30 minutes (Administrator) or 60 minutes (teacher account), with `401` `backend.auth.sessao_expirada`. Unlinked editors only have the token lifetime (8 hours).
 
 ## Authentication and health
 
@@ -103,7 +103,7 @@ Response `200`: `{ "serverTime": "<ISO 8601>", "cursor": "<string>", "entidades"
 
 ## Push notifications
 
-Enrollment of devices for Web Push notifications (Push API + service worker + VAPID), for administrators and teacher accounts. Operators receive `403` `backend.auth.acesso_restrito_admin`; `PUT`, `DELETE` and `POST /teste` are limited to 30 requests per 15 minutes per user. Availability is reported by `pushNotifications` in `GET /auth/session-capabilities`.
+Enrollment of devices for Web Push notifications (Push API + service worker + VAPID), for administrators and teacher accounts. Other editors receive `403` `backend.auth.acesso_restrito_admin`; `PUT`, `DELETE` and `POST /teste` are limited to 30 requests per 15 minutes per user. Availability is reported by `pushNotifications` in `GET /auth/session-capabilities`.
 
 | Method | Path | Access | Purpose |
 |---|---|---|---|
@@ -149,4 +149,4 @@ Authenticated responses (Administrator or Editor) for loans, occurrences, equipm
 - Route mounting: [`backend/src/routes/index.ts`](https://github.com/edu-assets/api-eduassets/blob/main/backend/src/routes/index.ts) and [`backend/src/app.ts`](https://github.com/edu-assets/api-eduassets/blob/main/backend/src/app.ts) in the backend repository.
 - Authentication and cookies: backend files [`auth.ts`](https://github.com/edu-assets/api-eduassets/blob/main/backend/src/routes/auth.ts), [`auth middleware`](https://github.com/edu-assets/api-eduassets/blob/main/backend/src/middlewares/auth.ts), [`CSRF middleware`](https://github.com/edu-assets/api-eduassets/blob/main/backend/src/middlewares/csrf.ts), and [`sessionCookie.ts`](https://github.com/edu-assets/api-eduassets/blob/main/backend/src/lib/sessionCookie.ts).
 - Schemas: [`backend/src/schemas/`](https://github.com/edu-assets/api-eduassets/tree/main/backend/src/schemas) in the backend repository.
-- Browser client: `src/core/api/apiClient.ts` and `src/core/api/auth.ts` in this frontend repository.
+- Browser client: `src/core/api/apiClient.ts` and `src/core/api/auth.ts` in the frontend repository.

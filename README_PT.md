@@ -2,23 +2,23 @@
 
 [English](README.md) · [Repositório da API/backend](https://github.com/edu-assets/api-eduassets)
 
-> **Status: Versão oficial 2.0.0.** Este repositório contém a aplicação web do eduAssets. É uma aplicação single-page em React e TypeScript, compilada com Vite; a API e o banco de dados são mantidos separadamente.
+> **Status: Versão oficial 2.0.0.** Aqui fica a aplicação web do eduAssets, uma single-page em React e TypeScript compilada com Vite. Mantenho a API e o banco de dados separados.
 
 ## Visão geral
 
 O frontend oferece fluxos de inventário e empréstimo de equipamentos escolares, incluindo consultas de equipamentos e estoque, registro de empréstimos e devoluções, gerenciamento de ocorrências, telas administrativas, exportações CSV/Excel/PDF, acesso de convidado somente leitura e interface para recursos opcionais relacionados a RFID. Também oferece interface em português e inglês e persistência do tema claro/escuro.
 
-A aplicação usa React 19, Tailwind CSS 4 limitado aos tokens de design do próprio projeto e módulos TypeScript organizados por funcionalidade. O backend continua sendo a fronteira de segurança: proteções de rotas e controles desabilitados no frontend são medidas de usabilidade, não autorização. Em produção, o app se comunica com `https://api.eduassets.tech` por sessões exclusivamente em cookie (`HttpOnly`, `SameSite=Lax` e `Secure` em HTTPS); o navegador nunca armazena JWT em `localStorage`. Se não for possível confirmar suporte a cookie de sessão, o login falha fechado.
+Uso React 19, Tailwind CSS 4 limitado aos tokens de design do próprio projeto e módulos TypeScript organizados por funcionalidade. O backend continua sendo a fronteira de segurança: proteções de rotas e controles desabilitados no frontend são medidas de usabilidade, não autorização. Em produção, o app se comunica com `https://api.eduassets.tech` por sessões exclusivamente em cookie (`HttpOnly`, `SameSite=Lax` e `Secure` em HTTPS); o navegador nunca armazena JWT em `localStorage`. Se não for possível confirmar suporte a cookie de sessão, o login falha fechado.
 
 ## Estrutura do repositório
 
-- `src/app/` — a casca React: barra lateral, barra inferior do celular e o painel em tela;
-- `src/core/` — serviços globais, cliente de API, rotas, estado, tema e localização;
-- `src/features/` — telas e fluxos específicos de cada funcionalidade;
-- `src/shared/` — interface e utilitários compartilhados;
-- `src/types/` — tipos TypeScript compartilhados;
-- `public/` — arquivos estáticos, cabeçalhos de segurança e documentação do projeto;
-- `scripts/` — utilitários de assets e ícones do frontend.
+- `src/app/`: a casca React: barra lateral, barra inferior do celular e o painel em tela;
+- `src/core/`: serviços globais, cliente de API, rotas, estado, tema e localização;
+- `src/features/`: telas e fluxos específicos de cada funcionalidade;
+- `src/shared/`: interface e utilitários compartilhados;
+- `src/types/`: tipos TypeScript compartilhados;
+- `public/`: arquivos estáticos, cabeçalhos de segurança e documentação do projeto;
+- `scripts/`: utilitários de assets e ícones do frontend.
 
 ## Requisitos
 
@@ -87,7 +87,7 @@ O arquivo `public/_headers` fornece cabeçalhos de segurança estáticos, copiad
 
 ## Documentação
 
-Os guias bilíngues canônicos são mantidos em [`edu-assets/docs-eduassets`](https://github.com/edu-assets/docs-eduassets/tree/main/public/docs) e hospedados em https://docs.eduassets.tech. O modal Sobre carrega Markdown de um commit imutável, fixado em `src/core/docs/docsService.ts`, por `raw.githubusercontent.com`; `VITE_DOCS_BASE_URL` não é suportada. O Markdown em `public/docs/` é fallback, usado somente quando a requisição fixada falha ou retorna resposta sem sucesso. A CSP de produção deve permitir a API e `https://raw.githubusercontent.com`.
+Mantenho os guias bilíngues canônicos em [`edu-assets/docs-eduassets`](https://github.com/edu-assets/docs-eduassets/tree/main/public/docs) e os hospedo em https://docs.eduassets.tech. O modal Sobre carrega Markdown de um commit imutável, fixado em `src/core/docs/docsService.ts`, por `raw.githubusercontent.com`; `VITE_DOCS_BASE_URL` não é suportada. O Markdown em `public/docs/` é fallback, usado somente quando a requisição fixada falha ou retorna resposta sem sucesso. A CSP de produção deve permitir a API e `https://raw.githubusercontent.com`.
 
 Guias principais no repositório central:
 

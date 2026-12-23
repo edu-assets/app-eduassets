@@ -1,20 +1,20 @@
-# Referência da API — eduAssets
+# Referência da API do eduAssets
 
 ## Base e transporte
 
-A API Express é publicada na raiz do host configurado. Não existe prefixo `/api` na montagem atual. Em desenvolvimento, o proxy do Vite encaminha as rotas para `http://127.0.0.1:3000`. Para builds de produção, `VITE_API_BASE_URL` deve conter a origem da API, sem acrescentar um prefixo que não esteja configurado no servidor.
+Publico a API Express na raiz do host configurado, sem prefixo `/api`. Em desenvolvimento, o proxy do Vite encaminha as rotas para `http://127.0.0.1:3000`. Para builds de produção, `VITE_API_BASE_URL` deve conter a origem da API, sem acrescentar um prefixo que não esteja configurado no servidor.
 
 As rotas JSON usam `Content-Type: application/json`. A API valida os corpos com Zod, limita requisições e centraliza erros. As respostas de erro usam um objeto JSON com a chave `erro`; erros de validação podem incluir `detalhes`. Os códigos HTTP devem ser interpretados em conjunto com essa resposta.
 
 ## Sessão, credenciais e CSRF
 
-O navegador usa somente sessão por cookie. O frontend consulta `GET /auth/session-capabilities` (`Cache-Control: no-store`); o login envia `credentials: include` e recebe o perfil sem expor JWT. Se a capability falhar ou retornar `cookieSession` diferente de `true`, o login falha fechado, sem fallback Bearer e sem gravar token em `localStorage`. O cookie é `HttpOnly`, `SameSite=Lax`, limitado a `/`, expira junto com o JWT e, em HTTPS de produção, usa `Secure` e o nome `__Host-eduassets_session`.
+No navegador, uso somente sessão por cookie. O frontend consulta `GET /auth/session-capabilities` (`Cache-Control: no-store`); o login envia `credentials: include` e recebe o perfil sem expor JWT. Se a capability falhar ou retornar `cookieSession` diferente de `true`, o login falha fechado, sem fallback Bearer e sem gravar token em `localStorage`. O cookie é `HttpOnly`, `SameSite=Lax`, limitado a `/`, expira junto com o JWT e, em HTTPS de produção, usa `Secure` e o nome `__Host-eduassets_session`.
 
 Em requisições mutáveis (`POST`, `PUT`, `PATCH` ou `DELETE`) autenticadas, e em login, sessão RFID e recuperação de senha, o backend exige um cabeçalho `Origin` permitido pela configuração CORS. Não remova essa validação para resolver erros de CORS. Navegadores devem usar a origem web autorizada no servidor e uma configuração proxy/TLS que preserve corretamente a informação de HTTPS.
 
 O cookie de sessão é a única credencial aceita: não há autenticação por `Authorization: Bearer`. Não inclua cookies, JWTs, senhas ou segredos reais em logs ou exemplos.
 
-A sessão termina por inatividade após 30 minutos (Administrador) ou 60 minutos (conta de professor), com `401` `backend.auth.sessao_expirada`. Operadores sem vínculo só têm a validade do token (8 horas).
+A sessão termina por inatividade após 30 minutos (Administrador) ou 60 minutos (conta de professor), com `401` `backend.auth.sessao_expirada`. Editores sem vínculo só têm a validade do token (8 horas).
 
 ## Autenticação e saúde
 
@@ -103,7 +103,7 @@ Resposta `200`: `{ "serverTime": "<ISO 8601>", "cursor": "<string>", "entidades"
 
 ## Notificações push
 
-Inscrição de dispositivos em notificações Web Push (Push API + service worker + VAPID), para administradores e contas de professor. Operadores recebem `403` `backend.auth.acesso_restrito_admin`; `PUT`, `DELETE` e `POST /teste` têm limite de 30 requisições a cada 15 minutos por usuário. A disponibilidade é informada por `pushNotifications` em `GET /auth/session-capabilities`.
+Inscrição de dispositivos em notificações Web Push (Push API + service worker + VAPID), para administradores e contas de professor. Editores sem vínculo recebem `403` `backend.auth.acesso_restrito_admin`; `PUT`, `DELETE` e `POST /teste` têm limite de 30 requisições a cada 15 minutos por usuário. A disponibilidade é informada por `pushNotifications` em `GET /auth/session-capabilities`.
 
 | Método | Caminho | Acesso | Finalidade |
 |---|---|---|---|
@@ -149,4 +149,4 @@ Respostas autenticadas (Administrador ou Editor) de empréstimos, ocorrências, 
 - Montagem: [`backend/src/routes/index.ts`](https://github.com/edu-assets/api-eduassets/blob/main/backend/src/routes/index.ts) e [`backend/src/app.ts`](https://github.com/edu-assets/api-eduassets/blob/main/backend/src/app.ts) no repositório do backend.
 - Autenticação e cookies: arquivos do backend [`auth.ts`](https://github.com/edu-assets/api-eduassets/blob/main/backend/src/routes/auth.ts), [`middleware auth`](https://github.com/edu-assets/api-eduassets/blob/main/backend/src/middlewares/auth.ts), [`middleware CSRF`](https://github.com/edu-assets/api-eduassets/blob/main/backend/src/middlewares/csrf.ts) e [`sessionCookie.ts`](https://github.com/edu-assets/api-eduassets/blob/main/backend/src/lib/sessionCookie.ts).
 - Schemas: [`backend/src/schemas/`](https://github.com/edu-assets/api-eduassets/tree/main/backend/src/schemas) no repositório do backend.
-- Cliente do navegador: `src/core/api/apiClient.ts` e `src/core/api/auth.ts` neste repositório frontend.
+- Cliente do navegador: `src/core/api/apiClient.ts` e `src/core/api/auth.ts` no repositório do frontend.

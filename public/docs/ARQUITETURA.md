@@ -1,8 +1,8 @@
-# Arquitetura — eduAssets
+# Arquitetura do eduAssets
 
 ## Fronteira do sistema e topologia
 
-A aplicação tem um frontend no navegador, uma API HTTP, um banco PostgreSQL acessado pelo Prisma e um caminho RFID opcional:
+Dividi a aplicação em um frontend no navegador, uma API HTTP, um banco PostgreSQL acessado pelo Prisma e um caminho RFID opcional:
 
 ```text
 Navegador (servidor Vite ou assets compilados)
@@ -22,7 +22,7 @@ Navegador → API: POST /usuarios/:id/rfid-token
 backend → POST 127.0.0.1:3001/provision → bridge Python → leitor RFID
 ```
 
-O caminho RFID é opcional; as configurações de implantação de referência definem `RFID_BRIDGE_ENABLED=false`, mas os endpoints são habilitados quando a variável é `true`. O login por senha continua sendo o caminho normal sem leitor; o Compose de produção força RFID desligado e o Nginx público bloqueia o WebSocket.
+Deixei o caminho RFID opcional; as configurações de implantação de referência definem `RFID_BRIDGE_ENABLED=false`, mas os endpoints são habilitados quando a variável é `true`. O login por senha continua sendo o caminho normal sem leitor; o Compose de produção força RFID desligado e o Nginx público bloqueia o WebSocket.
 
 ## Fronteiras de execução e portas
 
@@ -37,7 +37,7 @@ O proxy do Vite é configuração de desenvolvimento, não uma política de rede
 
 ## Frontend
 
-O código-fonte do frontend é mantido separadamente no repositório `edu-assets/app-eduassets`. É uma aplicação TypeScript construída com React 19, Tailwind CSS 4 e Vite. O ponto de entrada é `src/main.tsx`:
+Mantenho o código do frontend separado, no repositório `edu-assets/app-eduassets`. É uma aplicação TypeScript que construí com React 19, Tailwind CSS 4 e Vite. O ponto de entrada é `src/main.tsx`:
 
 1. Inicializa tema e internacionalização e monta o app inteiro (`src/app/App.tsx`) em uma única raiz React. Antes do carregamento completo dos estilos/scripts, um marcador síncrono oculta o conteúdo protegido: acesso direto a `#login` apresenta o gate imediatamente, enquanto `#app` fica oculto até resolver sessão/autorização de convidado.
 2. Executa a inicialização da autenticação e as cargas iniciais de equipamentos, responsáveis, empréstimos e ocorrências com `Promise.allSettled`.
@@ -45,14 +45,14 @@ O código-fonte do frontend é mantido separadamente no repositório `edu-assets
 4. Inicializa o timeout de sessão, o listener RFID, as notificações, os atalhos de teclado e, por último, a navegação. Os painéis são componentes React que continuam montados: um formulário digitado, um filtro ou uma linha aberta sobrevivem à troca de tela.
 5. A navegação usa rotas por hash (`#app/<painel>`, definidas em `core/layout/appRoutes.ts` e aplicadas por `core/layout/navigation.ts`): recarregar mantém o painel, voltar/avançar funcionam, o título do documento acompanha o painel e painéis exclusivos de administrador redirecionam. Após novo login, o app retorna ao painel anterior.
 
-As camadas observadas do frontend são:
+Organizei o frontend nestas camadas:
 
 - **`core/`**: infraestrutura como cliente/configuração da API, stores de token e domínio, autenticação/timeout de sessão, layout, UI, espelho cliente da disponibilidade por janela (`utils/estoque.ts` e `state/disponibilidade.ts`, usado pelo formulário de **Novo empréstimo**) e listener RFID.
 - **`app/`**: a casca (`App.tsx`, barra lateral e barra inferior do celular), que mostra um painel por vez.
 - **`features/`**: componentes React de cada tela (início, autenticação, dashboard, empréstimos/devoluções, controle de equipamentos e cadastros, exportação, configuração, segurança, perfil e documentação) compostos por `App.tsx`. O resumo **Operações agora** do Início (`features/inicio/resumo.ts`) é calculado no cliente a partir dos stores de equipamentos, empréstimos e ocorrências já carregados, sem consulta adicional à API.
 - **`shared/`**: componentes React, hooks e utilitários reutilizados pelas features, entre eles os avisos de formulário inline (`shared/forms/fieldErrors.ts`, instalado no boot: intercepta o evento `invalid` e substitui o balão nativo do navegador por uma mensagem tematizada abaixo do campo) e o estado de carregamento de botões (`shared/react/Botao.tsx`, que sobrepõe o indicador sem alterar o tamanho e desabilita o botão, evitando envio duplo). `shared/components/kitVisual.ts` aponta para o kit visual em `public/assets/kit` (ilustrações dos estados vazios, de erro e da 404, ícones de equipamento escolhidos pelo nome da categoria e avatares estáveis por id de usuário). A autoria (`shared/react/Autoria.tsx`) omite a linha quando o autor é nulo (registro anterior à autoria); só as exportações mantêm "—" na coluna.
-- Não há biblioteca global de estado. O estado de domínio é exposto por stores com funções `get...`, carga/mutação e `subscribe` para equipamentos, empréstimos, ocorrências, responsáveis, tema e i18n; os componentes leem esses stores com `useSyncExternalStore` (`shared/react/hooks.ts`).
-- **Estilos**: `styles/base/variables.css` e `styles/base/semantic.css` guardam as cores, as escalas e os papéis. `styles/base/tema.css` expõe só esses nomes como utilitários do Tailwind (sem a paleta padrão e sem preflight); os componentes recorrentes continuam como classes CSS na camada `components`. Um teste unitário recusa cores soltas, valores arbitrários e estilos inline.
+- Não uso biblioteca global de estado. O estado de domínio é exposto por stores com funções `get...`, carga/mutação e `subscribe` para equipamentos, empréstimos, ocorrências, responsáveis, tema e i18n; os componentes leem esses stores com `useSyncExternalStore` (`shared/react/hooks.ts`).
+- **Estilos**: `styles/base/variables.css` e `styles/base/semantic.css` guardam as cores, as escalas e os papéis. `styles/base/tema.css` expõe só esses nomes como utilitários do Tailwind (sem a paleta padrão e sem preflight); os componentes recorrentes continuam como classes CSS na camada `components`. Escrevi um teste unitário que recusa cores soltas, valores arbitrários e estilos inline.
 
 ### Estado e fluxo da API
 
@@ -100,15 +100,15 @@ Os routers montados são `/auth`, `/categorias`, `/equipamentos`, `/responsaveis
 
 O datasource Prisma é PostgreSQL; `DATABASE_URL` é obrigatório fora de `NODE_ENV=test` e `DIRECT_URL` é opcional, com fallback a `DATABASE_URL` definido em `prisma.config.ts`. O schema contém `Categoria`, `Equipamento`, `Responsavel`, `Usuario`, `Emprestimo`, `ItemEmprestimo`, `Ocorrencia`, `AuditLog`, `PasswordResetToken`, `PushSubscription` e `SessaoEncerrada`, além dos enums de acesso/status. A migration `20261022090000_stock_checks_and_fk_indexes` instala constraints SQL `CHECK` para quantidades e índices de disponibilidade/FKs; a migration `20261022110000_user_session_version` adiciona `Usuario.sessionVersion`. As ações de FK no SQL inicial são `ON DELETE RESTRICT` e `ON UPDATE CASCADE`; consulte migrations junto com o schema Prisma. A credencial RFID é armazenada somente como hash único opcional em `Usuario`.
 
-Não há políticas RLS no schema Prisma. A autorização é implementada no código da aplicação e nos middlewares de rota; o schema não deve ser interpretado como isolamento por linha.
+Não uso políticas RLS no schema Prisma. Implementei a autorização no código da aplicação e nos middlewares de rota; o schema não deve ser interpretado como isolamento por linha.
 
 ### Disponibilidade e agendamentos
 
-`backend/src/services/disponibilidade.service.ts` concentra a regra de reserva por janela de horário. Um pedido, imediato ou agendado, só passa se, em todo instante de `[início, devolução prevista)`, as unidades ocupadas somadas ao pedido não ultrapassarem a capacidade do modelo (total − quebrados − manutenções abertas). A verificação é uma varredura de linha do tempo (sweep-line) sobre as janelas dos empréstimos abertos, que ocupam unidades até a devolução prevista, e dos agendamentos. As linhas de `Equipamento` envolvidas são travadas em ordem crescente de `id`. A mesma regra é usada na criação de empréstimos e agendamentos, na alteração de totais e quebrados (`quantidade_reservada`), na confirmação de retirada, na edição de um agendamento e na resposta de `POST /ocorrencias` (`agendamentosAfetados`).
+Concentrei em `backend/src/services/disponibilidade.service.ts` a regra de reserva por janela de horário. Um pedido, imediato ou agendado, só passa se, em todo instante de `[início, devolução prevista)`, as unidades ocupadas somadas ao pedido não ultrapassarem a capacidade do modelo (total − quebrados − manutenções abertas). A verificação é uma varredura de linha do tempo (sweep-line) sobre as janelas dos empréstimos abertos, que ocupam unidades até a devolução prevista, e dos agendamentos. As linhas de `Equipamento` envolvidas são travadas em ordem crescente de `id`. A mesma regra é usada na criação de empréstimos e agendamentos, na alteração de totais e quebrados (`quantidade_reservada`), na confirmação de retirada, na edição de um agendamento e na resposta de `POST /ocorrencias` (`agendamentosAfetados`).
 
 ### Tarefas em segundo plano
 
-A API roda em uma única instância e mantém em memória os avisos de horário (`lib/lembretes.ts`, só com push configurado), relidos quando um empréstimo muda, sem consultar o banco a cada minuto. A retenção de nomes (`services/retencao.service.ts`) roda no início e uma vez por dia.
+Rodo a API em uma única instância. Ela mantém em memória os avisos de horário (`lib/lembretes.ts`, só com push configurado), relidos quando um empréstimo muda, sem consultar o banco a cada minuto. A retenção de nomes (`services/retencao.service.ts`) roda no início e uma vez por dia.
 
 ## Bridge RFID e comportamento WebSocket
 
@@ -155,9 +155,9 @@ A unidade systemd `eduassets-rfid.service` descreve uma instalação em `/opt/ed
 | Transação Prisma | `timeout=15s`, `maxWait=5s` por padrão |
 | Rate limits | Em memória por instância: global 1.200/15 min por IP do cliente resolvido; login 10/15 min por IP + identificador de login SHA-256 e 300/15 min por IP; 30 senhas erradas/hora por conta, de qualquer IP; troca de senha 10/15 min por usuário autenticado; convites e push 30/15 min por conta; RFID login 60/15 min por IP; provisioning RFID 5/15 min por administrador + IP. Escala horizontal requer storage compartilhado. |
 
-## Não-afirmações explícitas
+## O que este documento não garante
 
-- Este documento não afirma RLS, ambiente de produção implantado ou configuração de reverse proxy/firewall em produção.
+- Não afirmo aqui que haja RLS, ambiente de produção implantado ou reverse proxy/firewall configurados em produção.
 - Restrições a `127.0.0.1` reduzem os endereços de origem aceitos, mas não substituem política de rede nem configuração de proxy.
 - O proxy Vite é somente de desenvolvimento. O repositório contém Compose de referência para a API e exemplos de configuração Nginx; não contém configuração de Cloudflare Pages nem comprova DNS, firewall, certificados ou qualquer deployment ativo.
 - RFID é opcional, e a aplicação continua utilizável por autenticação com senha sem o serviço do leitor.

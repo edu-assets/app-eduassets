@@ -1,6 +1,6 @@
-# Data Model — eduAssets
+# eduAssets Data Model
 
-The Prisma datasource is PostgreSQL. Scalar fields are non-nullable unless their schema type ends in `?`; relation fields below are Prisma relations, not persisted columns.
+Here I describe the tables, rules and limits of the database. I use PostgreSQL with Prisma. Scalar fields are non-nullable unless their schema type ends in `?`; relation fields below are Prisma relations, not persisted columns.
 
 ## Entities and fields
 
@@ -210,7 +210,7 @@ The foreign-key relations are `Equipamento.categoriaId → Categoria.id`, `Empre
 - Explicit secondary indexes cover `Emprestimo.status`, `Ocorrencia.status`, equipment availability/broken counts, `ItemEmprestimo.emprestimoId`, the composite `ItemEmprestimo(equipamentoId, emprestimoId)`, `Ocorrencia(equipamentoId, status, tipo)`, and `PushSubscription.usuarioId`. `Emprestimo(dataRetirada, id)` supports history pagination (`dataRetirada` and `id` descending). `Emprestimo(status, dataAgendada)`, created by migration `20261123120000_loan_scheduling`, supports schedule lookups.
 - `ItemEmprestimo.emprestimoId` and `Ocorrencia.equipamentoId` therefore have explicit query-supporting indexes; the former also has a composite index for equipment-to-open-loan lookup.
 
-## Business rules verified in backend services
+## Business rules I enforce in the backend services
 
 ### Loans and stock
 
@@ -277,14 +277,14 @@ At API start and once a day, `DEVOLVIDO` or `NAO_RETIRADO` loans closed more tha
 
 ## Constraints and audit boundaries
 
-Migration `20261022090000_stock_checks_and_fk_indexes` adds database `CHECK` constraints for non-negative equipment counts, `quantidadeDisponivel + quantidadeQuebrada <= quantidadeTotal`, and positive loan-item quantities. Migration `20261022110000_user_session_version` adds `Usuario.sessionVersion` with default `0`; authentication compares it on each request and "sign out everywhere" and password change or reset increment it to revoke prior sessions (signing out on one device stores the `jti` in `SessaoEncerrada`). The session-version change preserves existing users but requires re-login for JWTs issued before it. Migration `20260725225116_add_password_hash_to_usuario` adds required `passwordHash` without a default, so it cannot be applied to an already-populated `Usuario` table without a reviewed backfill strategy. Check constraints are maintained in SQL because the installed Prisma 6 schema language does not support a `CHECK` attribute. The stock migration intentionally fails rather than rewriting legacy rows that violate a check; validate migrations against a disposable/staging database before any production release. Cross-table checks for open loans/incidents remain enforced by transactional services. Migration `20261123120000_loan_scheduling` adds the scheduling checks: `dataPrevistaDevolucao IS NULL OR dataPrevistaDevolucao > dataRetirada`, and an `AGENDADO` loan requires both `dataAgendada` and `dataPrevistaDevolucao`. No check covers the 15-day horizon or other status/date consistency; those rules stay in the transactional services. Grants, RLS policies, PostgREST policies, and other external database/security controls are not represented in the Prisma schema; the actual verification is recorded below.
+Migration `20261022090000_stock_checks_and_fk_indexes` adds database `CHECK` constraints for non-negative equipment counts, `quantidadeDisponivel + quantidadeQuebrada <= quantidadeTotal`, and positive loan-item quantities. Migration `20261022110000_user_session_version` adds `Usuario.sessionVersion` with default `0`; authentication compares it on each request and "sign out everywhere" and password change or reset increment it to revoke prior sessions (signing out on one device stores the `jti` in `SessaoEncerrada`). The session-version change preserves existing users but requires re-login for JWTs issued before it. Migration `20260725225116_add_password_hash_to_usuario` adds required `passwordHash` without a default, so it cannot be applied to an already-populated `Usuario` table without a reviewed backfill strategy. I wrote the check constraints in SQL because the installed Prisma 6 schema language does not support a `CHECK` attribute. The stock migration intentionally fails rather than rewriting legacy rows that violate a check; validate migrations against a disposable/staging database before any production release. Cross-table checks for open loans/incidents remain enforced by transactional services. Migration `20261123120000_loan_scheduling` adds the scheduling checks: `dataPrevistaDevolucao IS NULL OR dataPrevistaDevolucao > dataRetirada`, and an `AGENDADO` loan requires both `dataAgendada` and `dataPrevistaDevolucao`. No check covers the 15-day horizon or other status/date consistency; those rules stay in the transactional services. Grants, RLS policies, PostgREST policies, and other external database/security controls are not represented in the Prisma schema; the actual verification is recorded below.
 
 ## Database grants and RLS (verified)
 
-Verified on 2026-11-12 in the Neon SQL Editor (primary branch, `neondb` database) by querying `information_schema.role_table_grants` and `pg_class.relrowsecurity` for the `public` schema:
+I ran this check on 2026-11-12 in the Neon SQL Editor (primary branch, `neondb` database) by querying `information_schema.role_table_grants` and `pg_class.relrowsecurity` for the `public` schema:
 
 - **Grants:** only the `neondb_owner` role holds privileges on the 10 tables (`AuditLog`, `Categoria`, `Emprestimo`, `Equipamento`, `ItemEmprestimo`, `Ocorrencia`, `PasswordResetToken`, `Responsavel`, `Usuario`, and `_prisma_migrations`): `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`, `REFERENCES`, and `TRIGGER`. There are no grants to `PUBLIC`, to data-API roles (`anonymous`, `authenticated`), or to any other role.
-- **RLS:** disabled (`relrowsecurity = false`) on every table. This is expected: the database is not exposed directly to clients and authorization is enforced by the API.
+- **RLS:** disabled (`relrowsecurity = false`) on every table. This is what I expected: I do not expose the database directly to clients, and the API enforces authorization.
 - **Consequence:** since only `neondb_owner` can access the tables, the API connects as the schema owner, which can also run DDL (`DROP`, `ALTER`). Optional least-privilege improvement: create an application role limited to `SELECT/INSERT/UPDATE/DELETE` and reserve `neondb_owner` for migrations.
 
-Repeat the check after role changes or after enabling Neon features that create roles (such as the Data API). The `PushSubscription` table was created after this check, by the migration applied with the same schema-owner role; include it, along with `SessaoEncerrada`, in the next review.
+Repeat the check after role changes or after enabling Neon features that create roles (such as the Data API). I created the `PushSubscription` table after this check, through a migration applied with the same schema-owner role; it still has to be included, along with `SessaoEncerrada`, in the next review.

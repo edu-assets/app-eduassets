@@ -1,17 +1,17 @@
 # Deployment and operations (English)
 
-> **Historical record (October 23, 2026):** the operator validated the Cloudflare Pages frontend at `app.eduassets.tech`, Nginx API at `api.eduassets.tech`, Neon configuration, external HTTPS, and CORS preflight. On October 28, 2026, the operator also recorded one manual encrypted R2 backup, the audit migration, and successful `/health` and `/ready` responses; details and limits are documented in the v1.0.1 release record below. These records are dated and are not continuous monitoring.
+> **Historical record (October 23, 2026):** on that day I validated the Cloudflare Pages frontend at `app.eduassets.tech`, the API behind Nginx at `api.eduassets.tech`, the Neon configuration, external HTTPS and the CORS preflight. On October 28, 2026 I took one manual encrypted backup to R2, applied the audit migration and confirmed the `/health` and `/ready` responses; details and limits are in the v1.0.1 record below. These records hold for those dates and are not continuous monitoring.
 
-## Selected topology
+## The topology I chose
 
-The reference topology is a static frontend on Cloudflare Pages and one backend Docker service on a dedicated VM behind host Nginx and Cloudflare Full (strict). PostgreSQL is external and dedicated to this deployment. The `api` service uses port 3000 inside the Docker network; the VM publishes the API on loopback port 3000 only. RFID is disabled on the public instance. Do not connect a demo to operational data.
+I chose to serve a static frontend on Cloudflare Pages and run one backend Docker service on a dedicated VM, behind host Nginx and Cloudflare Full (strict). I use an external PostgreSQL dedicated to this deployment. The `api` service uses port 3000 inside the Docker network; the VM publishes the API on loopback port 3000 only. I keep RFID disabled on the public instance. Do not connect a demo to operational data.
 
 ```text
 Browser → Cloudflare Pages static frontend → Cloudflare HTTPS → Nginx :443
                                                    → 127.0.0.1:3000 Docker API → PostgreSQL
 ```
 
-### Prerequisites (operator actions)
+### Prerequisites (what to do first)
 
 1. Choose verified frontend/API DNS names and provision a dedicated PostgreSQL database/user with least privilege, automated provider backups, and a tested restore destination. Do not share credentials or databases with a school kiosk or public demo. For managed PostgreSQL, use the provider hostname and CA bundle and follow the provider/client-specific TLS parameters. `sslmode=verify-full` is a libpq setting for `pg_dump`/`psql`; do not copy it into a Prisma URL unless the installed Prisma version accepts it. Keep a separate libpq backup/restore URL when Prisma and PostgreSQL tools require different query parameters, and never disable TLS verification in production. [PostgreSQL SSL documentation](https://www.postgresql.org/docs/current/libpq-ssl.html)
 2. Provision the VM, Docker Engine/Compose, Nginx, PostgreSQL client tools, and a non-root deployment account. In Oracle Cloud NSG/Security Lists and the host firewall, expose only HTTPS (preferably Cloudflare source ranges only) and explicitly managed SSH. Do not expose 3000, 3001, or PostgreSQL publicly.
@@ -22,7 +22,7 @@ Browser → Cloudflare Pages static frontend → Cloudflare HTTPS → Nginx :443
 
 ## Build, migration, and start
 
-The backend lives in the separate [`edu-assets/api-eduassets`](https://github.com/edu-assets/api-eduassets) repository. The recorded production checkout was `/opt/api-eduassets` and the Compose project was `eduassets`. Use a reviewed release commit, not an unknown local change. After approving the commit and CI:
+The backend lives in the separate [`edu-assets/api-eduassets`](https://github.com/edu-assets/api-eduassets) repository. In production I keep the checkout at `/opt/api-eduassets` and name the Compose project `eduassets`. Use a reviewed release commit, not an unknown local change. After approving the commit and CI:
 
 ```bash
 cd /opt/api-eduassets
@@ -71,17 +71,17 @@ Do not run `seed` during routine updates. The `seed` service is only for reviewe
 
 The multi-stage image keeps only production dependencies in runtime, runs without privilege, drops Linux capabilities, uses a read-only root filesystem, and has a restart policy. The migration target keeps Prisma CLI/TSX for the explicit release step. Prisma Client generation uses a synthetic local URL only during build; migrations never run automatically at startup.
 
-For Cloudflare Pages, use root `/`, `npm run build`, and output `dist`; set `VITE_API_BASE_URL=https://api.eduassets.tech` and `VITE_RFID_BRIDGE_ENABLED=false`. There is no `VITE_DOCS_BASE_URL`. The frontend fetches Markdown from an immutable commit pinned in `src/core/docs/docsService.ts` via `raw.githubusercontent.com`; use the bundled fallback only if the request fails. Set `CORS_ORIGIN=https://app.eduassets.tech`, with no trailing slash. CSP must allow the API, `https://raw.githubusercontent.com`, and the official Cloudflare Analytics beacon. CI validates code/templates but does not deploy Pages or the VM.
+For Cloudflare Pages, use root `/`, `npm run build`, and output `dist`; set `VITE_API_BASE_URL=https://api.eduassets.tech` and `VITE_RFID_BRIDGE_ENABLED=false`. There is no `VITE_DOCS_BASE_URL`. The frontend fetches Markdown from an immutable commit pinned in `src/core/docs/docsService.ts` via `raw.githubusercontent.com`; use the bundled fallback only if the request fails. Set `CORS_ORIGIN=https://app.eduassets.tech`, with no trailing slash. CSP must allow the API, `https://raw.githubusercontent.com`, and the official Cloudflare Analytics beacon. CI validates code and templates but does not deploy Pages or the VM.
 
-## Production release record — October 28, 2026
+## How I shipped the October 28, 2026 release
 
-The operator confirmed the API update from `edu-assets/api-eduassets`, commit `14b0716110750857daa27d0e979e3bec574e39e0`. The `eduassets-backend` and `eduassets-backend-migration` images were built with short tag `14b071611075`; migration `20261028173000_user_management_audit` was applied and the `api` service was recreated without rebuilding. `/health` and `/ready` returned the expected states through VM loopback and `https://api.eduassets.tech`. The first `docker compose ps` snapshot was during `health: starting`; no later `healthy` snapshot was recorded.
+I updated the API from `edu-assets/api-eduassets`, commit `14b0716110750857daa27d0e979e3bec574e39e0`. I built the `eduassets-backend` and `eduassets-backend-migration` images with short tag `14b071611075`, applied migration `20261028173000_user_management_audit` and recreated the `api` service without rebuilding. `/health` and `/ready` returned the expected states through VM loopback and `https://api.eduassets.tech`. I took the first `docker compose ps` snapshot during `health: starting` and did not record a later `healthy` one.
 
-Before migration, the operator created `eduassets-20261028T223140Z.dump.age` with `pg_dump` 18.6 against Neon 18.6 using a password-free Direct URL and mode-0600 `PGPASSFILE`; `age` encrypted the dump and `rclone` transferred the ciphertext to Cloudflare R2 bucket `eduassets-postgres-backups`. The 328366-byte object was listed in R2. The first `PUT` returned HTTP 501, but the next automatic retry completed the transfer. A local disposable restore is recorded separately in the API runbook; **this production object was not restored**. This deployment did not configure backup scheduling/retention or change Nginx/firewall/Cloudflare settings.
+Before the migration, I created `eduassets-20261028T223140Z.dump.age` with `pg_dump` 18.6 against Neon 18.6, using a password-free Direct URL and a mode-0600 `PGPASSFILE`. I encrypted the dump with `age`, transferred it with `rclone` to the Cloudflare R2 bucket `eduassets-postgres-backups` and confirmed the 328366-byte object in the listing. The first `PUT` returned HTTP 501, but the next automatic retry completed the transfer. I recorded a local disposable restore in the API runbook; **I did not restore this production object**. In this deployment I also did not set up backup scheduling or retention or change Nginx, firewall or Cloudflare settings.
 
 ## Nginx, trusted proxy and TLS
 
-Review `deploy/nginx/eduassets-api.conf.example`, replace the proposed hostname and certificate paths with verified values, and install only after creating a Cloudflare real-IP include with current official ranges. The include must trust only those ranges; the template overwrites `X-Forwarded-For` with Nginx’s sanitized address rather than a client-supplied chain. Client-IP attribution in Nginx/Express and rate limits depend on the proxy chain and current trusted ranges; missing or stale ranges may prevent correct attribution. Validate the chain on the host before considering the configuration complete. The template blocks `/auth/rfid` and `/ws/rfid` and does not enable WebSocket upgrades. Run `nginx -t` and reload only after operator review.
+Review `deploy/nginx/eduassets-api.conf.example`, replace the proposed hostname and certificate paths with verified values, and install only after creating a Cloudflare real-IP include with current official ranges. The include must trust only those ranges; the template overwrites `X-Forwarded-For` with Nginx’s sanitized address rather than a client-supplied chain. Client-IP attribution in Nginx/Express and rate limits depend on the proxy chain and current trusted ranges; missing or stale ranges may prevent correct attribution. Validate the chain on the host before considering the configuration complete. The template blocks `/auth/rfid` and `/ws/rfid` and does not enable WebSocket upgrades. Run `nginx -t`, review the configuration and only then reload.
 
 The backend defaults to loopback for direct non-production service use; the container deliberately binds inside its isolated network while Docker publishes only loopback. Public RFID remains off (`RFID_BRIDGE_ENABLED=false` and `VITE_RFID_BRIDGE_ENABLED=false`); no `/ws` proxy route is configured. Do not put the RFID kiosk on the public API instance.
 
@@ -97,7 +97,7 @@ The backend defaults to loopback for direct non-production service use; the cont
 
 ## Backup, retention and recovery
 
-From the backend repository checkout, run [`deploy/scripts/backup-postgres.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/backup-postgres.sh) using a protected environment file or secret manager; the output is custom-format `pg_dump`, mode 0600. Schedule it through the approved host/backup service; the backend repository does not install a schedule. Store backups encrypted and off the VM, separate from the live DB credentials. A recommended starting retention policy is 30 daily and 12 monthly recovery points, adjusted to an approved RPO/RTO and applicable privacy retention policy. The script intentionally does not delete old backups; implement retention in the approved backup storage system and alert on failed/missing jobs.
+From the backend repository checkout, run [`deploy/scripts/backup-postgres.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/backup-postgres.sh) using a protected environment file or secret manager; the output is custom-format `pg_dump`, mode 0600. To schedule it, use the systemd timer described in the [Hosting Guide §11.1](Hosting.md). Store backups encrypted and off the VM, separate from the live DB credentials. As a starting policy I recommend 30 daily and 12 monthly recovery points, adjusted to your recovery objectives and privacy retention rules. This script does not delete old backups; `prune-backups.sh` handles retention.
 
 For a restore drill, create a **new, empty, disposable** database. From the same backend checkout, review [`deploy/scripts/restore-postgres-empty-db.sh`](https://github.com/edu-assets/api-eduassets/blob/main/deploy/scripts/restore-postgres-empty-db.sh), then run:
 
@@ -114,7 +114,7 @@ The script refuses pre-existing objects in any non-system schema and never uses 
 
 Before release: verify backups and restore evidence; build/tag immutable images and set `EDUASSETS_IMAGE_TAG` explicitly, recording the previous tag; run CI; inspect migration SQL; apply it as an explicit release step; deploy one API instance; check `/health`, `/ready`, CORS, login, Guest response allowlists, and core workflows; then publish the Cloudflare Pages build manually. CI workflows validate code and smoke tests; the API deployment on the VM can be done automatically by `eduassets-deploy.timer` (Hosting §5.1), which deploys only `main` commits whose CI passed, takes a backup before migrations and rolls code/image back if the API does not become healthy.
 
-A Git/image rollback does **not** reverse a database migration. Use backward-compatible expand/migrate/contract changes. If a migration is not backward-compatible, restore only under an approved incident plan after evaluating data loss; do not run rollback SQL blindly. The first production migration, database backup policy, TLS, origin firewall, Cloudflare Pages settings and monitoring all remain unverified external tasks.
+A Git/image rollback does **not** reverse a database migration. Use backward-compatible expand/migrate/contract changes. If a migration is not backward-compatible, restore only under an approved incident plan after evaluating data loss; do not run rollback SQL blindly. The repository does not prove the production migration, backups, TLS, firewall, Cloudflare Pages settings or monitoring; I record what I did in the Hosting Guide.
 
 ## Troubleshooting
 

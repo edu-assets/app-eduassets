@@ -1,6 +1,6 @@
-# Modelo de Dados — eduAssets
+# Modelo de Dados do eduAssets
 
-O datasource do Prisma é PostgreSQL. Os campos escalares são não nulos, salvo quando o tipo do schema termina em `?`; os campos de relação abaixo são relações do Prisma, não colunas persistidas.
+Descrevo aqui as tabelas, as regras e os limites do banco. Uso PostgreSQL com Prisma. Os campos escalares são não nulos, salvo quando o tipo do schema termina em `?`; os campos de relação abaixo são relações do Prisma, não colunas persistidas.
 
 ## Entidades e campos
 
@@ -210,7 +210,7 @@ As relações com chave estrangeira são `Equipamento.categoriaId → Categoria.
 - Os índices secundários explícitos cobrem `Emprestimo.status`, `Ocorrencia.status`, quantidades disponível/quebrada do equipamento, `ItemEmprestimo.emprestimoId`, o composto `ItemEmprestimo(equipamentoId, emprestimoId)`, `Ocorrencia(equipamentoId, status, tipo)` e `PushSubscription.usuarioId`. `Emprestimo(dataRetirada, id)` sustenta a paginação do histórico (ordem `dataRetirada` e `id` decrescentes). `Emprestimo(status, dataAgendada)`, criado pela migration `20261123120000_loan_scheduling`, sustenta a busca de agendamentos.
 - `ItemEmprestimo.emprestimoId` e `Ocorrencia.equipamentoId` agora têm índices explícitos para as consultas e referências usadas; o primeiro também integra índice composto para localizar empréstimos abertos por equipamento.
 
-## Regras de negócio verificadas nos serviços do backend
+## Regras de negócio que apliquei nos serviços do backend
 
 ### Empréstimos e estoque
 
@@ -277,14 +277,14 @@ No início da API e uma vez por dia, empréstimos `DEVOLVIDO` ou `NAO_RETIRADO` 
 
 ## Limites de constraints e auditoria
 
-As migrations `20261022090000_stock_checks_and_fk_indexes` adicionam respectivamente constraints `CHECK` para contagens/quantidades e `Usuario.sessionVersion`, padrão `0`. A versão de sessão é comparada em cada autenticação; "sair de todos os aparelhos" e troca ou redefinição de senha incrementam o valor para revogar sessões anteriores (sair em um aparelho grava o `jti` em `SessaoEncerrada`). A migration de sessão preserva usuários existentes, mas exige novo login para JWTs emitidos antes dela. A migration `20260725225116_add_password_hash_to_usuario` adiciona `passwordHash` obrigatório sem valor padrão e, portanto, não pode ser aplicada a uma tabela `Usuario` já populada sem uma estratégia de backfill revisada. As checks ficam no SQL porque o schema Prisma 6 não oferece atributo `CHECK`. A migration de estoque falha em vez de reescrever linhas antigas que violem uma constraint; valide migrations em banco descartável/staging antes de produção. Checks entre tabelas para empréstimos/ocorrências abertos permanecem nos serviços transacionais. A migration `20261123120000_loan_scheduling` adiciona os CHECKs de agendamento: `dataPrevistaDevolucao IS NULL OR dataPrevistaDevolucao > dataRetirada`, e um empréstimo `AGENDADO` exige `dataAgendada` e `dataPrevistaDevolucao` preenchidas. Não há `CHECK` para o horizonte de 15 dias nem para outras consistências entre status e datas; essas regras ficam nos serviços transacionais. Grants, RLS, PostgREST e outros controles externos não são representados no schema Prisma; a verificação real está registrada abaixo.
+As migrations `20261022090000_stock_checks_and_fk_indexes` adicionam respectivamente constraints `CHECK` para contagens/quantidades e `Usuario.sessionVersion`, padrão `0`. A versão de sessão é comparada em cada autenticação; "sair de todos os aparelhos" e troca ou redefinição de senha incrementam o valor para revogar sessões anteriores (sair em um aparelho grava o `jti` em `SessaoEncerrada`). A migration de sessão preserva usuários existentes, mas exige novo login para JWTs emitidos antes dela. A migration `20260725225116_add_password_hash_to_usuario` adiciona `passwordHash` obrigatório sem valor padrão e, portanto, não pode ser aplicada a uma tabela `Usuario` já populada sem uma estratégia de backfill revisada. Escrevi as checks em SQL porque o schema Prisma 6 não oferece atributo `CHECK`. A migration de estoque falha em vez de reescrever linhas antigas que violem uma constraint; valide migrations em banco descartável/staging antes de produção. Checks entre tabelas para empréstimos/ocorrências abertos permanecem nos serviços transacionais. A migration `20261123120000_loan_scheduling` adiciona os CHECKs de agendamento: `dataPrevistaDevolucao IS NULL OR dataPrevistaDevolucao > dataRetirada`, e um empréstimo `AGENDADO` exige `dataAgendada` e `dataPrevistaDevolucao` preenchidas. Não há `CHECK` para o horizonte de 15 dias nem para outras consistências entre status e datas; essas regras ficam nos serviços transacionais. Grants, RLS, PostgREST e outros controles externos não são representados no schema Prisma; a verificação real está registrada abaixo.
 
 ## Grants e RLS verificados no banco
 
-Verificação feita em 12/11/2026 no SQL Editor do Neon (branch principal, banco `neondb`), consultando `information_schema.role_table_grants` e `pg_class.relrowsecurity` no schema `public`:
+Fiz esta verificação em 12/11/2026 no SQL Editor do Neon (branch principal, banco `neondb`), consultando `information_schema.role_table_grants` e `pg_class.relrowsecurity` no schema `public`:
 
 - **Grants:** somente o papel `neondb_owner` tem privilégios nas 10 tabelas (`AuditLog`, `Categoria`, `Emprestimo`, `Equipamento`, `ItemEmprestimo`, `Ocorrencia`, `PasswordResetToken`, `Responsavel`, `Usuario` e `_prisma_migrations`): `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`, `REFERENCES` e `TRIGGER`. Não há grants a `PUBLIC` nem a papéis de API de dados (`anonymous`, `authenticated`) ou a outros papéis.
-- **RLS:** desativado (`relrowsecurity = false`) em todas as tabelas. É o comportamento esperado: o banco não é exposto diretamente a clientes e a autorização é aplicada pela API.
+- **RLS:** desativado (`relrowsecurity = false`) em todas as tabelas. É o que eu esperava: não exponho o banco diretamente a clientes, e quem aplica a autorização é a API.
 - **Consequência:** como só o `neondb_owner` tem acesso às tabelas, a API se conecta com o papel dono do schema, que também pode executar DDL (`DROP`, `ALTER`). Melhoria opcional de menor privilégio: criar um papel da aplicação restrito a `SELECT/INSERT/UPDATE/DELETE` e reservar o `neondb_owner` para as migrations.
 
-Repita a verificação depois de mudanças de papéis ou de habilitar recursos do Neon que criem papéis (como a Data API). A tabela `PushSubscription` foi criada depois desta verificação, pela migration aplicada com o mesmo papel dono do schema; inclua-a, junto com `SessaoEncerrada`, na próxima conferência.
+Repita a verificação depois de mudanças de papéis ou de habilitar recursos do Neon que criem papéis (como a Data API). Criei a tabela `PushSubscription` depois desta verificação, por uma migration aplicada com o mesmo papel dono do schema; falta incluí-la, junto com `SessaoEncerrada`, na próxima conferência.

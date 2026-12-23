@@ -1,12 +1,12 @@
-# Manual do Usuário — eduAssets
+# Manual do Usuário do eduAssets
 
 ## 1. Visão geral
 
-O eduAssets organiza o inventário e o empréstimo de equipamentos escolares. A interface cobre **Início**, **Novo empréstimo**, **Devoluções**, **Dashboard**, **Ocorrências**, **Cadastros**, **Exportar**, **Configurações** e **Minha conta**.
+Criei o eduAssets para organizar o inventário e o empréstimo de equipamentos escolares. A interface cobre **Início**, **Novo empréstimo**, **Devoluções**, **Dashboard**, **Ocorrências**, **Cadastros**, **Exportar**, **Configurações** e **Minha conta**.
 
-Os prints deste manual usam dados fictícios.
+Fiz os prints deste manual com dados fictícios.
 
-O modelo atual acompanha quantidades por **categoria/modelo**. Ele não faz rastreamento individual por número de série; o campo **Número** em Ocorrências é uma identificação informada pelo operador para a ocorrência.
+O modelo atual acompanha quantidades por **categoria/modelo**. Ele não faz rastreamento individual por número de série; o campo **Número** em Ocorrências é uma identificação que você informa ao registrar a ocorrência.
 
 **Formulários e ações:** campos obrigatórios vazios ou preenchidos em formato inválido ficam destacados, com o aviso logo abaixo do próprio campo (no lugar do balão do navegador); o cursor vai para o primeiro campo a corrigir e o aviso some assim que o campo fica correto. Enquanto uma ação é processada, o botão mostra um indicador de carregamento, mantém o tamanho e não aceita cliques repetidos.
 
@@ -438,7 +438,7 @@ Quem prepara uma instância deve seguir o README e preencher valores próprios n
 - **Conta de professor:** empréstimos e reservas terminam no mesmo dia escolar, no máximo 5 reservas futuras por conta e 40 unidades de cada modelo por reserva. A grade horária é única para a escola.
 - **Cadastros:** nada é apagado; equipamentos, categorias, responsáveis e usuários são desativados. Renomear um equipamento ou uma categoria muda o nome também nos registros antigos.
 - **RFID:** é opcional e depende de configuração (`RFID_BRIDGE_ENABLED`/`VITE_RFID_BRIDGE_ENABLED`), rede/loopback, ponte, dependências e hardware compatível. A mesma LAN, sozinha, não garante funcionamento.
-- **Implantação:** a instância oficial roda em `app.eduassets.tech` com a API em `api.eduassets.tech` (registros datados no [Guia de Hospedagem](Hospedagem.md)). Backup criptografado diário com retenção, monitoramento externo e ensaio de restauração estão descritos no mesmo guia; a ativação de cada item na VM é registrada pelo operador.
+- **Implantação:** mantenho a instância oficial em `app.eduassets.tech`, com a API em `api.eduassets.tech`. No [Guia de Hospedagem](Hospedagem.md) descrevo o backup criptografado diário com retenção, o monitoramento externo e o ensaio de restauração, e registro a data em que ativei cada item na VM.
 - **Senha:** cada usuário altera a própria em **Minha conta** e pode recuperá-la por e-mail em **Esqueci minha senha** (quando a instalação tem e-mail configurado); o administrador também redefine senhas em **Cadastros → Usuários**. Convites também dependem do e-mail configurado.
 - **Segurança da UI:** guestGate, permissions e os atributos `data-requires-*` orientam a interface. As permissões efetivas são as das rotas/controllers do backend.
 - **Notificações push:** o texto é exibido em português nesta versão, e o som é o padrão do dispositivo, pois o navegador não permite som personalizado.

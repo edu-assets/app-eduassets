@@ -2,23 +2,23 @@
 
 [Português](README_PT.md) · [Backend API repository](https://github.com/edu-assets/api-eduassets)
 
-> **Status: Official version 2.0.0.** This repository contains the browser application for eduAssets. It is a React and TypeScript single-page application built with Vite; the API and database are maintained separately.
+> **Status: Official version 2.0.0.** This is the eduAssets browser application, a React and TypeScript single-page app built with Vite. I maintain the API and the database separately.
 
 ## Overview
 
 The frontend supports school-equipment inventory and loan workflows, including equipment and stock views, loan registration and returns, occurrence management, administrative screens, CSV/Excel/PDF exports, guest read-only access, and optional RFID-related UI. It also provides Portuguese and English interfaces and persistent light/dark theme selection.
 
-The application uses React 19, Tailwind CSS 4 limited to the project's own design tokens, and feature-first TypeScript modules. The backend remains the security boundary: frontend route guards and disabled controls are usability measures, not authorization. In production, the app communicates with `https://api.eduassets.tech` using cookie-only sessions (`HttpOnly`, `SameSite=Lax`, and `Secure` on HTTPS); the browser never stores a JWT in `localStorage`. If cookie-session capability cannot be confirmed, login fails closed.
+I use React 19, Tailwind CSS 4 limited to the project's own design tokens, and feature-first TypeScript modules. The backend remains the security boundary: frontend route guards and disabled controls are usability measures, not authorization. In production, the app communicates with `https://api.eduassets.tech` using cookie-only sessions (`HttpOnly`, `SameSite=Lax`, and `Secure` on HTTPS); the browser never stores a JWT in `localStorage`. If cookie-session capability cannot be confirmed, login fails closed.
 
 ## Repository layout
 
-- `src/app/` — the React shell: sidebar, phone bottom bar and the panel on screen;
-- `src/core/` — application-wide services, API client, routing, state, theme and localization;
-- `src/features/` — feature-specific screens and workflows;
-- `src/shared/` — shared UI and utilities;
-- `src/types/` — shared TypeScript types;
-- `public/` — static assets, security headers and project documentation;
-- `scripts/` — frontend asset and icon utilities.
+- `src/app/`: the React shell: sidebar, phone bottom bar and the panel on screen;
+- `src/core/`: application-wide services, API client, routing, state, theme and localization;
+- `src/features/`: feature-specific screens and workflows;
+- `src/shared/`: shared UI and utilities;
+- `src/types/`: shared TypeScript types;
+- `public/`: static assets, security headers and project documentation;
+- `scripts/`: frontend asset and icon utilities.
 
 ## Requirements
 
@@ -87,7 +87,7 @@ VITE_RFID_BRIDGE_ENABLED=false
 
 ## Documentation
 
-The canonical bilingual guides are maintained in [`edu-assets/docs-eduassets`](https://github.com/edu-assets/docs-eduassets/tree/main/public/docs) and hosted at https://docs.eduassets.tech. The About modal fetches Markdown from an immutable docs commit pinned in `src/core/docs/docsService.ts` via `raw.githubusercontent.com`; `VITE_DOCS_BASE_URL` is not supported. Markdown in `public/docs/` is used only when the pinned request fails or returns a non-success response. The production CSP must allow the API and `https://raw.githubusercontent.com`.
+I keep the canonical bilingual guides in [`edu-assets/docs-eduassets`](https://github.com/edu-assets/docs-eduassets/tree/main/public/docs) and host them at https://docs.eduassets.tech. The About modal fetches Markdown from an immutable docs commit pinned in `src/core/docs/docsService.ts` via `raw.githubusercontent.com`; `VITE_DOCS_BASE_URL` is not supported. Markdown in `public/docs/` is used only when the pinned request fails or returns a non-success response. The production CSP must allow the API and `https://raw.githubusercontent.com`.
 
 Main guides in the central repository:
 

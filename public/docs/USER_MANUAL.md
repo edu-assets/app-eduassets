@@ -1,12 +1,12 @@
-# User Manual — eduAssets
+# eduAssets User Manual
 
 ## 1. Overview
 
-eduAssets manages school-equipment inventory and loans. The interface covers **Home**, **New loan**, **Returns**, **Dashboard**, **Incidents**, **Records**, **Export**, **Settings** and **My account**.
+I created eduAssets to manage school-equipment inventory and loans. The interface covers **Home**, **New loan**, **Returns**, **Dashboard**, **Incidents**, **Records**, **Export**, **Settings** and **My account**.
 
-The screenshots in this manual use fictitious data.
+I took the screenshots in this manual with fictitious data.
 
-The current data model tracks quantities by **category/model**. It does not provide per-serial-number tracking; the **Number** field in Incidents is an operator-supplied identifier for an issue record.
+The current data model tracks quantities by **category/model**. It does not provide per-serial-number tracking; the **Number** field in Incidents is an identifier you enter when you register the issue.
 
 **Forms and actions:** required fields left empty or filled in an invalid format are highlighted, with the message right below the field (instead of the browser's bubble); the cursor moves to the first field to fix and the message disappears as soon as the field is valid. While an action is processed, its button shows a loading indicator, keeps its size and ignores repeated clicks.
 
@@ -438,7 +438,7 @@ Anyone preparing an installation should follow the README and provide local valu
 - **Teacher account:** loans and reservations end on the same school day, with at most 5 future reservations per account and 40 units of each model per reservation. The timetable is the same for the whole school.
 - **Records:** nothing is deleted; equipment, categories, responsible parties and users are deactivated. Renaming equipment or a category also changes the name on past records.
 - **RFID:** optional and dependent on configuration (`RFID_BRIDGE_ENABLED`/`VITE_RFID_BRIDGE_ENABLED`), network/loopback reachability, bridge, dependencies, and compatible hardware. The same LAN alone does not guarantee operation.
-- **Deployment:** the official instance runs at `app.eduassets.tech` with the API at `api.eduassets.tech` (dated records in the [Hosting Guide](Hosting.md)). Daily encrypted backups with retention, external monitoring and a restore drill are described in the same guide; the operator records when each item is enabled on the VM.
+- **Deployment:** I run the official instance at `app.eduassets.tech`, with the API at `api.eduassets.tech`. In the [Hosting Guide](Hosting.md) I describe the daily encrypted backup with retention, the external monitoring and the restore drill, and I record when I enabled each item on the VM.
 - **Password:** each user changes their own under **My account** and can recover it by email through **Forgot my password** (when the installation has email configured); administrators can also reset passwords in **Records → Users**. Invitations also depend on configured email.
 - **UI security:** guestGate, permissions, and `data-requires-*` attributes guide the interface. Effective authorization is enforced by backend routes/controllers.
 - **Push notifications:** the text is shown in Portuguese in this version, and the sound is the device default because browsers do not allow a custom sound.
