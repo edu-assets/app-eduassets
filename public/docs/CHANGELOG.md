@@ -22,7 +22,7 @@ Duas funções novas e uma revisão do sistema inteiro, do banco à tela. A API 
 
 - **Abertura:** a fonte de ícones caiu de 3,9 MB para 35 kB, e o app pede os dados assim que abre, sem esperar outras respostas.
 - **Banco:** as listas passam a sair da memória da API. O banco é lido uma vez por mudança, com qualquer número de abas abertas.
-- **Servidor:** a imagem da API ficou menor, e a verificação de saúde não abre mais um processo Node a cada 30 segundos.
+- **Servidor:** a imagem da API ficou menor, e a verificação de saúde não abre mais um processo Node a cada 30 segundos. O container tem limite de 384 MB de memória, para um vazamento reiniciar a API sem derrubar a VM.
 
 **Correções**
 

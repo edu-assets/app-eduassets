@@ -22,7 +22,7 @@ Two new features and a review of the whole system, from the database to the scre
 
 - **Opening:** the icon font went from 3.9 MB to 35 kB, and the app asks for its data as soon as it opens, without waiting for other answers.
 - **Database:** lists now come from the API's memory. The database is read once per change, however many tabs are open.
-- **Server:** the API image is smaller, and the health check no longer starts a Node process every 30 seconds.
+- **Server:** the API image is smaller, and the health check no longer starts a Node process every 30 seconds. The container is capped at 384 MB of memory, so a leak restarts the API without taking the VM down.
 
 **Fixes**
 
