@@ -30,7 +30,6 @@ describe('API de categorias e responsáveis', () => {
         fetchMock.mockReset();
         vi.stubGlobal('fetch', fetchMock);
         vi.doMock('../core/api/apiConfig.js', () => ({ API_BASE_URL: 'https://api.example.invalid' }));
-        fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ cookieSession: true }), { status: 200 }));
     });
     afterEach(() => {
         vi.unstubAllGlobals();
@@ -41,7 +40,7 @@ describe('API de categorias e responsáveis', () => {
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ id: 3, nome: 'Novo' }), { status: 200 }));
         const { atualizarCategoria } = await import('../core/api/categorias.js');
         await atualizarCategoria(3, { nome: 'Novo' });
-        const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
+        const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
         expect(url).toBe('https://api.example.invalid/categorias/3');
         expect(init.method).toBe('PATCH');
         expect(JSON.parse(String(init.body))).toEqual({ nome: 'Novo' });
@@ -51,7 +50,7 @@ describe('API de categorias e responsáveis', () => {
         fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ id: 2 }), { status: 200 }));
         const { atualizarResponsavel } = await import('../core/api/responsaveis.js');
         await atualizarResponsavel(2, { ativo: false });
-        const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
+        const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
         expect(url).toBe('https://api.example.invalid/responsaveis/2');
         expect(init.method).toBe('PATCH');
         expect(JSON.parse(String(init.body))).toEqual({ ativo: false });

@@ -825,13 +825,12 @@ describe('Continuar uses a non-passive request', () => {
     it('fetchMe sends GET /auth/me without the passive-activity header', async () => {
         vi.useRealTimers();
         const fetchMock = vi.fn()
-            .mockResolvedValueOnce(new Response(JSON.stringify({ cookieSession: true }), { status: 200 }))
             .mockResolvedValueOnce(new Response(JSON.stringify(ADMIN), { status: 200 }));
         vi.stubGlobal('fetch', fetchMock);
         try {
             const real = await vi.importActual<typeof import('../core/api/auth.js')>('../core/api/auth.js');
             await real.fetchMe();
-            const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
+            const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
             expect(url).toMatch(/\/auth\/me$/);
             expect(init.method).toBe('GET');
             expect(new Headers(init.headers).get('X-EduAssets-Atividade')).toBeNull();

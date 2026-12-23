@@ -132,12 +132,9 @@ interface RequestOptions extends OpcoesLeitura {
 }
 
 async function request<T>(path: string, { method = 'GET', body, authMode, passivo }: RequestOptions = {}): Promise<T> {
-    const cookieSession = await supportsHttpOnlySession();
-    if (authMode === 'cookie' && !cookieSession) {
-        const payload = { erro: 'backend.geral.api_indisponivel' };
-        throw new ApiError(t(payload.erro), 503, payload);
-    }
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    // Each extra header makes the browser ask permission (OPTIONS) before the request itself: only what is needed.
+    const headers: Record<string, string> = {};
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (authMode === 'cookie') headers['X-Auth-Mode'] = 'cookie';
     if (passivo) headers['X-EduAssets-Atividade'] = 'passiva';
 
@@ -146,7 +143,7 @@ async function request<T>(path: string, { method = 'GET', body, authMode, passiv
         response = await fetch(`${API_BASE_URL}${path}`, {
             method,
             headers,
-            credentials: cookieSession ? 'include' : 'omit',
+            credentials: 'include',
             body: body !== undefined ? JSON.stringify(body) : undefined
         });
     } catch {

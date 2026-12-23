@@ -42,13 +42,12 @@ describe('atualizarUsuario payload', () => {
 
     it('PATCHes /usuarios/:id with only the given fields', async () => {
         fetchMock
-            .mockResolvedValueOnce(new Response(JSON.stringify({ cookieSession: true }), { status: 200 }))
             .mockResolvedValueOnce(new Response(JSON.stringify({ id: 7, nome: 'Ana' }), { status: 200 }));
         const { atualizarUsuario } = await import('../core/api/usuarios.js');
 
         await atualizarUsuario(7, { nome: 'Ana', ativo: false });
 
-        const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
+        const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
         expect(url).toBe('https://api.example.invalid/usuarios/7');
         expect(init.method).toBe('PATCH');
         expect(JSON.parse(String(init.body))).toEqual({ nome: 'Ana', ativo: false, idioma: expect.any(String) });
@@ -61,7 +60,6 @@ describe('atualizarUsuario payload', () => {
         'backend.equipamentos.quantidade_em_uso'
     ])('maps API error key %s to the translated message', async (chave) => {
         fetchMock
-            .mockResolvedValueOnce(new Response(JSON.stringify({ cookieSession: true }), { status: 200 }))
             .mockResolvedValueOnce(new Response(JSON.stringify({ erro: chave }), { status: 409 }));
         const { atualizarUsuario } = await import('../core/api/usuarios.js');
 
