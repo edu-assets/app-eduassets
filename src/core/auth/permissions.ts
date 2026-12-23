@@ -1,4 +1,4 @@
-import { getUsuario } from '../state/authStore.js';
+import { getUsuario, isAutenticado } from '../state/authStore.js';
 
 export function isAdmin(): boolean {
     return getUsuario()?.nivelAcesso === 'ADMINISTRADOR';
@@ -8,6 +8,11 @@ export function isAdmin(): boolean {
 export function isProfessor(): boolean {
     const usuario = getUsuario();
     return usuario?.nivelAcesso === 'EDITOR' && usuario.responsavelId != null;
+}
+
+/** Signed-in staff: administrators and operators. */
+export function isEquipe(): boolean {
+    return isAutenticado() && !isProfessor();
 }
 
 /** Who gets push notifications (the API refuses the others): administrators and teachers. */

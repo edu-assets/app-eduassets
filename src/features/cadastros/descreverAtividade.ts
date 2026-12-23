@@ -11,6 +11,8 @@ export const ENTIDADES: Array<{ valor: EntidadeAuditoria; icone: string; rotulo:
     { valor: 'Categoria', icone: 'category', rotulo: 'shell.categorias' },
     { valor: 'Responsavel', icone: 'badge', rotulo: 'shell.responsaveis' },
     { valor: 'Usuario', icone: 'group', rotulo: 'shell.usuarios' },
+    { valor: 'Conferencia', icone: 'fact_check', rotulo: 'conferencia.titulo' },
+    { valor: 'GradeHoraria', icone: 'schedule', rotulo: 'grade.titulo' },
 ];
 
 /** Actions with their own sentence, whatever the record is. */
@@ -70,6 +72,14 @@ export function descreverAtividade(registro: RegistroAuditoria, nomes: NomesAtiv
     const depois = detalhes?.depois;
     const linhas = linhasItens(antes?.itens, depois?.itens, nomes);
     const contados = new Set(['itens', 'ativo', 'status']);
+    if (entidade === 'Conferencia') {
+        linhas.push(t('atividade.conferencia_resumo').replace('{modelos}', String(depois?.modelos)).replace('{diferencas}', String(depois?.diferencas)));
+    }
+    if (entidade === 'GradeHoraria') {
+        for (const turno of ['manha', 'tarde', 'noite']) {
+            if (antes?.[turno] !== depois?.[turno]) linhas.push(mudanca(t(`grade.${turno}`), antes?.[turno] ?? t('grade.sem_aulas'), depois?.[turno] ?? t('grade.sem_aulas')));
+        }
+    }
     if (acao === 'UPDATE' || acao === 'WRITE_OFF') {
         for (const campo of [...DATAS, 'quantidadeTotal', 'tipo']) {
             const de = antes?.[campo];

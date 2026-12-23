@@ -34,9 +34,13 @@ let passwordRecoverySupport = false;
 let pushNotificationsSupport = false;
 let gradeHoraria: GradeHoraria | null = null;
 let cookieSessionSupportCheck: Promise<boolean> | null = null;
+const ouvintesGrade = new Set<() => void>();
 
 export function supportsHttpOnlySession(): Promise<boolean> {
-    if (cookieSessionSupport !== null) return Promise.resolve(cookieSessionSupport);
+    return cookieSessionSupport !== null ? Promise.resolve(cookieSessionSupport) : lerCapacidades();
+}
+
+function lerCapacidades(): Promise<boolean> {
     if (!cookieSessionSupportCheck) {
         cookieSessionSupportCheck = (async () => {
             try {
@@ -77,6 +81,17 @@ export async function supportsPasswordRecovery(): Promise<boolean> {
 export async function obterGradeHoraria(): Promise<GradeHoraria | null> {
     await supportsHttpOnlySession();
     return gradeHoraria;
+}
+
+/** An administrator changed the timetable: reads it again and tells the open screens. A failure keeps the current one. */
+export async function atualizarGradeHoraria(): Promise<void> {
+    await lerCapacidades();
+    ouvintesGrade.forEach((avisar) => avisar());
+}
+
+export function subscribeGradeHoraria(avisar: () => void): () => void {
+    ouvintesGrade.add(avisar);
+    return () => { ouvintesGrade.delete(avisar); };
 }
 
 /** True when the API has Web Push (VAPID keys) configured. */

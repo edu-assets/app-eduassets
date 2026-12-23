@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { abrir, clicar } from './apoio';
+import { simulado } from './mock-api.mjs';
 
 test.use({ viewport: { width: 1366, height: 768 } });
 
@@ -103,3 +104,70 @@ test('devolver com problema registra a ocorrência junto', async ({ page }) => {
     ]);
     expect(req.postDataJSON().problemas[0]).toMatchObject({ descricao: 'Tela trincada' });
 });
+
+test('horários: editar, avisar reservas fora do horário e restaurar o padrão', async ({ page }) => {
+    await abrir(page, 'admin', '#app/cadastros/horarios');
+    simulado.reservasForaDaGrade = 2;
+    const salvar = page.locator('#btn-grade-salvar');
+    await expect(salvar).toBeDisabled();
+    // Overlaps the next lesson: named next to it, and nothing to save.
+    await page.fill('#grade-manha-0-fim', '0800');
+    await expect(page.locator('#grade-manha-1-problema')).toBeVisible();
+    await expect(salvar).toBeDisabled();
+    await page.fill('#grade-manha-0-fim', '0745');
+    await clicar(page, '[data-turno="noite"] [role="switch"]');
+    await salvar.click();
+    await expect(page.locator('#modal-confirmar-exclusao')).toContainText('2 reservas');
+    const [req] = await Promise.all([page.waitForRequest((r) => r.method() === 'PUT'), clicar(page, '#confirmar-exclusao-btn')]);
+    expect(req.postDataJSON()).toMatchObject({ confirmar: true, turnos: [{ id: 'manha', aulas: [{ inicio: '07:00', fim: '07:45' }, {}, {}, {}, {}, {}] }, { id: 'tarde' }] });
+    await expect(salvar).toBeDisabled();
+    await clicar(page, '#btn-grade-padrao');
+    await expect(page.locator('#grade-manha-0-fim')).toHaveValue('07:50');
+    await expect(salvar).toBeEnabled();
+});
+
+test('conferência: contar, continuar depois, estoque que mudou, corrigir e exportar', async ({ page }) => {
+    await abrir(page, 'admin', '#app/dashboard/conferencia');
+    await clicar(page, '#btn-conferir');
+    await page.fill('#conferencia-2', '17');
+    await clicar(page, '[data-equipamento-id="5"] .conferencia-confere');
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect(page.locator('#conferencia-progresso')).toContainText('2 de 6');
+    await clicar(page, '#btn-conferir');
+    await expect(page.locator('#conferencia-2')).toHaveValue('17');
+    // Someone lends one tablet while the review is open.
+    simulado.estoqueMudou = 2;
+    await clicar(page, '#btn-conferencia-revisar');
+    await clicar(page, '#btn-conferencia-salvar');
+    await expect(page.locator('#conferencia-2-situacao')).toContainText('Conte de novo');
+    await expect(page.locator('#conferencia-2')).toHaveValue('');
+    await page.fill('#conferencia-2', '17');
+    await clicar(page, '#btn-conferencia-revisar');
+    await page.locator('.conferencia-diferenca[data-equipamento-id="2"] input').check();
+    const [req] = await Promise.all([page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/conferencias')), clicar(page, '#btn-conferencia-salvar')]);
+    expect(req.postDataJSON().itens).toEqual([
+        { equipamentoId: 2, esperado: 18, contado: 17, corrigir: true }, { equipamentoId: 5, esperado: 16, contado: 16, corrigir: false }]);
+    await expect(page.locator('#conferencias-anteriores .atividade-linha')).toHaveCount(3);
+    expect(await page.evaluate(() => localStorage.getItem('eduassets_conferencia'))).toBeNull();
+    await clicar(page, '#btn-dashboard-exportar');
+    await clicar(page, '[data-tipo="conferencias"]');
+    const [arquivo] = await Promise.all([page.waitForEvent('download'), page.locator('#panel-exportar button[type="submit"]').click()]);
+    expect(arquivo.suggestedFilename()).toMatch(/^conferencias-eduassets-.*\.csv$/);
+});
+
+test('conferência: operador só registra, sem corrigir o total', async ({ page }) => {
+    await abrir(page, 'editor', '#app/dashboard/conferencia');
+    await clicar(page, '#btn-conferir');
+    await page.fill('#conferencia-2', '17');
+    await clicar(page, '#btn-conferencia-revisar');
+    await expect(page.locator('.conferencia-diferenca')).toHaveCount(1);
+    await expect(page.locator('.conferencia-corrigir')).toHaveCount(0);
+});
+
+for (const perfil of ['professor', 'convidado'] as const) {
+    test(`conferência: ${perfil} não tem a aba`, async ({ page }) => {
+        await abrir(page, perfil, '#app/dashboard/conferencia');
+        await expect(page.locator('#tab-btn-conferencia')).toHaveCount(0);
+        await expect(page.locator('#tab-btn-estoque')).toHaveAttribute('aria-selected', 'true');
+    });
+}

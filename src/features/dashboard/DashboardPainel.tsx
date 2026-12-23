@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { isEquipe } from '../../core/auth/permissions.js';
 import { showToast } from '../../core/ui/index.js';
-import { isAutenticado, subscribe as subscribeAuth } from '../../core/state/authStore.js';
+import { getUsuario, isAutenticado, subscribe as subscribeAuth } from '../../core/state/authStore.js';
 import { getEquipamentos, subscribe as subscribeEquipamentos } from '../../core/state/equipamentoStore.js';
 import { getLoadStatus, subscribeLoadStatus } from '../../core/state/loadStatus.js';
 import {
@@ -19,6 +20,7 @@ import { cx } from '../../shared/react/classes.js';
 import { Carga } from '../../shared/react/estados.js';
 import { useAssinatura, useIdioma } from '../../shared/react/hooks.js';
 import { Icone } from '../../shared/react/Icone.js';
+import { Conferencia } from './Conferencia.js';
 import { Estoque } from './Estoque.js';
 import { Historico } from './Historico.js';
 import { Inspetor, type Inspecao } from './Inspetor.js';
@@ -29,7 +31,8 @@ const ATRASO_BUSCA_HISTORICO_MS = 300;
 
 const ABAS = [
     { aba: 'estoque', icone: 'inventory_2', rotulo: 'inicio.resumo_estoque' },
-    { aba: 'historico', icone: 'history', rotulo: 'dashboard.aba_historico' }
+    { aba: 'historico', icone: 'history', rotulo: 'dashboard.aba_historico' },
+    { aba: 'conferencia', icone: 'fact_check', rotulo: 'conferencia.titulo' }
 ] as const;
 
 const CARTOES = [
@@ -43,7 +46,10 @@ const CARTOES = [
 export function DashboardPainel() {
     useIdioma();
     useAssinatura(subscribeAuth, subscribeEquipamentos, subscribeLoans, subscribeHistorico, subscribeOcorrencias, subscribeLoadStatus);
-    const [aba, setAba] = useState<Inspecao['tipo']>('estoque');
+    const [abaEscolhida, setAba] = useState<(typeof ABAS)[number]['aba']>('estoque');
+    // Counting is for staff: the tab goes away with the session that opened it.
+    const equipe = isEquipe();
+    const aba = abaEscolhida === 'conferencia' && !equipe ? 'estoque' : abaEscolhida;
     const [termo, setTermo] = useState('');
     const [inspecao, setInspecao] = useState<Inspecao | null>(null);
     const timerBusca = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -82,7 +88,7 @@ export function DashboardPainel() {
     const marcado = (tipo: Inspecao['tipo']): string | null => (inspecao?.aberto && inspecao.tipo === tipo ? inspecao.id : null);
 
     const exportar = (): void => {
-        if (aba === 'historico') {
+        if (aba !== 'estoque') {
             document.querySelector<HTMLElement>('.nav-link[data-panel="panel-exportar"]')?.click();
             return;
         }
@@ -126,14 +132,14 @@ export function DashboardPainel() {
                 <div className="w-full bg-surface border border-line rounded-lg p-6 box-border overflow-hidden min-w-0 max-640:py-4 max-640:px-3 max-360:py-3 max-360:px-2 baixa-1024:p-3">
                     <div className="flex flex-wrap gap-y-0 gap-x-2 mb-5 border-b border-b-line items-end max-640:gap-y-2.5 baixa-1024:mb-2.5">
                         <div className="flex gap-2 items-end flex-wrap" role="tablist" onKeyDown={teclasDasAbas}>
-                            {ABAS.map(({ aba: nome, icone, rotulo }) => (
+                            {ABAS.filter(({ aba: nome }) => nome !== 'conferencia' || equipe).map(({ aba: nome, icone, rotulo }) => (
                                 <button key={nome} {...propsAba(aba === nome)} className={cx('dashboard-tab-link', aba === nome && 'active')}
                                     id={`tab-btn-${nome}`} aria-controls={`tab-${nome}`} data-tab={nome} onClick={() => { setAba(nome); fechar(); }}>
                                     <Icone nome={icone} />{t(rotulo)}
                                 </button>
                             ))}
                         </div>
-                        <div className="dashboard-toolbar" id="dashboard-toolbar">
+                        <div className="dashboard-toolbar" id="dashboard-toolbar" hidden={aba === 'conferencia'}>
                             <div className="controle-tabs-ferramentas">
                                 <div className="controle-busca-wrap">
                                     <Icone nome="search" />
@@ -159,6 +165,11 @@ export function DashboardPainel() {
                         <Historico loans={loans} marcado={marcado('historico')} aoAbrir={(id) => abrir('historico', id)}
                             aoLimpar={() => { limparCampoBusca(); void limparFiltrosHistorico(); }} />
                     </div>
+                    {equipe && (
+                        <div className={cx('dashboard-tab-content', aba === 'conferencia' && 'active')} id="tab-conferencia" role="tabpanel" aria-labelledby="tab-btn-conferencia">
+                            {aba === 'conferencia' && <Conferencia key={getUsuario()?.id} />}
+                        </div>
+                    )}
                 </div>
                 <Inspetor inspecao={inspecao} anterior={vizinho(-1)} proximo={vizinho(1)} aoFechar={fechar}
                     aoNavegar={(id) => { if (inspecao) abrir(inspecao.tipo, id); }} />

@@ -13,6 +13,7 @@ import { useAoAbrirPainel, useIdioma } from '../../shared/react/hooks.js';
 import { Icone } from '../../shared/react/Icone.js';
 import { Atividade } from './Atividade.js';
 import { FormCategoria, FormEquipamento, FormNovo, FormResponsavel, FormUsuario, type CampoComOpcoes, type ContextoEdicao } from './FormCadastro.js';
+import { Horarios } from './Horarios.js';
 import { Registros, type Acoes } from './Linhas.js';
 import { ListaProfessores } from './ListaProfessores.js';
 import { cargoVisivel } from './logic.js';
@@ -25,13 +26,16 @@ import {
 import { ehMobile, manterCampoVisivel, sincronizarViewport } from './sheet.js';
 import type { Categoria, Equipamento, Responsavel, Usuario } from '../../types/index.js';
 
-type Aba = TipoCadastro | 'atividade';
+type Aba = TipoCadastro | 'horarios' | 'atividade';
+/** Tabs with a view of their own instead of the list of records. */
+const semLista = (aba: Aba): aba is 'horarios' | 'atividade' => aba === 'horarios' || aba === 'atividade';
 
 const ABAS: Array<{ tipo: Aba; icone: string; rotulo: string }> = [
     { tipo: 'equipamentos', icone: 'devices', rotulo: 'exportar.equipamentos' },
     { tipo: 'responsaveis', icone: 'badge', rotulo: 'shell.responsaveis' },
     { tipo: 'usuarios', icone: 'group', rotulo: 'shell.usuarios' },
     { tipo: 'categorias', icone: 'category', rotulo: 'shell.categorias' },
+    { tipo: 'horarios', icone: 'schedule', rotulo: 'grade.titulo' },
     { tipo: 'atividade', icone: 'history', rotulo: 'atividade.titulo' },
 ];
 
@@ -88,7 +92,7 @@ export function CadastrosPainel() {
     const [detalhe, setDetalhe] = useState<Detalhe | null>(null);
     /** Counts the openings: a new form each time. */
     const [aberturas, setAberturas] = useState(0);
-    /** Each visit to Atividade reads the newest entries. */
+    /** Each visit to Horários or Atividade reads the newest data. */
     const [visitas, setVisitas] = useState(0);
     const [menuAberto, setMenuAberto] = useState<number | null>(null);
     const [carregando, setCarregando] = useState<string[]>([]);
@@ -208,7 +212,7 @@ export function CadastrosPainel() {
         // The router clicks the tab and then announces the panel in the same task: load once.
         abertoAgora.current = true;
         setTimeout(() => { abertoAgora.current = false; });
-        if (tipo === 'atividade') {
+        if (semLista(tipo)) {
             tipoAtual.current = null;
             voltar(false);
             setVisitas((n) => n + 1);
@@ -218,7 +222,7 @@ export function CadastrosPainel() {
     // Entering the screen loads the active tab the first time and refreshes it afterwards.
     useAoAbrirPainel('panel-cadastros', () => {
         if (abertoAgora.current) return;
-        if (!tipoAtual.current || aba === 'atividade') abrirAba(aba);
+        if (!tipoAtual.current || semLista(aba)) abrirAba(aba);
         else if (!detalheAtual.current) void recarregar(true);
     });
 
@@ -501,7 +505,7 @@ export function CadastrosPainel() {
                 <div className="controle-tabs" id="cadastros-abas" role="tablist" aria-label={t('shell.cadastros')} onKeyDown={teclasDasAbas}>
                     {ABAS.flatMap(({ tipo, icone, rotulo }) => [
                         <button key={tipo} {...propsAba(tipo === aba)} className={cx('controle-tab-link cadastro-aba', tipo === aba && 'active')}
-                            id={`cadastros-tab-${tipo}`} aria-controls={tipo === 'atividade' ? 'cadastros-atividade' : 'modal-cadastro'} data-tab={tipo} data-cadastro={tipo} data-requires-admin=""
+                            id={`cadastros-tab-${tipo}`} aria-controls={semLista(tipo) ? `cadastros-${tipo}` : 'modal-cadastro'} data-tab={tipo} data-cadastro={tipo} data-requires-admin=""
                             onClick={() => abrirAba(tipo)}>
                             <Icone nome={icone} />{t(rotulo)}
                         </button>,
@@ -509,12 +513,15 @@ export function CadastrosPainel() {
                     ]).slice(0, -1)}
                 </div>
             </div>
+            <div id="cadastros-horarios" className="max-w-page mt-4" role="tabpanel" aria-labelledby="cadastros-tab-horarios" hidden={aba !== 'horarios'}>
+                {aba === 'horarios' && <Horarios key={visitas} />}
+            </div>
             <div id="cadastros-atividade" className="max-w-page mt-4" role="tabpanel" aria-labelledby="cadastros-tab-atividade" hidden={aba !== 'atividade'}>
                 {aba === 'atividade' && <Atividade key={visitas} />}
             </div>
             {/* Escape steps back from the detail view to the list. */}
             <div className="modal-overlay modal-overlay--inline active" id="modal-cadastro" role="tabpanel" aria-labelledby={`cadastros-tab-${aba}`}
-                hidden={aba === 'atividade'} ref={overlay} onKeyDown={(e) => {
+                hidden={semLista(aba)} ref={overlay} onKeyDown={(e) => {
                     if (e.key !== 'Escape' || !detalheAtual.current) return;
                     e.stopPropagation();
                     voltar();

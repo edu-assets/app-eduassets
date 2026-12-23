@@ -8,7 +8,8 @@ const mocks = vi.hoisted(() => ({
     carregarEquipamentos: vi.fn(),
     carregarEmprestimos: vi.fn(),
     carregarOcorrencias: vi.fn(),
-    carregarResponsaveis: vi.fn()
+    carregarResponsaveis: vi.fn(),
+    atualizarGradeHoraria: vi.fn()
 }));
 
 vi.mock('../core/state/authStore.js', () => ({
@@ -19,6 +20,7 @@ vi.mock('../core/state/authStore.js', () => ({
     }
 }));
 vi.mock('../core/api/sync.js', () => ({ obterEstadoSync: mocks.obterEstadoSync }));
+vi.mock('../core/api/apiClient.js', () => ({ atualizarGradeHoraria: mocks.atualizarGradeHoraria }));
 vi.mock('../core/state/equipamentoStore.js', () => ({ carregarEquipamentos: mocks.carregarEquipamentos }));
 vi.mock('../core/state/loanStore.js', () => ({ carregarEmprestimos: mocks.carregarEmprestimos }));
 vi.mock('../core/state/ocorrenciasStore.js', () => ({ carregarOcorrencias: mocks.carregarOcorrencias }));
@@ -158,6 +160,7 @@ describe('liveSync', () => {
         [['Equipamento'], ['carregarEquipamentos']],
         [['Categoria'], ['carregarEquipamentos']],
         [['Responsavel'], ['carregarResponsaveis']],
+        [['GradeHoraria'], ['atualizarGradeHoraria']],
         [['Emprestimo', 'Responsavel'], ['carregarEmprestimos', 'carregarEquipamentos', 'carregarResponsaveis']],
         [['Usuario', 'Desconhecida'], []]
     ] as const)('mapa entidade -> stores: %j', async (entidades, esperados) => {
@@ -166,7 +169,7 @@ describe('liveSync', () => {
         await vi.advanceTimersByTimeAsync(30_000);
 
         const chamados = (Object.keys(mocks) as Array<keyof typeof mocks>)
-            .filter((chave) => chave.startsWith('carregar') && (mocks[chave] as ReturnType<typeof vi.fn>).mock.calls.length > 0)
+            .filter((chave) => /^(carregar|atualizar)/.test(chave) && (mocks[chave] as ReturnType<typeof vi.fn>).mock.calls.length > 0)
             .sort();
         expect(chamados).toEqual([...esperados].sort());
     });

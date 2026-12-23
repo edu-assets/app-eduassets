@@ -1245,3 +1245,187 @@
         white-space: nowrap;
     }
 }
+
+/* ===== Conferência: shelf count ===== */
+#dashboard-toolbar[hidden] {
+    display: none;
+}
+
+.conferencia-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin-bottom: 14px;
+}
+
+.conferencia-titulo {
+    margin: 0;
+    font-size: var(--text-md);
+    font-weight: 600;
+    color: var(--ink);
+    outline: none;
+}
+
+.conferencia-sub {
+    margin: 3px 0 0;
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.conferencia-categoria {
+    flex: 0 1 240px;
+}
+
+/* icon | model | field | matches; the difference goes under the model. */
+.conferencia-linha {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) 84px 48px;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 12px 14px;
+}
+
+.conferencia-icone {
+    width: 32px;
+    height: 32px;
+}
+
+.conferencia-texto {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    cursor: text;
+}
+
+.conferencia-esperado {
+    font-size: var(--text-sm);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.conferencia-campo,
+.conferencia-confere {
+    height: 48px;
+    box-sizing: border-box;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--input-bg);
+    color: var(--ink);
+}
+
+.conferencia-campo {
+    width: 100%;
+    padding: 0 8px;
+    font-family: inherit;
+    font-size: var(--text-lg);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.conferencia-confere {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    padding: 0;
+    cursor: pointer;
+    transition: background-color var(--dur-ui) var(--ease-soft), border-color var(--dur-ui) var(--ease-soft), color var(--dur-ui) var(--ease-soft);
+}
+
+.conferencia-confere:hover {
+    border-color: var(--state-ok);
+    color: var(--state-ok);
+}
+
+.conferencia-confere.active {
+    border-color: var(--state-ok);
+    background-color: var(--success-bg);
+    color: var(--state-ok);
+}
+
+.conferencia-campo:focus-visible,
+.conferencia-confere:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+.conferencia-situacao {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--state-warn);
+}
+
+.conferencia-linha :is(.conferencia-fora, .conferencia-situacao) {
+    grid-column: 2 / -1;
+}
+
+.conferencia-linha .conferencia-situacao:empty {
+    display: none;
+}
+
+.conferencia-situacao .material-symbols-outlined {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+}
+
+.conferencia-corrigir {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: var(--text-sm);
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.conferencia-corrigir input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--brand);
+}
+
+.conferencia-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+@media (max-width: 640px) {
+    .conferencia-linha {
+        grid-template-columns: 28px minmax(0, 1fr) 68px 44px;
+        gap: 4px 8px;
+        padding: 12px 10px;
+    }
+
+    .conferencia-icone {
+        width: 28px;
+        height: 28px;
+    }
+
+    .conferencia-confere {
+        width: 44px;
+    }
+
+    .conferencia-categoria,
+    .conferencia-topo .btn,
+    .conferencia-acoes .btn {
+        flex: 1 1 100%;
+    }
+
+    .conferencia-diferenca .conferencia-corrigir {
+        grid-column: 2;
+    }
+}

@@ -1,5 +1,5 @@
 /**
- * School timetable (GET /auth/session-capabilities → gradeHoraria, from the API's config/gradeHoraria.ts) and the
+ * School timetable (GET /auth/session-capabilities → gradeHoraria, edited in Cadastros › Horários) and the
  * lesson arithmetic behind "Devolver em 1 aula / 2 aulas / 3 aulas". Breaks are the gaps between lessons.
  * Lesson times are the school's, whatever the time zone set on the device.
  */

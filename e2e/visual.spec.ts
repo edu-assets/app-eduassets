@@ -47,6 +47,13 @@ const TELAS: Tela[] = [
     { nome: 'dashboard-detalhe', rota: '#app/dashboard', passos: c('.estoque-row') },
     { nome: 'historico', rota: '#app/dashboard/historico' },
     { nome: 'historico-detalhe', rota: '#app/dashboard/historico', passos: c('.historico-row') },
+    { nome: 'conferencia', rota: '#app/dashboard/conferencia' },
+    { nome: 'conferencia-contar', rota: '#app/dashboard/conferencia', passos: async (p) => {
+        await clicar(p, '#btn-conferir'); await p.fill('#conferencia-2', '17'); await p.fill('#conferencia-4', '3'); await clicar(p, '[data-equipamento-id="5"] .conferencia-confere');
+    } },
+    { nome: 'conferencia-revisar', rota: '#app/dashboard/conferencia', passos: async (p) => {
+        await clicar(p, '#btn-conferir'); await p.fill('#conferencia-2', '17'); await p.fill('#conferencia-4', '3'); await clicar(p, '#btn-conferencia-revisar');
+    } },
     { nome: 'ocorrencias', rota: '#app/controle' },
     { nome: 'ocorrencias-convidado', rota: '#app/controle', perfil: 'convidado' },
     { nome: 'ocorrencias-manutencao', rota: '#app/controle', passos: c('[data-controle-tab="manutencao"]') },
@@ -59,6 +66,7 @@ const TELAS: Tela[] = [
     { nome: 'cadastros-responsaveis', rota: '#app/cadastros/responsaveis' },
     { nome: 'cadastros-usuarios', rota: '#app/cadastros/usuarios' },
     { nome: 'cadastros-categorias', rota: '#app/cadastros/categorias' },
+    { nome: 'cadastros-horarios', rota: '#app/cadastros/horarios' },
     { nome: 'cadastros-editar-equipamento', rota: '#app/cadastros', passos: c('[data-ajustar-total-id="2"]') },
     { nome: 'cadastros-editar-usuario', rota: '#app/cadastros/usuarios', passos: c('[data-editar-usuario-id="3"]') },
     { nome: 'exportar', rota: '#app/exportar' },

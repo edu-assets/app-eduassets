@@ -1,6 +1,6 @@
 import { http } from './apiClient.js';
 
-export type EntidadeAuditoria = 'Emprestimo' | 'Ocorrencia' | 'Equipamento' | 'Categoria' | 'Responsavel' | 'Usuario';
+export type EntidadeAuditoria = 'Emprestimo' | 'Ocorrencia' | 'Equipamento' | 'Categoria' | 'Responsavel' | 'Usuario' | 'Conferencia' | 'GradeHoraria';
 
 /** Ids, quantities, dates, status and flags before and after a change; never names or free text. */
 export interface DetalhesAuditoria {

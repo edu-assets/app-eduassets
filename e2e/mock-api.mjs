@@ -260,11 +260,44 @@ function mutar(method, path, dados = {}) {
   }
   return null;
 }
+/** Saved counts; `estoqueMudou` makes the next save find another quantity on the shelf (someone lent meanwhile). */
+const conferenciasIniciais = () => [
+  { id: 2, criadoEm: iso(16, 30, -7), criadoPor: editor, itens: [
+    { equipamentoId: 5, modelo: 'Logitech M90', categoria: 'Mouse', esperado: 16, contado: 16, totalAntes: null, totalDepois: null },
+    { equipamentoId: 2, modelo: 'Positivo T2072D', categoria: 'Tablet', esperado: 21, contado: 19, totalAntes: 62, totalDepois: 60 }] },
+  { id: 1, criadoEm: iso(9, 10, -40), criadoPor: admin, itens: [{ equipamentoId: 4, modelo: 'JBL Go 3', categoria: 'Caixa de som', esperado: 2, contado: 2, totalAntes: null, totalDepois: null }] },
+];
+let conferencias = conferenciasIniciais();
+let grade = null;
+export const simulado = { estoqueMudou: null, reservasForaDaGrade: 0 };
+const gradeEditavel = () => ({ turnos: grade ?? GRADE.turnos, padrao: GRADE.turnos, atualizadoEm: grade && relogio().toISOString(), atualizadoPor: grade && admin });
+function operacao(method, path, dados) {
+  if (path === '/grade-horaria') {
+    if (method === 'PUT') {
+      if (simulado.reservasForaDaGrade && !dados.confirmar) return { status: 409, json: { erro: 'backend.grade.reservas_fora_da_grade', reservas: simulado.reservasForaDaGrade } };
+      grade = dados.turnos;
+    }
+    return { status: 200, json: gradeEditavel() };
+  }
+  if (path !== '/conferencias') return null;
+  if (method === 'GET') return { status: 200, json: { itens: conferencias, proximoCursor: null } };
+  if (simulado.estoqueMudou) { equipamentos.find((e) => e.id === simulado.estoqueMudou).quantidadeDisponivel -= 1; simulado.estoqueMudou = null; }
+  const de = (id) => equipamentos.find((e) => e.id === id);
+  const mudaram = dados.itens.filter((i) => de(i.equipamentoId).quantidadeDisponivel !== i.esperado).map((i) => ({ equipamentoId: i.equipamentoId, disponivel: de(i.equipamentoId).quantidadeDisponivel }));
+  if (mudaram.length) return { status: 409, json: { erro: 'backend.conferencias.estoque_mudou', itens: mudaram } };
+  const itens = dados.itens.map(({ equipamentoId, esperado, contado, corrigir }) => {
+    const e = de(equipamentoId); const totalAntes = e.quantidadeTotal;
+    if (corrigir) { e.quantidadeTotal += contado - esperado; e.quantidadeDisponivel = contado; }
+    return { equipamentoId, modelo: e.modelo, categoria: e.categoria.nome, esperado, contado, totalAntes: corrigir ? totalAntes : null, totalDepois: corrigir ? e.quantidadeTotal : null };
+  });
+  conferencias = [{ id: conferencias[0].id + 1, criadoEm: relogio().toISOString(), criadoPor: admin, itens }, ...conferencias];
+  return { status: 201, json: conferencias[0] };
+}
 function body(path, search) {
   // The app calibrates its clock from /sync/estado (serverClock.registrarAmostra).
   if (path === '/sync/estado') return { status: 200, json: { serverTime: relogio().toISOString(), cursor: '0', entidades: [] } };
   if (path === '/ready' || path === '/health') return { status: 200, json: { status: 'ok' } };
-  if (path === '/auth/session-capabilities') return { status: 200, json: { cookieSession: true, passwordRecovery: false, pushNotifications: false, gradeHoraria: GRADE } };
+  if (path === '/auth/session-capabilities') return { status: 200, json: { cookieSession: true, passwordRecovery: false, pushNotifications: false, gradeHoraria: { ...GRADE, turnos: grade ?? GRADE.turnos } } };
   if (path === '/auth/me' && ADMIN === 'professor') return { status: 200, json: PROFESSOR };
   if (path === '/auth/me' && ADMIN === 'editor') return { status: 200, json: { id: 2, nome: 'Editor Demo', login: 'editor.demo', nivelAcesso: 'EDITOR', senhaAlteradaEm: relogio().toISOString() } };
   if (path === '/auth/me') return ADMIN
@@ -308,6 +341,9 @@ function reiniciarDados() {
   emprestimos.splice(0, Infinity, ...copia.emprestimos);
   ocorrencias.splice(0, Infinity, ...copia.ocorrencias);
   usuarios.splice(0, Infinity, ...structuredClone(CONTAS));
+  conferencias = conferenciasIniciais();
+  grade = null;
+  Object.assign(simulado, { estoqueMudou: null, reservasForaDaGrade: 0 });
 }
 
 /** perfil: false (guest), true (administrator), 'editor' or 'professor' (editor linked to a responsible person). */
@@ -320,7 +356,7 @@ export async function mockApi(page, perfil = false) {
       'access-control-allow-headers': req.headers()['access-control-request-headers'] ?? '*', 'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS', 'content-type': 'application/json', date: relogio().toUTCString() };
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     let dados = {}; try { dados = req.postDataJSON() || {}; } catch { /* no body */ }
-    const r = (req.method() !== 'GET' && mutar(req.method(), u.pathname, dados)) || body(u.pathname, u.search);
+    const r = operacao(req.method(), u.pathname, dados) || (req.method() !== 'GET' && mutar(req.method(), u.pathname, dados)) || body(u.pathname, u.search);
     return route.fulfill({ status: r.status, headers, body: r.status === 204 ? '' : JSON.stringify(r.json) });
   });
 }

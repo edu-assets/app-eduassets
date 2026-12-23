@@ -1,3 +1,4 @@
+import { atualizarGradeHoraria } from '../api/apiClient.js';
 import { obterEstadoSync } from '../api/sync.js';
 import { isAutenticado, subscribe as subscribeAuth } from './authStore.js';
 import { carregarEquipamentos } from './equipamentoStore.js';
@@ -33,7 +34,7 @@ import { getSessionDataVersion } from './sessionDataVersion.js';
  *   sessão mudou durante a requisição. Todas as requisições automáticas são passivas (não renovam o timeout do admin).
  */
 
-type ChaveStore = 'equipamentos' | 'emprestimos' | 'ocorrencias' | 'responsaveis';
+type ChaveStore = 'equipamentos' | 'emprestimos' | 'ocorrencias' | 'responsaveis' | 'gradeHoraria';
 
 interface Pedido {
     /** Consultar /sync/estado (ou, sem sync/convidado, recarregar tudo) em vez de recarregar stores específicos. */
@@ -73,19 +74,21 @@ const ENTIDADE_PARA_STORES: Record<string, readonly ChaveStore[]> = {
     Ocorrencia: ['ocorrencias', 'equipamentos'],
     Equipamento: ['equipamentos'],
     Categoria: ['equipamentos'],
-    Responsavel: ['responsaveis']
+    Responsavel: ['responsaveis'],
+    GradeHoraria: ['gradeHoraria']
 };
 
 const EVENTOS_ENTRADA = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
 
 const STORES_PUBLICOS: readonly ChaveStore[] = ['equipamentos', 'emprestimos', 'ocorrencias'];
-const STORES_AUTENTICADO: readonly ChaveStore[] = [...STORES_PUBLICOS, 'responsaveis'];
+const STORES_AUTENTICADO: readonly ChaveStore[] = [...STORES_PUBLICOS, 'responsaveis', 'gradeHoraria'];
 
 const CARREGADORES: Record<ChaveStore, (opcoes: { passivo: true }) => Promise<unknown>> = {
     equipamentos: (opcoes) => carregarEquipamentos(opcoes),
     emprestimos: (opcoes) => carregarEmprestimos(opcoes),
     ocorrencias: (opcoes) => carregarOcorrencias(opcoes),
-    responsaveis: (opcoes) => carregarResponsaveis(opcoes)
+    responsaveis: (opcoes) => carregarResponsaveis(opcoes),
+    gradeHoraria: () => atualizarGradeHoraria()
 };
 
 let iniciado = false;

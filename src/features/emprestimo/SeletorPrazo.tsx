@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { obterGradeHoraria } from '../../core/api/apiClient.js';
+import { obterGradeHoraria, subscribeGradeHoraria } from '../../core/api/apiClient.js';
 import { t } from '../../core/state/i18nStore.js';
 import { agora } from '../../core/time/serverClock.js';
 import { criarDataHoraPicker, type FlatpickrInstance } from '../../core/ui/datepicker.js';
@@ -28,7 +28,11 @@ export function usePrazoAulas(retirada: Date, limite?: () => Date | undefined) {
     const [outro, setOutro] = useState<Date | null>(null);
     const picker = useRef<FlatpickrInstance>(null);
     const atual = useUltimo({ retirada, limite, grade });
-    useEffect(() => { void obterGradeHoraria().then(setGrade); }, []);
+    useEffect(() => {
+        const ler = (): void => { void obterGradeHoraria().then(setGrade); };
+        ler();
+        return subscribeGradeHoraria(ler);
+    }, []);
 
     const aulas = grade ? aulasRestantes(retirada, grade) : [];
     const fins: Record<Aulas, Date | null> = { 1: aulas[0]?.fim ?? null, 2: aulas[1]?.fim ?? null, 3: aulas[2]?.fim ?? null };

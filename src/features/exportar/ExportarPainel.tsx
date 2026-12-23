@@ -1,6 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { isProfessor } from '../../core/auth/permissions.js';
-import { isAutenticado } from '../../core/state/authStore.js';
+import { isEquipe } from '../../core/auth/permissions.js';
 import { getEquipamentos, subscribe as subscribeEquipamentos } from '../../core/state/equipamentoStore.js';
 import { t, traduzirErro } from '../../core/state/i18nStore.js';
 import { getLoadStatus, subscribeLoadStatus, tentarNovamente, type ChaveCarga } from '../../core/state/loadStatus.js';
@@ -16,11 +15,12 @@ import { periodoPadrao, textoIntervalo } from './periodo.js';
 import { periodoDoRelatorio } from './relatorioUso.js';
 import { exportarDados } from './service.js';
 
-type Tipo = 'devolucoes' | 'equipamentos' | 'uso';
+type Tipo = 'devolucoes' | 'equipamentos' | 'conferencias' | 'uso';
 
 const TIPOS = [
     ['devolucoes', 'swap_horiz', 'shell.emprestimos_e_devolucoes', 'shell.exportar_desc_emprestimos'],
     ['equipamentos', 'devices', 'exportar.equipamentos', 'shell.exportar_desc_equipamentos'],
+    ['conferencias', 'fact_check', 'exportar.conferencias', 'exportar.conferencias_desc'],
     ['uso', 'bar_chart', 'exportar.relatorio_uso', 'exportar.relatorio_uso_desc']
 ] as const;
 
@@ -44,7 +44,7 @@ export function ExportarPainel() {
     const equipamentos = getEquipamentos();
     const selecionados = equipamentos.map((e) => String(e.id)).filter((id) => !desmarcados.has(id));
     // Staff only: the API refuses guests and teachers. A choice left by someone who signed out falls back to the first type.
-    const tipos = TIPOS.filter(([id]) => id !== 'uso' || (isAutenticado() && !isProfessor()));
+    const tipos = isEquipe() ? TIPOS : TIPOS.filter(([id]) => id !== 'uso' && id !== 'conferencias');
     const tipo = tipos.some(([id]) => id === tipoEscolhido) ? tipoEscolhido : 'devolucoes';
     const ehEquipamentos = tipo === 'equipamentos';
     const ehUso = tipo === 'uso';
@@ -105,7 +105,7 @@ export function ExportarPainel() {
                             </header>
                             <div className="grid grid-cols-2 gap-3 max-640:grid-cols-1">
                                 {tipos.map(([id, icone, titulo, desc]) => (
-                                    <button key={id} type="button" className={cx('exportar-tipo-card', id === 'uso' && 'col-span-full', tipo === id && 'active')}
+                                    <button key={id} type="button" className={cx('exportar-tipo-card', tipo === id && 'active')}
                                         data-tipo={id} aria-pressed={tipo === id} onClick={() => setTipo(id)}>
                                         <span className="exportar-tipo-icon"><Icone nome={icone} /></span>
                                         <div className="flex flex-col gap-0.5 min-w-0 wrap-anywhere">
@@ -182,7 +182,7 @@ export function ExportarPainel() {
                                 <dd id="resumo-tipo">
                                     {ehEquipamentos
                                         ? `${t('exportar.equipamentos')} (${selecionados.length}/${equipamentos.length})`
-                                        : t(ehUso ? 'exportar.relatorio_uso' : 'exportar.emprestimos_e_devolucoes')}
+                                        : t(ehUso ? 'exportar.relatorio_uso' : tipo === 'conferencias' ? 'exportar.conferencias' : 'exportar.emprestimos_e_devolucoes')}
                                 </dd>
                             </div>
                             <div className="exportar-resumo-item">

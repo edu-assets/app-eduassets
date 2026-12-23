@@ -1,7 +1,8 @@
 import { showToast } from '../../core/ui/index.js';
 import { t, formatarDataHora } from '../../core/state/i18nStore.js';
 import { getEquipamentos } from '../../core/state/equipamentoStore.js';
-import { listarTodasPaginasEmprestimos } from '../../core/api/emprestimos.js';
+import { listarConferencias, type Conferencia } from '../../core/api/operacao.js';
+import { limiteDiaLocal, listarTodasPaginasEmprestimos } from '../../core/api/emprestimos.js';
 import { mapEmprestimo } from '../../core/state/loanMapper.js';
 import { getOcorrenciasPorTipo } from '../../core/state/ocorrenciasStore.js';
 import { gerarLinhasCsv, baixarArquivoCsv } from '../../core/services/csv.js';
@@ -35,6 +36,20 @@ export async function prepararDadosEmprestimos(dataInicial = '', dataFinal = '')
         showToast(t('feedback.exportacao_truncada'), 'warning');
     }
     return items.map(mapEmprestimo);
+}
+
+/** Stock counts of the period (local days; empty = no limit), newest first. The API pages by id, so it stops at the first older one. */
+export async function prepararConferencias(dataInicial = '', dataFinal = ''): Promise<Conferencia[]> {
+    const de = dataInicial ? Date.parse(limiteDiaLocal(dataInicial, false)) : -Infinity;
+    const ate = dataFinal ? Date.parse(limiteDiaLocal(dataFinal, true)) : Infinity;
+    const todas: Conferencia[] = [];
+    let cursor: number | null = null;
+    do {
+        const pagina: Awaited<ReturnType<typeof listarConferencias>> = await listarConferencias(cursor);
+        todas.push(...pagina.itens);
+        cursor = pagina.itens.some((c) => Date.parse(c.criadoEm) < de) ? null : pagina.proximoCursor;
+    } while (cursor);
+    return todas.filter(({ criadoEm }) => Date.parse(criadoEm) >= de && Date.parse(criadoEm) <= ate);
 }
 
 /* ===== 2. filtering ===== */
@@ -105,6 +120,13 @@ function linhasEmprestimos(emprestimos: LoanUI[], comAutoria = false): Array<Arr
         formatarDataHora(loan.dataPrevistaDevolucao),
         ...(comAutoria ? [nomeAutor(loan.criadoPor), loan.status === 'devolvido' ? nomeAutor(loan.devolvidoPor) : ''] : [])
     ]);
+}
+
+function linhasConferencias(conferencias: Conferencia[]): Array<Array<string | number>> {
+    return conferencias.flatMap(({ criadoEm, criadoPor, itens }) => itens.map((item) => [
+        formatarDataHora(criadoEm), nomeAutor(criadoPor), item.categoria, item.modelo, item.esperado, item.contado, item.contado - item.esperado,
+        item.totalAntes ?? '', item.totalDepois ?? ''
+    ]));
 }
 
 /* ===== 4. formatting: detailed occurrence sections (Manutenção / Quebrado / Observação abertas) ===== */
@@ -235,6 +257,11 @@ export async function exportarDados(filtros: FiltrosExportacao): Promise<void> {
         linhas = linhasEmprestimos(emprestimosFiltrados, comAutoria);
         prefixoArquivo = 'emprestimos';
         titulo = 'Relatório de Empréstimos e Devoluções';
+    } else if (filtros.tipoDados === 'conferencias') {
+        cabecalho = ['data', 'conferido_por', 'categoria', 'modelo', 'esperado', 'contado', 'diferenca', 'total_antes', 'total_depois'].map((c) => t(`exportar.conferencia_${c}`));
+        linhas = linhasConferencias(await prepararConferencias(filtros.dataInicial, filtros.dataFinal));
+        prefixoArquivo = 'conferencias';
+        titulo = t('exportar.conferencias');
     } else {
         throw new Error('Tipo de dados inválido para exportação.');
     }

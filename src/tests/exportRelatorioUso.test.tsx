@@ -7,7 +7,7 @@ const mocks = vi.hoisted(() => {
     return { autenticado: true, professor: false, obter: vi.fn(), xlsx: vi.fn(), pdf: vi.fn() };
 });
 vi.mock('../core/state/authStore.js', async (original) => ({ ...await original<object>(), isAutenticado: () => mocks.autenticado }));
-vi.mock('../core/auth/permissions.js', () => ({ isProfessor: () => mocks.professor, isAdmin: () => false }));
+vi.mock('../core/auth/permissions.js', () => ({ isEquipe: () => mocks.autenticado && !mocks.professor, isAdmin: () => false }));
 vi.mock('../core/api/consultas.js', () => ({ obterRelatorioUso: mocks.obter }));
 vi.mock('../core/services/excel.js', () => ({ gerarArquivoXlsx: mocks.xlsx, baixarArquivoXlsx: vi.fn() }));
 vi.mock('../core/services/pdf.js', () => ({ gerarBaixarPdf: mocks.pdf }));

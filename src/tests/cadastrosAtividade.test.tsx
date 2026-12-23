@@ -17,7 +17,7 @@ import { papelUsuario } from '../features/cadastros/service.js';
 
 const nomes = {
     Emprestimo: { 1: 'Marina Souza · Aluno' }, Equipamento: { 2: 'Positivo T2072D', 6: 'Carregador' }, Usuario: {}, Ocorrencia: {}, Categoria: {}, Responsavel: { 3: 'Rafael Lima' },
-} as NomesAtividade;
+} as unknown as NomesAtividade;
 const registro = (dados: Partial<RegistroAuditoria>): RegistroAuditoria => ({
     id: 1, criadoEm: '2026-12-22T12:00:00.000Z', ator: { id: 1, nome: 'Admin' }, acao: 'UPDATE', entidade: 'Emprestimo', entidadeId: 1, campos: [], detalhes: null, ...dados,
 });
@@ -46,6 +46,14 @@ describe('descreverAtividade', () => {
     it('sem detalhes: diz quais campos mudaram e esconde os técnicos', () => {
         expect(descreverAtividade(registro({ entidade: 'Usuario', campos: ['nome', 'sessionVersion'] }), nomes))
             .toEqual({ titulo: 'Usuário alterado', nome: '', linhas: ['Alterado: Nome'] });
+    });
+
+    it('horários: só os turnos que mudaram; conferência: os números', () => {
+        const antes = { manha: '07:00-07:50', tarde: '13:00-13:50', noite: null };
+        expect(descreverAtividade(registro({ entidade: 'GradeHoraria', campos: ['turnos'], detalhes: { antes, depois: { ...antes, tarde: null } } }), nomes))
+            .toEqual({ titulo: 'Horários das aulas alterados', nome: '', linhas: ['Tarde: 13:00-13:50 para sem aulas'] });
+        expect(descreverAtividade(registro({ entidade: 'Conferencia', acao: 'CREATE', campos: ['itens'], detalhes: { depois: { modelos: 6, diferencas: 2 } } }), nomes))
+            .toEqual({ titulo: 'Estoque conferido', nome: '', linhas: ['Modelos contados: 6. Diferenças: 2.'] });
     });
 
     it('toda ação da API tem um texto', () => {
