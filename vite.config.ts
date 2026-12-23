@@ -44,6 +44,8 @@ export default defineConfig({
     environment: 'node',
     include: ['src/tests/**/*.test.{ts,tsx}'],
     setupFiles: ['src/tests/preparo.ts'],
+    // The first test of a file loads a whole screen; 5 s is short when the machine is also building.
+    testTimeout: 15_000,
     // Real stylesheet text for src/tests/designTokens.test.ts (Vitest blanks CSS by default).
     css: { include: [/src\/styles\/.+\.css/] },
   },
