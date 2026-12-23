@@ -36,6 +36,11 @@ Two new features and a review of the whole system, from the database to the scre
 - **New version:** when the app is updated while open, a notice offers **Reload** instead of a feature failing without explanation.
 - **Password change:** pending recovery links stop working.
 
+**Documentation**
+
+- **Official documentation:** the whole system in one document, in Portuguese and English, in the app, on the website and as a PDF.
+- **Guide reader on the website:** the images in the guides show up again.
+
 **For those who maintain it**
 
 - **API:** new routes `GET` and `PUT /grade-horaria`, `GET` and `POST /conferencias`; optional `chaveEnvio` in `POST /emprestimos`.

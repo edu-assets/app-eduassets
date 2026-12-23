@@ -36,6 +36,11 @@ Duas funções novas e uma revisão do sistema inteiro, do banco à tela. A API 
 - **Versão nova:** com o app aberto durante uma atualização, um aviso oferece **Recarregar** em vez de a função falhar sem explicação.
 - **Troca de senha:** links de recuperação pendentes deixam de valer.
 
+**Documentação**
+
+- **Documentação oficial:** o sistema inteiro em um documento, em português e inglês, no app, no site e em PDF.
+- **Leitor de guias do site:** as imagens dos guias voltam a aparecer.
+
 **Para quem mantém**
 
 - **API:** novas rotas `GET` e `PUT /grade-horaria`, `GET` e `POST /conferencias`; `chaveEnvio` opcional em `POST /emprestimos`.

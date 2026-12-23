@@ -11,6 +11,8 @@
  *   api   package.json + package-lock.json, README.md / README_PT.md status line      (../api)
  *   docs  README.md ("released YYYY-MM-DD") / README_PT.md ("publicada em DD/MM/YYYY") (../docs)
  *         public/docs/ROADMAP.md / ROADMAP_EN.md status line (also the copies in app/public/docs)
+ *         public/docs/DOCUMENTACAO.md / DOCUMENTATION.md status line (also the copies in app/public/docs; their PDFs
+ *         are rebuilt with docs/design/pdf-documentacao.mjs)
  *         public/docs/guia-rapido/pt.html / en.html cover footer (also the copies in app/public/docs; the guide
  *         PDFs are rebuilt from these pages with docs/design/pdf-guia.mjs)
  *   site  package.json + package-lock.json, README.md "Release status" line           (../site)
@@ -68,6 +70,10 @@ const ROADMAP_EN = {
     }]
 };
 
+/** The official documentation carries the same status line as the roadmaps. */
+const DOCUMENTACAO_PT = { ...ROADMAP_PT, file: 'public/docs/DOCUMENTACAO.md' };
+const DOCUMENTACAO_EN = { ...ROADMAP_EN, file: 'public/docs/DOCUMENTATION.md' };
+
 /** Quick guide cover footer ("versão X.Y.Z" / "version X.Y.Z"). */
 const GUIA_PT = {
     file: 'public/docs/guia-rapido/pt.html',
@@ -91,6 +97,8 @@ const REPOS = [
             // In-app copy of the docs (public/docs), kept identical to docs-eduassets.
             ROADMAP_PT,
             ROADMAP_EN,
+            DOCUMENTACAO_PT,
+            DOCUMENTACAO_EN,
             GUIA_PT,
             GUIA_EN
         ]
@@ -127,6 +135,8 @@ const REPOS = [
             },
             ROADMAP_PT,
             ROADMAP_EN,
+            DOCUMENTACAO_PT,
+            DOCUMENTACAO_EN,
             GUIA_PT,
             GUIA_EN
         ]
