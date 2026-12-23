@@ -1,11 +1,12 @@
-import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import config from '../../vite.config.ts?raw';
+
+const API_SOURCES = import.meta.glob<string>('../core/api/*.ts', { query: '?raw', import: 'default', eager: true });
 
 describe('development proxy', () => {
     it('forwards every API path the client uses', () => {
-        const codigo = readdirSync('src/core/api').map((nome) => readFileSync(`src/core/api/${nome}`, 'utf8')).join('\n');
+        const codigo = Object.values(API_SOURCES).join('\n');
         const usados = new Set([...codigo.matchAll(/['"`](\/[a-z][a-z-]+)(?=[/?'"`$])/g)].map(([, caminho]) => caminho));
-        const config = readFileSync('vite.config.ts', 'utf8');
         expect(usados.size).toBeGreaterThan(8);
         expect([...usados].filter((caminho) => !config.includes(`'${caminho}':`))).toEqual([]);
     });
