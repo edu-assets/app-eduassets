@@ -184,7 +184,7 @@
 .doc-content a { color: var(--primary-color); }
 .doc-content hr { border: none; border-top: 1px solid var(--border-color); margin: 24px 0; }
 .doc-content blockquote { border-left: 3px solid var(--border-color); padding-left: 14px; color: var(--text-muted); margin-bottom: 12px; }
-.doc-content code { background-color: var(--surface-2); color: var(--text-primary); padding: 2px 6px; border-radius: 4px; font-size: 0.85em; overflow-wrap: anywhere; }
+.doc-content code { background-color: var(--surface-2); color: var(--text-primary); padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.85em; overflow-wrap: anywhere; }
 .doc-content h4 { font-family: var(--font-heading); font-size: 0.95rem; margin: 16px 0 6px; color: var(--text-primary); }
 .doc-content strong, .doc-content b { font-weight: 700; color: var(--text-primary); font-size: inherit; }
 .doc-content li { color: var(--text-secondary); }
@@ -205,11 +205,12 @@
     background-color: var(--bg-dark);
     color: var(--slate-100);
     border-radius: var(--radius-lg);
-    padding: 16px;
+    padding: 16px 48px 16px 16px;
     margin-bottom: 14px;
     overflow-x: auto;
     white-space: pre;
-    font-family: 'Courier New', monospace;
+    /* One system font: the Plex Mono subset has no box-drawing characters, and mixed widths break the diagrams. */
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
     font-size: 0.82rem;
     -webkit-overflow-scrolling: touch;
 }
@@ -218,6 +219,8 @@
     background-color: transparent;
     padding: 0;
     color: inherit;
+    font: inherit;
+    overflow-wrap: normal;
 }
 
 .doc-code-copy-btn {
